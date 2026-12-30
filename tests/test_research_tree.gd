@@ -144,7 +144,14 @@ func test_nothing_overlaps_on_any_page() -> void:
 	_check_places("Magie", magic, true, ResearchTree.TILES["magic"] + Vector2(0, ResearchTree.ABOUT), true)
 	_check_places("Magie nach Zeitaltern", magic, true, ResearchTree.TILES["magic"])  # so stehen sie, sobald es mehr als vier sind
 	for class_id: String in _heroes():
-		_check_places(class_id, _heroes()[class_id].get_techs(), true, ResearchTree.TILES["class_tree"])
+		var tree: Dictionary = _heroes()[class_id].get_techs()
+		_check_places(class_id, tree, true, ResearchTree.TILES["class_tree"])
+		var cells: Dictionary[String, Vector3i] = ResearchTree.layout(tree, ResearchTree.ages_of(tree))
+		for id: String in tree:  # was folgt, steht auf derselben Höhe, die zweite Folge gleich darunter
+			var after: Array = tree.keys().filter(func(other: String) -> bool: return id in tree[other].get("requires", []))
+			after.sort_custom(func(a: String, b: String) -> bool: return cells[a].y < cells[b].y)
+			assert_array(after.map(func(other: String) -> int: return cells[other].y - cells[id].y)).override_failure_message(
+				"%s: Was auf %s folgt, steht nicht auf seiner Höhe" % [class_id, id]).is_equal(range(after.size()))
 
 
 ## Platz für später: fünf Zeitalter mit je sechs Forschungen und „Aufsteigen“ darüber, auch bei langen Ketten und mehreren Voraussetzungen.
@@ -187,7 +194,7 @@ func test_every_tile_and_every_text_fits(language: String, _test_parameters := [
 			await await_idle_frame()  # was bisher verborgen war, ordnet Godot erst jetzt an
 			var sign: Rect2 = tree._ready_signs[age].get_rect()
 			var column: Rect2 = ResearchTree.column_rect(tree._ages.find(age), tree._ages.size(), tree._tile)
-			assert_bool(sign.size.x > 20.0 and sign.position.x > tree._headers[tree._ages.find(age)].get_rect().end.x and sign.end.x <= column.end.x) \
+			assert_bool(sign.size.x > 20.0 and sign.position.x > tree._headers[tree._ages.find(age)].get_rect().end.x and sign.end.x <= column.end.x + ResearchTree.OVER) \
 				.override_failure_message("„bereit“ steht nicht rechts neben dem Zeitalter %d: %s, %s" % [age, sign, tree._headers[tree._ages.find(age)].get_rect()]).is_true()
 		for age: int in tree._advances:  # ohne eine Forschung und ohne Rohstoffe: der längste Grund
 			research.age = age - 1

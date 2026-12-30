@@ -20,7 +20,7 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     "banner": (560, 200), "ornament": (440, 28),
     "panel": (64, 64, 18, 18, 18, 18), "tie": (24, 64), "band": (180, 36, 76, 10, 76, 10), "key": (28, 26, 8, 7, 8, 10),  # ab hier: was beim Spielen auf dem Bild liegt
     "warning": (112, 44, 36, 14, 36, 12), "warning_gold": (112, 44, 36, 14, 36, 12), "fill_life": (48, 16, 5, 5, 5, 5), "fill_gold": (48, 16, 5, 5, 5, 5),
-    "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12), "close": (28, 28), "nobody": (64, 64), "ribbon": (76, 28, 20, 8, 20, 10),
+    "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12), "close": (28, 28), "nobody": (64, 64), "ribbon": (76, 28, 20, 8, 20, 10), "ribbon_blue": (76, 28, 20, 8, 20, 10),
 }
 TAFEL, FELD, RAND, SCHRIFT, BLAU, TINTE = (ink(c) for c in ("#2b1f17", "#1c140e", "#8f6a49", "#f4ead6", "#2f57a2", "#1b100b"))
 RUND, BRETT, KNIFF, SEILRAND = ink("#7f5434"), ink("#b48953"), ink("#0f1730"), ink("#2a180d")  # KNIFF: Umriss von Tuch
@@ -544,18 +544,21 @@ def nobody(b):
     b.ton((rumpf < 0) * step(kopf, -0.3, 0.3) * np.clip(1 - kopf / 5.0, 0, 1), -1.7)  # der Kopf wirft seinen Schatten auf die Schultern
 
 
-def ribbon(b):
+def ribbon(b, stoff=ink("#dba63a"), rand=ink("#33200c"), naht=None):
     """Fähnchen auf der Kante einer Kachel („Empfohlen“): ein goldener Tuchstreifen, an beiden Enden eingeschnitten. Gold, damit man es nie mit der blauen Wahl verwechselt."""
-    b.achsen = (1,); r = b.b; gold = ink("#dba63a"); braun = ink("#33200c")
+    b.achsen = (1,); r = b.b
     pts = [(1.6, 2.2), (10, 1.7), (20, 2.0), (r - 20, 2.0), (r - 11, 1.6), (r - 1.4, 2.4), (r - 8.0, 11.6), (r - 1.9, 21.0), (r - 10, 21.6), (r - 20, 21.2), (20, 21.2), (11, 21.7), (1.3, 20.8), (7.6, 11.3)]
-    d = vieleck(b, pts); b.auf(vieleck(b, pts, 0, 0.5, 1.5), TINTE, 0.55, 8); b.auf(d - 0.95, braun); b.auf(d, gold); b.d = d
-    for y in (4.4, 18.9): b.auf(np.maximum(np.abs(b.Y - y) - 0.5, d + 0.6), S(gold, -1.9))
+    d = vieleck(b, pts); b.auf(vieleck(b, pts, 0, 0.5, 1.5), TINTE, 0.55, 8); b.auf(d - 0.95, rand); b.auf(d, stoff); b.d = d
+    for y in (4.4, 18.9): b.auf(np.maximum(np.abs(b.Y - y) - 0.5, d + 0.6), S(stoff, -1.9) if naht is None else naht)
     for x, y0, y1, w, n, k in ((11.5, 21, 8, 2.8, -3, 0.9), (16.2, 2, 11, 2.2, 3, 0.6), (r - 12.5, 21, 8, 2.8, 3, 0.9), (r - 16.8, 2, 11, 2.2, -3, 0.6)): falte(b, x, y0, y1, w, n, k)
     fase(b, d, 0.8, 1.7, -1.7)
 
 
+def ribbon_blue(b): ribbon(b, BLAU, KNIFF, SCHRIFT)  # „1 Punkt“, „bereit“: Blau heißt „geht jetzt“, mit dem hellen Saum vom Tuch im Fensterkopf
+
+
 MALER = {f.__name__: f for f in (frame, frame_ground, head, board, board_goal, goal_edge, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_ready, field_column, field_empty, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
-                                    panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close, nobody, ribbon)}
+                                    panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close, nobody, ribbon, ribbon_blue)}
 MALER |= {f"board_{a}{f.__name__[5:]}": functools.partial(f, art=k) for k, a in enumerate("bc", 1) for f in (board, board_hover, board_pressed)}
 
 

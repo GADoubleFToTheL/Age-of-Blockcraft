@@ -26,7 +26,7 @@
 			"tree": {
 				"fireball": {
 					"name": "Feuerkugel",
-					"level": 1,
+					"level": 1, "row": 0,
 					"free": true,
 					"brief": "Fliegt weit und explodiert",
 					"description": "Fliegt {range} Blöcke weit und macht im Umkreis von {radius} Blöcken bis zu {damage} Schaden.",
@@ -39,7 +39,7 @@
 				},
 				"frost_ring": {
 					"name": "Frostkreis",
-					"level": 1,
+					"level": 1, "row": 3,
 					"brief": "Bremst alle Gegner um dich",
 					"description": "Gegner im Umkreis von {radius} Blöcken laufen {seconds} Sekunden lang nicht einmal halb so schnell und schlagen halb so oft zu.",
 					"ability": {
@@ -55,7 +55,7 @@
 				"hot_ovens": {
 					"name": "Heiße Öfen",
 					"icon": "abilities/hot_ovens",
-					"level": 1,
+					"level": 1, "row": 2,
 					"brief": "Öfen und Markt 50 % schneller",
 					"description": "Schmelze, Rennofen, Pulvermühle und Markt in deinem Dorf arbeiten 50 % schneller, als am Bauknopf steht.",
 					"effects": [
@@ -65,7 +65,7 @@
 				"molten_rock": {
 					"name": "Gesteinsglut",
 					"icon": "abilities/molten_rock",
-					"level": 1,
+					"level": 1, "row": 1,
 					"brief": "Feuerkugel: bricht Blöcke heraus",
 					"description": "Die Feuerkugel bricht Blöcke heraus, die du auch von Hand abbauen könntest. Sie landen im Inventar.",
 					"effects": [
@@ -74,7 +74,7 @@
 				},
 				"fire_chunk": {
 					"name": "Feuerbrocken",
-					"level": 4,
+					"level": 4, "row": 2,
 					"brief": "Langsames, schweres Geschoss",
 					"description": "Langsames, schweres Geschoss: im Umkreis von {radius} Blöcken bis zu {damage} Schaden.",
 					"ability": {
@@ -87,7 +87,7 @@
 				"wildfire": {
 					"name": "Flächenbrand",
 					"icon": "abilities/wildfire",
-					"level": 4,
+					"level": 4, "row": 0,
 					"requires": ["fireball"],
 					"brief": "Feuerkugel: größerer Umkreis",
 					"description": "Der Umkreis der Feuerkugel wächst um 1,5 Blöcke. (Hilft nur im Kampf)",
@@ -98,7 +98,7 @@
 				"fire_lance": {
 					"name": "Feuerlanze",
 					"icon": "abilities/fire_lance",
-					"level": 4,
+					"level": 4, "row": 1,
 					"requires": ["fireball"],
 					"brief": "Feuerkugel: 40 % mehr Schaden",
 					"description": "Die Feuerkugel macht 40 % mehr Schaden und fliegt schneller. (Hilft nur im Kampf)",
@@ -110,7 +110,7 @@
 				"deep_frost": {
 					"name": "Tiefer Frost",
 					"icon": "abilities/deep_frost",
-					"level": 4,
+					"level": 4, "row": 3,
 					"requires": ["frost_ring"],
 					"brief": "Frostkreis: weiter und länger",
 					"description": "Der Frostkreis reicht 2 Blöcke weiter und hält 3 Sekunden länger. (Hilft nur im Kampf)",
@@ -122,7 +122,7 @@
 				"great_impact": {
 					"name": "Großer Einschlag",
 					"icon": "abilities/great_impact",
-					"level": 6,
+					"level": 6, "row": 2,
 					"requires": ["fire_chunk"],
 					"brief": "Feuerbrocken: öfter und größer",
 					"description": "Der Feuerbrocken ist 12 Sekunden früher wieder bereit und trifft 1,5 Blöcke weiter. (Hilft nur im Kampf)",
@@ -134,7 +134,7 @@
 				"wide_mind": {
 					"name": "Weiter Geist",
 					"icon": "abilities/wide_mind",
-					"level": 6,
+					"level": 6, "row": 1,
 					"brief": "50 Energie mehr, lädt schneller",
 					"description": "50 Energie mehr, und sie lädt 30 % schneller.",
 					"effects": [
@@ -160,7 +160,7 @@
 			"tree": {
 				"healing_ring": {
 					"name": "Heilkreis",
-					"level": 1,
+					"level": 1, "row": 0,
 					"free": true,
 					"brief": "Heilt dich und deine Leute",
 					"description": "Heilt dich und deine Leute im Umkreis von {radius} Blöcken um {heal} Leben. Danach arbeiten alle {seconds} Sekunden lang 25 % schneller und laufen 15 % schneller.",
@@ -178,7 +178,7 @@
 				},
 				"blessing": {
 					"name": "Schutzsegen",
-					"level": 1,
+					"level": 1, "row": 3,
 					"brief": "2 Schaden weniger je Treffer",
 					"description": "Du und deine Leute im Umkreis von {radius} Blöcken nehmen {seconds} Sekunden lang 2 Schaden weniger je Treffer.",
 					"ability": {
@@ -193,7 +193,7 @@
 				"long_blessing": {
 					"name": "Langer Segen",
 					"icon": "abilities/long_blessing",
-					"level": 1,
+					"level": 1, "row": 2,
 					"brief": "Heilkreis: wirkt 30 s länger",
 					"description": "Nach dem Heilkreis arbeiten und laufen alle 30 Sekunden länger schneller.",
 					"effects": [
@@ -203,7 +203,7 @@
 				"tough_heart": {
 					"name": "Zähes Herz",
 					"icon": "abilities/tough_heart",
-					"level": 1,
+					"level": 1, "row": 1,
 					"brief": "30 Leben mehr, schneller erholt",
 					"description": "30 Leben mehr, und die Erholung beginnt schon nach 4 statt 8 Sekunden. (Hilft nur im Kampf)",
 					"effects": [
@@ -213,7 +213,7 @@
 				},
 				"great_healing": {
 					"name": "Große Heilung",
-					"level": 4,
+					"level": 4, "row": 2,
 					"brief": "Heilt alle, repariert Gebäude",
 					"description": "Im Umkreis von {radius} Blöcken: {heal} Leben für dich und deine Leute, {repair} für Gebäude. {seconds} Sekunden lang tragen deine Leute 5 Stück mehr.",
 					"ability": {
@@ -228,7 +228,7 @@
 				"wide_ring": {
 					"name": "Weiter Kreis",
 					"icon": "abilities/wide_ring",
-					"level": 4,
+					"level": 4, "row": 0,
 					"requires": ["healing_ring"],
 					"brief": "Heilkreis: stärker und weiter",
 					"description": "Der Heilkreis heilt 30 % mehr und reicht 4 Blöcke weiter.",
@@ -240,7 +240,7 @@
 				"burning_light": {
 					"name": "Brennendes Licht",
 					"icon": "abilities/burning_light",
-					"level": 4,
+					"level": 4, "row": 1,
 					"requires": ["healing_ring"],
 					"brief": "Heilkreis: verletzt Gegner",
 					"description": "Der Heilkreis macht außerdem 6 Schaden an Gegnern, mit jeder Stufe mehr. (Hilft nur im Kampf)",
@@ -251,7 +251,7 @@
 				"steady_blessing": {
 					"name": "Steter Schutz",
 					"icon": "abilities/steady_blessing",
-					"level": 4,
+					"level": 4, "row": 3,
 					"requires": ["blessing"],
 					"brief": "Schutzsegen: 6 s länger",
 					"description": "Der Schutzsegen hält 6 Sekunden länger. (Hilft nur im Kampf)",
@@ -262,7 +262,7 @@
 				"new_dawn": {
 					"name": "Neuer Morgen",
 					"icon": "abilities/new_dawn",
-					"level": 6,
+					"level": 6, "row": 2,
 					"requires": ["great_healing"],
 					"brief": "Große Heilung: öfter und stärker",
 					"description": "Die Große Heilung ist 20 Sekunden früher wieder bereit und repariert Gebäude zweieinhalbmal so stark.",
@@ -274,7 +274,7 @@
 				"inner_calm": {
 					"name": "Innere Ruhe",
 					"icon": "abilities/inner_calm",
-					"level": 6,
+					"level": 6, "row": 1,
 					"brief": "Energie lädt 50 % schneller",
 					"description": "Deine Energie lädt 50 % schneller.",
 					"effects": [
@@ -303,7 +303,7 @@
 			"tree": {
 				"storm_run": {
 					"name": "Sturmlauf",
-					"level": 1,
+					"level": 1, "row": 0,
 					"free": true,
 					"brief": "Schneller laufen, höher springen",
 					"description": "{seconds} Sekunden lang läufst du 70 % schneller und springst höher.",
@@ -319,7 +319,7 @@
 				},
 				"whirl": {
 					"name": "Rundumschlag",
-					"level": 1,
+					"level": 1, "row": 1,
 					"brief": "Trifft alle Gegner um dich",
 					"description": "Trifft alle Gegner im Umkreis von {radius} Blöcken: {damage} Schaden.",
 					"ability": {
@@ -331,7 +331,7 @@
 				"light_legs": {
 					"name": "Leichte Beine",
 					"icon": "abilities/light_legs",
-					"level": 1,
+					"level": 1, "row": 2,
 					"brief": "Höher springen, öfter stürmen",
 					"description": "Du springst immer höher, und der Sturmlauf kostet 10 Energie weniger und ist 3 Sekunden früher wieder bereit.",
 					"effects": [
@@ -343,7 +343,7 @@
 				"strong_arms": {
 					"name": "Starke Arme",
 					"icon": "abilities/strong_arms",
-					"level": 1,
+					"level": 1, "row": 3,
 					"brief": "Schneller abbauen, härter treffen",
 					"description": "Du baust 25 % schneller ab, und deine Schläge und Schüsse machen 15 % mehr Schaden.",
 					"effects": [
@@ -353,7 +353,7 @@
 				},
 				"horn_call": {
 					"name": "Hornstoß",
-					"level": 4,
+					"level": 4, "row": 2,
 					"brief": "Alle machen 40 % mehr Schaden",
 					"description": "Du und deine Leute im Umkreis von {radius} Blöcken machen {seconds} Sekunden lang mit Schlägen und Schüssen 40 % mehr Schaden und laufen 20 % schneller.",
 					"ability": {
@@ -370,7 +370,7 @@
 				"rock": {
 					"name": "Fels in der Brandung",
 					"icon": "abilities/rock",
-					"level": 4,
+					"level": 4, "row": 3,
 					"brief": "24 Leben mehr, hält mehr aus",
 					"description": "1 Schaden weniger je Treffer, 24 Leben mehr und doppelt so schnelle Erholung. (Hilft nur im Kampf)",
 					"effects": [
@@ -382,7 +382,7 @@
 				"quick_blade": {
 					"name": "Flinke Klinge",
 					"icon": "abilities/quick_blade",
-					"level": 4,
+					"level": 4, "row": 0,
 					"brief": "Schläge laden 30 % schneller",
 					"description": "Deine Schläge laden sich 30 % schneller auf. (Hilft nur im Kampf)",
 					"effects": [
@@ -392,7 +392,7 @@
 				"wide_whirl": {
 					"name": "Weiter Hieb",
 					"icon": "abilities/wide_whirl",
-					"level": 4,
+					"level": 4, "row": 1,
 					"requires": ["whirl"],
 					"brief": "Rundumschlag: 1,5 Blöcke weiter",
 					"description": "Der Rundumschlag reicht 1,5 Blöcke weiter und kostet 10 Energie weniger. (Hilft nur im Kampf)",
@@ -404,7 +404,7 @@
 				"far_call": {
 					"name": "Weiter Ruf",
 					"icon": "abilities/far_call",
-					"level": 6,
+					"level": 6, "row": 2,
 					"requires": ["horn_call"],
 					"brief": "Hornstoß: länger, heilt alle",
 					"description": "Der Hornstoß wirkt 8 Sekunden länger und heilt alle um 25 Leben, mit jeder Stufe mehr.",
@@ -416,7 +416,7 @@
 				"second_wind": {
 					"name": "Zweite Luft",
 					"icon": "abilities/second_wind",
-					"level": 6,
+					"level": 6, "row": 1,
 					"brief": "Energie lädt doppelt so schnell",
 					"description": "Deine Energie lädt doppelt so schnell, und du hast 24 Leben mehr.",
 					"effects": [
@@ -444,7 +444,7 @@
 			"tree": {
 				"work_rush": {
 					"name": "Arbeitsrausch",
-					"level": 1,
+					"level": 1, "row": 0,
 					"free": true,
 					"brief": "Doppelt so schnell arbeiten",
 					"description": "{seconds} Sekunden lang baust du doppelt so schnell ab und auf.",
@@ -460,7 +460,7 @@
 				},
 				"blast_charge": {
 					"name": "Sprengladung",
-					"level": 1,
+					"level": 1, "row": 1,
 					"brief": "Sprengt ein Loch ins Gestein",
 					"description": "Sprengt ein Loch in den Block im Fadenkreuz. Was du auch von Hand abbauen könntest, landet im Inventar. Gegner daneben nehmen bis zu {damage} Schaden.",
 					"ability": {
@@ -472,7 +472,7 @@
 				"tool_care": {
 					"name": "Werkzeugpflege",
 					"icon": "abilities/tool_care",
-					"level": 1,
+					"level": 1, "row": 2,
 					"brief": "Werkzeug hält doppelt so lang",
 					"description": "Deine Werkzeuge und Waffen halten doppelt so lang.",
 					"effects": [
@@ -482,7 +482,7 @@
 				"second_shift": {
 					"name": "Zweite Schicht",
 					"icon": "abilities/second_shift",
-					"level": 1,
+					"level": 1, "row": 3,
 					"brief": "Arbeitsrausch: 4 s länger",
 					"description": "Der Arbeitsrausch hält 4 Sekunden länger.",
 					"effects": [
@@ -491,7 +491,7 @@
 				},
 				"all_hands": {
 					"name": "Alle anpacken",
-					"level": 4,
+					"level": 4, "row": 2,
 					"brief": "Alle arbeiten 60 % schneller",
 					"description": "Im Umkreis von {radius} Blöcken: Alle arbeiten {seconds} Sekunden lang 60 % schneller und laufen 20 % schneller, Gebäude werden um {repair} Leben repariert.",
 					"ability": {
@@ -509,7 +509,7 @@
 				"foreman": {
 					"name": "Vorbild",
 					"icon": "abilities/foreman",
-					"level": 4,
+					"level": 4, "row": 0,
 					"requires": ["work_rush"],
 					"brief": "Arbeitsrausch: auch für deine Leute",
 					"description": "Der Arbeitsrausch wirkt auch auf deine Leute im Umkreis von 10 Blöcken.",
@@ -520,7 +520,7 @@
 				"big_charge": {
 					"name": "Große Ladung",
 					"icon": "abilities/big_charge",
-					"level": 4,
+					"level": 4, "row": 1,
 					"requires": ["blast_charge"],
 					"brief": "Sprengladung: größeres Loch",
 					"description": "Die Sprengladung reißt ein größeres Loch und kostet 15 Energie weniger.",
@@ -532,7 +532,7 @@
 				"long_arm": {
 					"name": "Langer Arm",
 					"icon": "abilities/long_arm",
-					"level": 4,
+					"level": 4, "row": 3,
 					"brief": "4 Blöcke weiter greifen",
 					"description": "Beim Abbauen und Bauen reichst du 4 Blöcke weiter.",
 					"effects": [
@@ -542,7 +542,7 @@
 				"overtime": {
 					"name": "Überstunden",
 					"icon": "abilities/overtime",
-					"level": 6,
+					"level": 6, "row": 2,
 					"requires": ["all_hands"],
 					"brief": "Alle anpacken: länger und öfter",
 					"description": "„Alle anpacken“ wirkt 15 Sekunden länger und ist 15 Sekunden früher wieder bereit.",
@@ -554,7 +554,7 @@
 				"reserves": {
 					"name": "Kraftreserve",
 					"icon": "abilities/reserves",
-					"level": 6,
+					"level": 6, "row": 1,
 					"brief": "Energie lädt 50 % schneller",
 					"description": "Deine Energie lädt 50 % schneller.",
 					"effects": [
@@ -584,7 +584,7 @@
 			"tree": {
 				"dodge": {
 					"name": "Ausweichsprung",
-					"level": 1,
+					"level": 1, "row": 0,
 					"free": true,
 					"brief": "Weiter Satz in Laufrichtung",
 					"description": "Ein flacher Satz über {distance} Blöcke in Laufrichtung. Im Stehen springst du zurück.",
@@ -596,7 +596,7 @@
 				},
 				"arrow_fan": {
 					"name": "Pfeilfächer",
-					"level": 1,
+					"level": 1, "row": 1,
 					"brief": "Mehrere Pfeile auf einmal",
 					"description": "{count} Pfeile auf einmal, je {damage} Schaden, an Gebäuden die Hälfte. Braucht keine Munition.",
 					"ability": {
@@ -608,7 +608,7 @@
 				"thrifty": {
 					"name": "Sparsam",
 					"icon": "abilities/thrifty",
-					"level": 1,
+					"level": 1, "row": 2,
 					"brief": "4 von 10 Schüssen umsonst",
 					"description": "4 von 10 Schüssen kosten keine Munition. (Hilft nur im Kampf)",
 					"effects": [
@@ -618,7 +618,7 @@
 				"sharp_eye": {
 					"name": "Scharfes Auge",
 					"icon": "abilities/sharp_eye",
-					"level": 1,
+					"level": 1, "row": 3,
 					"brief": "Beim Abbauen manchmal doppelt",
 					"description": "Beim Abbauen gibt es in 15 von 100 Fällen die doppelte Menge.",
 					"effects": [
@@ -627,7 +627,7 @@
 				},
 				"arrow_rain": {
 					"name": "Pfeilregen",
-					"level": 4,
+					"level": 4, "row": 2,
 					"brief": "Pfeile regnen auf eine Stelle",
 					"description": "Auf die Stelle im Fadenkreuz regnen {seconds} Sekunden lang Pfeile: jede halbe Sekunde {damage} Schaden im Umkreis von {radius} Blöcken.",
 					"ability": {
@@ -639,7 +639,7 @@
 				"wind_runner": {
 					"name": "Windläufer",
 					"icon": "abilities/wind_runner",
-					"level": 4,
+					"level": 4, "row": 0,
 					"requires": ["dodge"],
 					"brief": "Ausweichsprung: viel öfter",
 					"description": "Der Ausweichsprung kostet 10 Energie weniger und ist 2 Sekunden früher wieder bereit.",
@@ -651,7 +651,7 @@
 				"dense_fan": {
 					"name": "Dichter Fächer",
 					"icon": "abilities/dense_fan",
-					"level": 4,
+					"level": 4, "row": 1,
 					"requires": ["arrow_fan"],
 					"brief": "Pfeilfächer: 3 Pfeile mehr",
 					"description": "Der Pfeilfächer hat 3 Pfeile mehr. (Hilft nur im Kampf)",
@@ -662,7 +662,7 @@
 				"quick_hands": {
 					"name": "Schnelle Hände",
 					"icon": "abilities/quick_hands",
-					"level": 4,
+					"level": 4, "row": 3,
 					"brief": "25 % schneller schussbereit",
 					"description": "Bogen und Schusswaffen sind 25 % schneller wieder schussbereit. (Hilft nur im Kampf)",
 					"effects": [
@@ -672,7 +672,7 @@
 				"cloudburst": {
 					"name": "Wolkenbruch",
 					"icon": "abilities/cloudburst",
-					"level": 6,
+					"level": 6, "row": 2,
 					"requires": ["arrow_rain"],
 					"brief": "Pfeilregen: länger und öfter",
 					"description": "Der Pfeilregen dauert 2 Sekunden länger und ist 12 Sekunden früher wieder bereit. (Hilft nur im Kampf)",
@@ -684,7 +684,7 @@
 				"master_archer": {
 					"name": "Meisterschütze",
 					"icon": "abilities/master_archer",
-					"level": 6,
+					"level": 6, "row": 1,
 					"brief": "Schüsse: 30 % mehr Schaden",
 					"description": "Bogen und Schusswaffen machen 30 % mehr Schaden. (Hilft nur im Kampf)",
 					"effects": [

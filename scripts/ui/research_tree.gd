@@ -33,6 +33,7 @@ const BOARD := Vector4(11, 5, 3, 6)  ## so weit ragt „Aufsteigen“ über den 
 const LIFT: float = 3.0  ## … und so viel höher als die Mitte steht darauf alles: Unten ist das Brett dicker
 const SIGN := Vector2(46, 17)  ## Schild „oder“ auf der Fuge zwischen den beiden Seiten einer Wahl …
 const SIGN_FROM_RIGHT: float = 58.0  ## … seine Mitte: dort verdeckt es weder Preis noch Schloss
+const OVER: int = 6  ## so weit hängen die blauen Fähnchen („1 Punkt“, „bereit“) über die Ecke ihrer Kachel oder Spalte
 const KEYS: String = "{%s} oder {release_mouse}: schließen"
 const ADVANCE: String = "advance"  ## die Maus zeigt auf „Aufsteigen“ …
 const RESPEC: String = "respec"  ## … oder auf „Punkte neu verteilen“
@@ -188,7 +189,8 @@ static func ages_of(techs: Dictionary, each: bool = false) -> Array[int]:
 ## Platz je Forschung: x = Spalte (Zeitalter), y = Zeile, z = wie viele Voraussetzungen in derselben Spalte darüber stehen. Folgen stehen
 ## direkt unter ihrer Voraussetzung, bei zweien in derselben Spalte unter der letzten, sonst gilt die Reihenfolge der Datei. Nur in der ersten
 ## Spalte steht oben, was in der zweiten zuerst weitergeht: So kreuzt sich keine Linie. In der Spalte des Zeitalters next bleibt oben eine
-## Zeile für „Aufsteigen“ frei. Hat ein Zeitalter mehrere Spalten, stehen seine Forschungen nebeneinander.
+## Zeile für „Aufsteigen“ frei. Hat ein Zeitalter mehrere Spalten, stehen seine Forschungen nebeneinander. Im Klassenbaum nennt jedes Feld seine
+## Zeile selbst ("row"): Dort steht jede Folge auf der Höhe dessen, was sie braucht, auch wenn die Spalte davor weniger Felder hat.
 static func layout(techs: Dictionary, ages: Array[int], next: int = 0) -> Dictionary[String, Vector3i]:
 	var cells: Dictionary[String, Vector3i] = {}
 	for column: int in ages.size():
@@ -207,6 +209,7 @@ static func layout(techs: Dictionary, ages: Array[int], next: int = 0) -> Dictio
 	for id: String in cells:
 		var aside: int = mini(cells[id].y, ages.count(ages[cells[id].x]) - 1)
 		cells[id] += Vector3i(aside, -aside, 0)
+		cells[id].y = int(techs[id].get("row", cells[id].y))
 	return cells
 
 
@@ -405,9 +408,9 @@ func _build() -> void:
 			_advances[_ages[column]] = _add_goal(_ages[column], top.grow_individual(BOARD.x, BOARD.y, BOARD.z, BOARD.w))
 			var sign: Label = _add_text(_canvas, 0, &"PointSign", GameData.say("bereit"))
 			sign.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-			sign.offset_left = top.end.x + BOARD.z  # beide Ränder rechts: Nur so wächst es nach links, wie lang das Wort auch ist
+			sign.offset_left = top.end.x + MARGIN + OVER  # beide Ränder rechts: Nur so wächst es nach links, wie lang das Wort auch ist
 			sign.offset_right = sign.offset_left
-			sign.offset_top = 5.0
+			sign.offset_top = 4.0
 			_ready_signs[_ages[column]] = sign
 	for id: String in _techs:
 		var tile := PictureButton.new(picture_of(_techs[id], _techs), String(_techs[id].get("name", id)), Vector2.ZERO, TILES[page()].y - AROUND, true, PRICES[page()])
@@ -429,7 +432,7 @@ func _build() -> void:
 			tile.show_note(_techs[id].get("brief", ""))
 			_buys[id] = _add_text(tile, 0, &"PointSign")
 			_buys[id].text = "1 Punkt"
-			_buys[id].set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 7)
+			_buys[id].set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, -OVER)
 			if _techs[id].has("ability"):  # darunter: mit welcher Taste und wie viel Energie
 				tile.cost.visible = true
 				tile.cost.get_parent().move_child(tile.cost, -1)

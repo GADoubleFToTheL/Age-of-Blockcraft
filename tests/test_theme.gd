@@ -89,6 +89,7 @@ func test_every_color_is_easy_to_read_where_it_is_allowed() -> void:
 	_check(_look.get_color("font_color", "KeyCap"), _box("GoldCloth"), "Gutes auf dem goldenen Tuch")
 	_check(_look.get_color("font_color", "KeyCap"), _look.get_stylebox("normal", "KeyCap"), "Taste")
 	_check(_look.get_color("font_color", "Ribbon"), _look.get_stylebox("normal", "Ribbon"), "Fähnchen")
+	_check(_look.get_color("font_color", "PointSign"), _look.get_stylebox("normal", "PointSign"), "blaues Fähnchen")
 
 
 func _box(type: String) -> SharpBox:

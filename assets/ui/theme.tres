@@ -33,6 +33,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/fill_life.png" id="fill_life"]
 [ext_resource type="Texture2D" path="res://assets/ui/fill_gold.png" id="fill_gold"]
 [ext_resource type="Texture2D" path="res://assets/ui/ribbon.png" id="ribbon"]
+[ext_resource type="Texture2D" path="res://assets/ui/ribbon_blue.png" id="ribbon_blue"]
 [ext_resource type="Texture2D" path="res://assets/ui/board_b.png" id="board_b"]
 [ext_resource type="Texture2D" path="res://assets/ui/board_b_hover.png" id="board_b_hover"]
 [ext_resource type="Texture2D" path="res://assets/ui/board_b_pressed.png" id="board_b_pressed"]
@@ -794,21 +795,14 @@ expand_margin_top = 3.0
 expand_margin_right = 3.0
 expand_margin_bottom = 3.0
 
-[sub_resource type="StyleBoxFlat" id="point_sign"]
-content_margin_left = 6.0
-content_margin_top = 1.0
-content_margin_right = 6.0
-content_margin_bottom = 1.0
-bg_color = Color(0.1843, 0.3412, 0.6353, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.7765, 0.8471, 0.9843, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[sub_resource type="StyleBox" id="point_sign"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+script = ExtResource("sharp_box")
+texture = ExtResource("ribbon_blue")
+edge = Vector4(20, 8, 20, 10)
 
 [sub_resource type="StyleBox" id="column_field"]
 content_margin_left = 9.0
@@ -1139,7 +1133,8 @@ OpenTile/styles/disabled = SubResource("tile")
 RuneField/base_type = &"PanelContainer"
 RuneField/styles/panel = SubResource("rune_field")
 PointSign/base_type = &"Label"
-PointSign/font_sizes/font_size = 14
+PointSign/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
+PointSign/font_sizes/font_size = 13
 PointSign/fonts/font = ExtResource("bold")
 PointSign/styles/normal = SubResource("point_sign")
 ReadyTile/base_type = &"TileButton"
