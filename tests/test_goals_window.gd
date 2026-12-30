@@ -159,10 +159,12 @@ func test_counted_goals_show_how_far_they_are() -> void:
 		assert_bool(page._cards["Dorf"].bar.visible).is_true()
 		assert_str(page._cards["Dorf"].count.text).is_equal(counted[1])
 		assert_float(page._cards["Dorf"].bar.value / page._cards["Dorf"].bar.max_value).is_equal_approx(counted[2], 0.001)
+	assert_bool(page._places["blocks_1000"].bar.visible).is_true()  # auf dem Regal steht nur der Balken
+	assert_float(page._places["blocks_1000"].bar.value).is_equal(312.0)
 	_village.counts["block"] = 1200
 	_village.count("block")
 	_village.changed.emit()
-	assert_bool(page._places["blocks_1000"].check.visible).is_true()
+	assert_bool(page._places["blocks_1000"].check.visible and not page._places["blocks_1000"].bar.visible).is_true()
 
 
 ## Zeigt man auf nichts, steht unten, was im laufenden Zeitalter neu ist. In der Steinzeit erklärt die Zeile die Seite.

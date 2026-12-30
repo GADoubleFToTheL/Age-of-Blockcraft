@@ -39,8 +39,8 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 	_frame = WindowFrame.open_in(self, ResearchTree.PAGES["goals"])
 	_frame.custom_minimum_size = ResearchTree.WINDOW
 	ResearchTree.tabs(_frame, "goals", has_class, page_chosen.emit)
-	_bar = Place.new_bar()
-	_bar.custom_minimum_size.x = 200.0
+	_bar = Place.gold_bar()
+	_bar.custom_minimum_size = Vector2(200, 12)
 	_frame.head.add_child(_bar)
 	_total = Label.new()
 	_frame.head.add_child(_total)
@@ -206,7 +206,9 @@ func _point_at(id: String) -> void:
 ## Zeile unten. Zeigt man auf nichts, steht dort dasselbe wie auf dem Banner zum neuen Zeitalter; die Steinzeit hat nichts Neues.
 func _describe() -> void:
 	for id: String in _places:
-		_places[id].picture.material = null if _is_reached(id) or id == _pointed else _carved
+		var shown: bool = _is_reached(id) or id == _pointed
+		_places[id].picture.material = null if shown else _carved
+		_places[id].title.add_theme_color_override("font_color", WindowFrame.TEXT if shown else WindowFrame.QUIET)
 	var age: Dictionary = _village.research.age_data(_village.research.age)
 	if not _pointed.is_empty():
 		var goal: Dictionary = _goals[_pointed]
@@ -232,16 +234,16 @@ func _draw_shelves() -> void:
 			_canvas.draw_texture_rect(SHELF, board, false)
 
 
-## Ein Ziel zum Zeigen: auf dem Regal Bild und Name, auf der goldenen Tafel auch Satz, Punkte und Stand. Ein Knopf ist es nur, damit die
-## Pfeiltasten hinkommen; zu drücken gibt es nichts.
+## Ein Ziel zum Zeigen: auf dem Regal Bild und Name, auf der goldenen Tafel auch Satz und Punkte. Was gezählt wird, hat dazu einen Balken: auf
+## der Tafel mit Zahl, auf dem Regal vorn am Brett. Ein Knopf ist es nur, damit die Pfeiltasten hinkommen; zu drücken gibt es nichts.
 class Place extends Button:
 	var id: String = ""  ## dieses Ziel steht gerade da
 	var picture := TextureRect.new()
 	var check: TextureRect = WindowFrame.image(load("res://assets/ui/check.png"), 20.0)
 	var title := Label.new()
+	var bar: ProgressBar = gold_bar()
 	var sentence: Label  ## ab hier nur auf der Tafel
 	var points: Label
-	var bar: ProgressBar
 	var count: Label
 	var _foot: Vector2  ## hier steht das Bild: Mitte und Unterkante
 	var _side: float  ## so groß ist es höchstens
@@ -265,6 +267,9 @@ class Place extends Button:
 		if not golden:
 			_add_line(title, &"TileLabel", Rect2(1, 64, place_size.x - 2, 36))
 			title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			add_child(bar)
+			bar.size = Vector2(64, 10)
+			bar.position = Vector2((place_size.x - bar.size.x) / 2.0, 55)
 			return
 		_add_line(title, &"ColumnLabel", Rect2(108, 5, 206, 29))
 		title.add_theme_font_size_override("font_size", 19)
@@ -282,7 +287,6 @@ class Place extends Button:
 		points.add_theme_color_override("font_color", WindowFrame.GOLD)
 		points.custom_minimum_size.x = 40.0
 		row.add_child(points)
-		bar = new_bar()
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(bar)
 		count = Label.new()
@@ -307,14 +311,13 @@ class Place extends Button:
 		picture.texture = cut
 		picture.size = cut.get_size() * _side / maxf(cut.get_width(), cut.get_height())
 		picture.position = _foot - Vector2(picture.size.x / 2.0, picture.size.y)
-		if sentence == null:
-			title.add_theme_color_override("font_color", WindowFrame.TEXT if reached else WindowFrame.QUIET)
-			return
-		sentence.text = goal["description"]
-		points.text = "+%d" % points_of(goal)
 		bar.visible = how_far >= 0 and not reached
 		bar.max_value = float(goal["trigger"].get("count", 1))
 		bar.value = how_far
+		if sentence == null:
+			return
+		sentence.text = goal["description"]
+		points.text = "+%d" % points_of(goal)
 		count.text = GameData.say("geschafft") if reached else "" if how_far < 0 else "%d/%d" % [how_far, int(goal["trigger"]["count"])]
 		count.add_theme_color_override("font_color", WindowFrame.DONE if reached else WindowFrame.TEXT)
 
@@ -324,11 +327,11 @@ class Place extends Button:
 		return ceili(float(goal["points"]))
 
 
-	static func new_bar() -> ProgressBar:
+	static func gold_bar() -> ProgressBar:
 		var result := ProgressBar.new()
 		result.theme_type_variation = &"GoldBar"
 		result.show_percentage = false
-		result.custom_minimum_size.y = 12.0
+		result.custom_minimum_size.y = 10.0
 		result.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		result.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		return result
