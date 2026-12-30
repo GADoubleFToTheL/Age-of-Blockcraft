@@ -371,6 +371,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   der Maus sofort. Ein Test, der die Figur dreht und gleich danach zielt, ruft es selbst auf. Nach jedem Rechenschritt steht der Kopf genau
   über dem Körper: Dann messen die Federarme der Außensicht, wie weit die Kamera zurück darf, und Arm und Kamera gleiten mit. Sonst zittert
   das Bild, sobald etwas im Rücken ist.
+- Jeder Blick durchs Fadenkreuz beginnt bei `BlockInteraction._sight_start`: aus den Augen an der Kamera, von hinten erst auf Höhe der Figur. Sonst trifft man Gras, Blöcke und Gegner,
+  die zwischen der Kamera und dem eigenen Rücken stehen. Wer einen neuen Strahl braucht, nimmt denselben Anfang.
 - Die gezeichnete Kamera misst man bei `RenderingServer.frame_pre_draw` mit `get_camera_transform()`, ohne `--disable-render-loop`. In
   `_process` ist der Wert veraltet und zeigt ein Zittern, das es nicht gibt.
 - Einheiten drehen sich über `_heading` (0,2 Sekunden für eine halbe Drehung), nicht `rotation.y` direkt setzen.
