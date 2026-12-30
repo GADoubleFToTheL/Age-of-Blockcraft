@@ -321,6 +321,8 @@ func _add_recipe(page: GridContainer, recipe_id: String) -> void:
 		kind.add_theme_font_size_override("font_size", 14)
 		words.add_child(kind)
 		tile.note.reparent(words, false)
+	else:
+		(tile.lines.get_parent() as BoxContainer).add_theme_constant_override("separation", 2)  # so hat „Bronze-Spitzhacke“ rechts so viel Luft wie links
 	tile.toggle_mode = true
 	tile.explain(func(on: bool) -> void: _point_at(recipe_id if on else ""))
 	tile.pressed.connect(choose.bind(recipe_id))
