@@ -5,6 +5,7 @@ render_mode cull_disabled, world_vertex_coords, specular_disabled, depth_draw_al
 // Sie zählt als durchsichtig (ALPHA), obwohl sie es nicht ist: So wirft sie keinen Schatten und Godot rechnet jede Ecke einmal statt bis zu sechsmal.
 #include "res://assets/skylight.gdshaderinc"
 #include "res://assets/sky/haze.gdshaderinc"
+#include "res://assets/blocks/patches.gdshaderinc"
 
 uniform sampler2D painting : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform bool hidden = false; // siehe BlockLibrary.set_map_view
@@ -12,6 +13,7 @@ uniform sampler2D tracks : filter_nearest, repeat_disable, hint_default_black; /
 uniform vec2 tracks_corner; // Blocksäule des ersten Bildpunkts
 
 varying vec3 place;
+varying float patch; // Farbfleck, in dem sie steht
 
 void vertex() {
 	vec3 cell = floor(VERTEX + vec3(0.0, 0.02, 0.0)); // Pflanzen stehen auf dem Boden ihrer Zelle, nie auf deren Rand
@@ -27,12 +29,14 @@ void vertex() {
 	if (hidden) at = vec3(0.0);
 	place = cell + vec3(0.5, 0.0, 0.5) + at;
 	VERTEX = place;
+	patch = patch_at(cell);
 	NORMAL = vec3(0.0, 1.0, 0.0); // Licht wie auf dem Boden darunter, sonst steht dunkles Gras auf heller Wiese
 }
 
 void fragment() {
 	NORMAL = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
-	ALBEDO = by_night(texture(painting, UV).rgb);
+	vec3 paint = texture(painting, UV).rgb;
+	ALBEDO = by_night(paint * patch_tint(patch, paint));
 	ALPHA = 1.0;
 	AO = skylight(place);
 	ROUGHNESS = 1.0;

@@ -5,11 +5,11 @@ shader_type spatial;
 #include "res://assets/skylight.gdshaderinc"
 #include "res://assets/sky/haze.gdshaderinc"
 #include "res://assets/land.gdshaderinc"
+#include "res://assets/blocks/patches.gdshaderinc"
 
 // repeat_disable: sonst rutscht an der Unterkante der Grasseite der obere Grasrand herein und zieht unter jedem Grasblock einen grünen Strich
 uniform sampler2DArray pictures : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2DArray reliefs : filter_linear_mipmap_anisotropic, repeat_disable; // rot und grün: Neigung, blau: Rauheit
-uniform sampler2D patches : filter_linear_mipmap, repeat_enable;
 uniform int layers = 1; // Bilder im Stapel
 uniform int variants[256]; // Fassungen je Bild, am Platz der ersten Fassung: eine einzige oder gerade viele
 uniform int worn[256]; // Bild, das diese Oberseite zeigt, wo sie ausgetreten ist (WornGround), 0 = dort läuft sich nichts ab
@@ -91,10 +91,10 @@ void fragment() {
 	int version = pairs == 0 ? 0 : 2 * int(ones % uint(pairs)) + ((block.x + block.y + block.z + int(abs(side.x) > 0.5)) & 1);
 	vec3 at = vec3(UV, float(first + version));
 	vec4 relief = texture(reliefs, at);
-	float patch = texture(patches, place.xz * 0.009 + place.y * 0.013).r * 0.6 + texture(patches, place.zx * 0.041 - place.y * 0.03).r * 0.4;
-	vec3 tint = mix(vec3(0.86, 0.93, 0.98), vec3(1.10, 1.05, 0.94), smoothstep(0.25, 0.75, patch));
-	tint *= 0.985 + 0.03 * float((number >> 8u) & 255u) / 255.0; // mehr zeichnet auf glatten Bildern wie Lehm Kacheln
 	vec3 picture = texture(pictures, at).rgb;
+	float patch = patch_at(place);
+	float luck = 0.985 + 0.03 * float((number >> 8u) & 255u) / 255.0; // mehr zeichnet auf glatten Bildern wie Lehm Kacheln
+	vec3 tint = patch_tint(patch, picture) * luck;
 	vec3 paint = first == 0 ? pow(COLOR.rgb, vec3(2.2)) : picture * corner * tint; // Feld 0: Block ohne Bild, nur Farbe
 	vec2 dx = dFdx(UV), dy = dFdy(UV);
 	int below = side.y > 0.5 ? worn[first] : 0;
@@ -113,7 +113,8 @@ void fragment() {
 			float soft = clamp(0.5 * max(length(dx), length(dy)), 0.03, 0.4);
 			float bare = smoothstep(0.5 - soft, 0.5 + soft, wear);
 			vec3 earth_at = vec3(UV, float(below + version % variants[below]));
-			vec3 earth = textureGrad(pictures, earth_at, dx, dy).rgb * corner * tint;
+			vec3 earth = textureGrad(pictures, earth_at, dx, dy).rgb;
+			earth *= corner * patch_tint(patch, earth) * luck;
 			earth *= mix(0.78, 1.0, smoothstep(0.5, 0.72, wear)) * (0.88 + 0.24 * spot); // am Rand steht das Gras höher als die Erde
 			paint *= mix(vec3(1.0), vec3(1.10, 0.92, 0.76), smoothstep(0.10, 0.45, wear)); // vorher legen sich die Halme und werden gelb
 			paint = mix(paint, earth, bare);

@@ -60,6 +60,9 @@ ein schmaler Streifen Erde oder Fels im weichen Schatten. Eine Erdwand mit dünn
 **Stufen in der Karte:** Von oben sieht man von jeder zweiten Stufe keine Wand. Darum fängt dort jede Oberkante Licht (0,2 Block breit, auf Gras kräftig, auf Sand, Schnee und Erde halb
 so stark), unten bleibt ein dunkler Fuß, und die Wände sind ein Drittel heller als aus Augenhöhe. Ohne die helle Kante stehen auf der Wiese nur lose dunkle Dreiecke.
 
+**Die Wiese lebt von großen, weichen Flecken** (`patches.gdshaderinc`), 20 bis 100 Blöcke weit: kühl und dunkel (0,74/0,88/0,86) bis warm und hell (1,20/1,08/0,82), auch über Laub,
+Moos und Grasbüschel hinweg. Eine Wiese in einem Ton sieht aus wie ein Teppich. Stein, Erde und Sand vertragen nur die Hälfte davon.
+
 Zwei Materialien, die nebeneinander vorkommen, unterscheiden sich in Graustufen um mindestens 15 von 255 oder deutlich im Farbton.
 
 **Fassungen:** zwei bis sechs je Bild, immer eine gerade Zahl oder genau eine. Der Shader verteilt gerade und ungerade wie ein Schachbrett: Kein Bild liegt neben sich selbst,
