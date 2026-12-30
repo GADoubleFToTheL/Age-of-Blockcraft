@@ -43,6 +43,28 @@ func test_folk_colour_is_shared_but_never_mixed_up() -> void:
 	assert_object(cloth.call(Color.RED)).is_same(cloth.call(Color.RED))  # sonst hat jede der 200 Einheiten eine eigene Oberfläche
 
 
+## Woran man ein Volk am Umriss erkennt, hängt am Körper und macht alles mit. Es kostet ein Netz je Figur, und alle Teile eines Volks teilen sich
+## eine Oberfläche. Der Körper und seine Größe bleiben, wie sie sind.
+func test_a_nation_wears_its_part_on_the_body() -> void:
+	var meshes := func(figure: Figure) -> Array: return figure.find_children("*", "MeshInstance3D", true, false)
+	var plain: Figure = auto_free(Figure.create("gatherer", 1.7, Color.RED))
+	var nations: Dictionary = GameData.load_json(GameData.AI_PATH)["nations"]
+	for id: String in nations:
+		var skins: Dictionary[Material, bool] = {}
+		for part: String in nations[id]["people"].values():
+			var figure: Figure = auto_free(Figure.create("gatherer", 1.7, Color.RED, part))
+			var worn: Array = meshes.call(figure).filter(func(mesh: Node) -> bool: return mesh.get_parent().name == mesh.name)
+			assert_array(worn).override_failure_message("%s hängt an keinem Gelenk" % part).has_size(1)
+			assert_int(meshes.call(figure).size()).is_equal(meshes.call(plain).size() + 1)
+			assert_that(figure.get_child(0).transform).is_equal(plain.get_child(0).transform)
+			assert_that(worn[0].material_override.get_shader_parameter("cloth")).is_equal(Color.RED)
+			skins[worn[0].material_override] = true
+			figure._since_flash = 0.0
+			figure._cover()
+			assert_object(worn[0].material_overlay).is_same(Figure.white)  # ein Treffer lässt auch das Teil aufleuchten
+		assert_int(skins.size()).override_failure_message("%s: %d Oberflächen" % [id, skins.size()]).is_equal(1)
+
+
 ## Freund und Feind erkennt man an der Kleidung: Jede Einheit trägt genug Volksfarbe, aber niemand ist ganz eingefärbt (Haut, Haar und Leder bleiben).
 ## Klassen gibt es nur als eigene Spielfigur, ihnen genügt eine Schärpe. Gemessen wird das Bild, nicht die Figur: Der rechte Arm der Klassen ist doppelt so dicht gemalt und nimmt allem anderen Platz.
 ## Unter 0,2 darf der Alpha-Kanal nicht fallen, sonst übermalt Godot die Stelle beim Einlesen.

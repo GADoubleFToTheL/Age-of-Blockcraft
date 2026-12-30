@@ -4,6 +4,7 @@ extends Node3D
 ## Welches Modell, steht als "model" in data/units.json bzw. data/player.json.
 
 const MODEL_DIR: String = "res://assets/units/"
+const PART_DIR: String = MODEL_DIR + "nations/"  ## woran man ein fremdes Volk am Umriss erkennt: Fellkragen, Schwingen, Haube (ai.json, "people")
 const ARM_DIR: String = MODEL_DIR + "arms/"  ## derselbe rechte Arm noch einmal, nur für die Ich-Sicht: viel dichter gemalt, die Finger einzeln
 const MODEL_HEIGHT: float = 2.7  ## so hoch ist jedes Modell von der Sohle bis zum Scheitel; Hut, Helm oder Krone ragen darüber hinaus
 const SHADER: Shader = preload("res://assets/units/figure.gdshader")
@@ -34,7 +35,7 @@ const OVERHEAD: float = 0.25  ## bei dieser Sekunde von STRIKE saust die Klinge 
 const TRAIL: float = deg_to_rad(75.0)  ## so weit zieht die Klinge dabei einen hellen Bogen nach
 
 static var white: StandardMaterial3D = _flare()  ## liegt beim Aufblitzen über der Gestalt, eins für alle
-static var _skins: Dictionary[String, ShaderMaterial] = {}  ## Modell und Volksfarbe -> Oberfläche; gleiche Figuren teilen sie sich
+static var _skins: Dictionary[String, ShaderMaterial] = {}  ## Bild und Volksfarbe -> Oberfläche; gleiche Figuren teilen sie sich, auch alle Teile eines Volks
 
 var _model: String
 var _animations: AnimationPlayer
@@ -54,11 +55,13 @@ var _since_flash: float = INF  ## … und seit dem Beginn des letzten Aufblitzen
 
 
 ## Modell laden und auf "height" Blöcke Höhe bringen (bis zum Scheitel). cloth: Volksfarbe, sie färbt nur Kleidung und Armbinden.
+## part: was sie als Zeichen ihres Volks trägt (Datei aus PART_DIR), "" = nichts.
 ## Gibt null zurück, wenn kein Modell genannt ist oder die Datei fehlt – dann bleibt die schlichte Form.
-static func create(model: String, height: float, cloth: Color) -> Figure:
+static func create(model: String, height: float, cloth: Color, part: String = "") -> Figure:
 	var scene: Node3D = Models.open(MODEL_DIR + model + ".glb")
 	if scene == null:
 		return null
+	_put_on(scene, part)
 	scene.scale = Vector3.ONE * height / MODEL_HEIGHT
 	scene.rotation.y = PI  # die Modelle schauen nach +Z, Einheiten laufen nach -Z
 	scene.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # ihre Bewegungen laufen schon in jedem Bild
@@ -72,9 +75,20 @@ static func create(model: String, height: float, cloth: Color) -> Figure:
 		figure._animations.mixer_applied.connect(figure._keep_aim)
 		_add_poses(figure._animations)
 	for mesh: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
-		mesh.material_override = _skin(model, mesh, cloth)
+		mesh.material_override = _skin(mesh, cloth)
 		mesh.lod_bias = LOD_BIAS
 	return figure
+
+
+## Aus create: hängt das Teil an sein Gelenk. Es heißt so wie der Körperteil, an dem es sitzt, und macht dann alles mit, was der macht.
+static func _put_on(scene: Node3D, part: String) -> void:
+	var piece: Node3D = Models.open(PART_DIR + part + ".glb")
+	if piece == null:
+		return
+	var mesh: Node = piece.find_children("*", "MeshInstance3D", true, false)[0]
+	mesh.owner = null
+	mesh.reparent(scene.find_child(mesh.name, true, false), false)
+	piece.free()
 
 
 ## Aus create. Alle Figuren eines Modells teilen sich die Sammlung: Nur die erste legt sie an.
@@ -125,12 +139,13 @@ static func arm_basis(along: Vector3, roll: float) -> Basis:
 	return (Basis(ahead, deg_to_rad(roll)) * Basis(side, -ahead, ahead.cross(side))).scaled(Vector3.ONE / WEAPON_SCALE)
 
 
-static func _skin(model: String, mesh: MeshInstance3D, cloth: Color) -> ShaderMaterial:
-	var key: String = model + cloth.to_html()
+static func _skin(mesh: MeshInstance3D, cloth: Color) -> ShaderMaterial:
+	var picture: Texture2D = (mesh.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture
+	var key: String = picture.resource_path + cloth.to_html()
 	if not _skins.has(key):
 		var skin := ShaderMaterial.new()
 		skin.shader = SHADER
-		skin.set_shader_parameter("picture", (mesh.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture)
+		skin.set_shader_parameter("picture", picture)
 		skin.set_shader_parameter("cloth", cloth)
 		_skins[key] = skin
 	return _skins[key]

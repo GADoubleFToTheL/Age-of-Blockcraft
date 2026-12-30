@@ -103,7 +103,8 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	_throws = unit_data.has("weapon") and unit_data["weapon"] == _ranged.get("model")
 	if get_jobs().is_empty():
 		_state = State.IDLE  # Soldat: keine Arbeit suchen
-	_figure = Figure.create(String(unit_data.get("model", "")), height, Color.WHITE if village == null else village.cloth)
+	var wears: Dictionary = {} if village == null else village.nation.get("people", {})
+	_figure = Figure.create(String(unit_data.get("model", "")), height, Color.WHITE if village == null else village.cloth, wears.get(unit_id, wears.get("default", "")))
 	if _figure != null:
 		_figure.hold(String(unit_data.get("weapon", "")), not _ranged.is_empty())
 		($Body as MeshInstance3D).visible = false
