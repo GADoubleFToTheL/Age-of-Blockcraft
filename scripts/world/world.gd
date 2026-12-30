@@ -112,6 +112,8 @@ func _ready() -> void:
 		enemy = _new_village(settings, items)
 		enemy.name = String(ai_config.get("name", "Gegner"))
 		enemy.is_foe = true
+		enemy.nation = ai_config
+		enemy.icon = ItemSlot.icon_of(ai_config)
 		enemy.tint = Color.html(String(ai_config.get("color", "#ffffff")))
 		enemy.cloth = Color.html(String(ai_config.get("cloth", "#ffffff")))
 		enemy.unit_limit = mini(enemy.unit_limit, int(ai_config.get("unit_limit", enemy.unit_limit)))

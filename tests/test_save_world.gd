@@ -216,7 +216,9 @@ func test_the_neighbours_introduce_themselves_once() -> void:
 	assert_bool(says.call(0.0)).is_false()
 	hud._banner.gone.emit()
 	assert_bool(says.call(0.0)).is_true()
+	assert_object(hud._hint._picture.texture).is_same(world._village.enemies[0].icon).is_not_null()  # daneben ihr Fahnenzeichen …
 	hud.show_hint("Gespeichert", 3.0)
+	assert_bool(hud._hint._picture.visible).is_false()  # … aber nicht neben anderen Meldungen
 	assert_bool(says.call(2.0)).is_false()
 	assert_bool(says.call(2.0)).is_true()
 	assert_bool(says.call(Hud.HELLO_SECONDS * 0.6)).is_true()  # jetzt ist es gelesen
@@ -242,7 +244,7 @@ func test_a_peaceful_world_names_no_nation() -> void:
 ## Das Zeichen für das Dorf des Gegners auf dem Kompass; {} = keins.
 func _foe_sign(world: Node) -> Dictionary:
 	world._player._hud._process(0.0)
-	var signs: Array = world._player._hud._compass.marks.filter(func(mark: Dictionary) -> bool: return mark["picture"] == Compass.FLAG)
+	var signs: Array = world._player._hud._compass.marks.filter(func(mark: Dictionary) -> bool: return mark.has("done"))
 	return {} if signs.is_empty() else {"name": signs[0]["name"], "beaten": signs[0]["done"]}
 
 

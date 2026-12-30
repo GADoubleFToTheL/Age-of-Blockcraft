@@ -8,6 +8,7 @@ const WIDTH: float = 288.0  ## so breit ist jedes mindestens: Untereinander hän
 var text: String:  ## was gerade dasteht, ohne die Zahl
 	get: return _words.text
 var number := Label.new()
+var image: TextureRect
 var _words := KeyText.new()
 
 
@@ -29,7 +30,8 @@ func _init(picture: Texture2D, gold: bool = false) -> void:
 	if gold:
 		_words.ink = INK
 		number.add_theme_color_override(&"font_color", INK)
-	for part: Control in [WindowFrame.image(picture, 26.0), _words, number]:
+	image = WindowFrame.image(picture, 26.0)
+	for part: Control in [image, _words, number]:
 		row.add_child(part)
 
 

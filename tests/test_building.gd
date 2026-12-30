@@ -582,6 +582,30 @@ func test_site_is_cut_off_at_the_progress_and_whole_when_finished() -> void:
 	assert_bool(scaffold.visible).is_false()
 
 
+## Was ein Volk auf sein Haus steckt, schwebt nicht über der Baustelle, und es ändert nichts daran, wo man das Haus trifft. Ein Volk ohne Teile baut wie alle.
+func test_the_part_of_a_nation_comes_last() -> void:
+	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var nations: Dictionary = GameData.load_json(GameData.AI_PATH)["nations"]
+	var village := Village.new(5)
+	village.cloth = Color.RED
+	for id: String in nations["charcoal"]["houses"]:
+		var plain: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+		village.nation = {}
+		plain.setup(id, data[id], Vector3i.ZERO, false, village)
+		assert_object(plain._badge).is_null()
+		for nation: String in nations:
+			var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+			village.nation = nations[nation]
+			site.setup(id, data[id], Vector3i.ZERO, true, village)
+			assert_bool(site._badge.visible).override_failure_message("%s, %s: schwebt über der Baustelle" % [nation, id]).is_false()
+			site.add_work(1e4)
+			assert_bool(site._badge.visible).is_true()
+			assert_array(site._badge.find_children("*", "MeshInstance3D", true, false)).has_size(1)
+			assert_that(site.get_aim_aabb()).is_equal(plain.get_aim_aabb())
+			assert_float(site._health_bar.position.y).is_greater_equal(plain._health_bar.position.y)
+			assert_bool(site._smoke != null).is_equal(data[id].has("smoke") or nations[nation]["houses"][id].has("smoke"))
+
+
 func test_village_colour_touches_only_the_cloth() -> void:
 	var stuff: Dictionary[Color, BaseMaterial3D] = {}
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)

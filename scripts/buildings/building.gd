@@ -56,10 +56,11 @@ var portal: Portal  ## null = keins
 
 var _material: StandardMaterial3D
 var _model: Node3D  ## Teile aus "model"; null = einfarbiger Kasten
+var _badge: Node3D  ## woran man am Umriss sieht, welchem Volk es gehört (ai.json, "houses"); null = nichts
 var _smoke: GPUParticles3D  ## null = raucht nie
 var _light: OmniLight3D  ## null = leuchtet nie
 var _wheel: Node3D  ## null = hat kein Rad
-var _top: float  ## sichtbare Höhe über dem Boden
+var _top: float  ## sichtbare Höhe über dem Boden, ohne _badge
 var _train_time: float = 0.0  ## Sekunden Ausbildung der vordersten Einheit
 var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
 var _paid: float = 0.0  ## so viel Leben ist schon bezahlt, aber noch nicht repariert
@@ -100,16 +101,22 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	($Mesh as MeshInstance3D).mesh = box
 	var parts: Variant = building_data.get("model")
 	_model = build_model(parts if parts is Array else [])
+	_top = size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)
+	var extra: Dictionary = {} if village == null else village.nation.get("houses", {}).get(id, {})
 	if _model != null:
 		($Mesh as MeshInstance3D).visible = false
+		_badge = build_model([extra])
+		if _badge != null:
+			_model.add_child(_badge)
 		_model.position.y = -size.y / 2.0  # die Teile stehen auf dem Boden, der Kasten hängt um seine Mitte
 		if village != null:
 			Models.dye(_model, village.cloth)
 		add_child(_model)
 		_wheel = _model.find_child("wheel", true, false) as Node3D
-	if building_data.has("smoke"):
+	var smoke: Variant = extra.get("smoke", building_data.get("smoke"))
+	if smoke != null:
 		_smoke = SMOKE.instantiate()
-		_smoke.position = _spot(building_data["smoke"])
+		_smoke.position = _spot(smoke)
 		add_child(_smoke)
 	if building_data.has("light"):
 		_light = Lights.create(building_data["light"])
@@ -134,12 +141,11 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 		portal = Portal.new(self)
 		add_child(portal)
 	progress = 0.0 if as_site and build_time() > 0.0 else 1.0
-	_top = size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)
 	_show_progress()
 	max_health = float(building_data.get("health", 100.0))
 	health = max_health
 	_health_bar = Combat.make_health_bar(box.size.x, village)
-	_health_bar.position.y = _top - size.y / 2.0 + 0.5
+	_health_bar.position.y = (_top if _badge == null else maxf(_top, Models.bounds_of(_badge).end.y)) - size.y / 2.0 + 0.5
 	add_child(_health_bar)
 
 
@@ -716,6 +722,8 @@ func _show_progress() -> void:
 	if _model != null:
 		var half: Vector3 = Vector3(size_of(data)) / 2.0
 		Models.show_site(_model, Vector3(half.x, maxf(progress * _top, SITE_START), half.z), is_finished())
+		if _badge != null:
+			_badge.visible = is_finished()  # vorher schwebte es über der Baustelle
 		if portal != null:
 			portal.refresh()
 		return
