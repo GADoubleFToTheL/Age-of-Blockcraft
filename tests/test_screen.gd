@@ -297,6 +297,58 @@ func test_no_message_gets_lost_behind_a_window() -> void:
 	assert_str(says.call(6.0)).is_equal("Kaserne: Leute")
 
 
+## Mit dem letzten freien Klassenpunkt geht auch das Tuch, das ihn meldet. Kam die Stufe hinter einem Fenster und der Punkt ist beim Schließen schon
+## vergeben, meldet es nur die Stufe, und die nächste Erfahrung nimmt es nicht weg.
+func test_the_level_cloth_goes_with_the_last_class_point() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)
+	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	_screen.add_child(hud)
+	var inventory := Inventory.new(items, 9, 27)
+	hud.setup(inventory, items, GameData.load_json(GameData.BUILDINGS_PATH))
+	var village := Village.new(10)
+	hud.show_village(village)
+	var player: Player = auto_free(Player.new())
+	player.hero = Hero.new(classes, "builder", items)
+	hud.show_hero(player)
+	var window := Control.new()
+	hud.add_child(window)
+	WindowFrame.open_in(window, "Fenster")
+	var hero: Hero = player.hero
+	var rise := func(level: int) -> void:
+		hero.xp = float(classes["levels"][level - 1]) - 1.0
+		hero.gain("block", 1.0 / float(classes["experience"]["block"]))
+	var learn := func() -> void:
+		var free: float = hero.points
+		for id: String in hero.get_techs():
+			if hero.points == free:
+				hero.research(id, village, inventory)
+		assert_float(hero.points).is_equal(free - 1.0)
+	var says := func() -> String:
+		await get_tree().process_frame
+		return hud._level_cloth.text if _parts_seen(hud).has(hud._level_cloth) else ""
+	window.hide()
+	rise.call(2)
+	assert_str(await says.call()).is_equal("Stufe 2 erreicht! Neuer Klassenpunkt (K)")
+	window.show()
+	learn.call()
+	window.hide()
+	assert_str(await says.call()).is_empty()
+	window.show()
+	rise.call(3)
+	assert_str(await says.call()).is_empty()
+	learn.call()
+	window.hide()
+	assert_str(await says.call()).is_equal("Stufe 3 erreicht!")
+	hero.gain("block", 1.0 / float(classes["experience"]["block"]))
+	assert_str(await says.call()).is_equal("Stufe 3 erreicht!")
+	rise.call(4)
+	rise.call(5)
+	await get_tree().process_frame
+	learn.call()
+	assert_str(await says.call()).is_equal("Stufe 5 erreicht! Neuer Klassenpunkt (K)")  # einer ist noch frei
+
+
 ## Auch ohne Fenster nicht: Zwei Nachrichten im selben Augenblick folgen einander, und die, die Karte oder Klick gleich wieder verdrängt, kommt
 ## danach noch einmal, ohne ihren Ton. Die Bedienung der Karte und Antworten auf einen Klick kommen nicht wieder, Gelesenes auch nicht.
 func test_news_come_back_when_something_pushes_them_away() -> void:

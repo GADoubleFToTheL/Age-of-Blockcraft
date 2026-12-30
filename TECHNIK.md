@@ -532,7 +532,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `visibility_layer`: So springt nichts, und wer sich mit `modulate` selbst ausblendet, merkt nichts davon.
 - **Keine Nachricht geht verloren:** Bei `Hud.show_hint` entscheidet die Zeit. Ab 4 Sekunden (`NEWS_SECONDS`) ist es eine Nachricht: Sie steht sofort da und zugleich in `_waiting`,
   bis sie die halbe Zeit zu lesen war. Verdrängt etwas sie vorher, kommt sie danach noch einmal. Kürzer ist es die Antwort auf einen Klick, die kommt nicht wieder. Ist ein Fenster offen,
-  wartet beides samt Ton, danach kommt eins nach dem anderen; „Stufe N erreicht!“ wartet auf `_cleared`. Was auf einen Klick in einem Fenster antwortet, das offen bleibt, gehört darum
+  wartet beides samt Ton, danach kommt eins nach dem anderen; „Stufe N erreicht!“ wartet auf `_cleared` und geht mit dem letzten freien Klassenpunkt, den es meldet (`_tells_point`). Was auf einen Klick in einem Fenster antwortet, das offen bleibt, gehört darum
   nicht in `show_hint`, sondern in dessen Fußzeile.
 - Entfernung bis zu einem getroffenen Block: `VoxelRaycastResult.distance`. Der Abstand zu `position` misst bis zur Ecke des Blocks, bis zu 1,7 daneben:
   Ein Klick auf den Fuß einer Wand träfe dann den Boden davor.

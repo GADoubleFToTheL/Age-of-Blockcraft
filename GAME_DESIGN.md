@@ -464,6 +464,7 @@ beginnen bei Stufe 1.
 
 - **Erfahrung** gibt es für abgebaute Blöcke (nach Härte), fertige eigene Gebäude, besiegte Gegner (auch durch eigene Soldaten)
   und Meilensteine. Acht Stufen; jeder Aufstieg bringt einen **Klassenpunkt** und macht alle Fähigkeiten 10 % stärker.
+  Das goldene Tuch dazu geht, sobald der letzte freie Punkt vergeben ist.
   Gerechnet ist die höchste Stufe im Modus „Normal“ nach etwa 100 Minuten erreicht.
 - **Klassenbaum (Taste K):** je Klasse drei Fähigkeiten und sieben Verbesserungen auf den Stufen 1, 4 und 6. Q ist von Anfang an
   gelernt; für die übrigen neun Felder gibt es nur sieben Punkte, man muss sich also entscheiden.

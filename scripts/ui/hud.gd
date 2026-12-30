@@ -26,6 +26,8 @@ var _waiting: Array[Dictionary] = []  ## Nachrichten, die noch keiner gelesen ha
 var _level_fade: Tween  ## blendet die Meldung über den Aufstieg wieder aus
 var _banner: AgeBanner  ## Feier zum neuen Zeitalter, solange sie läuft
 var _ages: Array[Dictionary] = []  ## Zeitalter, die danach noch gefeiert werden
+var _hero: Hero  ## null: ohne Klasse
+var _tells_point: bool = false  ## auf dem Tuch zur neuen Stufe steht auch der freie Klassenpunkt
 var _is_clear: bool = true  ## kein Fenster ist offen, alles ist zu sehen (_clear_behind_windows)
 var hello: String = ""  ## Begrüßung des Volks nebenan, bis sonst nichts Großes dasteht
 var finds: Finds  ## setzt die Welt; null in der Welt von früher
@@ -281,7 +283,11 @@ func show_hero(player: Player) -> void:
 		return
 	_hero_bar.show_hero(player)
 	class_tree.setup(_village, _inventory, _items, player.hero)
-	player.hero.level_up.connect(_show_level_up, CONNECT_DEFERRED)  # erst am Ende des Bildes: Ein Aufstieg bringt oft eine Stufe mit, bevor sein Banner da ist
+	_hero = player.hero
+	_hero.level_up.connect(_show_level_up, CONNECT_DEFERRED)  # erst am Ende des Bildes: Ein Aufstieg bringt oft eine Stufe mit, bevor sein Banner da ist
+	_hero.changed.connect(func() -> void:
+		if _tells_point and _hero.points < 1.0:
+			_level_cloth.hide())
 
 
 ## Kasten „Nächster Schritt“; ist die Einführung schon vorbei, kommt keiner. Nach show_village aufrufen.
@@ -315,7 +321,8 @@ func _show_level_up(level: int) -> void:
 		free.connect(func() -> void: _show_level_up(level), CONNECT_ONE_SHOT)  # nicht mit bind: Eine zweite Stufe hielte Godot für dieselbe Verbindung
 		return
 	Sounds.ui("level_up")
-	_level_cloth.say(GameData.say("Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})") % level)
+	_tells_point = _hero == null or _hero.points >= 1.0  # hinter einem Fenster kann er schon vergeben sein
+	_level_cloth.say(GameData.say("Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})" if _tells_point else "Stufe %d erreicht!") % level)
 	Program.note(_level_cloth.text)
 	_level_cloth.modulate.a = 1.0
 	_level_cloth.visible = true

@@ -410,6 +410,11 @@ msgid "Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})"
 msgstr "You reached Level %d! New class point ({class_tree})"
 
 #. Wort
+#. Satz
+#. scripts/ui/hud.gd: _show_level_up
+msgid "Stufe %d erreicht!"
+msgstr "You reached Level %d!"
+
 #. scripts/ui/hud.gd: _look_around
 msgid "Angriff"
 msgstr "Attack"
