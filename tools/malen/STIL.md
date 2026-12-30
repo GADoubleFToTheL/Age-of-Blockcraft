@@ -305,7 +305,7 @@ Der Mond hat nur einen zarten, kühlen Hof. **Sterne:** wenige helle, viele schw
 Gras im Mondlicht blaugrün (`#264d5e`, das Grün gerade noch zu ahnen), Lichtflecken golden, nie orange, sonst liegt dort Sand. Die Dämmerung ist schieferblau. Leute und Häuser
 bekommen das Blau nicht ab, nur so stehen sie hell davor. Das Dunkelste und Blauste ist der See (`#16325b`, hell nur die Wellen). Schnee liegt silberblau daneben
 (`#7595cf`), Sand grau mit einem Hauch Wärme (`#7b7e81`): So blau wie die Wiese sähen beide aus wie Wasser, und blaugrau wie früher läse man Sand als Schnee. Dasselbe gilt aus Augenhöhe:
-Was hell und warm ist (Sand, Lehm, Putz), behält nachts seine Farbe, alles andere wird grauer. Zahlen: `map_ground` (je dunkler, desto mehr heben sie sich ab), `map_night` (macht alles zusammen wieder hell).
+Was hell und warm ist (Sand, Lehm, Putz), behält nachts seine Farbe, alles andere wird grauer. Leute verlieren nur 0,2 statt 0,55 ihrer Farbe (`figure.gdshader`): Haut und Volksfarbe muss man auch im Mondlicht erkennen. Zahlen: `map_ground` (je dunkler, desto mehr heben sie sich ab), `map_night` (macht alles zusammen wieder hell).
 
 ## Bedienteile
 

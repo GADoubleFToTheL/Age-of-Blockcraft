@@ -130,6 +130,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Was bis über den Horizont aufragen kann, lässt `vertex()` ganz im Dunst wegfallen wie in `blocks.gdshader`, sonst schneidet es Kanten in die Wolken.
   Eine Ausnahme ist die Lichtsäule des Großen Portals (`assets/effects/beam.gdshader`): Sie ist selbst das Licht, darum kein `by_night` und kein `skylight`,
   und sie zeigt den Weg dorthin, auch weiter als die Sicht reicht, darum kein Dunst. Nur ihr Fuß verblasst ab `haze_range`, dort ist kein Boden mehr zu sehen.
+  Leute (`figure.gdshader`) nehmen von `by_night` nur rund ein Drittel, sonst stünden sie nachts da wie aus Stein und die Volksfarbe wäre weg.
   Der Wirbel im Ring (`portal.gdshader`) leuchtet nachts ebenso, hält sich aber an den Dunst, die Kristalle daneben halten sich an alle drei Zeilen.
 - **Dunst:** `haze.gdshaderinc` rechnet den klaren Himmel samt Schein der Sonne (`clear_sky`), für den Himmel selbst und für alles, was in der Welt steht. So hat
   es ganz im Dunst genau die Farbe, die der Himmel dahinter hat. Ohne die Zeile nimmt es Godots eigenen Dunst in der Farbe des Horizonts und steht am
