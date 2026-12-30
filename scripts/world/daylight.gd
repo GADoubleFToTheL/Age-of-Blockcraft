@@ -21,6 +21,7 @@ var _sun: DirectionalLight3D
 var _environment: Environment
 var _held: bool = false
 var _sky_step: int = -1
+var _drift: Vector2  ## so weit sind die Wolken gezogen, 1 = ein ganzes Bild
 var _sky_map: SkyMap
 var _lamp: OmniLight3D
 var _hand_lamp: OmniLight3D  ## dieselbe Lampe nur für die Hand der Ich-Sicht
@@ -195,7 +196,11 @@ func _apply() -> void:
 		return
 	_sky_step = floori(time * SKY_STEPS)
 	var sky: ShaderMaterial = _environment.sky.sky_material
-	for key: String in ["light", "cloud", "cloud_shade", "night"]:
+	for key: String in ["light", "night"]:
 		sky.set_shader_parameter(key, now[key])
+	_share("cloud_light", (now["cloud"] as Color).srgb_to_linear())
+	_share("cloud_shade", (now["cloud_shade"] as Color).srgb_to_linear())
+	RenderingServer.global_shader_parameter_set("cloud_lamp", direction(now["sun"]).lerp(direction(angles(_data["moon"])), smoothstep(0.3, 0.7, night)))
 	# Am Ende des Tages ist das Wolkenbild eine ganze Zahl von Malen durchgezogen, sonst spränge es
-	sky.set_shader_parameter("drift", Vector2(ceilf(float(_data["day_seconds"]) * float(_data["cloud_speed"])) * time, 0.0))
+	_drift = Vector2(ceilf(float(_data["day_seconds"]) * float(_data["cloud_speed"])) * time, 0.0)
+	RenderingServer.global_shader_parameter_set("cloud_drift", _drift)

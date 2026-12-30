@@ -312,6 +312,7 @@ Fest gemaltes Licht stünde auf einer Seite des Himmels auf dem Kopf. Die Farben
   viele kleine am Boden wie Schuppen, gleichmäßig verteilte Wolken wie Popcorn.
 - Einige Wolken liegen über dem Bildrand, sonst läuft eine leere Gasse über den ganzen Himmel. Zwischen zweien bleiben mindestens 40 Bildpunkte frei, sonst entsteht ein grauer Saum.
 - Jede Form (letzte Zahl in `WOLKEN`) zuerst aus allen vier Richtungen ansehen. Von zehn taugen zwei: Eckige sehen aus wie Zuckerstücke, zerklüftete wie Bimsstein.
+- Was vor einer Wolke im Dunst verschwindet, nimmt deren Farbe an, nicht die des blauen Himmels daneben (`haze`).
 - Die Wölbung (`up + 0.5` im Shader) hält sie auch am Horizont als Wolken. Je flacher die Decke gespannt ist, desto mehr werden sie dort zu Strichen.
 
 **Mond:** Scheibe `#faf4e3`, warm gegen das Blau der Nacht, Licht von links oben, rechts unten `#c6c7d3`. Die kühlen grauen Flecken liegen als Bogen nur links, rechts unten bleibt es leer:

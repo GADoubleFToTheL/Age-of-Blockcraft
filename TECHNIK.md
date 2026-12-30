@@ -131,8 +131,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Eine Ausnahme ist die Lichtsäule des Großen Portals (`assets/effects/beam.gdshader`): Sie ist selbst das Licht, darum kein `by_night` und kein `skylight`,
   und sie zeigt den Weg dorthin, auch weiter als die Sicht reicht, darum kein Dunst. Nur ihr Fuß verblasst ab `haze_range`, dort ist kein Boden mehr zu sehen.
   Der Wirbel im Ring (`portal.gdshader`) leuchtet nachts ebenso, hält sich aber an den Dunst, die Kristalle daneben halten sich an alle drei Zeilen.
-- **Dunst:** `haze.gdshaderinc` rechnet den klaren Himmel samt Schein der Sonne (`clear_sky`), für den Himmel selbst und für alles, was in der Welt steht. So hat
-  es ganz im Dunst genau die Farbe, die der Himmel dahinter hat. Ohne die Zeile nimmt es Godots eigenen Dunst in der Farbe des Horizonts und steht am
+- **Dunst:** `haze.gdshaderinc` rechnet den Himmel samt Schein der Sonne (`clear_sky`) und Wolken (`clouds`), für den Himmel selbst und für alles, was in der Welt steht. So hat
+  es ganz im Dunst genau die Farbe, die der Himmel dahinter hat. Ohne die Wolken stünden ferne Bäume als himmelblaue Löcher darin. Ohne die Zeile nimmt es Godots eigenen Dunst in der Farbe des Horizonts und steht am
   Ende der Sicht wie ausgeschnitten vor dem Himmel. Beginn und Ende (`haze_range`) nimmt `Daylight` aus der Umgebung der Kamera, in der Karte also aus ihrer eigenen.
 - **Nacht in der Karte:** `map_ground` ist dort nachts das Blau, in dem Boden, Seen und Dunst liegen, sonst überall weiß. Häuser und Leute behalten ihre Farben
   und heben sich deshalb ab. Beim Boden bekommt der Schatten die Farbe ganz, das Mondlicht nur halb, und im Schein einer Lampe ist sie weg. Sand und Schnee

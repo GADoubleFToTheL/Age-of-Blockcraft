@@ -183,9 +183,8 @@ func test_a_day_takes_as_long_as_the_data_says() -> void:
 func test_clouds_do_not_jump_at_the_end_of_the_day() -> void:
 	var clock: Daylight = _clock()
 	clock.hold(1.0)
-	var drift: Vector2 = (clock._environment.sky.sky_material as ShaderMaterial).get_shader_parameter("drift")
-	assert_vector(drift.posmod(1.0)).is_equal(Vector2.ZERO)
-	assert_float(drift.length()).is_greater(0.0)
+	assert_vector(clock._drift.posmod(1.0)).is_equal(Vector2.ZERO)
+	assert_float(clock._drift.length()).is_greater(0.0)
 
 
 func test_the_time_of_day_is_saved() -> void:
