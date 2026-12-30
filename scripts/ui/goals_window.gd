@@ -40,7 +40,7 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 	_frame.custom_minimum_size = ResearchTree.WINDOW
 	ResearchTree.tabs(_frame, "goals", has_class, page_chosen.emit)
 	_bar = Place.gold_bar()
-	_bar.custom_minimum_size = Vector2(200, 12)
+	_bar.custom_minimum_size = Vector2(160, 12)  # nicht länger: Bei einem Angriff hängt daneben das rote Tuch
 	_frame.head.add_child(_bar)
 	_total = Label.new()
 	_frame.head.add_child(_total)
