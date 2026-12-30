@@ -15,10 +15,9 @@ uniform int variants[256]; // Fassungen je Bild, am Platz der ersten Fassung: ei
 uniform int worn[256]; // Bild, das diese Oberseite zeigt, wo sie ausgetreten ist (WornGround), 0 = dort läuft sich nichts ab
 uniform sampler2D tracks : filter_linear, repeat_disable, hint_default_black; // je Blocksäule, wie ausgetreten sie ist
 uniform vec2 tracks_corner; // Blocksäule des ersten Bildpunkts
-#ifdef MAP // Kartenansicht (BlockLibrary.set_map_view): Verdeckt ein Baum ein Gebäude, wird er ganz weggelassen
+#ifdef MAP // Kartenansicht
 uniform int plants[256]; // 1 = Bild von Stamm oder Laub
-#include "res://assets/blocks/in_the_way.gdshaderinc"
-global uniform float map_lamp; // so viel heller als nachts steht die Karte in der Dämmerung
+#include "res://assets/blocks/map.gdshaderinc"
 const vec3 EARTH_AT_NIGHT = vec3(0.65, 1.08, 0.75); // sonst läge sie lachsrot im Schein der Fackeln statt golden …
 #else
 const vec3 EARTH_AT_NIGHT = vec3(0.82, 1.04, 0.87); // … und lila im Mondlicht
@@ -27,9 +26,6 @@ const vec3 EARTH_AT_NIGHT = vec3(0.82, 1.04, 0.87); // … und lila im Mondlicht
 varying flat int first;
 varying flat vec3 side;
 varying vec3 place;
-#ifdef MAP
-varying vec3 ground;
-#endif
 
 void vertex() {
 	float x = UV.x * float(layers);
@@ -120,21 +116,8 @@ void fragment() {
 	SPECULAR = 0.3;
 	FOG = haze(place - CAMERA_POSITION_WORLD);
 #ifdef MAP
-	// Sand und Schnee nehmen nur wenig davon an und liegen silbern im Mondlicht: Blau sähen sie aus wie Wasser, und Leute davor fielen nicht auf
-	vec3 silver = pow(map_ground, vec3(0.3));
-	vec3 warm = mix(vec3(1.0), vec3(1.6, 1.0, 0.4), smoothstep(0.42, 0.55, night_grey)) * (1.0 - 0.2 * smoothstep(0.1, 0.4, night_grey)); // grau läse man Sand als Schnee, in der Dämmerung färbt ihn schon die Sonne
-	silver = mix(silver, dot(silver, vec3(0.2126, 0.7152, 0.0722)) * warm, sandiness(paint));
-	ground = mix(map_ground, silver, paleness(paint));
+	ground = blue_of(paint);
 	ALBEDO *= ground;
 	ground *= pow(trodden, vec3(0.4)); // im Schein der Lampen nur halb: ganz ohne Rot wäre die Erde dort so grün wie das Gras
 #endif
 }
-
-#ifdef MAP
-// Das Blau liegt satt im Schatten. Im Mondlicht ist das Gras noch zu ahnen, und im Schein der Lampen hat der Boden seine eigenen Farben: So sind Häuser und
-// Fackeln warme Inseln in der Nacht
-void light() {
-	vec3 own = LIGHT_IS_DIRECTIONAL ? sqrt(ground) : pow(ground, vec3(1.25)) * map_lamp;
-	DIFFUSE_LIGHT += max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION * LIGHT_COLOR / PI / own;
-}
-#endif

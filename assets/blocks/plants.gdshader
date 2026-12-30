@@ -12,8 +12,8 @@ uniform sampler2D painting : source_color, filter_linear_mipmap_anisotropic, rep
 uniform bool bare = false; // siehe BlockLibrary.set_twigs
 uniform sampler2D tracks : filter_nearest, repeat_disable, hint_default_black; // je Blocksäule, wie ausgetreten sie ist, siehe WornGround
 uniform vec2 tracks_corner; // Blocksäule des ersten Bildpunkts
-#ifdef MAP // Kartenansicht (BlockLibrary.set_map_view)
-#include "res://assets/blocks/in_the_way.gdshaderinc"
+#ifdef MAP // Kartenansicht
+#include "res://assets/blocks/map.gdshaderinc"
 #endif
 
 varying vec3 place;
@@ -78,7 +78,13 @@ void fragment() {
 		ALPHA = 0.5 * (1.0 - smoothstep(0.45, 1.0, 2.0 * distance(UV, vec2(2.5, 0.5))));
 	} else {
 		vec4 paint = texture(painting, UV);
-		ALBEDO = by_night(paint.rgb * patch_tint(patch, paint.rgb));
+		vec3 color = paint.rgb * patch_tint(patch, paint.rgb);
+#ifdef MAP
+		ground = blue_of(color);
+		ALBEDO = block_by_night(color) * ground;
+#else
+		ALBEDO = by_night(color);
+#endif
 		ALPHA = clamp((paint.a - 0.5) / max(fwidth(paint.a), 0.01) + 0.5, 0.0, 1.0); // Löcher hat nur das Laub, sein Rand bleibt auch von nahem scharf
 		if (ALPHA < 0.5) { // sonst scheint am Rand eines Blatts der Himmel durch, obwohl dahinter noch eins liegt
 			discard;

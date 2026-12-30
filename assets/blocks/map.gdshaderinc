@@ -1,8 +1,12 @@
-// Kartenansicht: Verdeckt ein Baum ein Gebäude, wird er ganz weggelassen. Danach fragen die Shader der Blöcke und der Blattballen.
+// Kartenansicht (BlockLibrary.set_map_view), für die Shader der Blöcke und der Blattballen. Zwei Dinge sind dort anders: Verdeckt ein Baum ein Gebäude, fehlt er
+// ganz, und nachts liegt der Boden samt den Kronen im Blau. Braucht skylight.gdshaderinc.
 
 uniform sampler2D roofs : filter_nearest, repeat_disable; // je Blocksäule Boden und Dach des Gebäudes dort (rot und grün), siehe BlockLibrary.roof_image
 uniform sampler2D trees : filter_nearest, repeat_disable; // je 8×8-Feld Mitte des Stamms (rot und grün), Spitze (blau) und halbe Breite (alpha) seines Baums, siehe BlockLibrary.tree_image
 uniform vec2 roofs_corner; // Blocksäule des ersten Bildpunkts
+global uniform float map_lamp; // so viel heller als nachts steht die Karte in der Dämmerung
+
+varying vec3 ground; // das Blau an dieser Stelle, setzt fragment()
 
 // cube: Mitte eines Blocks von Stamm oder Krone, eye: die Kamera. Entschieden wird je Baum: Er ist ganz da oder ganz weg, auch sein Schatten. Je Bildpunkt blieben Fetzen und Stummel stehen
 bool in_the_way(vec3 cube, vec3 eye) {
@@ -24,4 +28,19 @@ bool in_the_way(vec3 cube, vec3 eye) {
 		}
 	}
 	return false;
+}
+
+// Sand und Schnee nehmen nur wenig davon an und liegen silbern im Mondlicht: Blau sähen sie aus wie Wasser, und Leute davor fielen nicht auf
+vec3 blue_of(vec3 paint) {
+	vec3 silver = pow(map_ground, vec3(0.3));
+	vec3 warm = mix(vec3(1.0), vec3(1.6, 1.0, 0.4), smoothstep(0.42, 0.55, night_grey)) * (1.0 - 0.2 * smoothstep(0.1, 0.4, night_grey)); // grau läse man Sand als Schnee, in der Dämmerung färbt ihn schon die Sonne
+	silver = mix(silver, dot(silver, vec3(0.2126, 0.7152, 0.0722)) * warm, sandiness(paint));
+	return mix(map_ground, silver, paleness(paint));
+}
+
+// Das Blau liegt satt im Schatten. Im Mondlicht ist das Gras noch zu ahnen, und im Schein der Lampen hat der Boden seine eigenen Farben: So sind Häuser und
+// Fackeln warme Inseln in der Nacht
+void light() {
+	vec3 own = LIGHT_IS_DIRECTIONAL ? sqrt(ground) : pow(ground, vec3(1.25)) * map_lamp;
+	DIFFUSE_LIGHT += max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION * LIGHT_COLOR / PI / own;
 }

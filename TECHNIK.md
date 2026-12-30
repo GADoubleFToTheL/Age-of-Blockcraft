@@ -129,7 +129,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Ein neuer Shader für etwas in der Welt** (Pflanze, Glas, Waffe) bindet `assets/skylight.gdshaderinc` und `assets/sky/haze.gdshaderinc` ein und braucht drei
   Zeilen, sonst fällt er nachts, im Stollen oder am Ende der Sicht heraus: `ALBEDO = by_night(Farbe);`, `AO = skylight(Ort);` (mal der eigenen Verdeckung) und
   `FOG = haze(Ort - CAMERA_POSITION_WORLD);`. Der Ort ist der in der Welt, nicht der im Modell. Gehört es zum Boden, dazu `ALBEDO *= map_ground;`: Wasser wird
-  damit nachts in der Karte tiefblau, Pflanzen brauchen auch das `light()` aus `blocks.gdshader`, sonst stehen sie im Mondlicht als dunkle Flecken auf der Wiese.
+  damit nachts in der Karte tiefblau, was in der Karte auf dem Boden steht wie die Kronen, nimmt `blue_of` und `light()` aus `assets/blocks/map.gdshaderinc`, sonst steht es dort grau im Blau.
   Was bis über den Horizont aufragen kann, lässt `vertex()` ganz im Dunst wegfallen wie in `blocks.gdshader`, sonst schneidet es Kanten in die Wolken.
   Eine Ausnahme ist die Lichtsäule des Großen Portals (`assets/effects/beam.gdshader`): Sie ist selbst das Licht, darum kein `by_night` und kein `skylight`,
   und sie zeigt den Weg dorthin, auch weiter als die Sicht reicht, darum kein Dunst. Nur ihr Fuß verblasst ab `haze_range`, dort ist kein Boden mehr zu sehen.
@@ -423,7 +423,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `"twigs"` bei `"graphics"` in `data/settings.json` schaltet die Ballen ab (auf „Niedrig“): Im dichten Wald kosten sie ein Fünftel der Rechenzeit je Bild, gemessen ohne Grafikkarte.
 - In der Karte fehlt jeder Baum, der ein Gebäude verdeckt, samt seinem Schatten: `map_view.gd` malt Boden- und Dachhöhe jedes Gebäudes und die Bäume
   rundum in zwei Bilder (`roof_image` und `tree_image` in `block_library.gd`), und eine zweite Fassung der Shader für Blöcke und Blattballen (`#ifdef MAP`,
-  `in_the_way.gdshaderinc`) sieht nach, ob hinter dem Baum eines steht. Entschieden wird je Baum und nicht je Bildpunkt, sonst bleiben Fetzen und Stummel stehen. Das geht, weil jeder Baum der
+  `map.gdshaderinc`) sieht nach, ob hinter dem Baum eines steht. Entschieden wird je Baum und nicht je Bildpunkt, sonst bleiben Fetzen und Stummel stehen. Das geht, weil jeder Baum der
   Welt in seinem eigenen 8×8-Feld steht; selbst gesetzte Stämme und Blätter bleiben sichtbar. Zwei Fassungen, damit die Figur dafür nichts bezahlt.
   Was ein Baum ist, sagt `"plant"` in `data/blocks.json`; ein Klick geht durch alle diese Blöcke hindurch (`through_trees` bei `raycast`).
 - Bilder der Gegenstände und Fähigkeiten: 256 breit, gezeigt mit 20 bis 80 Punkten. Darum brauchen neue Bilder in ihrer `.import`-Datei

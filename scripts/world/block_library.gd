@@ -24,7 +24,7 @@ const PLANTS: Shader = preload("res://assets/blocks/plants.gdshader")
 const FLAT: Color = Color(0.5, 0.5, 1.0)  ## Relief ohne Neigung, ganz rau
 const THIN_LAYER: int = 4  ## Kollisions-Ebene der Fackeln und Pflanzen: Nur wer abbaut oder setzt, trifft sie
 const PLANT_LAYER: int = 2  ## Stamm und Laub liegen auf einer eigenen Kollisions-Ebene: WorldAccess.raycast kann durch sie hindurchzielen
-const TREE_REACH: float = 33.0  ## so weit kann ein Baum von einem Gebäude weg stehen und es in der Karte noch verdecken, siehe in_the_way.gdshaderinc
+const TREE_REACH: float = 33.0  ## so weit kann ein Baum von einem Gebäude weg stehen und es in der Karte noch verdecken, siehe map.gdshaderinc
 const NO_TREE: Color = Color(0.0, 0.0, -1000.0, 0.0)
 ## Wie durchsichtig ein Block mit "material" ist (0 = gar nicht, 1 = Stamm und Laub): Hinter ihm bleibt gezeichnet, was weniger durchsichtig ist.
 const CLEAR: Dictionary[String, int] = {"water": 2, "glass": 3}
