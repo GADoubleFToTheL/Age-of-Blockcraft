@@ -127,8 +127,8 @@ def glimmen(c, x, y, wo, weit, farbe, kraft=1.0): d = ((x - wo[0]) ** 2 + ((y - 
 
 
 def ikone(name, x, y, hoch, rot=False):
-    """Haus oder Mensch aus assets/icons, Mitte bei (x, y), hoch = Kantenlänge in Kartenmaßen (2 = ganze Höhe). rot = Stoff in der Farbe der Eberleute."""
-    b = Image.open(os.path.join(ASSETS, "icons", name + ".png")).convert("RGBA"); n = max(2, round(hoch / 2 * H * AA)); b = b.resize((n, n), Image.LANCZOS)
+    """Haus aus assets/icons oder ganzer Mensch (march/) aus der Vorschau, Mitte bei (x, y), hoch = Kantenlänge in Kartenmaßen (2 = ganze Höhe). rot = Stoff in der Farbe der Eberleute."""
+    b = Image.open(os.path.join(PROBE if name.startswith("march/") else os.path.join(ASSETS, "icons"), name + ".png")).convert("RGBA"); n = max(2, round(hoch / 2 * H * AA)); b = b.resize((n, n), Image.LANCZOS)
     a = np.asarray(b, float) / 255; lab = oklab(a[..., :3])
     if rot: ton = np.degrees(np.arctan2(lab[..., 2], lab[..., 1])); bunt = np.hypot(lab[..., 1], lab[..., 2]); w = stufe(bunt, 0.055, 0.095) * stufe(np.abs(((ton + 100) + 180) % 360 - 180), 48, 30); z = np.radians(29); lab = lab + (np.stack([lab[..., 0] * 1.04 + 0.03, bunt * 1.05 * np.cos(z), bunt * 1.05 * np.sin(z)], -1) - lab) * w[..., None]
     farbe = np.zeros((H * AA, B * AA, 3)); deckung = np.zeros((H * AA, B * AA)); l = round((x * H / B + 1) / 2 * B * AA - n / 2); o = round((1 - y) / 2 * H * AA - n / 2); l0, o0 = max(l, 0), max(o, 0); r, u = min(l + n, B * AA), min(o + n, H * AA)
@@ -139,6 +139,15 @@ def haus(c, name, x, y, hoch, rot=False):
     """Haus auf den Boden stellen: erst sein Schatten nach rechts hinten, dann das Haus."""
     farbe, deckung = ikone("buildings/" + name, x, y, hoch, rot); a, b = flaeche(); voll = deckung > 0.5; links, rechts, fuss = a[voll].min(), a[voll].max(), b[voll].min(); w = rechts - links
     dunkel = 0.5 * stufe(np.hypot((a - (links + rechts) / 2 - 0.12 * w) / 0.54, (b - fuss - 0.17 * w) / 0.17) / w, 1.06, 0.88); return auflegen(c * (1 - dunkel[..., None] * (1.0, 0.92, 0.75)), farbe, deckung)
+
+
+def krieger(c, wer, fuss, gross, stimmung_=None):
+    """Ein ganzer Mensch im Schritt nach rechts (aufnahme.py march/…), die Sohlen bei fuss, gross = so hoch ist er in Kartenmaßen: erst sein Schatten nach rechts hinten, dann er."""
+    pfad = os.path.join(PROBE, "march", wer + ".png")
+    if not os.path.exists(pfad): import aufnahme as foto; foto.fotografieren(["march/" + wer]); foto.ausarbeiten()
+    hoch = gross * 4.4 / 1.59; f_, d = ikone("march/" + wer, fuss[0], fuss[1] + 0.181 * hoch, hoch, rot=True)  # das Foto ist 4,4 Blöcke breit, von schräg oben ist er noch 1,59 hoch, die Sohlen liegen 0,181 unter der Mitte
+    x, y = flaeche(); dunkel = 0.55 * stufe(np.hypot((x - fuss[0] - 0.10 * gross) / (0.40 * gross), (y - fuss[1] - 0.015) / (0.12 * gross)), 1.05, 0.55)
+    return auflegen(c * (1 - dunkel[..., None] * (1.0, 0.92, 0.75)), f_ if not stimmung_ else 0.35 * f_ + 0.65 * stimmung(f_, *stimmung_), d)
 
 
 def himmel(x, y, farben, sonne=None):
@@ -208,13 +217,13 @@ def endless_peaceful():
 
 def endless():
     """Endlose Welt: ein Weg über Hügel hinter Hügeln, links Tag, rechts Nacht. Der Gegner ist da."""
-    x, y = flaeche(); nacht = stufe(x + 0.25 * y, -0.25, 0.70)[..., None]; tag = himmel(x, y, TAG, (-1.12, 0.60, 0.17, "#fffbe4", "#ffe9a0")); c = tag * (1 - nacht) + mond(himmel(x, y, NACHT), x, y, (1.12, 0.62), 0.15) * nacht
-    for a, b, q in ((0.58, 0.82, 0.014), (0.80, 0.46, 0.011), (1.50, 0.84, 0.014), (1.60, 0.44, 0.011), (0.44, 0.58, 0.010), (1.34, 0.36, 0.010)): c = auflegen(c, to_linear(np.array(rgb("#f4f0d8"))), maske(np.sqrt((x - a) ** 2 + (y - b) ** 2) - q, 1.6))
-    c = wolke(c, x, y, (-0.42, 0.68), 0.34, WEISS, 1)
-    for g, h, f1, f2, k in ((0.18, 0.20, "#9fcbd8", "#d6ecf0", 2), (0.05, 0.22, "#7cb2b8", "#bfe0de", 5), (-0.10, 0.24, "#5c9e80", "#a6d0b4", 8), (-0.26, 0.28, "#4a8c52", "#8cbe80", 12)): c = ferne(c, x, y, g, h, f1, f2, k)
-    m = (0, -0.92); boden = land(lambda a, b: 0, lambda a, b: "weg" if abs(quer(a, b) - 0.6 - 1.4 * np.sin(vor(a, b) * 0.55 + 2.2)) < 1.1 else "gras", [], 4.6)
-    c = auflegen(c, *aufnahme([(boden, boden)], 1.0, m)); c = haus(c, "hut", -0.88, -0.30, 1.16); c = haus(c, "barracks", 1.06, -0.12, 1.26, rot=True); c = c * (1 - nacht) + stimmung(c, "#b4c0ee", "#2a3878") * nacht
-    return fertigstellen("modes/endless", fackel(c, x, y, (0.46, -0.52), 0.34))
+    x, y = flaeche(); nacht = stufe(x + 0.25 * y, -0.25, 0.70)[..., None]; hell = wolke(himmel(x, y, TAG, (-1.12, 0.60, 0.17, "#fffbe4", "#ffe9a0")), x, y, (-0.42, 0.68), 0.34, WEISS, 1); dunkel = mond(himmel(x, y, NACHT), x, y, (1.12, 0.62), 0.15)
+    for a, b, q in ((0.58, 0.82, 0.014), (0.80, 0.46, 0.011), (1.50, 0.84, 0.014), (1.60, 0.44, 0.011), (0.44, 0.58, 0.010), (1.34, 0.36, 0.010)): dunkel = auflegen(dunkel, to_linear(np.array(rgb("#f4f0d8"))), maske(np.sqrt((x - a) ** 2 + (y - b) ** 2) - q, 1.6))
+    for g, h, k, t1, t2, n1, n2 in ((0.18, 0.20, 2, "#9fcbd8", "#d6ecf0", "#5a70b0", "#8c9ed0"), (0.05, 0.22, 5, "#7cb2b8", "#bfe0de", "#4a62a0", "#7890c0"), (-0.10, 0.24, 8, "#5c9e80", "#a6d0b4", "#3c5488", "#6480a8"), (-0.26, 0.28, 12, "#4a8c52", "#8cbe80", "#2f4a6c", "#507090")):
+        hell, dunkel = ferne(hell, x, y, g, h, t1, t2, k), ferne(dunkel, x, y, g, h, n1, n2, k)
+    m = (0, -0.92); boden = land(lambda a, b: 0, lambda a, b: "weg" if abs(quer(a, b) - 0.6 - 1.4 * np.sin(vor(a, b) * 0.55 + 2.2)) < 1.1 else "gras", [], 4.6); vorn = aufnahme([(boden, boden)], 1.0, m)
+    hell, dunkel = (haus(haus(auflegen(c, *vorn), "hut", -0.88, -0.30, 1.16), "barracks", 1.06, -0.12, 1.26, rot=True) for c in (hell, dunkel))
+    return fertigstellen("modes/endless", fackel(hell * (1 - nacht) + stimmung(dunkel, "#a4b2ee", "#1c2664") * nacht, x, y, (0.46, -0.52), 0.34))
 
 
 def normal():
@@ -250,38 +259,37 @@ def fackel(c, x, y, fuss, gross, phase=0.0):
 
 
 @functools.cache  # für alle drei Grade dieselbe, sie kostet am meisten Zeit
-def anhoehe(mitte):
-    boden = land(lambda a, b: 1 if quer(a, b) < 2.5 and vor(a, b) < 1.8 else 0, lambda a, b: "weg" if abs(vor(a, b) - 3.4) < 1.1 and quer(a, b) < 7 else "gras", [], 1.2); return aufnahme([(boden, boden)], 1.0, mitte)
+def wiese(mitte):
+    boden = land(lambda a, b: 0, lambda a, b: "weg" if abs(vor(a, b) - 2.6 + 0.16 * (quer(a, b) + 3)) < 1.15 and quer(a, b) < 5 else "gras", [], 4.2); return aufnahme([(boden, boden)], 1.0, mitte)
 
 
-def ansturm(farben, leute, tor=(1.16, -0.10, 1.42), stimmung_=None, sonne=None, wolken=WEISS, huegel=(), fackeln=(), fahnen=(), mond_=None):
-    """Dein Tor rechts, von links kommen Krieger über den Hügel: Ihre Zahl und das Licht sagen, wie schwer es wird."""
-    x, y = flaeche(); c = himmel(x, y, farben, sonne); c = mond(c, x, y, *mond_) if mond_ else c; m = (0, -0.74)
+def ansturm(farben, leute, tor=(1.20, 0.10, 1.26), stimmung_=None, sonne=None, wolken=WEISS, huegel=(), fackeln=(), fahnen=(), mond_=None):
+    """Dein Tor rechts, von links marschieren Krieger darauf zu, ganz zu sehen: Ihre Zahl und das Licht sagen, wie schwer es wird. leute: (wer, quer, vor, wie hoch), hinten zuerst."""
+    x, y = flaeche(); c = himmel(x, y, farben, sonne); c = mond(c, x, y, *mond_) if mond_ else c; m = (0, -0.56)
     for i, (a, b, g) in enumerate(((-0.95, 0.74, 0.34), (0.26, 0.78, 0.28))): c = wolke(c, x, y, (a, b), g, wolken, 3 + i)
-    for i, (f1, f2) in enumerate(huegel): c = ferne(c, x, y, -0.06 - 0.13 * i, 0.34 - 0.04 * i, f1, f2, 4 + 3 * i)
-    vorn = anhoehe(m)
-    for wo, phase in fahnen: c = fahne(c, x, y, wo, 1.10, 0.42, ROT, phase)
-    for wer, a, b, g in leute: d = ikone("units/" + wer, a, b, g, rot=True); c = auflegen(c, d[0] if not stimmung_ else 0.35 * d[0] + 0.65 * stimmung(d[0], *stimmung_), d[1])
-    d = haus(auflegen(c, *vorn), "gate", *tor); c = d if not stimmung_ else auflegen(c, stimmung(d, *stimmung_), np.maximum(vorn[1], ikone("buildings/gate", *tor)[1]))
+    for i, (f1, f2) in enumerate(huegel): c = ferne(c, x, y, 0.16 - 0.15 * i, 0.34 - 0.04 * i, f1, f2, 4 + 3 * i)
+    vorn = wiese(m); d = haus(auflegen(c, *vorn), "gate", *tor); c = d if not stimmung_ else auflegen(c, stimmung(d, *stimmung_), np.maximum(vorn[1], ikone("buildings/gate", *tor)[1]))
+    for wo, phase in fahnen: c = fahne(c, x, y, wo, 1.20, 0.42, ROT, phase)
     for wo, g in fackeln: c = fackel(c, x, y, wo, g, wo[0] * 7)
+    for wer, q, v, g in leute: c = krieger(c, wer, ort(q, v, 1, m), g, stimmung_)
     return c, x, y, m
 
 
 def easy():
     """Leicht: ein einzelner Keulenkämpfer in der Morgensonne."""
-    c, x, y, m = ansturm(TAG, [("clubman", -0.46, 0.16, 1.24)], sonne=(-1.30, 0.44, 0.15, "#fffbe4", "#fff0b0"), huegel=[("#8fbcc4", "#cde8ea"), ("#69a67c", "#acd2a8")])
-    return fertigstellen("difficulties/easy", blumen(c, x, y, [ort(q, v, 2, m) for q, v in ((-5.8, 0.4), (-1.0, 0.9), (1.4, -0.2), (-3.6, 1.2))], ["#ff5a4a", "#ffd23e", "#fff6e0"], 0.026))
+    c, x, y, m = ansturm(TAG, [("clubman", -1.7, 2.7, 1.12)], sonne=(-1.30, 0.62, 0.15, "#fffbe4", "#fff0b0"), huegel=[("#8fbcc4", "#cde8ea"), ("#69a67c", "#acd2a8")])
+    return fertigstellen("difficulties/easy", blumen(c, x, y, [ort(q, v, 1, m) for q, v in ((-5.2, 0.6), (-3.9, 4.4), (1.2, 4.6), (0.6, -1.0), (-2.8, -2.2))], ["#ff5a4a", "#ffd23e", "#fff6e0"], 0.026))
 
 
 def medium():
     """Mittel: drei Krieger am Abend."""
-    return fertigstellen("difficulties/medium", ansturm(ABEND, [("slinger", -1.16, 0.14, 1.12), ("spearman", 0.26, 0.18, 1.18), ("clubman", -0.46, 0.18, 1.42)], stimmung_=("#ffe2b8", "#6a4c80"), sonne=(0.74, 0.46, 0.17, "#fff6cc", "#ffd070"), wolken=GLUTWOLKE, huegel=[("#b87c8c", "#f0b48c"), ("#7c6a78", "#c89a80")], fahnen=[((-0.86, -0.20), 0.8)])[0])
+    return fertigstellen("difficulties/medium", ansturm(ABEND, [("slinger", -4.0, 1.6, 0.94), ("spearman", 0.5, 1.7, 0.94), ("clubman", -1.9, 3.3, 1.08)], stimmung_=("#ffe2b8", "#6a4c80"), sonne=(0.74, 0.46, 0.17, "#fff6cc", "#ffd070"), wolken=GLUTWOLKE, huegel=[("#b87c8c", "#f0b48c"), ("#7c6a78", "#c89a80")], fahnen=[((-0.62, -0.30), 0.8)])[0])
 
 
 def hard():
-    """Schwer: ein ganzer Trupp mit Anführer in der Nacht, Fackeln und Fahnen."""
-    return fertigstellen("difficulties/hard", ansturm(["#b84a3c", "#742f54", "#332354", "#141034"], [("archer", -1.50, 0.26, 0.92), ("swordsman", 0.52, 0.28, 0.96), ("spearman", -1.06, 0.12, 1.14), ("clubman", 0.24, 0.10, 1.14), ("leader", -0.46, 0.18, 1.42)], stimmung_=("#e0c8e4", "#3a2a66"), wolken=["#2a1c44", "#5a3058", "#a04c54", "#e08a68"], huegel=[("#5c2c50", "#94424a"), ("#33203e", "#6a3444")],
-                         fackeln=[((-1.60, -0.52), 0.32), ((0.60, -0.50), 0.32)], fahnen=[((-0.98, -0.10), 0.8), ((0.02, -0.10), 2.4)], mond_=((0.88, 0.66), 0.14, "#f6e6d0", "#d86a5a"))[0])
+    """Schwer: ein ganzer Trupp mit Anführer in der Nacht, Fackel und Fahnen."""
+    return fertigstellen("difficulties/hard", ansturm(["#b84a3c", "#742f54", "#332354", "#141034"], [("archer", -3.6, 0.3, 0.84), ("spearman", -0.6, 0.2, 0.84), ("slinger", -5.2, 2.2, 0.94), ("swordsman", 1.3, 2.0, 0.94), ("clubman", -3.6, 3.6, 1.02), ("leader", -1.2, 3.2, 1.14)], stimmung_=("#e0c8e4", "#3a2a66"), wolken=["#2a1c44", "#5a3058", "#a04c54", "#e08a68"], huegel=[("#5c2c50", "#94424a"), ("#33203e", "#6a3444")],
+                         fackeln=[((0.66, -0.62), 0.32)], fahnen=[((-1.02, -0.22), 0.8), ((-0.02, -0.22), 2.4)], mond_=((0.88, 0.66), 0.14, "#f6e6d0", "#d86a5a"))[0])
 
 
 ALLE = ["fast", "normal", "long", "endless", "endless_peaceful", "easy", "medium", "hard"]
