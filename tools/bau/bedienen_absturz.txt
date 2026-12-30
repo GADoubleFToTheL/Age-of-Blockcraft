@@ -9,11 +9,11 @@ klick 276 198
 warte 5
 klick 434 289
 warte 1
-klick 1012 560
+klick 1004 560
 warte 5
 klick 962 299
 warte 1
-klick 1036 577
+klick 1028 577
 # Die fünf Figuren öffnen sich beim ersten Mal langsam, auf einem vollen Rechner ohne Grafikkarte erst nach 20 Sekunden.
 warte 25
 klick 1052 294
