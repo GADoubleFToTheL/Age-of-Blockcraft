@@ -219,8 +219,8 @@
 		"age": 4,
 		"requires_tech": "castles",
 		"cost": {
-			"iron": 12,
-			"wood": 10
+			"wood": 10,
+			"iron": 12
 		},
 		"train_time": 40.0,
 		"trained_in": "castle",
