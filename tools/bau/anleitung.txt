@@ -511,6 +511,19 @@ Alle Einheiten, der Anführer und die fünf Klassen sind neu gemacht:
 - Blau gehört dir, Rot, Gelb oder Schwarz dem Gegner. Gefärbt sind nur Kleidung
   und Armbinden.
 
+FESTER BODEN UM DIE HÄUSER (neu)
+--------------------------------
+- Rund um jedes Haus ist die Erde festgetreten, sobald es steht. Wo deine Leute
+  oft gehen, entsteht nach einigen Minuten ein Trampelpfad. Geht dort niemand
+  mehr, wächst er langsam wieder zu.
+- Das ist nur Farbe: Gebaut und gegraben wird wie vorher. In deinen alten
+  Spielständen bekommen die Häuser ihren Boden sofort, die Pfade mit der Zeit.
+- Gras, Moos und Schnee hängen über jede Kante. Ein Hang ist jetzt grün statt
+  braun gestreift.
+- Seen haben ein Ufer: helles, flaches Wasser, Schaum an der Kante und kleine
+  Wellen, die ans Land laufen.
+- In der Kartenansicht erkennst du jede Stufe im Gelände: Ihre Oberkante ist hell.
+
 JEDES HAUS ZEIGT, WAS ES IST (neu)
 ----------------------------------
 Alle Gebäude haben ein eigenes Modell. Man erkennt sie am Umriss, auch

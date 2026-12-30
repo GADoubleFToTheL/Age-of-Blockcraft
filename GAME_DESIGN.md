@@ -574,6 +574,10 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
   Pilze, im Sandland dürres Gras, am Ufer Schilf, überall ein paar Steinchen (`"plants"` und `"shore_plants"`). Sie stehen niemandem im Weg: Man geht, schießt
   und zielt hindurch, ein Klick nimmt sie weg, und was man darauf setzt oder baut, ersetzt sie. In der Karte fehlen sie, von so weit oben flimmerten sie nur.
   Eine Welt aus der Zeit davor bleibt ohne.
+- **Wo Leute gehen, wird der Boden blank.** Um jedes fertige Haus ist die Erde sofort festgetreten, vor der Tür am weitesten. Wo oft jemand geht, entsteht nach
+  und nach ein Trampelpfad: Erst liegt das Gras gelb, nach gut einem Dutzend Gängen ist es nackte Erde (sind mehr als zwanzig Leute unterwegs, zählt jeder weniger). Geht dort niemand mehr, wächst der Pfad zu, nach zwölf
+  Minuten ist noch die Hälfte zu sehen. Es ist nur Farbe auf Gras, Waldboden und Sand (`"worn"` in `data/blocks.json`), am Boden selbst ändert sich nichts.
+  Die Pfade stehen im Spielstand.
 - **Im und direkt am Wasser steht kein Haus,** und eine Fackel geht darin aus. Sammler graben weder am Ufer noch unter einem See.
 
 ## 6k. Wachturm und Tor

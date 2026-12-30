@@ -11,6 +11,7 @@ extends RefCounted
 ## Ohne "texture" – oder wenn ein genanntes Bild fehlt – bleibt der Block einfarbig ("color").
 ## "model" (z. B. die Fackel) nennt stattdessen ein Modell aus demselben Ordner: Ihn zeichnet Lights, hier ist er leer.
 ## "mesh" (Gras, Blumen, Steinchen) nennt auch ein Modell, das zeichnet aber das Gelände mit: So kosten Tausende davon wenig.
+## "worn" nennt das Bild, das die Oberseite zeigt, wo der Boden ausgetreten ist (WornGround). Ohne läuft sich dort nichts ab.
 ## "material" (Wasser, Glas) nennt einen eigenen Shader und das Bild dazu, durch so einen Block sieht man hindurch. "height": er ist niedriger als ein Block.
 ## Gezeichnet wird mit assets/blocks/blocks.gdshader. Die Bilder malt tools/malen/bloecke.py.
 
@@ -68,6 +69,9 @@ static func tile_names(blocks: Dictionary) -> Array[String]:
 		for tile_name: String in faces_of(blocks[block_id]):
 			if not names.has(tile_name):
 				names.append(tile_name)
+	for block_id: String in blocks:
+		if not names.has(_name(blocks[block_id].get("worn"))):
+			names.append(blocks[block_id]["worn"])
 	return names
 
 
@@ -76,6 +80,7 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	var reliefs: Array[Image] = [_plain(FLAT)]
 	var variants := PackedInt32Array([1])
 	var plants := PackedInt32Array()
+	var worn := PackedInt32Array()
 	_places = {}
 	for tile_name: String in tile_names(blocks):
 		var tiles := _tiles(tile_name)
@@ -89,7 +94,11 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 			reliefs.append(bumps[index] if index < bumps.size() else _plain(FLAT))
 			variants.append(tiles.size())
 	plants.resize(pictures.size())
+	worn.resize(pictures.size())
 	for block_id: String in blocks:
+		var top: int = _places[faces_of(blocks[block_id])[0]]
+		if top > 0:
+			worn[top] = _places[_name(blocks[block_id].get("worn"))]
 		if blocks[block_id].get("plant", false):
 			for tile_name: String in faces_of(blocks[block_id]):
 				if _places[tile_name] > 0:  # 0: Das Bild fehlt, das weiße Feld gehört allen
@@ -106,10 +115,12 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	material.set_shader_parameter("layers", pictures.size())
 	material.set_shader_parameter("variants", variants)
 	material.set_shader_parameter("plants", plants)
+	material.set_shader_parameter("worn", worn)
 
 	_meshes = ShaderMaterial.new()
 	_meshes.shader = load(TILE_DIR + "plants.gdshader")
 	_meshes.set_shader_parameter("painting", load(TILE_DIR + "plants.png"))
+	_meshes.set_shader_parameter("patches", material.get_shader_parameter("patches"))
 	_meshes.render_priority = -1  # vor allem wirklich Durchsichtigen: Sonst stünde Gras vor dem Rauch, der es verdeckt
 
 	var air := VoxelBlockyModelEmpty.new()
@@ -217,6 +228,14 @@ static func show_roofs(roofs: Image, trees: Image, corner: Vector2i) -> void:
 		_material.set_shader_parameter("roofs", ImageTexture.create_from_image(roofs))
 		_material.set_shader_parameter("trees", ImageTexture.create_from_image(trees))
 		_material.set_shader_parameter("roofs_corner", Vector2(corner))
+
+
+## Sagt Boden und Pflanzen, wo es ausgetreten ist. corner: Blocksäule des ersten Bildpunkts.
+static func show_worn(tracks: Texture2D, corner: Vector2i) -> void:
+	for material: ShaderMaterial in [_material, _meshes]:
+		if material != null:
+			material.set_shader_parameter("tracks", tracks)
+			material.set_shader_parameter("tracks_corner", Vector2(corner))
 
 
 ## Gebäude von oben: ein Bildpunkt je Blocksäule, rot ihr Boden, grün ihr Dach. Rundum einen Block breiter, damit man auch sieht, wer davor steht.

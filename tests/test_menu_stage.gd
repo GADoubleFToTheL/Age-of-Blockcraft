@@ -50,6 +50,14 @@ func test_the_village_stands_on_flat_ground() -> void:
 	assert_int(models.size()).is_equal(_stage._data["buildings"].size() + _stage._data["people"].size())
 
 
+func test_the_ground_around_the_houses_is_worn() -> void:
+	await _build()
+	var worn: Image = (BlockLibrary._material.get_shader_parameter("tracks") as Texture2D).get_image()
+	for entry: Dictionary in _stage._data["buildings"]:
+		assert_float(worn.get_pixel(floori(entry["at"][0]) + 32, floori(entry["at"][1]) + 32).r).override_failure_message(entry["id"]).is_equal(1.0)
+	assert_float(worn.get_pixel(0, 0).r).is_equal(0.0)
+
+
 ## Rundum ist zwischen Kamera und Dorf nichts, auch kein Hügel und kein Baum.
 func test_nothing_stands_in_front_of_the_camera() -> void:
 	await _build()
