@@ -513,7 +513,7 @@ func _stat(stat_name: String, base: float) -> float:
 ## So groß ist der Rahmen um einen Block: bei einer Fackel schmal, und um das Laub geht er außen herum. Es steht über den Würfel hinaus und verdeckte ihn.
 func _frame_of(position: Vector3i) -> AABB:
 	var box: AABB = _library.get_model(_terrain_tool.get_voxel(position)).collision_aabbs[0]
-	return box.grow(0.15) if (_blocks.get(_block_name_at(position), {}) as Dictionary).has("twigs") else box
+	return box.grow(0.15) if BlockLibrary.has_twigs(_blocks.get(_block_name_at(position), {})) else box
 
 
 func _block_name_at(position: Vector3i) -> String:

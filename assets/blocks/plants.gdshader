@@ -10,6 +10,7 @@ render_mode cull_disabled, world_vertex_coords, specular_disabled, depth_draw_al
 
 uniform sampler2D painting : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform bool hidden = false; // siehe BlockLibrary.set_map_view
+uniform bool bare = false; // siehe BlockLibrary.set_twigs
 uniform sampler2D tracks : filter_nearest, repeat_disable, hint_default_black; // je Blocksäule, wie ausgetreten sie ist, siehe WornGround
 uniform vec2 tracks_corner; // Blocksäule des ersten Bildpunkts
 
@@ -35,7 +36,7 @@ void vertex() {
 		at = at * mix(0.6, 1.0, open) * (1.0 - 0.4 * far) + (luck.zxy - 0.5) * 0.14;
 		at -= side * dot(at, side);
 		at += side * mix(-0.02, 0.03 + 0.12 * luck.y, smoothstep(0.05, 0.30, seen)) * (1.0 + (luck.z * 2.0 - 1.0) * 0.85 * (at.x + at.y + at.z)); // verschieden hoch und schief, sonst schneiden sich Nachbarn in einer geraden Linie; von der Kante und von hinten steckt er im Würfel
-		place = far < 1.0 ? middle + side * (0.5 - 0.16 * far) + at : vec3(0.0);
+		place = far < 1.0 && !bare ? middle + side * (0.5 - 0.16 * far) + at : vec3(0.0);
 		NORMAL = normalize(side + vec3(0.0, 0.12, 0.0) + (luck - 0.5) * 0.18);
 		patch = patch_at(middle);
 		shade = abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0; // siehe blocks.gdshader

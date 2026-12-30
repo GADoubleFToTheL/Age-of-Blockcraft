@@ -286,6 +286,7 @@ func test_graphics_reach_the_running_world() -> void:
 	world._terrain.set_process(false)  # hier braucht niemand Boden
 	assert_int(world._viewer.view_distance).is_equal(96)
 	assert_bool(world._sun.shadow_enabled).is_false()
+	assert_bool(BlockLibrary._meshes.get_shader_parameter("bare")).is_true()  # Kronen ohne Blattballen
 	var lamp: OmniLight3D = Lights.create(world._buildings_data["hut"]["light"])
 	world.add_child(lamp)
 	assert_float(lamp.distance_fade_begin + lamp.distance_fade_length).is_equal(80.0)
@@ -295,6 +296,7 @@ func test_graphics_reach_the_running_world() -> void:
 	assert_float(world._sun.directional_shadow_max_distance).is_equal(80.0)
 	Options.set_preset("high")
 	assert_int(world._viewer.view_distance).is_equal(160)
+	assert_bool(BlockLibrary._meshes.get_shader_parameter("bare")).is_false()
 	assert_float(lamp.distance_fade_begin + lamp.distance_fade_length).is_equal(160.0)  # auch, was schon steht
 	assert_float(world._environment.fog_depth_end).is_between(160 * 0.9, 160.0)
 	assert_bool(world._environment.fog_enabled).is_true()

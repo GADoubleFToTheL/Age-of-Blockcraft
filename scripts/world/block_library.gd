@@ -32,6 +32,7 @@ static var _material: ShaderMaterial  ## aller Blöcke
 static var _places: Dictionary[String, int] = {}  ## Bild-Name -> Platz der ersten Fassung im Stapel
 static var _map_shader: Shader  ## derselbe Shader mit MAP
 static var _meshes: ShaderMaterial  ## aller Blöcke mit "mesh"
+static var _twigs: bool = true  ## siehe set_twigs
 
 
 ## Bild-Namen eines Blocks: [oben, Seite, unten]. Leer = einfarbig.
@@ -122,6 +123,7 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	_meshes.shader = load(TILE_DIR + "plants.gdshader")
 	_meshes.set_shader_parameter("painting", load(TILE_DIR + "plants.png"))
 	_meshes.set_shader_parameter("patches", material.get_shader_parameter("patches"))
+	set_twigs(_twigs)
 	_meshes.render_priority = -1  # vor allem wirklich Durchsichtigen: Sonst stünde Gras vor dem Rauch, der es verdeckt
 
 	var air := VoxelBlockyModelEmpty.new()
@@ -254,6 +256,18 @@ static func set_map_view(on: bool) -> void:
 	if _material != null:
 		_material.shader = _map_shader if on else SHADER
 		_meshes.set_shader_parameter("hidden", on)
+
+
+## Ob die Kronen Blattballen zeigen ("twigs" bei "graphics" in data/settings.json). Im dichten Wald kosten sie ein Fünftel der Zeit je Bild.
+static func set_twigs(on: bool) -> void:
+	_twigs = on
+	if _meshes != null:
+		_meshes.set_shader_parameter("bare", not on)
+
+
+## Stehen vor diesem Block Blattballen? Dann ist er breiter als sein Würfel.
+static func has_twigs(block: Dictionary) -> bool:
+	return _twigs and block.has("twigs")
 
 
 ## Sagt der Kartenansicht, wo Gebäude und Bäume stehen. Siehe roof_image und tree_image, corner: Blocksäule des ersten Bildpunkts.

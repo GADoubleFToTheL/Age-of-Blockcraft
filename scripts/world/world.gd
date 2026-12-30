@@ -274,6 +274,7 @@ func _apply_options(settings: Dictionary) -> void:
 	_environment.ssao_enabled = graphics["ssao"]
 	_environment.glow_enabled = graphics["glow"]
 	Lights.set_distance(get_tree(), graphics["light_distance"])
+	BlockLibrary.set_twigs(graphics["twigs"])
 	var shadows: Dictionary = settings["shadow_levels"][graphics["shadows"]]
 	_sun.shadow_enabled = not shadows.is_empty()
 	if _sun.shadow_enabled:
