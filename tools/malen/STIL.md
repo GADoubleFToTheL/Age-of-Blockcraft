@@ -177,13 +177,22 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 - **Gesichter** sind freundlich: große Augen, ein Lächeln. Verschieden werden sie durch Hautton, Augenfarbe, Brauen, Nase, Bart und Frisur.
   Nur Feinde schauen grimmig (`FEIND`, `figuren.py --feinde`): dicke Brauen, die zur Nase hin fallen, darunter ein schräges Oberlid, der Mund gerade mit hängenden Winkeln, und quer über Nase und Wangen ein Streifen
   Kriegsbemalung in ihrer Farbe. Es ist derselbe Mensch, kein Ungeheuer: keine roten Augen, keine Reißzähne.
+  **Nur die Falkenleute tragen keinen Streifen** (`foes/falcon/`): Schwingen auf dem Rücken und Kriegsbemalung zusammen wären ein Indianer-Klischee.
+- **Ohr und Haaransatz:** Wo man an der Kopfseite Haut sieht, sitzt ein Ohr, und das Haar endet davor in Zacken (`ohr=` rückt beides vor eine Mähne). Eine leere Fläche mit gerader Kante sieht aus wie ein Fehler.
+  Die Hülle eines Barts wird mit dem Schnurrbart schmaler, sonst steht daneben ein Lappen Haut ab.
 - **Von hinten** sieht der Spieler seine Leute die halbe Zeit. Jeder Hinterkopf braucht ein Band in der Volksfarbe oder eine Naht in der Mitte und darunter einen Haaransatz oder Nackenschutz, eine glatte Fläche sieht aus wie eine Truhe.
   Leder bis in den Nacken bleibt eine Truhe, auch mit Naht und Nieten (die wurden zu Türen und Beschlägen): Der Nackenschutz endet auf halber Höhe, die untere Hälfte ist Haar.
-  Eine Kapuze hat eine Naht über den Scheitel und einen langen Zipfel, der herunterhängt (kurz und schräg abstehend war er ein Horn). Langes Haar endet in einzelnen Strähnen (`fransen()`), nie an einer geraden Kante.
+  Eine Kapuze ist ein einziges Stück, das hinten im Bogen in einen spitzen, hängenden Zipfel übergeht. Kurz und schräg abstehend war er ein Horn, angesetzt mit einem dunklen Spalt darüber ein angeschnittener Kürbis.
+  Eine Naht läuft über den Scheitel bis in die Spitze, je Seite führen drei große Falten auf sie zu, der Saum ist dunkler, und der Kragen reicht so hoch, dass auch beim Nicken kein Nacken frei wird.
+  Langes Haar endet in einzelnen Strähnen (`fransen()`), nie an einer geraden Kante. Helle Strähnen bleiben auch im Schatten der Mähne hell, dunkelgrau gehören sie zu jemand anderem.
 - **Maße:** von der Sohle bis zum Scheitel 2,7. Hüte und Helme enden höchstens 1,35 über dem Hals: Darüber sitzt der Lebensbalken, und die Klassenauswahl schneidet ab.
   Nie zwei Flächen genau aufeinander.
-- **Hüfte:** Kittel, Panzer, Robe und Rock enden unter der Hüfte am Rumpf, mit einem ausgestellten Saum, der ungleich auf und ab schwingt (`rock()`). Eine gerade Kante sieht aus wie ein Kasten auf zwei Klötzen. Was tiefer reicht,
-  hängt geteilt an den Beinen und trägt denselben Stoff: Beim Laufen hebt sich der Schenkel durch den Saum, und dann fällt es nicht auf. Schärpenenden und Waffenrock sind eigene Bahnen am Rumpf (`streifen()`), nie halb auf Rumpf und halb auf Bein gemalt.
+- **Hüfte:** Kittel, Panzer, Robe und Rock enden unter der Hüfte am Rumpf, mit einem ausgestellten Saum, der ungleich auf und ab schwingt (`rock()`). Eine gerade Kante sieht aus wie ein Kasten auf zwei Klötzen. Eine Robe
+  hängt darunter geteilt an den Beinen und trägt denselben Stoff: Beim Laufen hebt sich der Schenkel durch den Saum, und dann fällt es nicht auf.
+  Alles, was vorn oder hinten als Bahn herunterhängt, ist **ein Stück vom Gürtel bis zum Saum** und sitzt mit etwas Luft am Rumpf: Schürze (`behang()`), Mantel (`rockschoss()`), Schärpenenden und Waffenrock (`streifen()`). Halb auf den Rumpf und halb auf
+  die Beine gemalt bricht es an der Hüfte. Auf dem Schenkel darunter liegt derselbe Stoff, so schmal, dass man ihn erst sieht, wenn sich das Bein hebt.
+- **Schulter:** Der Arm dreht sich in einer Kappe aus demselben Stoff mit Naht und Falten, die am Rumpf sitzt (`schulterkappe()`). Ohne sie hängt sein Ende von hinten als glatte Kugel neben dem Rumpf, sobald er sich hebt.
+  Auch Schulterklappe, Pelz und kurzer Umhang (`schulterstoff()`) gehören an den Rumpf. Nur starre Platten machen die Bewegung mit.
 - **Schild:** Seine Rückseite liegt am Unterarm an (`rundschild()`). Eine Handbreit daneben schwebt er.
 - **Hand** (`hand()`): Die rechte füllt aus der Ich-Sicht die Ecke des Bildschirms, gut dreimal so groß wie an der Figur. Vier Finger greifen als eine Reihe unter dem Griff durch, der Daumen liegt
   schräg über ihren Spitzen, das Handgelenk ist schmaler als Hand und Ärmel. Nägel nur ohne Handschuh, Röte nur an Knöcheln und Kuppen. Der rechte Arm der sechs Spielerfiguren ist doppelt so dicht gemalt

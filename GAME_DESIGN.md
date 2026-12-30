@@ -750,7 +750,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`). Regel: Feinde tragen immer eine warme Farbe, wir Blau. Das frühere Kohlschwarz der Köhlerleute sah aus wie unsere Ritter. Das sichere Zeichen für
   einen Gegner ist das rote, hell umrandete Dreieck, bei allen Völkern dasselbe: In der Farbe des Volks sah man es auf Sand, Feuer und bei Nacht schlecht. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie
   das Blau des Spielers.
-- Aus der Nähe erkennt man einen Feind auch am Gesicht: gesenkte Brauen, gerader Mund und quer über Nase und Wangen ein Streifen Kriegsbemalung in seiner Farbe. Unsere Leute schauen freundlich.
+- Aus der Nähe erkennt man einen Feind auch am Gesicht: gesenkte Brauen, gerader Mund und quer über Nase und Wangen ein Streifen Kriegsbemalung in seiner Farbe (nur die Falkenleute tragen keinen). Unsere Leute schauen freundlich.
 - Jedes Volk erkennt man schon am Umriss, auch nachts und aus der Karte. Das Fahnenzeichen steht auf den Fahnen, neben der Begrüßung, auf dem Tuch „Angriff!“ und auf dem Kompass.
   Die Teile sind nur zum Ansehen: Treffen kann man sie nicht, und Werte ändern sie nicht.
 - Der Anführer ist bei allen derselbe, in der Farbe seines Volks und mit der größeren Fassung ihrer Tracht. Stände von früher und Welten ohne Zahl: Eberleute, rot wie bisher.

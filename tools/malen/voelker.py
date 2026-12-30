@@ -122,26 +122,25 @@ FELLE = {  # Verlauf je Fassung, linke Hälfte: von der Brust über die Schulter
     "lord": [(0.200, 0.66, 0.380, 0.036, 0.034, 0), (0.290, 0.83, 0.420, 0.130, 0.072, 8), (0.425, 1.04, 0.430, 0.165, 0.092, 28), (0.590, 1.175, 0.240, 0.215, 0.100, 52), (0.655, 1.175, -0.085, 0.240, 0.106, 60), (0.505, 1.100, -0.400, 0.285, 0.106, 38), (0.230, 1.000, -0.530, 0.370, 0.104, 12), (0.0, 0.975, -0.555, 0.390, 0.104, 8)]}
 
 
-def aermelpelz(seite):
-    """Schulterfell am Arm des Anführers: verdeckt das Hermelin auf seinen Ärmeln, das sonst weiß durch das braune Fell stößt."""
-    s = SEITEN[seite]; g = Glied(GELENKE["arm-" + seite]); m = 0.205 * s
-    r = [(-0.265, 0.205, 0.215, 0.09, m + 0.010 * s), (-0.20, 0.250, 0.262, 0.11, m + 0.016 * s), (-0.02, 0.248, 0.260, 0.12, m + 0.014 * s), (0.10, 0.205, 0.215, 0.13, m + 0.004 * s), (0.155, 0.125, 0.135, 0.11, m)]
-    k = rohrform(r, kappe=0.03, bogen=True); t, w = zotteln(k, auf(k, lambda a, y: (lambda h, u: (h, 0.75 * u + 0.34 * stufe(-y, 0.05, 0.26)))(*pelz(k.halb, 0.17, 0.042, 41 + s)(a, y))), 0.020, KEILER, 0.90)
-    g.form(common(t, zacken(k, k.von, 0.07, 0.13, 5 + s)), w); g.huelle(r, grat=True, biegen=saum(12, 0.05, -0.265, 0.10, 7 + s, -0.1)); return g
+def schulterpelz(g, s):
+    """Fell über der Schulter des Anführers: verdeckt das Hermelin, das sonst weiß durch das braune Fell stößt."""
+    m = 0.605 * s; r = [(0.90, 0.212, 0.226, 0.09, m + 0.010 * s, -0.10), (0.95, 0.254, 0.268, 0.11, m + 0.016 * s, -0.10), (1.08, 0.250, 0.263, 0.12, m + 0.014 * s, -0.10), (1.20, 0.205, 0.216, 0.13, m + 0.004 * s, -0.10), (1.255, 0.125, 0.135, 0.11, m, -0.10)]
+    k = rohrform(r, kappe=0.03, bogen=True); t, w = zotteln(k, auf(k, lambda a, y: (lambda h, u: (h, 0.75 * u + 0.34 * stufe(1.10 - y, 0.05, 0.22)))(*pelz(k.halb, 0.17, 0.042, 41 + s)(a, y))), 0.020, KEILER, 0.90)
+    g.huelle(r, grat=True, biegen=saum(12, 0.05, 0.90, 0.10, 7 + s, -0.1), nur=[g.form(common(t, zacken(k, k.von, 0.07, 0.13, 5 + s)), w)])
 
 
 def boar():
     """Drei Fassungen: schweres Fell für alle, die von nah kämpfen, ein schmales für Schützen (der Köcher bleibt frei) und ein kleiner Besatz auf den Röcken der Pulverzeit. Der Anführer trägt das größte Fell und die einzigen langen Hauer."""
     h = HALS; pelz_, rolle, besatz, herr = (Glied(GELENKE["torso"]) for _ in range(4)); d = lambda g, k, dick: [hauer(g, [(0.44, h - 0.02, 0.04), (0.60, h + 0.05, 0.13), (0.745, h + 0.06 + 0.20 * k, 0.17), (0.79, h + 0.07 + 0.50 * k, 0.13), (0.755, h + 0.08 + 0.80 * k, 0.06), (0.69, h + 0.09 + k, 0.01)], dick, s, 0.30) for s in (-1, 1)]
     for g, art, seed in ((pelz_, "pelt", 3), (rolle, "roll", 5), (besatz, "trim", 8), (herr, "lord", 4)): fellstola(g, FELLE[art], seed)
-    halslatz(pelz_)
+    halslatz(pelz_); [schulterpelz(herr, s) for s in (1, -1)]
     for g, k in ((pelz_, 1.0), (herr, 1.0)):
         for x, b, u, sch, n, ab in ((-0.245, 0.150, 0.50, 0.5, 31, 0), (0.250, 0.145, 0.42, -0.6, 32, 0), (0.0, 0.160, 0.33, 0.35, 33, 0.03)): lappen(g, x, b, u - 0.10 * (g is herr), sch, n, ab)
     kamm(pelz_, weich([(0, h + 0.10, -0.49), (0, h - 0.02, -0.560), (0, h - 0.18, -0.590), (0, h - 0.36, -0.595), (0, h - 0.66, -0.555)], 16), (0, 0.6, -0.8), [0.12, 0.25, 0.29, 0.26, 0.19, 0.07])
     kamm(herr, weich([(0, h + 0.12, -0.54), (0, h - 0.02, -0.625), (0, h - 0.22, -0.665), (0, h - 0.46, -0.670), (0, h - 0.84, -0.600)], 18), (0, 0.6, -0.8), [0.16, 0.36, 0.42, 0.37, 0.26, 0.09], 0.115, 4)
     d(pelz_, 0.42, 0.100); d(rolle, 0.32, 0.080); d(besatz, 0.22, 0.062)
     for s in (-1, 1): hauer(herr, [(0.50, h - 0.04, 0.14), (0.76, h - 0.06, 0.26), (0.97, h + 0.12, 0.28), (1.04, h + 0.42, 0.22), (0.98, h + 0.72, 0.14), (0.84, h + 0.95, 0.07)], 0.135, s, 0.22)
-    return {"boar_pelt": {"torso": pelz_}, "boar_roll": {"torso": rolle}, "boar_trim": {"torso": besatz}, "boar_lord": {"torso": herr, **{"arm-" + seite: aermelpelz(seite) for seite in SEITEN}}}
+    return {"boar_pelt": {"torso": pelz_}, "boar_roll": {"torso": rolle}, "boar_trim": {"torso": besatz}, "boar_lord": {"torso": herr}}
 
 
 # --- Falkenleute ------------------------------------------------------------------------------------------------------
