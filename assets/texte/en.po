@@ -853,11 +853,6 @@ msgstr "Mouse"
 msgid "Empfindlichkeit"
 msgstr "Sensitivity"
 
-#. Wort
-#. scripts/ui/settings_window.gd: _build_general
-msgid "%d %%"
-msgstr "%d%%"
-
 #. Satz
 #. scripts/ui/settings_window.gd: _build_general
 msgid "Hoch und runter umkehren"
@@ -5361,6 +5356,17 @@ msgstr "Gunpowder"
 #. data/recipes.json: shingles.group
 msgid "Bauen"
 msgstr "Build"
+
+#. Wort
+#. scripts/magic/enchanting.gd: effect_text
+msgid "%+d %%"
+msgstr "%+d%%"
+
+#. Wort
+#. scripts/magic/enchanting.gd: effect_text
+#. scripts/ui/settings_window.gd: _build_general
+msgid "%d %%"
+msgstr "%d%%"
 
 #. Wort
 #. scripts/magic/enchanting.gd: problem
