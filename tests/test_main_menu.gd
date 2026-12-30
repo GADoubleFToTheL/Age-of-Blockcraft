@@ -215,6 +215,8 @@ func test_only_the_chosen_figure_moves() -> void:
 	tiles[2].mouse_exited.emit()
 	tiles[4].pressed.emit()
 	assert_array(moving.call()).is_equal([false, false, false, false, true])
+	_menu._show_home()
+	get_viewport().size_changed.emit()  # Die alte Seite hört das noch, steht aber nirgends mehr: Das darf keinen Skriptfehler geben.
 
 
 ## Unter den Figuren stehen genau die Fähigkeiten der Klasse, auf die man zeigt.
