@@ -38,6 +38,13 @@ func test_a_tile_says_why_it_is_locked_and_what_is_done() -> void:
 	tile.set_state(PictureButton.State.OPEN)
 	tile.show_cost({"wood": 1}, func(_id: String) -> int: return 0)
 	assert_bool(tile.disabled or tile.note.visible or tile._badge.texture != null).is_false()
+	tile.set_state(PictureButton.State.READY)
+	assert_bool(tile.disabled or tile._badge.texture != null).is_false()
+	tile.theme = WindowFrame.look()
+	add_child(tile)
+	tile.disabled = true  # nur Rohstoffe fehlen: Der Rand bleibt blau, das Bild kräftig
+	assert_object(tile.get_theme_stylebox("disabled").texture).is_same(tile.get_theme_stylebox("normal").texture)
+	assert_float(tile._picture.modulate.a).is_equal(1.0)
 
 
 func after_test() -> void:

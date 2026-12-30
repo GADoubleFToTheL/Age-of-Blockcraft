@@ -231,18 +231,24 @@ FENSTER AUS HOLZ, SEIL UND TUCH (neu)
 Alle Fenster sehen jetzt aus, als hätte sie dein Dorf gebaut: vier Rundhölzer,
 an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
 - Was du drücken kannst, ist ein helles Brett oder ein Feld mit Holzrand.
-- Blau mit hellem Rand heißt: gewählt. Grün mit Haken: fertig. Orange: Es
-  fehlt etwas, was genau, steht dabei.
+- Blaues Tuch mit hellem Rand heißt: gewählt. Grün mit Haken: fertig. Orange:
+  Es fehlt etwas, was genau, steht dabei.
 - Die Schrift ist neu und auch auf großen Bildschirmen scharf.
 - In den Einstellungen wechselst du die Seite oben im blauen Tuch.
 - Ebenso bei Forschung, Magie und Klasse: Sie sind jetzt Seiten eines Fensters.
   R, M und K führen weiter direkt hin, auch von einer Seite zur anderen. Jede
   Forschung hat ein Bild, und der Preis steht als Bilder mit Zahlen darunter.
+- Ein blauer Rand heißt: Das geht jetzt. Grüner Rand mit Haken: Das hast du
+  schon. Blass mit Schloss: Das kommt später. Helle Linien zeigen, was du wofür
+  brauchst, und das goldene Brett "Aufsteigen" führt ins nächste Zeitalter.
 - Zeig auf eine Forschung: Unten steht, was sie bringt, was sie neu freischaltet
-  (Gebäude, Leute, Rezepte) und alles, was dir dafür noch fehlt.
-- Neu daneben: ZIELE. Drei Spalten zeigen, was du schon geschafft hast und was
-  noch Forschungspunkte bringt, bei großen Zielen auch, wie weit du bist
-  ("12/50"). Darüber steht, was in deinem Zeitalter neu ist.
+  (Gebäude, Leute, Rezepte) und alles, was dir dafür noch fehlt. Zeigst du auf
+  nichts, steht dort, was du als Nächstes erforschen kannst.
+- Neu daneben: ZIELE, drei Regale. Was du geschafft hast, steht in Farbe darauf,
+  was noch fehlt, wie aus Holz geschnitzt. Auf den goldenen Tafeln oben stehen
+  die nächsten Ziele: was zu tun ist, wie viele Forschungspunkte es bringt und
+  bei großen auch, wie weit du bist ("12/50"). Zeig auf ein Bild, dann liest du
+  unten mehr. Dort steht sonst, was in deinem Zeitalter neu ist.
 - Im Lager hat jede Sorte ein Feld, die Zahl steht unter dem Bild. Linksklick
   nimmt einen Stapel, Rechtsklick ein Stück.
 - Auf dem Startbildschirm geht alles auch ohne Maus: Pfeiltasten und Enter.
@@ -862,7 +868,8 @@ ERFAHRUNG UND KLASSENBAUM (Taste K):
 - Im Klassenbaum gibst du die Punkte aus. Du hast am Ende 7 Punkte für neun
   Felder - du musst dich also entscheiden.
 - Jedes Kästchen hat ein eigenes Bild und sagt in einer Zeile, was es
-  bringt (neu). Zeig darauf, dann steht unten die ganze Erklärung.
+  bringt (neu). Zeig darauf, dann steht unten die ganze Erklärung. Hast du
+  Punkte frei, tragen alle, die du lernen kannst, einen blauen Rand.
 - UMLERNEN: "Punkte neu verteilen" unten rechts gibt alle Punkte zurück. Das
   kostet 10 Holz und 10 Stein je gelerntem Feld.
 
@@ -1625,11 +1632,12 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
     (alle stehen auf der Seite "Ziele": Taste R, dann oben "Ziele" anklicken)
 - Taste R öffnet den Forschungsbaum, je Zeitalter eine Spalte. Kästchen
   anklicken = erforschen (kostet Punkte und etwas Rohstoffe, wirkt sofort).
-  Grün mit Haken = erforscht, orange Zahl = davon fehlt etwas, blass = noch
-  gesperrt (Maus drauf nennt den Grund).
-- "Aufsteigen" steht oben in der Spalte des nächsten Zeitalters. Die Bronzezeit
-  braucht Steinwerkzeug und Feuer, 100 Holz, 60 Stein und 5 Feuerstein. Der
-  Preis steht immer da; ein Schloss heißt, dass noch eine Forschung fehlt.
+  Blauer Rand = das geht jetzt, grüner Rand mit Haken = erforscht, orange Zahl
+  = davon fehlt etwas, blass = noch gesperrt (Maus drauf nennt den Grund).
+- "Aufsteigen", das goldene Brett, steht oben in der Spalte des nächsten
+  Zeitalters. Die Bronzezeit braucht Steinwerkzeug und Feuer, 100 Holz, 60
+  Stein und 5 Feuerstein. Der Preis steht immer da; ein Schloss heißt, dass
+  noch eine Forschung fehlt.
 - Unter der Erde liegen Kupfer- und Zinnerz. Abbauen geht erst in der
   Bronzezeit: du mit einer Stein-Spitzhacke, die Dorfbewohner (Steinhauer)
   nach der Forschung "Steinwerkzeug".

@@ -437,7 +437,10 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 - **Dreifach gemalt:** Ein Punkt der Grundgröße 1280 × 720 sind drei Bildpunkte. Was schmaler ist als ein Punkt, sieht man nur auf großen Bildschirmen, also darf nichts Wichtiges darin stecken.
 - **Gestreckt:** Zwischen den festen Rändern (`TEILE`) macht `strecken()` einen weichen Übergang. Risse, Äste und Falten bleiben ganz in den Ecken, sonst läuft an der Grenze ein Schmierstreifen über den Knopf.
 - **Zustände auch ohne Farbe:** Maus darüber = heller Rand ringsum. Gedrückt = zwei Punkte tiefer, oben ein dunkler Spalt, kaum noch Kante. Gesperrt = flach, ohne helle Kante. Gewählt = Tuch
-  mit hellem Saum. Erledigt = dazu das Haken-Bild. Verzaubert = doppelter Rand.
+  mit hellem Saum. Verzaubert = doppelter Rand.
+- **Drei Zustände einer Kachel, überall dieselben:** *Geht jetzt* = blauer Rand, drei Punkte breit mit heller Kante, alles in voller Kraft (`field_ready`). *Fertig* = dunkler Grund, grüner Rand,
+  Haken, das Bild auf 80 % (`field_done`). *Gesperrt* = Bild 60 %, Schrift leise, ein einziges Schloss; hängt es schon über der Spalte, trägt die Kachel keins. Fehlen nur Rohstoffe, bleibt der Rand
+  blau, und die Zahl im Preis ist orange. Grüne Flächen gibt es nicht: Gegen Ende ist das meiste fertig, dann leuchtete das Falsche.
 - **Zeichen** kommen aus dem Studio der Gegenstände (`STIL_BILDER.md`), aber mit doppelt so dickem Umriss: Man sieht sie in 14 bis 36 Punkten.
 - **Jedes Fenster ist gleich gebaut** (`WindowFrame`): innen ringsum 34 Punkte Rand, oben 56 unter dem Tuch. Reiter immer links im Tuch, Zahlen rechts, ganz rechts das Kreuz: zwei geschälte Zweige, in der Mitte mit
   Seil gebunden wie die Ecken des Rahmens (`close`, 28 Punkte). Unten links die Hilfe mit gezeichneten Tasten. Führt Esc auf eine andere Seite, steht davor ein dunkles
@@ -454,8 +457,14 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
   steht in einem Feld unter der Reihe und gehört zur gewählten. **Gewählt** heißt: Die ganze Kachel ist blaues Tuch, die Bilder der anderen sind ein Viertel dunkler, bis die Maus auf sie zeigt. Ein Klick wählt nur,
   weiter geht es mit dem blauen Knopf unten rechts, der die Wahl beim Namen nennt. Bei der Klasse stehen dort auch ihre Fähigkeiten: Bild (44), Name, leise der kurze Satz.
 - **Fähnchen** (`ribbon`, „Empfohlen“): schmales Tuch auf der oberen Kante der Kachel, beide Enden eingeschnitten, vom Bild verdeckt es nichts. Golden, denn Blau heißt „gewählt“. Höchstens eines je Reihe.
-- **Liegende Kachel** (Forschung, Magie, Klasse): links das Bild, so hoch wie die Kachel ohne Rand, daneben der Name und darunter leise, was es bringt. Je weniger Spalten, desto größer das Bild. Gesperrt = Bild 60 %,
-  Schrift 75 % (noch 4,5 : 1). Auf Grün (erledigt) ist auch der zweite Satz hell, leise wäre dort nicht zu lesen. Die Spalten der vier Seiten haben dasselbe dunkle Feld an derselben Stelle.
+- **Liegende Kachel** (Forschung, Magie, Klasse): links das Bild, so hoch wie die Kachel ohne Rand, daneben der Name und darunter Preis oder leise ein Satz. Je weniger Spalten, desto größer das Bild.
+  Haken und Schloss sitzen auf der Bildecke, sonst fehlt dem Namen der Platz. Auf der Seite „Magie“ ist die Kachel eine Karte: darunter ein Satz und klein (30) die Runensteine, die sie bringt. Die Spalten der vier Seiten haben dasselbe dunkle Feld an derselben Stelle (`field_column`), ihr Rand ist halb so hell wie der einer Karte.
+- **Wege zwischen Kacheln:** vier Punkte breit, heller Sand (`#c3b7a2`) mit dunklem Rand, runde Ecken. Zwischen zwei Spalten sind 38 Punkte frei, jede Voraussetzung hat darin ihre eigene Spur.
+  Zeigt man auf eine Kachel, werden ihre Wege golden, alles Nötige bekommt einen goldenen Ring, die übrigen treten zurück. In der Farbe der Rahmen liest niemand eine Linie als Weg.
+- **Gold am Rand heißt Ziel:** ein Beschlag aus Goldblech, an den Ecken genagelt (`beschlag()`), sonst nirgends. „Aufsteigen“ ist ein helles Brett darin (`board_goal`); sein Preis liegt in einem
+  dunklen Feld, denn Orange ist auf hellem Holz nicht zu lesen. Das nächste Ziel steht auf einer dunklen Tafel darin (`goal_card`).
+- **Die Zeile unten** (`ExplainRow`, 72 hoch) erklärt auf allen vier Seiten, worauf man zeigt: Bild (54), groß der Name, dahinter in Gold, Grün oder Orange, was gerade gilt, darunter der Satz. Nie leer: Zeigt man
+  auf nichts, steht dort das Nächste, was geht.
 - **Zeile in den Einstellungen:** links der Name (17), direkt darunter leise und klein (14), was es bewirkt, daneben die Knöpfe. Nie die Erklärung rechts hinter die Knöpfe: Dazwischen klafft ein Loch.
 - **Erste Seite:** Schriftzug, Zierseil und Knöpfe sind genau gleich breit (440 Punkte), sonst wirkt die Spalte schief.
 - **Häufige Fehler:** weiche Flecken auf dem Tuch (sieht aus wie Tarnmuster, lange ruhige Bahnen nehmen) · Schatten auf Blau mit der Farbtreppe für Holz (leuchtet, `ton()` rechnet Blau anders) ·
@@ -471,6 +480,9 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 | Nische (`niche`) | Bretter `#3a2a20` | dunkel, damit die Figur davor leuchtet. Sie steht auf einer Baumscheibe |
 | Bühne der Klassen (`stage`, darüber `stage_light`) | Bretter `#33241b`, Licht je Klasse | dieselben Bretter und dieselbe Baumscheibe, größer und mit Dielen. Von hinten kommt Licht in der Farbe der Klasse: Es liegt auf den Brettern, am Boden und als Kante auf der Figur. So kennt man die fünf schon an der Farbe. Jede hat eine eigene Haltung und zeigt mit einer Hand, was sie kann: Waffe, Werkzeug oder ihre Fähigkeit. Das Gesicht bleibt frei, und bei zweien, die ähnlich dastehen, ist eine gedreht. Vor der erhobenen Faust hängt ein kleines, kühles Fülllicht: Ihre Unterseite ist dunkel gemalt, sonst hätte die Figur zwei verschiedene Hände |
 | Runenplatte (`rune_slab`) | Stein `#86817f`, Zeichen `#3fdbe6` | graue Platte mit abgeschlagenem Rand, warm genug, dass sie neben dem Holz nicht lila wirkt. Schale im Ring aus vierzehn eigenen Zeichen, sie leuchten nur schwach; eines weist zum Feld mit dem Namen |
+| Zieltafel (`goal_card`) | Bretter `#3a2a20`, Beschlag golden | dieselbe Nische mit Baumscheibe, darauf steht das Bild der Sache wie eine Trophäe. Rechts daneben ruhiges, dunkles Holz für die Schrift |
+| Regalbrett (`shelf`) | oben `#b58550`, vorn `#77502c` | die Bilder stehen auf der hellen Oberkante, nie davor. Jedes zweite Brett gespiegelt, sonst zählt man Äste und Nägel |
+| Noch nicht erreicht (`carved.gdshader`) | `#17100b` bis `#99794f` | dasselbe Bild wie aus dunklem Holz geschnitzt, nur hell und dunkel. So ist das Regal auch am Anfang voll, und jede Farbe darauf ist ein Erfolg |
 | Fassung (`socket`) | Bronze `#b97b38` | Ring mit vier Krallen, leer ein dunkles Loch mit Raute, voll sitzt ein Runenstein darin. So zählt man freie Plätze ohne Zahl |
 
 - **Zahl unter dem Bild**, wo man nur entnimmt (Vorrat): Dort steht auch „1“ und „0“. Auf dem Bild nur in den Feldern, die man trägt.

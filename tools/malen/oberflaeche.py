@@ -15,6 +15,7 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     "frame": (96, 96, 36, 36, 36, 36), "head": (96, 44, 28, 6, 28, 10),
     **{n: (48, 44, 12, 10, 12, 14) for n in ("board", "board_hover", "board_pressed", "board_disabled", "board_chosen", "board_quiet", "board_danger", *(f"board_{a}{z}" for a in "bc" for z in ("", "_hover", "_pressed")))},
     **{n: (48, 48, 8, 8, 8, 8) for n in ("field", "field_hover", "field_chosen", "field_done", "field_disabled", "field_magic")},
+    **{n: (48, 48, 8, 8, 8, 8) for n in ("field_ready", "field_column")}, "board_goal": (48, 44, 12, 10, 12, 14),
     "groove": (48, 16, 5, 5, 5, 5), "fill": (48, 16, 5, 5, 5, 5), "thumb": (16, 48, 5, 5, 5, 5),
     "banner": (560, 200), "ornament": (440, 28),
     "panel": (64, 64, 18, 18, 18, 18), "tie": (24, 64), "band": (180, 36, 76, 10, 76, 10), "key": (28, 26, 8, 7, 8, 10),  # ab hier: was beim Spielen auf dem Bild liegt
@@ -221,6 +222,16 @@ def board_quiet(b): brett(b, ink("#705236"), kante=ink("#3f2b1a"))  # Nebensache
 def board_danger(b): brett(b, ink("#8c3428"), kante=ink("#4a1912"))  # zerstört etwas: rotbraun gestrichen
 
 
+def beschlag(b, d, unten=4.5):
+    """Goldener Beschlag rund um eine Fläche d, an jeder Ecke ein Nagel. Heißt überall: Das ist ein Ziel. unten: so weit ist der Bildrand dort vom Beschlag weg."""
+    i = d + 3.0; b.auf(np.maximum(d, -i), ink("#e3a92f"), nur=True); b.auf(np.abs(i) - 0.45, ink("#5a3410"), nur=True)
+    fase(b, d, 1.2, 2.6, -1.4); fase(b, d, 1.0, -1.2, 1.4, 1.9); b.ton(np.clip(0.5 - (np.abs(i + 0.9) - 0.5) * K / 2, 0, 1) * (b.Y < 20), -0.9)
+    for x, y in ((3.6, 3.6), (b.b - 3.6, 3.6), (3.6, b.h - 3.6 - unten), (b.b - 3.6, b.h - 3.6 - unten)): n = np.hypot(b.X - x, b.Y - y) - 1.7; b.auf(n - 0.7, ink("#5a3410"), nur=True); b.auf(n, ink("#f3cd62"), nur=True); b.auf(np.hypot(b.X - x + 0.5, b.Y - y + 0.55) - 0.65, ink("#fff3cf"), nur=True)
+
+
+def board_goal(b): beschlag(b, brett(b, ink("#d8b27c"), hell=0.0, dunkel=0.0, maser=1.3))  # „Aufsteigen“, das Ziel einer Spalte
+
+
 def board_chosen(b):
     d = brett(b); b.auf(d - 0.4, KNIFF); b.auf(d, BLAU); b.ton((d < 0) * np.clip(0.55 - b.Y / 40, -0.5, 0.5), 0.8)
     b.auf(np.abs(d + 1.45) - 1.05, SCHRIFT); fase(b, d, 2.5, 0.0, -1.3)
@@ -239,7 +250,15 @@ def fach(b, grund, rand, hell=1.5, dunkel=-1.9, tief=1.0, breite=2.0, ecke=1.8, 
 def field(b): fach(b, FELD, RAND)
 def field_hover(b): i = fach(b, ink("#2b2018"), ink("#f1d9b0"), 1.2, -1.6)
 def field_disabled(b): fach(b, ink("#211912"), ink("#574433"), 0.5, -0.9, 0.0, 1.3)
-def field_done(b): fach(b, ink("#3f6b33"), ink("#8fbf6b"), 1.2, -2.2)
+def field_done(b): fach(b, ink("#1f2417"), ink("#6d984e"), 1.0, -1.6, 0.7, 1.7)  # erledigt: tritt zurück, nur Rand und Haken sind grün
+
+
+def field_ready(b):
+    """Geht jetzt: ein Rand aus blauem Tuch, drei Punkte breit, mit heller Kante. Derselbe Stoff wie das Tuch über den Fenstern und der Hauptknopf."""
+    fach(b, ink("#20273a"), ink("#3b6cc4"), 1.0, -1.5, 0.8, 3.1); d = schnitt(b, 0.9, 0.9, b.b - 0.9, b.h - 0.9, 1.8, 21); b.auf(np.abs(d + 0.75) - 0.45, ink("#c6d8fb"))
+
+
+def field_column(b): fach(b, ink("#1a120c"), ink("#4f3a29"), 0.7, -1.0, 0.6, 1.3)  # Grund einer ganzen Spalte: halb so hell wie der Rand einer Kachel, sonst sieht man die Linien davor nicht
 
 
 def field_chosen(b):
@@ -498,14 +517,14 @@ def ribbon(b):
     fase(b, d, 0.8, 1.7, -1.7)
 
 
-MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
+MALER = {f.__name__: f for f in (frame, head, board, board_goal, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_ready, field_column, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
                                     panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close, nobody, ribbon)}
 MALER |= {f"board_{a}{f.__name__[5:]}": functools.partial(f, art=k) for k, a in enumerate("bc", 1) for f in (board, board_hover, board_pressed)}
 
 
 def kontrast(name, bild):
     """Schwächster Kontrast zwischen der Mitte eines Bedienteils und der Schrift, die das Spiel daraufsetzt."""
-    l, o, r, u = TEILE[name][2:] or (44, 20, 44, 34); schrift = {"board_disabled": "#d2c5b2", "field_disabled": "#c9b79c"}.get(name, "#2a180c" if name in ("key", "warning_gold", "ribbon") or name.startswith("board") and name[6:] in ("", "hover", "pressed", "b", "b_hover", "b_pressed", "c", "c_hover", "c_pressed") else "#f4ead6")
+    l, o, r, u = TEILE[name][2:] or (44, 20, 44, 34); schrift = {"board_disabled": "#d2c5b2", "field_disabled": "#c9b79c"}.get(name, "#2a180c" if name in ("key", "warning_gold", "ribbon", "board_goal") or name.startswith("board") and name[6:] in ("", "hover", "pressed", "b", "b_hover", "b_pressed", "c", "c_hover", "c_pressed") else "#f4ead6")
     hell = lambda c: to_linear(c) @ (0.2126, 0.7152, 0.0722) + 0.05; a, b = hell(np.array(rgb(schrift))), hell(np.asarray(bild)[o * 3:-u * 3, l * 3:-r * 3, :3] / 255); return float((np.maximum(a, b) / np.minimum(a, b)).min())
 
 

@@ -7,7 +7,8 @@ const BUTTON: Array[String] = ["normal", "hover", "pressed", "disabled"]
 const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"Button": ["normal", "hover", "pressed", "disabled", "focus"], "ChoiceButton": ["pressed", "hover_pressed"],
 	"TileButton": ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"], "KeyButton": ["normal", "hover", "pressed", "hover_pressed", "disabled"],
-	"DoneTile": ["disabled"], "LockedTile": ["normal"], "ChosenTile": ["normal", "hover"], "CloseButton": ["normal", "hover", "pressed", "focus"],
+	"DoneTile": ["disabled"], "ReadyTile": ["normal", "hover", "pressed", "disabled"], "OpenTile": ["disabled"], "GoalBoard": ["normal", "hover", "pressed", "disabled"], "GoalPlace": ["normal", "hover", "pressed", "focus"], "LockedTile": ["normal"],
+	"ChosenTile": ["normal", "hover"], "ColumnField": ["panel"], "NeededRing": ["panel"], "RuneField": ["panel"], "PointSign": ["normal"], "CloseButton": ["normal", "hover", "pressed", "focus"],
 	"TabButton": ["normal", "hover", "pressed", "hover_pressed", "focus"],
 	"HSlider": ["slider", "grabber_area", "grabber_area_highlight"], "ProgressBar": ["background", "fill"], "ThinBar": ["background", "fill"],
 	"VScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"], "HScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"],
@@ -17,7 +18,7 @@ const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"HudBoard": ["panel"], "HudCell": ["panel"], "HudNote": ["panel"], "HintBand": ["panel"], "RedCloth": ["panel"], "GoldCloth": ["panel"], "LifeBar": ["fill"], "GoldBar": ["fill"],
 	"KeyCap": ["normal"], "Ribbon": ["normal"],
 }
-const LABELS: Array[String] = ["Label", "TooltipLabel", "QuietLabel", "HelpLabel", "TitleLabel", "ColumnLabel", "HudLabel", "TileLabel", "TileNote", "BarLabel", "KeyCap"]
+const LABELS: Array[String] = ["Label", "TooltipLabel", "QuietLabel", "HelpLabel", "TitleLabel", "ColumnLabel", "HudLabel", "TileLabel", "TileNote", "BarLabel", "KeyCap", "PointSign"]
 
 var _look: Theme
 
@@ -63,7 +64,7 @@ func _scripts(dir_path: String) -> Array[String]:
 
 
 func test_every_button_is_easy_to_read() -> void:
-	for type: String in ["Button", "ChoiceButton", "BlueButton", "TileButton", "KeyButton", "DoneTile", "LockedTile", "ChosenTile", "DangerButton", "QuietButton", "TabButton"]:
+	for type: String in ["Button", "ChoiceButton", "BlueButton", "TileButton", "KeyButton", "DoneTile", "ReadyTile", "OpenTile", "GoalBoard", "LockedTile", "ChosenTile", "DangerButton", "QuietButton", "TabButton"]:
 		var button: Button = auto_free(Button.new())
 		button.theme = _look
 		button.theme_type_variation = type
@@ -76,7 +77,7 @@ func test_every_button_is_easy_to_read() -> void:
 
 func test_every_color_is_easy_to_read_where_it_is_allowed() -> void:
 	for color: Color in [WindowFrame.TEXT, WindowFrame.QUIET, WindowFrame.MISSING, WindowFrame.DONE, WindowFrame.GOLD]:
-		for type: String in ["PanelContainer", "WindowFrame", "TooltipPanel", "Slot", "HudBoard", "HudCell", "HudNote", "HintBand"]:
+		for type: String in ["PanelContainer", "WindowFrame", "TooltipPanel", "Slot", "ColumnField", "HudBoard", "HudCell", "HudNote", "HintBand"]:
 			_check(color, _box(type), "%s auf %s" % [color.to_html(false), type])
 	for color: Color in [WindowFrame.TEXT, WindowFrame.GOLD]:
 		_check(color, _box("WindowHead"), "%s auf dem Tuch" % color.to_html(false))

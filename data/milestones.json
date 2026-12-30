@@ -2,6 +2,7 @@
 	"first_storehouse": {
 		"name": "Erstes Lager",
 		"description": "Baue ein Lager.",
+		"icon": "icons/buildings/storehouse",
 		"group": "Dorf",
 		"trigger": {
 			"type": "building",
@@ -12,6 +13,7 @@
 	"first_flint": {
 		"name": "Erster Feuerstein",
 		"description": "Baue Feuerstein ab.",
+		"icon": "items/flint",
 		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
@@ -22,6 +24,7 @@
 	"first_study": {
 		"name": "Erste Denkerhütte",
 		"description": "Baue eine Denkerhütte.",
+		"icon": "icons/buildings/study",
 		"group": "Dorf",
 		"trigger": {
 			"type": "building",
@@ -32,6 +35,7 @@
 	"bronze_age": {
 		"name": "Bronzezeit erreicht",
 		"description": "Steige in die Bronzezeit auf.",
+		"icon": "icons/buildings/smelter",
 		"group": "Dorf",
 		"trigger": {
 			"type": "age",
@@ -42,6 +46,7 @@
 	"first_find": {
 		"name": "Erster Fund",
 		"description": "Öffne die Kiste in einem verlassenen Lager.",
+		"icon": "ui/chest",
 		"group": "Rohstoffe",
 		"trigger": {
 			"type": "find"
@@ -51,6 +56,7 @@
 	"first_copper": {
 		"name": "Erstes Kupfer",
 		"description": "Baue Kupfererz ab.",
+		"icon": "items/copper_ore",
 		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
@@ -61,6 +67,7 @@
 	"first_tin": {
 		"name": "Erstes Zinn",
 		"description": "Baue Zinnerz ab. Es liegt etwas tiefer.",
+		"icon": "items/tin_ore",
 		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
@@ -71,6 +78,7 @@
 	"first_bronze": {
 		"name": "Erste Bronze",
 		"description": "Die Schmelze macht sie aus Erz.",
+		"icon": "items/bronze",
 		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
@@ -81,6 +89,7 @@
 	"first_tower": {
 		"name": "Erster Wachturm",
 		"description": "Baue einen Wachturm.",
+		"icon": "icons/buildings/watchtower",
 		"group": "Dorf",
 		"trigger": {
 			"type": "building",
@@ -91,6 +100,7 @@
 	"iron_age": {
 		"name": "Eisenzeit erreicht",
 		"description": "Steige in die Eisenzeit auf.",
+		"icon": "icons/buildings/bloomery",
 		"group": "Dorf",
 		"trigger": {
 			"type": "age",
@@ -101,6 +111,7 @@
 	"first_iron": {
 		"name": "Erstes Eisen",
 		"description": "Der Rennofen macht es aus Eisenerz.",
+		"icon": "items/iron",
 		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
@@ -111,6 +122,7 @@
 	"first_crystal": {
 		"name": "Erster Kristall",
 		"description": "Baue tief unten Kristallerz ab.",
+		"icon": "items/crystal",
 		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
@@ -121,6 +133,7 @@
 	"first_barracks": {
 		"name": "Erste Kaserne",
 		"description": "Baue eine Kaserne.",
+		"icon": "icons/buildings/barracks",
 		"group": "Kampf und Magie",
 		"trigger": {
 			"type": "building",
@@ -131,6 +144,7 @@
 	"first_soldier": {
 		"name": "Erster Soldat",
 		"description": "Bilde in der Kaserne jemanden aus.",
+		"icon": "icons/units/clubman",
 		"group": "Kampf und Magie",
 		"trigger": {
 			"type": "unit"
@@ -140,6 +154,7 @@
 	"first_mana": {
 		"name": "Erstes Mana",
 		"description": "Wandle im Kristallschrein Kristall um.",
+		"icon": "items/mana",
 		"group": "Kampf und Magie",
 		"trigger": {
 			"type": "item",
@@ -150,6 +165,7 @@
 	"first_enchant": {
 		"name": "Erste Verzauberung",
 		"description": "Verzaubere etwas am Runentisch.",
+		"icon": "icons/buildings/rune_table",
 		"group": "Kampf und Magie",
 		"trigger": {
 			"type": "enchant"
@@ -159,6 +175,7 @@
 	"medieval_age": {
 		"name": "Mittelalter erreicht",
 		"description": "Steige ins Mittelalter auf.",
+		"icon": "icons/buildings/castle",
 		"group": "Dorf",
 		"trigger": {
 			"type": "age",
@@ -169,6 +186,7 @@
 	"powder_age": {
 		"name": "Pulverzeit erreicht",
 		"description": "Steige in die Pulverzeit auf.",
+		"icon": "icons/buildings/powder_mill",
 		"group": "Dorf",
 		"trigger": {
 			"type": "age",
@@ -179,6 +197,7 @@
 	"first_sulfur": {
 		"name": "Erster Schwefel",
 		"description": "Baue Schwefel ab.",
+		"icon": "items/sulfur",
 		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
@@ -189,6 +208,7 @@
 	"first_gunpowder": {
 		"name": "Erstes Schießpulver",
 		"description": "Die Pulvermühle macht es.",
+		"icon": "items/gunpowder",
 		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
@@ -199,6 +219,7 @@
 	"people_10": {
 		"name": "Zehn Leute",
 		"description": "Zehn Leute leben in deinem Dorf.",
+		"icon": "icons/units/gatherer",
 		"group": "Dorf",
 		"trigger": {
 			"type": "people",
@@ -209,6 +230,7 @@
 	"people_40": {
 		"name": "Vierzig Leute",
 		"description": "Vierzig Leute leben in deinem Dorf.",
+		"icon": "icons/buildings/hut",
 		"group": "Dorf",
 		"trigger": {
 			"type": "people",
@@ -219,6 +241,7 @@
 	"blocks_1000": {
 		"name": "Tausend Blöcke abgebaut",
 		"description": "Baue mit deiner Figur tausend Blöcke ab.",
+		"icon": "items/stone_pickaxe",
 		"group": "Rohstoffe",
 		"trigger": {
 			"type": "block",
@@ -229,6 +252,7 @@
 	"first_raid": {
 		"name": "Erster Angriff abgewehrt",
 		"description": "Ein Angriff ist vorbei, und dein Lager steht noch.",
+		"icon": "ui/raid",
 		"group": "Kampf und Magie",
 		"enemy": true,
 		"trigger": {
@@ -239,6 +263,7 @@
 	"leader_down": {
 		"name": "Anführer besiegt",
 		"description": "Besiege den Anführer des Gegners.",
+		"icon": "icons/units/leader",
 		"group": "Kampf und Magie",
 		"enemy": true,
 		"trigger": {
@@ -249,6 +274,7 @@
 	"enemies_50": {
 		"name": "Fünfzig Gegner besiegt",
 		"description": "Du und deine Leute besiegen fünfzig Gegner.",
+		"icon": "items/bronze_sword",
 		"group": "Kampf und Magie",
 		"enemy": true,
 		"trigger": {
@@ -260,6 +286,7 @@
 	"iron_armor": {
 		"name": "Eisenrüstung geschmiedet",
 		"description": "Stelle in der Schmiede eine Eisenrüstung her.",
+		"icon": "items/iron_armor",
 		"group": "Kampf und Magie",
 		"trigger": {
 			"type": "craft",
@@ -270,6 +297,7 @@
 	"enchant_3": {
 		"name": "Verzauberung der Stufe III",
 		"description": "Verzaubere ein Stück bis zur Stufe III.",
+		"icon": "icons/enchantments/sharpness",
 		"group": "Kampf und Magie",
 		"trigger": {
 			"type": "enchant",
@@ -280,6 +308,7 @@
 	"great_portal": {
 		"name": "Das Große Portal",
 		"description": "Schalte es ein und halte es fünf Minuten.",
+		"icon": "icons/buildings/great_portal",
 		"group": "Kampf und Magie",
 		"trigger": {
 			"type": "portal"

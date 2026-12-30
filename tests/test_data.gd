@@ -453,6 +453,11 @@ func test_milestones_reference_known_things() -> void:
 		assert_int(int(milestones[milestone_id].get("points", 0))).is_greater(0)
 		assert_bool(String(milestones[milestone_id].get("description", "")).ends_with(".")).override_failure_message("Meilenstein '%s' ohne Beschreibung" % milestone_id).is_true()
 		assert_array(["Dorf", "Rohstoffe", "Kampf und Magie"]).override_failure_message("Meilenstein '%s': unbekannte Gruppe" % milestone_id).contains([milestones[milestone_id].get("group", "")])
+		assert_int(milestones.values().filter(func(other: Dictionary) -> bool: return other["group"] == milestones[milestone_id]["group"]).size()).override_failure_message(
+			"Mehr als zehn Ziele passen in kein Regal (GoalsWindow)").is_less_equal(10)
+		assert_object(ItemSlot.icon_of(milestones[milestone_id])).override_failure_message("Meilenstein '%s': \"icon\" fehlt oder das Bild in assets/" % milestone_id).is_not_null()
+		assert_int(milestones.values().filter(func(other: Dictionary) -> bool: return other["icon"] == milestones[milestone_id]["icon"]).size()).override_failure_message(
+			"Meilenstein '%s': Dasselbe Bild hat schon ein anderer" % milestone_id).is_equal(1)
 	# Punkte kommen aus Zeit und Taten, nicht aus Abraum: Von Stein kommen über hundert Stück je Minute, da bliebe nie etwas knapp.
 	assert_array(_items.keys().filter(func(item_id: String) -> bool: return float(_items[item_id].get("research_value", 0.0)) != 0.0)) \
 		.is_equal(["bronze", "iron", "crystal"])

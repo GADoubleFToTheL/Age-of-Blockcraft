@@ -77,9 +77,10 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   (Anzahl = `head_count`), `find` (eine Kiste geöffnet). Was sich über die Partie summiert, zählt `Village.count` und meldet es selbst: `enemy` und `lost` (jemand fällt), `block` (die
   Figur baut ab, auch durch Sprengen), `leader`, `raid` (Angriff vorbei, Lager steht). Diese Zahlen (`Village.counts`) stehen im Spielstand, auch für die
   Bilanz am Ende. Eine neue Art braucht ihre Meldung im Code und einen Fall in `tests/test_milestones.gd`, ein neues Ziel einer vorhandenen Art nur Daten.
-  Beide Völker bekommen die Punkte. Die Seite „Ziele“ (`goals_window.gd`) zeigt je `"group"` eine Spalte in der Reihenfolge der Datei, höchstens zehn
-  untereinander. Den Stand („12/50“) kennt sie bei `people`, `block` und `enemy`. Was `"enemy": true` hat, fehlt in der friedlichen Welt, die Art
-  `find` in der Welt von früher.
+  Beide Völker bekommen die Punkte. Die Seite „Ziele“ (`goals_window.gd`) zeigt je `"group"` ein Regal, höchstens zehn Ziele: eines groß auf der goldenen Tafel, die übrigen auf den Brettern in der Reihenfolge
+  der Datei. Jedes braucht ein eigenes `"icon"`. Auf die Tafel kommt das erste offene, das im laufenden Zeitalter zu schaffen ist (`_next_of`). Welches das ist, steht in keiner Datei, `ages_needed` liest es aus den
+  anderen: `"age"` und `"drop"` der Blöcke, `"recipe"`, `"convert"` und `"age"` der Gebäude, `"requires_tech"` der Rezepte und Verzauberungen. Den Stand („12/50“) kennt die Seite bei `people`, `block` und `enemy`.
+  Was `"enemy": true` hat, fehlt in der friedlichen Welt, die Art `find` in der Welt von früher.
 - **Funde** (`finds.gd`, nur mit `LandGenerator`): `"finds"` in `data/world.json` sagt, wann was wo auftaucht, `"find_site"`, wie ein Lager aussieht (`"model"`
   und `"solid"` wie bei einem Gebäude, dazu `"fire"` und `"chest"`). Ein Fund kann unter `"site"` ein eigenes nennen, so das Alte Portal: sein Modell
   und darin das Teil `camp`, von dem Zelt, Feuer, Kiste und Deckel kommen. Je größer der Platz, desto eher landet er in einer fremden Landschaft (7 × 7 Blöcke: in
@@ -508,14 +509,19 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     Fläche, zwei teilen sie sich, ab der dritten rollt es.
   - Das Lager zeigt seine Sorten in der Reihenfolge von `items.json`, zwölf je Reihe. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.
   - **Forschung, Magie, Klasse** (`research_tree.gd`) und **Ziele** (`goals_window.gd`) sind Seiten eines Fensters, alle 1128 × 624, sonst sprängen die Reiter (`ResearchTree.tabs`)
-    unter der Maus weg. Die Seite wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen eingerückt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei. Es passen
-    fünf Spalten mit je sechs Forschungen und „Aufsteigen“ darüber. Linien gehen nur innerhalb einer Spalte und aus der Spalte davor, alles andere nennt die Zeile unten.
+    unter der Maus weg. Die Seite wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen direkt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei; nur in der ersten
+    Spalte steht oben, was in der zweiten zuerst weitergeht (`_leads_to`), sonst kreuzten sich die Linien. Es passen fünf Spalten mit je sechs Forschungen und „Aufsteigen“ darüber. Linien (`lines`) gehen nur innerhalb
+    einer Spalte und aus der Spalte davor, jede Voraussetzung in eigener Spur (`_lanes`); alles andere nennt die Zeile unten.
+    Den Zustand einer Kachel setzt `PictureButton.set_state` (`READY` blau, `DONE` grün, `LOCKED` blass), den Rand geben `ReadyTile`, `DoneTile` und `OpenTile` (Klasse ohne freie Punkte). Nur diese vier Seiten benutzen im Theme
+    außerdem `ColumnField` (Spalte), `RuneField` (Karte einer Verzauberung), `PointSign` (blaues Schildchen „1 Punkt“, „bereit“), `NeededRing` (goldener Ring um alles Nötige) und `GoalPlace` (Platz auf dem Regal der Ziele).
+    „Aufsteigen“ ist ein `PictureButton` mit dem Aussehen `GoalBoard`. Die Zeile unten ist auf allen vier Seiten eine `ExplainRow`: `tell(bild, name, satz, was_gilt, farbe)`, immer gleich hoch.
     Eins von beiden (`"choice"`): Auf der Fuge zwischen den Kacheln sitzt das Schild „oder“ (`SignLabel`, seine Farbe gibt `self_modulate`). Der erste Klick fragt nur nach (`_asked`), auf der
     Kachel und in der Zeile unten. Ein Doppelklick zählt als einer, und zeigt die Maus woandershin, ist die Frage vergessen.
     Was eine Forschung freischaltet („Neu: …“), liest `news_of` aus `"requires_tech"` der Gebäude, Einheiten und Rezepte: In `"description"` steht nur, was sie sonst noch bewirkt.
-    Wie groß die Kacheln einer Seite sind, steht in `TILES`: Klasse und Magie haben nur drei Spalten und darum große Bilder. Im Klassenbaum steht unter dem Namen `"brief"` (eine Zeile, höchstens
-    36 Zeichen; jede Zahl darin muss auch in `"description"` stehen, das prüft `test_data`), bei Fähigkeiten dazu Taste und Energie. Unter den Magie-Forschungen zeigt `_add_enchantments` jede
-    Verzauberung mit ihren Stufen, direkt aus `enchantments.json`.
+    Wie groß die Kacheln einer Seite sind, steht in `TILES`: Die Klasse hat nur drei Spalten und darum große Bilder. Im Klassenbaum steht unter dem Namen `"brief"` (eine Zeile, höchstens
+    36 Zeichen; jede Zahl darin muss auch in `"description"` stehen, das prüft `test_data`), bei Fähigkeiten dazu Taste und Energie.
+    Bis zu vier Magie-Forschungen stehen nebeneinander, jede in ihrer eigenen Spalte (`ages_of(techs, true)`, ein Zeitalter hat dann mehrere) und um `ABOUT` höher: Darauf steht, was sie bringt, und klein die Runensteine, die
+    damit eine Stufe bekommen. Ab der fünften ordnen sie sich wie die anderen Forschungen nach Zeitaltern. Darunter zeigt `_add_enchantments` jede Verzauberung mit ihren Stufen, direkt aus `enchantments.json`.
     Bild: `"icon"` in `techs.json`, `ages.json` und an jeder Verbesserung in `classes.json`; eine Fähigkeit bekommt es von selbst. Ohne `"icon"` zeigt eine Verbesserung das Bild ihrer Fähigkeit, das meldet `tests/test_data.gd`: Kein Bild steht zweimal in einem Baum. Nach dem
     Klick auf „Aufsteigen“ kommt das Signal `advanced`, später als `Research.changed`.
   - Ein Fenster misst höchstens 1128 × 624, mit Bild im Kopf 604 hoch (es ragt 22 hinaus). `→` haben die Schriften nicht, dafür gibt es `assets/ui/arrow.png` (Test `theme`).
