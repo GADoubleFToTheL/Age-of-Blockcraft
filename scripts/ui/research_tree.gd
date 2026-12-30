@@ -16,6 +16,7 @@ const AREA := Vector2(1060, 452)  ## davon innen frei, über der Zeile mit der E
 const TILE := Vector2(240, 52)  ## ab fünf Spalten werden sie schmaler
 const TILES: Dictionary[String, Vector2] = {"research": TILE, "magic": Vector2(338, 72), "class_tree": Vector2(338, 96)}  ## wenige Spalten: große Bilder
 const AROUND: float = 16.0  ## um so viel ist ein Bild kleiner als seine Kachel hoch
+const ABOUT: float = 80.0  ## Seite „Magie“, stehen alle nebeneinander: Darunter ist auf der Kachel noch Platz für einen Satz
 const PRICES: Dictionary[String, float] = {"research": 16.0, "magic": 24.0, "class_tree": 16.0}  ## Bilder im Preis
 const GAP := Vector2(38, 8)  ## von Kachel zu Kachel; zwischen zwei Spalten so breit, dass man jeder Linie mit den Augen folgen kann
 const HEADER: float = 32.0
@@ -60,7 +61,8 @@ var _signs: Dictionary[String, Label] = {}  ## obere Seite einer Wahl -> ihr Sch
 var _buys: Dictionary[String, Label] = {}  ## nur auf der Seite „Klasse“: Feld -> sein Schild „1 Punkt“, zu sehen, solange man es lernen kann
 var _advances: Dictionary[int, PictureButton] = {}  ## Zeitalter -> „Aufsteigen“ in seiner Spalte; zu sehen ist nur das nächste
 var _ready_signs: Dictionary[int, Label] = {}  ## Zeitalter -> das Schild „bereit“ über seiner Spalte, dort, wo sonst das Schloss hängt
-var _levels: Array[Array] = []  ## nur auf der Seite „Magie“: je Stufe einer Verzauberung [nötige Forschung, Zeichen, Wirkung]
+var _abouts: Dictionary[String, Label] = {}  ## nur auf der Seite „Magie“: Forschung -> der Satz auf ihrer Kachel, was sie bringt
+var _stones: Array[Array] = []  ## nur dort: je Verzauberung [Runenstein, Schloss darauf, Name, Stufen], je Stufe [nötige Forschung, Haken, Nummer, Wirkung]
 var _explain: ExplainRow
 var _respec: PictureButton
 var _news: Dictionary[String, String] = {}  ## Forschung -> news_of
@@ -78,7 +80,9 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 	_research = village.research if hero == null else hero
 	_techs = filter_techs(_research.get_techs(), magic)
 	_tile = TILES[page()]
-	_ages = ages_of(_techs)
+	_ages = ages_of(_techs, magic and _techs.size() <= 4)
+	if magic and _ages.size() == _techs.size():
+		_tile.y += ABOUT
 	if page() == "research":  # auch ohne eine Forschung: Dort steht „Aufsteigen“
 		var number: int = 1
 		while not _research.age_data(number).is_empty():
@@ -168,11 +172,11 @@ static func filter_techs(techs: Dictionary, magic: bool) -> Dictionary:
 	return result
 
 
-## Jedes Zeitalter, in dem etwas zu erforschen ist, in der richtigen Reihenfolge.
-static func ages_of(techs: Dictionary) -> Array[int]:
+## Jedes Zeitalter, in dem etwas zu erforschen ist, in der richtigen Reihenfolge: je eine Spalte. each = für jede Forschung eine eigene.
+static func ages_of(techs: Dictionary, each: bool = false) -> Array[int]:
 	var ages: Array[int] = []
 	for tech: Dictionary in techs.values():
-		if not ages.has(int(tech.get("age", 1))):
+		if each or not ages.has(int(tech.get("age", 1))):
 			ages.append(int(tech.get("age", 1)))
 	ages.sort()
 	return ages
@@ -181,7 +185,7 @@ static func ages_of(techs: Dictionary) -> Array[int]:
 ## Platz je Forschung: x = Spalte (Zeitalter), y = Zeile, z = wie viele Voraussetzungen in derselben Spalte darüber stehen. Folgen stehen
 ## direkt unter ihrer Voraussetzung, bei zweien in derselben Spalte unter der letzten, sonst gilt die Reihenfolge der Datei. Nur in der ersten
 ## Spalte steht oben, was in der zweiten zuerst weitergeht: So kreuzt sich keine Linie. In der Spalte des Zeitalters next bleibt oben eine
-## Zeile für „Aufsteigen“ frei.
+## Zeile für „Aufsteigen“ frei. Hat ein Zeitalter mehrere Spalten, stehen seine Forschungen nebeneinander.
 static func layout(techs: Dictionary, ages: Array[int], next: int = 0) -> Dictionary[String, Vector3i]:
 	var cells: Dictionary[String, Vector3i] = {}
 	for column: int in ages.size():
@@ -197,6 +201,9 @@ static func layout(techs: Dictionary, ages: Array[int], next: int = 0) -> Dictio
 			for id: String in here:
 				if not cells.has(id) and (circle or not _requires(techs[id]).any(func(needed: String) -> bool: return needed in here)):
 					_place(id, Vector3i(column, first, 0), here, techs, cells)
+	for id: String in cells:
+		var aside: int = mini(cells[id].y, ages.count(ages[cells[id].x]) - 1)
+		cells[id] += Vector3i(aside, -aside, 0)
 	return cells
 
 
@@ -365,10 +372,7 @@ func _refresh() -> void:
 		_refresh_advance()
 	if _hero != null:
 		_refresh_hero()
-	for level: Array in _levels:
-		var known: bool = _research.researched.has(level[0])
-		level[1].texture = load("res://assets/ui/%s.png" % ("check" if known else "lock"))
-		level[2].add_theme_color_override("font_color", WindowFrame.DONE if known else WindowFrame.TEXT)
+	_refresh_stones()
 	if _hero == null:
 		var up: String = _next_up()
 		_frame.first = _advances[_next] if up == ADVANCE else _tiles.get(up)
@@ -382,7 +386,7 @@ func _build() -> void:
 	for column: int in _ages.size():
 		var top: Rect2 = node_rect(Vector3i(column, 0, 0), _ages.size(), _tile)
 		var header := Label.new()
-		header.text = _research.age_name(_ages[column])
+		header.text = _research.age_name(_ages[column]) if _ages.find(_ages[column]) == column else ""
 		header.theme_type_variation = &"ColumnLabel"
 		header.position = Vector2(top.position.x + 2.0, 3.0)
 		_canvas.add_child(header)
@@ -398,13 +402,15 @@ func _build() -> void:
 			sign.position = Vector2(top.end.x + BOARD.z, 5.0)
 			_ready_signs[_ages[column]] = sign
 	for id: String in _techs:
-		var tile := PictureButton.new(picture_of(_techs[id], _techs), String(_techs[id].get("name", id)), Vector2.ZERO, _tile.y - AROUND, true, PRICES[page()])
-		if _tile == TILE:
+		var tile := PictureButton.new(picture_of(_techs[id], _techs), String(_techs[id].get("name", id)), Vector2.ZERO, TILES[page()].y - AROUND, true, PRICES[page()])
+		if _hero == null:
 			tile.badge_on_picture()  # auf der schmalen braucht ein langer Name die ganze Breite
-		else:
+		if _tile != TILE:
 			tile.title.theme_type_variation = &"ColumnLabel"
-			tile.title.add_theme_font_size_override("font_size", 19)
+			tile.title.add_theme_font_size_override("font_size", 17 if magic else 19)
 			(tile._picture.get_parent() as BoxContainer).add_theme_constant_override("separation", 10)  # ein großes Bild braucht mehr Abstand
+		if _tile.y > TILES[page()].y:
+			_abouts[id] = _add_about(tile, _techs[id].get("description", "") + _news[id])
 		_explain_at(tile, id)
 		tile.pressed.connect(_choose.bind(id))
 		_canvas.add_child(tile)
@@ -430,6 +436,21 @@ func _build() -> void:
 			board.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			board.size = SIGN
 			_signs[id] = board
+
+
+## Bild, Name und Preis rücken auf der hohen Kachel nach oben, darunter steht der Satz.
+func _add_about(tile: PictureButton, text: String) -> Label:
+	var top: Control = tile._picture.get_parent()
+	top.anchor_bottom = 0.0
+	top.offset_bottom = TILES[page()].y - PictureButton.INSET
+	tile._badge.set_anchor_and_offset(SIDE_TOP, 0.0, top.offset_bottom - PictureButton.BADGE + 1.0)
+	tile._badge.set_anchor_and_offset(SIDE_BOTTOM, 0.0, top.offset_bottom + 1.0)
+	var about: Label = _add_text(tile, 14, &"", text)
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	about.add_theme_constant_override("line_spacing", -1)
+	about.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 9)
+	about.offset_top = TILES[page()].y
+	return about
 
 
 ## Beim ersten Öffnen und nach jedem Aufstieg: „Aufsteigen“ rückt eine Spalte weiter, und dort rutscht alles eine Zeile nach unten.
@@ -459,7 +480,7 @@ func _refresh_columns() -> void:
 		var ready: bool = age == now + 1 and _ready_signs.has(age) and _research.advance_problem(_village, _inventory).is_empty()
 		if _ready_signs.has(age):
 			_ready_signs[age].visible = ready
-		_marks[column].texture = null if ready else load("res://assets/ui/lock.png") if age > now \
+		_marks[column].texture = null if ready or _ages.rfind(age) != column else load("res://assets/ui/lock.png") if age > now \
 			else load("res://assets/ui/check.png") if age < now and _is_done(age) else null
 
 
@@ -485,6 +506,9 @@ func _refresh_tile(id: String) -> void:
 	tile.disabled = not _research.research_problem(id, _village, _inventory).is_empty()
 	tile.cost.modulate.a = FADED if closed else 1.0
 	tile.note.modulate.a = tile.cost.modulate.a
+	if _abouts.has(id):
+		_abouts[id].add_theme_color_override("font_color", WindowFrame.QUIET if closed else WindowFrame.TEXT)
+		_abouts[id].get_child(0).modulate.a = PictureButton.PALE if closed else 1.0
 	if _hero == null:
 		tile.show_cost(tech.get("cost", {}), func(item_id: String) -> int: return 1 << 30 if done or closed else _have(item_id), int(tech.get("points", 0)))
 		tile.cost.visible = not done  # bezahlt ist bezahlt
@@ -520,6 +544,19 @@ func _refresh_advance() -> void:
 ## Sind alle Forschungen da, die das nächste Zeitalter braucht?
 func _is_way_open() -> bool:
 	return _next > 0 and _research.next_age().get("required_techs", []).all(func(needed: String) -> bool: return _research.researched.has(needed))
+
+
+## Eine Verzauberung, die noch keine Stufe hat, ist gedämpft und trägt ein einziges Schloss, wie am Runentisch.
+func _refresh_stones() -> void:
+	for stone: Array in _stones:
+		var known: Array = stone[3].filter(func(level: Array) -> bool: return _research.researched.has(level[0]))
+		stone[0].self_modulate.a = PictureButton.PALE if known.is_empty() else 1.0
+		stone[1].visible = known.is_empty()
+		stone[2].add_theme_color_override("font_color", WindowFrame.QUIET if known.is_empty() else WindowFrame.TEXT)
+		for level: Array in stone[3]:
+			level[1].texture = load("res://assets/ui/check.png") if level in known else null
+			for text: Label in level.slice(2):
+				text.add_theme_color_override("font_color", WindowFrame.DONE if level in known else WindowFrame.QUIET)
 
 
 func _refresh_hero() -> void:
@@ -644,8 +681,9 @@ func _describe() -> void:
 func _draw_tree() -> void:
 	var field: StyleBox = get_theme_stylebox("panel", "ColumnField")
 	for column: int in _ages.size():
-		var place: Rect2 = column_rect(column, _ages.size(), _tile)
-		_canvas.draw_style_box(field, Rect2(place.position, Vector2(place.size.x, _canvas.size.y)))
+		if _ages.find(_ages[column]) == column:  # hat ein Zeitalter mehrere Spalten, liegen sie in einem Feld
+			var place: Rect2 = column_rect(column, _ages.size(), _tile).merge(column_rect(_ages.rfind(_ages[column]), _ages.size(), _tile))
+			_canvas.draw_style_box(field, Rect2(place.position, Vector2(place.size.x, _canvas.size.y)))
 	var is_shown := func(from: String, way: Array) -> bool: return not _pointed.is_empty() and _pointed in [from, way[0]]
 	var shown: bool = _ways.keys().any(func(from: String) -> bool: return _ways[from].any(func(way: Array) -> bool: return is_shown.call(from, way)))
 	for gold: bool in [false, true]:
@@ -680,19 +718,29 @@ func _add_amount(text: String, icon: Texture2D) -> Label:
 	return _add_text(pair)
 
 
-## Unter den Forschungen steht, was sie bringen: je Verzauberung eine Karte mit Bild, wohin sie passt und was jede Stufe bringt.
+## Unter den Forschungen steht, was sie bringen: je Verzauberung eine Karte mit Bild, wohin sie passt und was jede Stufe bringt. Klein stehen ihre
+## Runensteine auch auf der Kachel der Forschung, die ihnen eine Stufe bringt.
 func _add_enchantments(enchantments: Dictionary) -> void:
+	for id: String in _abouts:
+		var small := HBoxContainer.new()
+		small.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for enchantment: Dictionary in enchantments.values():
+			if enchantment["levels"].any(func(step: Dictionary) -> bool: return step["requires_tech"] == id):
+				small.add_child(WindowFrame.image(ItemSlot.icon_of(enchantment), 30.0))
+		_abouts[id].add_child(small)
+		small.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	var heading := HBoxContainer.new()
 	heading.add_theme_constant_override("separation", 10)
 	_frame.body.add_child(heading)
 	_add_text(heading, 0, &"ColumnLabel", "Verzauberungen")
 	_add_text(heading, 0, &"QuietLabel", "Damit verzauberst du deine Ausrüstung am Runentisch.")
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", int(GAP.x - 2.0 * MARGIN))
+	row.add_theme_constant_override("separation", int(GAP.x - BEFORE - MARGIN))  # wie zwischen den Feldern darüber
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL  # so steht die Zeile unten auf allen Seiten gleich hoch
 	_frame.body.add_child(row)
 	for enchantment: Dictionary in enchantments.values():
 		var card := PanelContainer.new()
-		card.theme_type_variation = &"SaveCard"
+		card.theme_type_variation = &"RuneField"
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(card)
 		var lines_box := VBoxContainer.new()
@@ -701,28 +749,36 @@ func _add_enchantments(enchantments: Dictionary) -> void:
 		var top := HBoxContainer.new()
 		top.add_theme_constant_override("separation", 10)
 		lines_box.add_child(top)
-		top.add_child(WindowFrame.image(ItemSlot.icon_of(enchantment), 64.0))
+		var stone: TextureRect = WindowFrame.image(ItemSlot.icon_of(enchantment), 64.0)
+		top.add_child(stone)
+		var lock: TextureRect = WindowFrame.image(load("res://assets/ui/lock.png"), 22.0)
+		stone.add_child(lock)
+		lock.size = lock.custom_minimum_size
+		lock.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
 		var names := VBoxContainer.new()
 		names.alignment = BoxContainer.ALIGNMENT_CENTER
 		names.add_theme_constant_override("separation", 0)
 		top.add_child(names)
-		_add_text(names, 17, &"", enchantment["name"])
+		var title: Label = _add_text(names, 19, &"ColumnLabel", enchantment["name"])
 		_add_text(names, 14, &"QuietLabel", GameData.say("passt auf: %s") % ", ".join(
 			enchantment["applies_to"].map(func(kind: String) -> String: return GameData.say(Equipment.SLOT_NAMES[kind]))))
 		var about: Label = _add_text(lines_box, 14, &"", enchantment["description"])
 		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		about.custom_minimum_size.y = 44.0  # zwei Zeilen: So fangen die Stufen auf jeder Karte gleich hoch an
+		about.custom_minimum_size.y = 42.0  # zwei Zeilen: So fangen die Stufen auf jeder Karte gleich hoch an
+		var levels: Array = []
 		for level: int in enchantment["levels"].size():
 			var step: Dictionary = enchantment["levels"][level]
 			var line := HBoxContainer.new()
 			lines_box.add_child(line)
 			var mark: TextureRect = WindowFrame.image(null, 18.0)
 			line.add_child(mark)
-			_add_text(line, 14, &"", Enchanting.NUMERALS[level]).custom_minimum_size.x = 20.0
+			var number: Label = _add_text(line, 14, &"", Enchanting.NUMERALS[level])
+			number.custom_minimum_size.x = 20.0
 			var effect: Label = _add_text(line, 14, &"", Enchanting.effect_text(step))
 			effect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_add_text(line, 14, &"QuietLabel", _techs.get(step["requires_tech"], {}).get("name", ""))
-			_levels.append([step["requires_tech"], mark, effect])
+			levels.append([step["requires_tech"], mark, number, effect])
+		_stones.append([stone, lock, title, levels])
 
 
 ## Eine Kachel, die wie ein Brett aussieht.

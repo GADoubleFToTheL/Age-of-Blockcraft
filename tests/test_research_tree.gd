@@ -103,9 +103,9 @@ func test_layout_survives_a_circle() -> void:
 
 
 ## Alle Kacheln und „Aufsteigen“ liegen auf der Fläche und nicht übereinander, keine Linie läuft durch eine fremde Kachel. apart: Außerdem
-## liegen keine zwei Linien aufeinander, die zu verschiedenen Kacheln führen, sonst sieht man nicht, was wozu gehört.
-func _check_places(name: String, techs: Dictionary, apart: bool = true, tile: Vector2 = ResearchTree.TILE) -> void:
-	var ages: Array[int] = ResearchTree.ages_of(techs)
+## liegen keine zwei Linien aufeinander, die zu verschiedenen Kacheln führen, sonst sieht man nicht, was wozu gehört. each wie bei ages_of.
+func _check_places(name: String, techs: Dictionary, apart: bool = true, tile: Vector2 = ResearchTree.TILE, each: bool = false) -> void:
+	var ages: Array[int] = ResearchTree.ages_of(techs, each)
 	for next: int in [0] + ages if tile == ResearchTree.TILE else [0]:  # nur die Forschung hat „Aufsteigen“
 		var cells: Dictionary[String, Vector3i] = ResearchTree.layout(techs, ages, next)
 		assert_array(cells.keys()).contains_exactly_in_any_order(techs.keys())
@@ -140,7 +140,9 @@ func _run_together(a: Rect2, b: Rect2) -> bool:
 func test_nothing_overlaps_on_any_page() -> void:
 	var techs: Dictionary = _village.research.get_techs()
 	_check_places("Forschung", ResearchTree.filter_techs(techs, false))
-	_check_places("Magie", ResearchTree.filter_techs(techs, true), true, ResearchTree.TILES["magic"])
+	var magic: Dictionary = ResearchTree.filter_techs(techs, true)
+	_check_places("Magie", magic, true, ResearchTree.TILES["magic"] + Vector2(0, ResearchTree.ABOUT), true)
+	_check_places("Magie nach Zeitaltern", magic, true, ResearchTree.TILES["magic"])  # so stehen sie, sobald es mehr als vier sind
 	for class_id: String in _heroes():
 		_check_places(class_id, _heroes()[class_id].get_techs(), true, ResearchTree.TILES["class_tree"])
 
@@ -199,6 +201,12 @@ func test_every_tile_and_every_text_fits(language: String, _test_parameters := [
 			research.researched.erase(id)  # so fehlen Punkte und Rohstoffe, das gibt den längsten Grund
 			tree._refresh()
 			_check_tile(tree._tiles[id], ResearchTree.PRICES[tree.page()])
+			if tree._abouts.has(id):  # der Satz passt unter Bild, Name und Preis
+				var about: Label = tree._abouts[id]
+				assert_float((tree._tiles[id]._picture.get_parent() as Control).get_rect().end.y).is_less_equal(about.position.y)
+				var stones: Control = about.get_child(0)  # darunter, falls es welche gibt, klein die Runensteine
+				assert_float(about.get_minimum_size().y).override_failure_message(about.text).is_less_equal(stones.position.y if stones.get_child_count() > 0 else about.size.y)
+				assert_float(stones.get_rect().end.y).is_equal(about.size.y)
 			tree._point_at(id)
 			_check_line_below(tree)
 			tree._point_at("")
@@ -397,14 +405,54 @@ func test_magic_page_shows_what_enchantments_bring() -> void:
 	_village.research.researched["rune_lore"] = true
 	var tree: ResearchTree = await _open(true)
 	var texts: Array = tree._frame.body.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
-	var steps: int = 0
-	for enchantment: Dictionary in GameData.load_json(GameData.ENCHANTMENTS_PATH).values():
-		assert_array(texts).contains([enchantment["name"], enchantment["description"]])
-		for step: Dictionary in enchantment["levels"]:
+	var enchantments: Array = GameData.load_json(GameData.ENCHANTMENTS_PATH).values()
+	assert_int(tree._stones.size()).is_equal(enchantments.size())
+	for i: int in enchantments.size():
+		assert_array(texts).contains([enchantments[i]["name"], enchantments[i]["description"]])
+		var stone: Array = tree._stones[i]
+		assert_int(stone[3].size()).is_equal(enchantments[i]["levels"].size())
+		for level: int in stone[3].size():
+			var step: Dictionary = enchantments[i]["levels"][level]
 			assert_array(texts).contains([Enchanting.effect_text(step), tree._techs[step["requires_tech"]]["name"]])
-			assert_str((tree._levels[steps][1] as TextureRect).texture.resource_path).ends_with("check.png" if step["requires_tech"] == "rune_lore" else "lock.png")
-			steps += 1
-	assert_int(tree._levels.size()).is_equal(steps)
+			assert_bool(stone[3][level][1].texture != null).is_equal(step["requires_tech"] == "rune_lore")
+			assert_that(stone[3][level][3].get_theme_color("font_color")).is_equal(WindowFrame.DONE if step["requires_tech"] == "rune_lore" else WindowFrame.QUIET)
+		assert_bool(stone[1].visible).is_false()
+		assert_float(stone[0].self_modulate.a).is_equal(1.0)
+	_village.research.researched.clear()
+	tree._refresh()
+	for stone: Array in tree._stones:  # ohne eine Stufe: der Stein gedämpft und ein einziges Schloss
+		assert_bool(stone[1].visible).is_true()
+		assert_float(stone[0].self_modulate.a).is_equal_approx(PictureButton.PALE, 0.001)
+		assert_bool(stone[3].any(func(level: Array) -> bool: return level[1].texture != null)).is_false()
+
+
+## Vier Magie-Forschungen stehen nebeneinander, jede mit einem Satz, was sie bringt; zwei eines Zeitalters teilen sich Feld, Überschrift und
+## Schloss. Kommt eine fünfte dazu, stehen sie wie die Forschungen nach Zeitaltern untereinander.
+func test_magic_stands_side_by_side() -> void:
+	var tree: ResearchTree = await _open(true)
+	var ids: Array = ["rune_lore", "rune_lore_2", "rune_mastery", "portal_lore"]
+	assert_array(tree._ages).is_equal([3, 4, 5, 5])
+	assert_bool(ids.all(func(id: String) -> bool: return tree._tiles[id].position.y == ResearchTree.HEADER)).is_true()
+	assert_array(tree._headers.map(func(header: Label) -> String: return header.text)).is_equal(["Eisenzeit", "Mittelalter", "Pulverzeit", ""])
+	assert_array(tree._marks.map(func(mark: TextureRect) -> bool: return mark.texture != null)).is_equal([true, true, false, true])
+	for i: int in 3:
+		assert_float(tree._tiles[ids[i]].get_rect().end.x + ResearchTree.GAP.x).is_equal(tree._tiles[ids[i + 1]].position.x)
+		assert_array(tree._ways[ids[i]].map(func(way: Array) -> String: return way[0])).is_equal([ids[i + 1]])
+	assert_str(tree._abouts["rune_lore"].text).starts_with("Verzauberungen der Stufe I. Neu: ")
+	assert_array(ids.map(func(id: String) -> int: return tree._abouts[id].get_child(0).get_child_count())).is_equal([4, 3, 3, 0])  # Leichtfuß hat nur eine Stufe
+	for stone: Array in tree._stones:
+		assert_bool(Rect2(Vector2.ZERO, stone[0].size).encloses(stone[1].get_rect())).is_true()
+	assert_that(tree._abouts["rune_lore"].get_theme_color("font_color")).is_equal(WindowFrame.QUIET)
+	_village.research.age = 3
+	_village.research.researched["iron_tools"] = true
+	tree._refresh()
+	assert_that(tree._abouts["rune_lore"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
+	var techs: Dictionary = tree._techs.duplicate()
+	techs["fifth"] = {"name": "Fünfte", "category": "magic", "age": 5, "requires": ["rune_mastery"]}
+	_village.research = Research.new(techs, GameData.load_json(GameData.AGES_PATH), _items)
+	tree = await _open(true)
+	assert_array(tree._ages).is_equal([3, 4, 5])
+	assert_dict(tree._abouts).is_empty()
 
 
 ## Klassenbaum (Taste K): lernen und umlernen. Auf jeder Kachel steht kurz, was sie bringt, auf einer Fähigkeit auch ihre Taste und ihre Energie.

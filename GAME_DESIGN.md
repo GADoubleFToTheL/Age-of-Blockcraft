@@ -236,7 +236,7 @@ Punkte gibt es durch:
   einem alten Spielstand mehrere hat, behält sie, und alle arbeiten. Eine neue geht erst, wenn keine mehr steht
 - **Seltenes:** Bronze und Eisen bringen einen halben Punkt, sobald sie im Dorf-Vorrat ankommen, Kristall einen ganzen (`research_value` in
   `items.json`). Stein, Holz, Lehm, Erde, Sand und Erze bringen nichts
-- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 28 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
+- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 29 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
   Leute), Rohstoffe (z. B. erstes Kupfer, erster Fund, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 
@@ -255,11 +255,13 @@ In der Pulverzeit sind es **Rekruten** (zehn Plätze mehr, und jede Ausbildung d
 auch für alle, die schon da sind.
 
 Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
-stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte und zeigt seinen Preis immer; fehlt noch eine Forschung, hängt
-ein Schloss daran. Beim Zeigen steht unten, was eine Forschung bringt, was sie freischaltet („Neu: Schmiede, Speerträger …“, aus den Daten) und alles,
-was noch fehlt. **Forschung, Magie, Klasse und Ziele** sind Reiter eines Fensters, die Tasten `R`, `M` und `K` führen direkt zu ihrer Seite, auch von
-einer anderen aus. **Ziele** zeigt alle Meilensteine mit Haken, Punkten und Stand („12/50“) und
-darüber, was im laufenden Zeitalter neu ist (`"news"` in `ages.json`). Abzuholen ist dort nichts, die Punkte kommen von selbst.
+stehen darunter, helle Linien zeigen den Weg. Ein blauer Rand heißt: Das geht jetzt. Grüner Rand mit Haken: erforscht. Blass: gesperrt. „Aufsteigen“
+ist ein goldenes Brett oben in der nächsten Spalte und zeigt seinen Preis immer; fehlt noch eine Forschung, hängt ein Schloss daran. In der Zeile unten
+steht, was eine Forschung bringt, was sie freischaltet („Neu: Schmiede, Speerträger …“, aus den Daten) und alles, was noch fehlt; zeigt die Maus auf nichts,
+steht dort das Nächste, was man erforschen kann. **Forschung, Magie, Klasse und Ziele** sind Reiter eines Fensters, die Tasten `R`, `M` und `K` führen direkt
+zu ihrer Seite, auch von einer anderen aus. **Ziele** ist ein Regal für alle Meilensteine: Was erreicht ist, steht in Farbe darauf, was fehlt wie aus Holz
+geschnitzt. Auf drei goldenen Tafeln stehen die nächsten Ziele mit Satz, Punkten und Stand („12/50“), unten, was im laufenden Zeitalter neu ist (`"news"` in
+`ages.json`). Abzuholen ist dort nichts, die Punkte kommen von selbst.
 
 **Ein neues Zeitalter wird gefeiert:** Nach dem Klick auf „Aufsteigen“ geht das Fenster zu, und oben rollt für zehn Sekunden ein Banner auf: der Name
 und drei Zeilen, was jetzt geht (`"news"` in `data/ages.json`). Das Spiel läuft weiter, Klicks gehen hindurch. Eine neue Stufe der Klasse meldet
