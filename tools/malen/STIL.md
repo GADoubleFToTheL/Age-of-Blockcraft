@@ -178,6 +178,7 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
   Nur Feinde schauen grimmig (`FEIND`, `figuren.py --feinde`): dicke Brauen, die zur Nase hin fallen, darunter ein schräges Oberlid, der Mund gerade mit hängenden Winkeln, und quer über Nase und Wangen ein Streifen
   Kriegsbemalung in ihrer Farbe. Es ist derselbe Mensch, kein Ungeheuer: keine roten Augen, keine Reißzähne.
 - **Von hinten** sieht der Spieler seine Leute die halbe Zeit. Jeder Hinterkopf braucht ein Band in der Volksfarbe oder eine Naht in der Mitte und darunter einen Haaransatz oder Nackenschutz, eine glatte Fläche sieht aus wie eine Truhe.
+  Leder bis in den Nacken bleibt eine Truhe, auch mit Naht und Nieten (die wurden zu Türen und Beschlägen): Der Nackenschutz endet auf halber Höhe, die untere Hälfte ist Haar.
   Eine Kapuze hat eine Naht über den Scheitel und einen langen Zipfel, der herunterhängt (kurz und schräg abstehend war er ein Horn). Langes Haar endet in einzelnen Strähnen (`fransen()`), nie an einer geraden Kante.
 - **Maße:** von der Sohle bis zum Scheitel 2,7. Hüte und Helme enden höchstens 1,35 über dem Hals: Darüber sitzt der Lebensbalken, und die Klassenauswahl schneidet ab.
   Nie zwei Flächen genau aufeinander.
