@@ -1,5 +1,5 @@
 // Wie viel Himmelslicht kommt hier an? 1 = draußen, cave_light = tief unter der Erde. Dieselbe Rechnung: SkyMap.openness
-global uniform sampler2D sky_map; // je Blocksäule: rot = ab dieser Höhe freier Himmel, grün = Blöcke bis zur nächsten Öffnung, blau = deren Boden
+global uniform sampler2D sky_map; // je Blocksäule: rot = ab dieser Höhe freier Himmel, grün = Blöcke bis zur nächsten Öffnung, blau = deren Boden, alpha = so hoch ist aufgeschüttet
 global uniform vec2 sky_map_corner; // Blocksäule des ersten Bildpunkts
 global uniform float cave_light;
 global uniform float night_grey;

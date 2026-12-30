@@ -68,9 +68,9 @@ Seine Fahne auf dem Kompass zeigt, wo es wohnt und wie weit es ist.
 - NEU: Jedes Volk hat ein eigenes Zeichen auf seinen Fahnen: Eberkopf,
   Falkenkopf oder brennender Meiler. Du siehst es auch, wenn sie sich vorstellen,
   auf dem Kompass und auf dem Tuch "Angriff!".
-- Einen Gegner erkennst du immer am kleinen Dreieck mit hellem Rand über dem
-  Kopf. Es hat die Farbe seines Volks, bei Räubern die von hellem Leinen. Der
-  Lebensbalken kommt erst dazu, wenn etwas fehlt.
+- Einen Gegner erkennst du immer am kleinen roten Dreieck mit hellem Rand über
+  dem Kopf, egal zu welchem Volk er gehört. Der Lebensbalken kommt erst dazu,
+  wenn etwas fehlt.
 - In deinen alten Spielständen wohnen die Eberleute nebenan.
 
 ANGREIFER WEHREN SICH (neu)
@@ -419,8 +419,9 @@ TREFFER, ABBAU UND EXPLOSIONEN SIEHT MAN JETZT (neu)
 - Explosionen haben Feuer, Rauch und Funken, und aus dem Krater fliegen
   Brocken. Raketen und Feuerkugeln ziehen eine Rauchspur, und Pfeile, die
   danebengehen, bleiben kurz stecken.
-- Wer getroffen wird, wird kurz heller und zuckt weg, Freund und Feind. Funken
-  stieben, und deine Klinge zieht einen hellen Bogen, wenn sie trifft.
+- Wer getroffen wird, wird kurz heller und zuckt weg, Freund und Feind. Wo der
+  Schlag sitzt, blitzt ein kleiner Stern auf, Funken stieben, und deine Klinge
+  zieht einen hellen Bogen, wenn sie trifft.
 - Lebensbalken siehst du nur bei Verletzten, und aus der Nähe verdecken sie
   nichts mehr.
 - Wer besiegt ist, kippt um, liegt kurz da und verblasst.

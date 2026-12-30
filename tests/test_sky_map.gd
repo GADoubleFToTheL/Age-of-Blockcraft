@@ -184,6 +184,28 @@ func test_deep_down_it_is_dark_before_the_land_above_is_there() -> void:
 	assert_array([map.depth(deep), map.depth(Vector3(2.5, 3.0, 2.5))]).is_equal([58.5, 0.0])
 
 
+## Steht auf dem obersten gewachsenen Block noch einer, ist der Boden dort aufgeschüttet: Die Karte darf da keine Geländestufe mehr zeichnen. Bäume
+## zählen nicht, und was in der Luft hängt, auch nicht.
+func test_it_knows_where_someone_filled_up_the_ground() -> void:
+	var world: DugWorld = _world()
+	var map: SkyMap = _map(world)
+	var heights := func(picture: SkyMap) -> Array: return [3, 4, 5].map(func(x: int) -> float: return picture._image.get_pixelv(Vector2i(x, 3) - picture._corner).a)
+	world.put(Vector3i(3, 1, 3), "stone")
+	world.put(Vector3i(5, 0, 3), "log")
+	_settle(map)
+	assert_array(heights.call(map)).is_equal([SkyMap.NOT_RAISED, SkyMap.NOT_RAISED, SkyMap.NOT_RAISED])
+	world.put(Vector3i(3, 0, 3), "stone")
+	_settle(map)
+	assert_array(heights.call(map)).is_equal([2.0, SkyMap.NOT_RAISED, SkyMap.NOT_RAISED])
+	assert_array(heights.call(_map(world))).is_equal([2.0, SkyMap.NOT_RAISED, SkyMap.NOT_RAISED])  # ebenso nach dem Laden
+	world.put(Vector3i(3, 1, 3), "")
+	_settle(map)
+	assert_array(heights.call(map)).is_equal([1.0, SkyMap.NOT_RAISED, SkyMap.NOT_RAISED])
+	world.put(Vector3i(3, 0, 3), "")
+	_settle(map)
+	assert_array(heights.call(map)).is_equal([SkyMap.NOT_RAISED, SkyMap.NOT_RAISED, SkyMap.NOT_RAISED])
+
+
 ## Das Bild folgt der Kamera, was außerhalb liegt, kommt beim Zurückkehren wieder.
 func test_the_picture_follows_the_camera() -> void:
 	var world: DugWorld = _world()

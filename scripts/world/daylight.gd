@@ -39,7 +39,7 @@ func setup(data: Dictionary, sun: DirectionalLight3D, environment: Environment, 
 	_environment = environment
 	time = from
 	var deep: Dictionary = (data["times"] as Array).filter(func(row: Dictionary) -> bool: return row["night"] == 1.0)[0]
-	_night_light = ground_light(at(data["times"], deep["at"]), angles(data["moon"]))
+	_night_light = ground_light(at(data["times"], deep["at"]), angles(data["moon"]), data["moon_shade"])
 	var puff: GPUParticles3D = Building.SMOKE.instantiate()
 	_smoke = (puff.draw_pass_1 as QuadMesh).material
 	puff.free()
@@ -97,6 +97,7 @@ func _process(delta: float) -> void:
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set("cave_light", 1.0)  # im Startbildschirm ist Tag, und er liegt nicht unter der Erde
 	RenderingServer.global_shader_parameter_set("night_grey", 0.0)
+	RenderingServer.global_shader_parameter_set("exposure", 1.0)
 	_smoke.albedo_color = Color.WHITE
 
 
@@ -128,18 +129,18 @@ static func direction(degrees: Vector2) -> Vector3:
 	return Vector3.FORWARD.rotated(Vector3.RIGHT, deg_to_rad(degrees.y)).rotated(Vector3.DOWN, deg_to_rad(degrees.x))
 
 
-## So viel vom Land liegt in Sonne oder Mond, wenn sie so viele Grad hoch stehen.
-static func lit(height: float) -> float:
-	return LIT * clampf(height / LOW, 0.0, 1.0)
+## So viel ihres Lichts kommt beim Land an, wenn Sonne oder Mond so viele Grad hoch stehen und ihre Schatten so dunkel sind (1 = ganz).
+static func lit(height: float, shade: float) -> float:
+	return lerpf(1.0, LIT * clampf(height / LOW, 0.0, 1.0), shade)
 
 
 ## So hell ist das Land in der Karte im Mittel: überall das Licht des Himmels, auf einem Teil dazu Sonne oder Mond, je nachdem, wie hoch sie
 ## stehen (place). Das Blau, in dem der Boden nachts liegt, schluckt davon so viel wie in blocks.gdshader: im Mondlicht nur die Wurzel.
-static func ground_light(now: Dictionary, place: Vector2) -> float:
+static func ground_light(now: Dictionary, place: Vector2, shade: float) -> float:
 	var ground: Color = (now["map_ground"] as Color).srgb_to_linear()
 	return ((now["ambient"] as Color).srgb_to_linear() * ground).get_luminance() * now["ambient_energy"] \
 		+ ((now["light"] as Color).srgb_to_linear() * Color(sqrt(ground.r), sqrt(ground.g), sqrt(ground.b))).get_luminance() \
-		* now["energy"] * smoothstep(0.0, 4.0, place.y) * maxf(0.0, sin(deg_to_rad(place.y))) * lit(place.y)
+		* now["energy"] * smoothstep(0.0, 4.0, place.y) * maxf(0.0, sin(deg_to_rad(place.y))) * lit(place.y, shade)
 
 
 ## Farbe für alle Shader. In project.godot steht sie als „vec3“: „color“ hieße dort vec4, und der Editor lehnt den Shader ab
@@ -154,6 +155,7 @@ func _apply() -> void:
 	var place: Vector2 = now["sun"] if night < 0.5 else angles(_data["moon"])
 	_sun.basis = Basis.looking_at(-direction(place.snappedf(STEP)))
 	_sun.light_color = now["light"]
+	_sun.shadow_opacity = 1.0 if night < 0.5 else float(_data["moon_shade"])  # das eigene Licht der Figur ist warm: In einem tiefen Mondschatten sähe der Boden schmutzig aus
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var open: float = 1.0 if _sky_map == null or camera == null else _sky_map.openness(camera.global_position)
 	# Ohne Schatten schiene sie durch den Fels. Mit Schatten blieben noch helle Striche in den Ecken, wenn sie so tief steht, dass ihr Strahl
@@ -183,7 +185,7 @@ func _apply() -> void:
 	_smoke.albedo_color = Color.WHITE.lerp(Color.html(_data["night_smoke"]), night)
 	# In der Karte muss man nachts führen können. In der Dämmerung sind Sonne und Mond aus, trotzdem wird sie nie dunkler als in der Nacht
 	var map_night: float = _brightness * float(_data["map_night"])
-	var lack: float = _night_light / ground_light(now, place)
+	var lack: float = _night_light / ground_light(now, place, _sun.shadow_opacity)
 	var map_exposure: float = maxf(lerpf(1.0, map_night, night), map_night * lack)
 	RenderingServer.global_shader_parameter_set("map_lamp", maxf(1.0, lack))  # die Lampen sollen dabei nicht greller werden als in der Nacht
 	for environment: Environment in [_environment, null if camera == null else camera.environment]:  # die Karte hat eine eigene
@@ -192,6 +194,7 @@ func _apply() -> void:
 			environment.ambient_light_energy = now["ambient_energy"]
 			environment.fog_light_color = now["horizon"] if environment == _environment else now["horizon"] * ground
 			environment.tonemap_exposure = lerpf(1.0, _brightness, _dark) if environment == _environment else map_exposure
+	RenderingServer.global_shader_parameter_set("exposure", seen.tonemap_exposure)
 	if floori(time * SKY_STEPS) == _sky_step:
 		return
 	_sky_step = floori(time * SKY_STEPS)

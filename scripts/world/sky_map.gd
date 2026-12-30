@@ -2,6 +2,7 @@ class_name SkyMap
 extends Node
 ## Wohin kommt Himmelslicht? Dunkel ist es nur unter gewachsenem Boden, und dort auch nicht nahe einer Säule, die jemand von oben her aufgegraben
 ## hat. Ein Bild mit einem Punkt je Blocksäule sagt das den Shadern (assets/skylight.gdshaderinc), openness rechnet dasselbe für einen Ort.
+## Es merkt sich auch, wo jemand den Boden aufgeschüttet hat: Sonst sähe die Karte im eingeebneten Dorf noch die Geländestufe von früher.
 
 signal redrawn  ## openness kann sich geändert haben
 
@@ -14,9 +15,11 @@ const DIAGONAL: float = 1.41
 const AROUND: Array[Vector2i] = [Vector2i(2, 0), Vector2i(2, 2), Vector2i(0, 2), Vector2i(-2, 2), Vector2i(-2, 0), Vector2i(-2, -2), Vector2i(0, -2), Vector2i(2, -2)]
 const EDGE: int = TILE + 2 * REACH + 2  ## Kachel mit allem, was sie beeinflusst, und ringsum einem Feld Rand
 const UNTOUCHED := Color(-1000.0, REACH, 0.0)  ## hier hat noch niemand gegraben
+const NOT_RAISED: float = -1000.0
 
 var _world: WorldAccess
 var _floors: Dictionary[Vector2i, int] = {}  ## aufgegrabene Säulen (der oberste gewachsene Block fehlt) -> Höhe ihres Bodens
+var _raised: Dictionary[Vector2i, int] = {}  ## aufgeschüttete Säulen (auf dem obersten gewachsenen Block steht noch einer) -> Höhe ihrer Oberseite
 var _tiles: Dictionary[Vector2i, Image] = {}
 var _changed: Dictionary[Vector2i, bool] = {}  ## Säulen, in denen seit dem letzten Bild etwas gegraben oder gesetzt wurde
 var _unread: Dictionary[Vector2i, AABB] = {}  ## Kacheln aus dem Spielstand, die noch niemand gelesen hat -> das Gelände, das dafür geladen sein muss
@@ -31,8 +34,9 @@ func setup(world: WorldAccess) -> void:
 	_world = world
 	process_mode = Node.PROCESS_MODE_ALWAYS  # auch hinter dem Ladebild: Geht es auf, sind die Stollen aus dem Spielstand schon dunkel
 	world.changed.connect(func(pos: Vector3i) -> void:
-		if pos.y <= world.generator.get_height(pos.x, pos.z):  # was darüber steht (Bäume, Hütten), verdeckt nichts
-			_changed[Vector2i(pos.x, pos.z)] = true)
+		var column := Vector2i(pos.x, pos.z)
+		if pos.y <= world.generator.get_height(pos.x, pos.z) + 1 or _raised.has(column):  # was darüber steht (Bäume, Hütten), verdeckt nichts
+			_changed[column] = true)
 	for section: Vector3i in world.saved_sections:
 		var tile := Vector2i(section.x, section.z)
 		# Auch die Oberfläche muss da sein: Was noch nicht geladen ist, sieht aus wie Luft
@@ -152,6 +156,16 @@ func _look(column: Vector2i) -> void:
 	var opened: bool = not _world.is_ground(Vector3i(column.x, top, column.y))
 	if opened and not _world.is_area_loaded(AABB(Vector3(column.x, top, column.y), Vector3.ONE)):
 		return  # nur nicht geladen
+	var grown: int = _world.generator.get_height(column.x, column.y) + 1
+	var raised: int = grown
+	while not opened and _world.is_ground(Vector3i(column.x, raised, column.y)):
+		raised += 1
+	if raised != _raised.get(column, grown):
+		_stale[tile] = true
+		if raised > grown:
+			_raised[column] = raised
+		else:
+			_raised.erase(column)
 	var ground: int = _world.ground_y(column.x, column.y, top, DEPTH) if opened else 0
 	if opened == _floors.has(column) and (not opened or ground == _floors[column]):
 		return
@@ -164,7 +178,7 @@ func _look(column: Vector2i) -> void:
 			_stale[Vector2i(x, z)] = true
 
 
-## Rechnet eine Kachel: rot = ab dieser Höhe freier Himmel, grün = Weg zur nächsten Öffnung, blau = deren Boden.
+## Rechnet eine Kachel: rot = ab dieser Höhe freier Himmel, grün = Weg zur nächsten Öffnung, blau = deren Boden, alpha = so hoch ist aufgeschüttet.
 func _draw(tile: Vector2i) -> Image:
 	var way := PackedFloat32Array()
 	way.resize(EDGE * EDGE)
@@ -211,6 +225,7 @@ func _draw(tile: Vector2i) -> Image:
 			values[at] = ground[i] if way[i] == 0.0 else float(_world.generator.get_height(tile.x * TILE + x, tile.y * TILE + z) + 1)
 			values[at + 1] = way[i]
 			values[at + 2] = ground[i]
+			values[at + 3] = _raised.get(tile * TILE + Vector2i(x, z), NOT_RAISED)
 	var image := Image.create_from_data(TILE, TILE, false, Image.FORMAT_RGBAF, values.to_byte_array())
 	image.convert(Image.FORMAT_RGBAH)
 	return image

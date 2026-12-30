@@ -1,5 +1,5 @@
 {
-	"day_seconds": 900, "moon": [150, 45], "night_grey": 0.55, "map_night": 1.75, "night_smoke": "#565e7a", "cave_light": 0.055, "cloud_speed": 0.002,
+	"day_seconds": 900, "moon": [150, 45], "moon_shade": 0.5, "night_grey": 0.55, "map_night": 1.57, "night_smoke": "#565e7a", "cave_light": 0.055, "cloud_speed": 0.002,
 	"figure_light": {"color": "#ffd194", "energy": 1.9, "range": 13.0, "deep": 0.6, "map_energy": 1.1, "map_range": 7.0},
 	"times": [
 		{"name": "Morgen", "at": 0.0, "sun": [101, 20], "light": "#ffdcae", "energy": 1.7, "ambient": "#d0d6e6", "ambient_energy": 0.52,

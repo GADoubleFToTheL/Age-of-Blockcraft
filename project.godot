@@ -354,6 +354,10 @@ map_lamp={
 "type": "float",
 "value": 1.0
 }
+exposure={
+"type": "float",
+"value": 1.0
+}
 sky_top={
 "type": "vec3",
 "value": Vector3(0.18, 0.43, 0.73)
