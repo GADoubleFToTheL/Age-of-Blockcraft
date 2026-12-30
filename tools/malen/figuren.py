@@ -1069,7 +1069,7 @@ def archer():
     g.form(naht(grow(t, 0.004), [[(x * k, y), (-x * k, y - 0.07)] for y, x in ((1.0, 0.075), (0.92, 0.070), (0.84, 0.065), (0.76, 0.060)) for k in (1, -1)], dick=0.008, stich=None), FADEN)
     g.formen(gurt(t, 0.42, 0.085, vorn=0.292)); beutel(g, (-0.33, 0.33, 0.16), WILDLEDER)
     rock(g, (0.385, 0.408, 0.298, 0.09), (0.465, 0.404, 0.294, 0.09), (0.466, 0.386, 0.280, 0.08), *BRUST, seed=5); koecher(f, t, GURT, x=0.06, kipp=-0.72); umhang(f, VOLK, 0.866, seed=4)
-    stueck(g, [(1.12, 0.400, 0.300, 0.10, 0, -0.11), (1.20, 0.425, 0.315, 0.10, 0, -0.11), (1.40, 0.425, 0.315, 0.10, 0, -0.11), (1.415, 0.390, 0.280, 0.09, 0, -0.11)], VOLK, unten=False)  # Halsstück der Gugel: unter der Kapuze soll keine Haut hervorschauen, darum ist auch der Kopf unten in Stoff gemalt
+    stueck(g, [(1.12, 0.400, 0.300, 0.10, 0, -0.11), (1.20, 0.425, 0.315, 0.10, 0, -0.11), (1.395, 0.425, 0.315, 0.10, 0, -0.11), (1.408, 0.390, 0.280, 0.09, 0, -0.11)], VOLK, unten=False)  # Halsstück der Gugel: unter der Kapuze soll keine Haut hervorschauen, darum ist auch der Kopf unten in Stoff gemalt. Endet unter dem Kragen der Köhlerleute (1,415), sonst flimmert es
     kopf = gesicht(f, "hell", "#5b7a3a", "rot", sommer=True, nase=0.95, brauenlage=-0.2, ohren=False, hut=None)
     f["head"].form(strap(kopf, (0, 0, 0), (0, 1, 0), 0.10, 0.012, 0.005), VOLK); frisur_kurz(f, "rot", seed=8, stirn=0.60, kotelett=0.14, bis=0.82)
     kapuze(f, VOLK, seed=6); return f
