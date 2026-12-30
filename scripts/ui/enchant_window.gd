@@ -131,6 +131,7 @@ func _add_card(parent: Control, id: String) -> void:
 		var level := PictureButton.new(null, text if steps.size() == 1 else "%s   %s" % [Enchanting.NUMERALS[i], text], LEVEL, 0.0, true)
 		level.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		level.toggle_mode = true  # nur für das Aussehen: So ist die nächste Stufe hervorgehoben
+		level.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if steps.size() == 1 else Control.SIZE_FILL  # ein einzelnes breites sähe aus wie ein leeres Eingabefeld
 		levels.add_child(level)
 	parent.add_child(card)
 	_cards[id] = card
