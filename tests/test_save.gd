@@ -502,8 +502,9 @@ func _click(menu: MainMenu, text: String) -> void:
 	fail("Diesen Knopf gibt es nicht: " + text)
 
 
+## Was im Fenster steht, ohne Tuch und Fußzeile.
 func _texts(menu: Control, type: String) -> Array:
-	return menu.find_children("*", type, true, false).map(func(node: Control) -> String: return node.text) \
+	return (menu._page if menu is MainMenu else menu).find_children("*", type, true, false).map(func(node: Control) -> String: return node.text) \
 		.filter(func(text: String) -> bool: return not text.is_empty())
 
 

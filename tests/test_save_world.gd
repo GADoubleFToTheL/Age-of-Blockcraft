@@ -715,10 +715,11 @@ func _roof_on_map(map: MapView, building: Building) -> Vector2:
 	return map._camera.unproject_position(Vector3(box.get_center().x, box.end.y, box.get_center().z))
 
 
-## Alles, was in diesem Fenster zu lesen ist.
+## Alles, was in diesem Fenster zu lesen ist: Kopf, Inhalt, Fußzeile.
 func _text_of(window: Control) -> String:
-	return "\n".join(window.find_children("*", "Label", true, false).filter(func(line: Label) -> bool: return line.is_visible_in_tree())
-		.map(func(line: Label) -> String: return line.text))
+	var frame: WindowFrame = window._frame
+	var lines: Array = frame._cloth.find_children("*", "Label", true, false) + frame.body.find_children("*", "Label", true, false) + [frame.foot]
+	return "\n".join(lines.filter(func(line: Control) -> bool: return line.is_visible_in_tree()).map(func(line: Control) -> String: return line.text))
 
 
 ## Ein Klick in der Karte öffnet für jedes eigene Gebäude dasselbe Fenster, auch für eine Baustelle. Was die Figur in die Hand nehmen
@@ -1697,8 +1698,12 @@ func test_question_ignores_clicks_in_the_first_second() -> void:
 	var header: Dictionary = {"mode": "normal", "class": "mage", "level": 3, "play_time": 60.0, "block_names": [], "saved_at": "heute"}
 	SaveGame.write(1, header.duplicate(), {})
 	var answers: Array[String] = []
+	var menu: Control = auto_free(Control.new())
+	add_child(menu)
+	var behind: WindowFrame = WindowFrame.open_in(menu, "Menü")
 	var ask := func() -> void: answers.append(await OverwriteWindow.ask(self, header, false, false))
 	ask.call()
+	assert_bool(behind.visible).is_false()  # sonst sprängen die Pfeiltasten in das Fenster dahinter
 	var from: int = Time.get_ticks_msec()
 	await get_tree().process_frame
 	var window: OverwriteWindow = find_children("*", "OverwriteWindow", false, false)[0]
@@ -1717,6 +1722,8 @@ func test_question_ignores_clicks_in_the_first_second() -> void:
 	await _click(window._buttons[0].get_global_rect().get_center())
 	assert_array(answers).is_equal(["overwrite"])
 	get_tree().paused = false  # bliebe es angehalten, hinge der ganze Testlauf
+	await get_tree().process_frame
+	assert_bool(behind.visible).is_true()
 	get_tree().root.size = size
 	OverwriteWindow.lock_seconds = 0.0
 
