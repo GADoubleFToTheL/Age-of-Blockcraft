@@ -23,7 +23,7 @@ HAUER = werk(["#6d4f3a", "#b0946f", "#e2cda2", "#f8ecca", "#fffdf0"], gloss=0.22
 FEDERFORM = ((0.0, 0.20), (0.10, 0.52), (0.42, 1.0), (0.78, 0.94), (0.92, 0.62), (1.0, 0.12))
 FEDERHELL = ["#5a4132", "#a18463", "#dcc29a", "#f6e6c4", "#fffaea"]
 FEDERDUNKEL = ["#150e12", "#30221f", "#523d31", "#78593f", "#a4855f"]
-RUSS = ["#0b090d", "#1b1618", "#312826", "#51443d", "#85746a"]
+RUSS = ["#0c0a10", "#1f191d", "#3b2f2c", "#665148", "#a08672"]
 ASCHE = ["#2c292d", "#5c5755", "#928b85", "#c2bab0", "#ebe4d8"]
 
 
@@ -156,21 +156,22 @@ def falcon():
 # --- Köhlerleute ------------------------------------------------------------------------------------------------------
 
 def leder(von, bis, seed=0):
-    """Steifes rußiges Leder. Von der Höhe von bis zur Höhe bis liegt immer mehr graue Asche darauf: Sie fällt von oben auf Schultern und Haube, das hält die Form auch bei Nacht lesbar."""
-    return werk(RUSS, second=ASCHE, where=lambda p: 0.66 * stufe(p[:, 1] + 0.30 * noise(p, 0.42, 2, seed=seed + 2) + 0.10 * noise(p, 0.05, 1, seed=seed + 7) - 0.20, von, bis), gloss=0.22, tight=9, grain=flecken(0.35, 0.05, seed), grain_by=0.22, edge=0.85)
+    """Steifes Leder, vom Ruß dunkel, der in Schlieren herunterläuft. Von der Höhe von bis zur Höhe bis liegt immer mehr graue Asche darauf: Sie fällt von oben auf Schultern und Haube, das hält die Form auch bei Nacht lesbar. Asche überall sähe aus wie Stein."""
+    schlieren = lambda p: noise(p * np.array([1, 0.16, 1], p.dtype), 0.06, 2, seed=seed)
+    return werk(RUSS, second=ASCHE, where=lambda p: 0.62 * stufe(p[:, 1] + 0.26 * noise(p, 0.42, 2, seed=seed + 2) + 0.10 * noise(p, 0.05, 1, seed=seed + 7) - 0.18, von, bis), gloss=0.26, tight=9, grain=schlieren, grain_by=0.20, edge=0.95)
 
 
-def bahnen(k, zahl, tief=0.012, breit=0.018):
-    """Ein Körper k = rohrform(…) aus zahl zusammengenähten Lederbahnen: dunkle Fuge, daneben helle Stiche. Ergibt (Körper mit Fugen, Stiche)."""
-    b = 2 * k.halb / zahl; rand = lambda s: (lambda a: np.minimum(a, 1 - a) * b)((s / b + 0.5) % 1); fuge = auf(k, lambda s, y: 1 - 0.9 * np.exp(-(rand(s) / breit) ** 2) + 0.12 * np.sqrt(np.clip(rand(s) / b * 2, 0, 1))); stich = auf(k, lambda s, y: np.clip(1 - np.abs(rand(s) - 0.040) / 0.012, 0, 1) * ((y * 14) % 1 < 0.60))
-    return uneven(k, fuge, tief), lambda p: k(p) - 0.024 * stich(p) + 0.012
+def bahnen(k, zahl, tief=0.020):
+    """Ein Körper k = rohrform(…) aus zahl Lederstreifen, von vorn nach hinten wie Schuppen überlappt, an jeder Kante eine Reihe heller Stiche. Gewölbte Streifen mit einer Fuge dazwischen wären eine Daunenjacke. Ergibt (Körper, Stiche)."""
+    b = 2 * k.halb / zahl; lage = lambda s: (np.abs(s) / b + 0.5) % 1; stich = auf(k, lambda s, y: np.clip(1 - np.abs((1 - lage(s)) * b - 0.045) / 0.012, 0, 1) * ((y * 14) % 1 < 0.60))
+    t = uneven(k, auf(k, lambda s, y: lage(s)), tief); return t, lambda p: t(p) - 0.024 * stich(p) + 0.012
 
 
 def koehlerkragen(g, h, gross=1.0, lang=0.0, seed=0):
     """Breiter steifer Kragen aus Lederbahnen, am Saum eine Borte in der Volksfarbe, vorn eine Schließe aus Kupfer. h: Höhe des Halses im Glied."""
-    u = h - 0.46 - lang; r = [(u, 1.00 * gross, 0.68, 0.50, 0, -0.07), (h - 0.26, 0.97 * gross, 0.66, 0.50, 0, -0.07), (h - 0.06, 0.95 * gross, 0.63, 0.50, 0, -0.07), (h + 0.04, 0.84 * gross, 0.57, 0.46, 0, -0.07), (h + 0.12, 0.66, 0.50, 0.38, 0, -0.07), (h + 0.19, 0.50, 0.42, 0.26, 0, -0.06)]
-    k = rohrform(r, bogen=True, kappe=0.015, weich=0.05); haengt = fallen(0.06, 0.15, h); welle = lambda p, z=1: p - np.stack([0 * p[..., 0], z * 0.05 * np.clip((h - 0.2 - p[..., 1]) / 0.3, 0, 1) * np.cos(np.arctan2(p[..., 0], p[..., 2] + 0.07) * 6), 0 * p[..., 0]], -1).astype(np.asarray(p).dtype); lose = lambda p: haengt(welle(p, -1), -1)
-    t, s = bahnen(k, 12); g.form(lambda p: t(lose(p)) * 0.85, leder(h - 0.34, h + 0.10, seed)); g.form(lambda p: s(lose(p)) * 0.85, FADEN); g.form(lambda p: strap(k, (0, u + 0.05, 0), (0, 1, 0), 0.10, 0.022, 0.008)(lose(p)) * 0.85, VOLK); g.huelle(r, ecke=4, grat=True, biegen=lambda p: welle(haengt(p)))
+    u = h - 0.50 - lang; r = [(u, 1.10 * gross, 0.76, 0.54, 0, -0.07), (h - 0.26, 1.01 * gross, 0.68, 0.51, 0, -0.07), (h - 0.06, 0.95 * gross, 0.63, 0.50, 0, -0.07), (h + 0.04, 0.84 * gross, 0.57, 0.46, 0, -0.07), (h + 0.12, 0.66, 0.50, 0.38, 0, -0.07), (h + 0.19, 0.50, 0.42, 0.26, 0, -0.06)]
+    k = rohrform(r, bogen=True, kappe=0.015, weich=0.05); haengt = fallen(0.06, 0.15, h); welle = lambda p, z=1: p - np.stack([0 * p[..., 0], z * 0.06 * np.clip((h - 0.2 - p[..., 1]) / 0.3, 0, 1) * np.cos(np.arctan2(p[..., 0], p[..., 2] + 0.07) * 6), 0 * p[..., 0]], -1).astype(np.asarray(p).dtype); lose = lambda p: haengt(welle(p, -1), -1)
+    t, s = bahnen(k, 12); g.form(lambda p: t(lose(p)) * 0.85, leder(h - 0.14, h + 0.16, seed)); g.form(lambda p: s(lose(p)) * 0.85, FADEN); g.form(lambda p: strap(k, (0, u + 0.05, 0), (0, 1, 0), 0.10, 0.022, 0.008)(lose(p)) * 0.85, VOLK); g.huelle(r, ecke=4, grat=True, biegen=lambda p: welle(haengt(p)))
     g.form(ball((0, h - 0.17, 0.565), (0.095, 0.095, 0.035)), mit(GOLDEN, labs=GOLDEN.labs * [0.86, 1.0, 1.0] + [0, 0.045, 0.0])); return k
 
 

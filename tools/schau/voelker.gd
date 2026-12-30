@@ -1,9 +1,10 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Erkennt man die Gegner-Völker am Umriss? Alle drei Dörfer nebeneinander, die Leute davor. ZEITEN="Mittag Nacht", BLICKE (sonst alle): leute = die Reihe
-	## nah, dorf = aus der Figur, karte = aus der Karte, schatten = schwarz auf hell, damit nur der Umriss zählt, bau = Baustellen, fall = Einsturz, anzeige = ihr Zeichen im HUD.
+	## nah, dorf = aus der Figur, karte = aus der Karte, schatten = schwarz auf hell, damit nur der Umriss zählt, bau = Baustellen, fall = Einsturz, kampf = Schlag, Schuss, Lauf und Tod, anzeige = ihr Zeichen im HUD.
 	## OHNE=1 lässt die Teile und Zeichen weg: so sieht ein Volk ohne "people", "houses" und "icon" in data/ai.json aus. EXTRA="--fixed-fps 60" für den Einsturz.
 	const HOUSES: Array = [["castle", -7, -12], ["storehouse", 2, -11], ["hut", -6, -4], ["barracks", 2, -5]]  # Haus, Ecke x, z
 	const PEOPLE: Array = ["gatherer", "clubman", "slinger", "spearman", "swordsman", "archer", "knight", "crossbowman", "pistoleer", "leader"]
+	const POSES: Array = [["interact-right", 0.2], ["attack-melee-right", 0.1], ["fall", 0.0], ["attack-melee-right", 0.25], ["attack-melee-right", 0.33], ["holding-right-shoot", 0.1], ["walk", 0.2], ["holding-right", 0.0], ["die", 9.0], ["slump", 9.0]]  # zu PEOPLE, mit Sekunde
 	const APART: float = 17.0
 	const VILLAGE_FROM := Vector3(-0.6, 3.4, 8.6)
 	const VILLAGE_TO := Vector3(-0.3, 3.3, -5.0)
@@ -73,6 +74,10 @@ class Driver extends "res://_schau/helfer.gd":
 				await _village("dorf_%s_" + time["name"])
 				for unit: Node3D in people: unit.visible = true
 			if _wants("karte"): await _map("karte_%d_" + time["name"], [18.0, 35.0])
+		if _wants("kampf"):
+			for k: int in people.size(): var player_: AnimationPlayer = people[k]._figure._animations; player_.play(POSES[k % 10][0], 0.0); player_.seek(minf(POSES[k % 10][1], player_.current_animation_length), true)
+			await _row("kampf_%s")
+			for unit: Node3D in people: unit._figure._animations.play("idle", 0.0); unit._figure._animations.seek(0.0, true)
 		if _wants("schatten"):
 			var black := StandardMaterial3D.new(); black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; black.albedo_color = Color.BLACK; black.disable_fog = true
 			var light := Environment.new(); light.background_mode = Environment.BG_COLOR; light.background_color = Color("#d8cda6"); _cam.environment = light; _w._terrain.visible = false
