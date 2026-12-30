@@ -123,9 +123,9 @@ FELLE = {  # Verlauf je Fassung, linke Hälfte: von der Brust über die Schulter
 
 
 def schulterpelz(g, s):
-    """Fell über der Schulter des Anführers: verdeckt das Hermelin, das sonst weiß durch das braune Fell stößt."""
+    """Fell über der Schulter des Anführers: verdeckt das Hermelin, das sonst weiß durch das braune Fell stößt. Oben dunkel, sonst sieht seine Kuppe über dem Umhang genauso aus."""
     m = 0.605 * s; r = [(0.90, 0.212, 0.226, 0.09, m + 0.010 * s, -0.10), (0.95, 0.254, 0.268, 0.11, m + 0.016 * s, -0.10), (1.08, 0.250, 0.263, 0.12, m + 0.014 * s, -0.10), (1.20, 0.205, 0.216, 0.13, m + 0.004 * s, -0.10), (1.255, 0.125, 0.135, 0.11, m, -0.10)]
-    k = rohrform(r, kappe=0.03, bogen=True); t, w = zotteln(k, auf(k, lambda a, y: (lambda h, u: (h, 0.75 * u + 0.34 * stufe(1.10 - y, 0.05, 0.22)))(*pelz(k.halb, 0.17, 0.042, 41 + s)(a, y))), 0.020, KEILER, 0.90)
+    k = rohrform(r, kappe=0.03, bogen=True); t, w = zotteln(k, auf(k, lambda a, y: (lambda h, u: (h, (0.75 - 0.50 * stufe(y, 1.10, 1.17)) * u + 0.34 * stufe(1.10 - y, 0.05, 0.22)))(*pelz(k.halb, 0.17, 0.042, 41 + s)(a, y))), 0.020, KEILER, 0.90)
     g.huelle(r, grat=True, biegen=saum(12, 0.05, 0.90, 0.10, 7 + s, -0.1), nur=[g.form(common(t, zacken(k, k.von, 0.07, 0.13, 5 + s)), w)])
 
 
