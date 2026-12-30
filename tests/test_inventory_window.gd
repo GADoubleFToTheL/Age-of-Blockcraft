@@ -445,6 +445,32 @@ func test_pointing_at_a_recipe_explains_it() -> void:
 	assert_str(window._problem.text).is_equal("Es fehlen: 4 Stroh – Stroh kommt von hohem Gras, Farn und Schilf")
 
 
+## Ein Klick auf das blasse Ergebnis bleibt nicht ohne ein Wort: Ist alles da, muss es nur noch ins Raster. Fehlt etwas, steht das schon da.
+func test_a_click_on_the_pale_result_says_what_to_do(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
+	var techs: Array[String] = []
+	techs.assign(GameData.load_json(GameData.TECHS_PATH).keys())
+	var window: InventoryWindow = await _open_real("workbench", techs)
+	for id: String in window._recipes:
+		window._station = window._recipes[id].get("at", "workbench")
+		window.choose(id)
+		var missing: String = window._problem.text
+		assert_str(missing).override_failure_message(id).is_not_empty()
+		window.click_slot(InventoryWindow.RESULT)
+		assert_str(window._problem.text).is_equal(missing)
+		for item_id: String in Crafting.ingredients(window._recipes[id]):
+			_inventory.add(item_id, int(Crafting.ingredients(window._recipes[id])[item_id]))
+		await get_tree().process_frame
+		assert_str(window._problem.text).override_failure_message(id).is_empty()
+		window.click_slot(InventoryWindow.RESULT)
+		assert_str(window._problem.text).is_equal("Leg erst alles ins Raster, wo es blass zu sehen ist")
+		await get_tree().process_frame
+		assert_float((window._name.get_parent() as Control).get_combined_minimum_size().y).override_failure_message("%s: der Text ist zu lang" % id) \
+			.is_less_equal(InventoryWindow.SLATE.size.y)
+		assert_dict(_inventory.hand).is_empty()
+		_inventory.load_state(Inventory.new(_inventory._items, 9, 18).save_state())
+
+
 func test_a_big_recipe_shows_the_big_grid_on_the_road() -> void:
 	var window: InventoryWindow = await _open_real("")
 	var seen := func() -> int: return window._grid_slots.filter(func(slot: ItemSlot) -> bool: return slot.visible).size()

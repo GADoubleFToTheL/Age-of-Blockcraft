@@ -341,6 +341,7 @@ msgstr "You have"
 
 #. Wort
 #. scripts/ui/action_card.gd: show_facts
+#. scripts/ui/train_window.gd: setup
 msgid "Preis"
 msgstr "Cost"
 
@@ -409,12 +410,12 @@ msgstr "Goal complete: %s! +%d research points"
 msgid "Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})"
 msgstr "You reached Level %d! New class point ({class_tree})"
 
-#. Wort
 #. Satz
 #. scripts/ui/hud.gd: _show_level_up
 msgid "Stufe %d erreicht!"
 msgstr "You reached Level %d!"
 
+#. Wort
 #. scripts/ui/hud.gd: _look_around
 msgid "Angriff"
 msgstr "Attack"
@@ -5983,6 +5984,11 @@ msgstr "Inventory full – the rest stays %s"
 #. scripts/ui/inventory_window.gd: click_slot
 msgid "Leg erst ab, was am Mauszeiger hängt"
 msgstr "First put down what’s on the cursor"
+
+#. Satz
+#. scripts/ui/inventory_window.gd: click_slot
+msgid "Leg erst alles ins Raster, wo es blass zu sehen ist"
+msgstr "First put everything into the grid where it’s shown faded"
 
 #. Satz
 #. scripts/ui/inventory_window.gd: choose

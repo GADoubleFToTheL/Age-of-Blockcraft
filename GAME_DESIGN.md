@@ -277,7 +277,7 @@ Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht nur „Gewonnen!�
   Darunter Rucksack, die eigene Figur mit ihrer Rüstung und die Schnellleiste.
 - Rechts im Fenster stehen alle Rezepte (`data/recipes.json`, eigene Rezepte) auf fünf Reitern: Alltag, Werkzeuge, Waffen, Rüstung, Bauen. Jedes hat Bild, Namen und Zutaten. Was gerade geht, steht vorn
   und hell, dann, wofür Zutaten fehlen, zuletzt das Gesperrte mit Schloss und dem Namen der Forschung oder des Gebäudes, das fehlt. Zeigen nennt auf der Tafel Namen, Zutaten und den Grund oder was fehlt, bei einer
-  Forschung auch die Taste dorthin. Es zählt nur, was man bei sich hat; liegt Fehlendes im Dorf-Vorrat, steht dabei, dass man es am Lager holt. Ein Klick legt das Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Was von etwas anderem noch dort
+  Forschung auch die Taste dorthin. Es zählt nur, was man bei sich hat; liegt Fehlendes im Dorf-Vorrat, steht dabei, dass man es am Lager holt. Ein Klick legt das Rezept blass ins Raster, das Hinlegen bleibt beim Spieler (wer gleich auf das blasse Ergebnis klickt, liest das auf der Tafel). Was von etwas anderem noch dort
   liegt, geht dabei zurück ins Inventar; passt es nicht hinein, bleibt alles, wie es ist. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
   passenden Forschung.
