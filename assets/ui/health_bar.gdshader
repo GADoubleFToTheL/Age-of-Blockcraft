@@ -56,7 +56,7 @@ void fragment() {
 	float dot = fwidth(at.y); // ein Bildpunkt: so weich sind die Kanten
 	float light = 0.8 + 0.4 * smoothstep(-0.5, 0.5, (at.y - MIDDLE) / HEIGHT); // oben heller, unten dunkler, wie rund
 	vec3 life = mix(dark_color, mix(mix(low_color, full_color, ratio), foe_color, foe) * light, clamp(((ratio - 0.5) * wide - at.x) / dot + 0.5, 0.0, 1.0));
-	vec3 inside = mix(foe_color, life, clamp(0.5 - bar / dot, 0.0, 1.0));
+	vec3 inside = mix(foe_color, life, clamp(0.5 - bar / dot, 1.0 - foe, 1.0)); // eigene Leute haben kein Dreieck, bei ihnen darf seine Farbe am Rand nicht durchscheinen
 	inside = mix(inside, border_color, foe * clamp(min(bar, mark) / dot + 0.5, 0.0, 1.0));
 	ALBEDO = mix(inside, dark_color, clamp(shape / dot + 0.5, 0.0, 1.0));
 	ALPHA = clamp((LINE - shape) / dot + 0.5, 0.0, 1.0);
