@@ -1,0 +1,59 @@
+# Auf Englisch umstellen, wie es ein Spieler tut, dann ein neues Spiel. Nach dem Beenden startet es wieder auf Englisch.
+# Nötig, weil die Testfassung ohne Wahl immer Deutsch ist (TECHNIK.md, „Sprachen“). Alle Bilder ansehen: Es darf nirgends Deutsch stehen.
+start
+steht Startbildschirm
+steht Das Dorf ist nach
+klick 276 302
+warte 3
+klick 545 126
+warte 3
+bild 1_einstellungen
+klick 178 614
+warte 3
+bild 2_start
+klick 276 198
+warte 3
+bild 3_modus
+klick 434 289
+warte 1
+klick 1004 560
+warte 3
+bild 4_stufen
+klick 1028 577
+# Die fünf Figuren öffnen sich beim ersten Mal langsam, auf einem vollen Rechner ohne Grafikkarte erst nach 20 Sekunden.
+warte 25
+bild 5_klassen
+klick 1044 619
+steht Welt bereit: Platz 1, neues Spiel
+bild 6_ladebild
+steht Ladebild zu
+warte 12
+bild 7_welt
+taste i
+warte 2
+bild 8_inventar
+taste i
+taste r
+warte 2
+bild 9_forschung
+taste r
+taste Escape
+steht Fenster: PauseMenu
+warte 2
+bild 10_menue
+klick 640 463
+ende
+start
+steht Startbildschirm
+steht Das Dorf ist nach
+bild 11_weiterspielen
+klick 276 198
+steht Welt bereit: Platz 1, gespeichert
+steht Ladebild zu
+warte 12
+bild 12_geladen
+taste Escape
+steht Fenster: PauseMenu
+warte 2
+klick 640 463
+ende
