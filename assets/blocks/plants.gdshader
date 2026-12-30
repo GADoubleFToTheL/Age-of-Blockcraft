@@ -30,7 +30,7 @@ void vertex() {
 		vec3 to_eye = CAMERA_POSITION_WORLD - middle;
 		float seen = dot(normalize(to_eye - side * 0.5), side); // wie steil man auf seine Fläche schaut
 		float open = smoothstep(0.05, 0.30, abs(seen)); // von der Kante gesehen wäre er ein schwebender Strich
-		float far = smoothstep(48.0, 60.0, length(to_eye)); // in der Ferne zieht er sich in den Würfel zurück
+		float far = smoothstep(72.0, 88.0, length(to_eye)); // in der Ferne zieht er sich in den Würfel zurück
 		vec3 at = VERTEX - middle - side * 0.5;
 		at = at * cos(turn) + cross(side, at) * sin(turn);
 		at = at * mix(0.6, 1.0, open) * (1.0 - 0.4 * far) + (luck.zxy - 0.5) * 0.14;

@@ -419,7 +419,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Was oben steht, sucht sich zuerst einen Platz, darum stehen Büsche und Findlinge vor dem Gras.
 - **Laub** (`"twigs"` in `data/blocks.json`): Der Block ist ein Netz aus seinem Würfel und einem Blattballen vor jeder Seite (`_leafy` in `block_library.gd`). Ein Ballen liegt genau in der Ebene seiner
   Seite, darum lässt das Gelände ihn mit ihr weg, sobald dort ein Block steht, und er kostet nur am Rand der Krone etwas. Gezeichnet wird er mit `plants.gdshader`: Daran, dass sein Bild um 4 verschoben ist
-  (8 = Schnee, bleibt aufrecht), erkennt der ihn, dreht, hebt und kippt ihn und zieht ihn zwischen 48 und 60 Blöcken in den Würfel zurück. Schatten wirft nur der Würfel.
+  (8 = Schnee, bleibt aufrecht), erkennt der ihn, dreht, hebt und kippt ihn und zieht ihn zwischen 72 und 88 Blöcken in den Würfel zurück. Schatten wirft nur der Würfel.
+  `"twigs"` bei `"graphics"` in `data/settings.json` schaltet die Ballen ab (auf „Niedrig“): Im dichten Wald kosten sie ein Fünftel der Rechenzeit je Bild, gemessen ohne Grafikkarte.
 - In der Karte fehlt jeder Baum, der ein Gebäude verdeckt, samt seinem Schatten: `map_view.gd` malt Boden- und Dachhöhe jedes Gebäudes und die Bäume
   rundum in zwei Bilder (`roof_image` und `tree_image` in `block_library.gd`), und eine zweite Fassung des Block-Shaders (`#ifdef MAP`) sieht nach, ob
   hinter dem Baum eines steht. Entschieden wird je Baum und nicht je Bildpunkt, sonst bleiben Fetzen und Stummel stehen. Das geht, weil jeder Baum der
