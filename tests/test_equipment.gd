@@ -143,9 +143,10 @@ func test_first_tools_need_no_research_but_the_big_grid() -> void:
 
 
 func test_tooltip_names_kind_and_places() -> void:
-	assert_str(ItemSlot.tooltip({"item": "bronze_pickaxe", "count": 1}, _items)).is_equal("Bronze-Spitzhacke (Werkzeug, 1 Platz)\nHaltbarkeit: 200 von 200")
-	assert_str(ItemSlot.tooltip({"item": "iron_armor", "count": 1}, _items)).is_equal("Eisenrüstung (Rüstung, 1 Platz)")
-	assert_str(ItemSlot.tooltip({"item": "iron_axe", "count": 1}, _items)).starts_with("Eisenaxt (Werkzeug, 2 Plätze)")
+	assert_str(ItemSlot.tooltip({"item": "bronze_pickaxe", "count": 1}, _items)).is_equal("Bronze-Spitzhacke (Werkzeug, Platz für 1 Verzauberung)\nHaltbarkeit: 200 von 200")
+	assert_str(ItemSlot.tooltip({"item": "iron_armor", "count": 1}, _items)).is_equal("Eisenrüstung (Rüstung, Platz für 1 Verzauberung)")
+	assert_str(ItemSlot.tooltip({"item": "iron_axe", "count": 1}, _items)).starts_with("Eisenaxt (Werkzeug, Platz für 2 Verzauberungen)")
+	assert_str(ItemSlot.tooltip({"item": "wood_axe", "count": 1}, _items)).starts_with("Holzaxt (Werkzeug)\n")  # trägt keine
 	assert_str(ItemSlot.tooltip({"item": "dirt", "count": 3}, _items)).is_equal("Erde")
 	assert_str(ItemSlot.tooltip({"item": "bronze", "count": 3}, _items)).is_equal("Bronze\nIm Dorf-Vorrat je Stück 0,5 Forschungspunkte")
 	assert_str(ItemSlot.tooltip({"item": "crystal", "count": 3}, _items)).is_equal("Kristall\nIm Dorf-Vorrat je Stück 1 Forschungspunkt")

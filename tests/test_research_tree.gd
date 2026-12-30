@@ -257,12 +257,12 @@ func test_refresh_updates_tiles_in_place() -> void:
 	var research: Research = _village.research
 	var tree: ResearchTree = await _open()
 	assert_str(tree._explain.keys.text).is_equal("R oder Esc: schließen")
-	assert_str(_said(tree)).starts_with("Als Nächstes: Steinwerkzeug | Figur und").ends_with(" | Es fehlen: 10 Forschungspunkte, 10 Holz, 5 Stein")
+	assert_str(_said(tree)).starts_with("Als Nächstes: Steinwerkzeug | Du und deine Leute").ends_with(" | Es fehlen: 10 Forschungspunkte, 10 Holz, 5 Stein")
 	var tile: PictureButton = tree._tiles["stone_tools"]
 	tile.mouse_entered.emit()
 	assert_bool(tile.disabled).is_true()  # noch keine Punkte
 	assert_str(tile.theme_type_variation).is_equal("ReadyTile")  # blau heißt: Der Weg ist frei. Was am Preis fehlt, sagt die orange Zahl
-	assert_str(_said(tree)).is_equal("Steinwerkzeug | Figur und Dorfbewohner bauen 25 % schneller ab. "
+	assert_str(_said(tree)).is_equal("Steinwerkzeug | Du und deine Leute bauen 25 % schneller ab. "
 		+ "Neu: Stein-Spitzhacke und vier weitere Rezepte. | Es fehlen: 10 Forschungspunkte, 10 Holz, 5 Stein")
 	research.points = 50.0
 	_village.stock = {"wood": 20}
@@ -593,8 +593,8 @@ func test_a_choice_asks_before_it_is_final() -> void:
 	tree._point_at("overseers")
 	assert_str(tree._explain.text.text).ends_with(" Nur eins von beiden: Schreiber oder Vorarbeiter.")
 	for i: int in 4:  # ein Doppelklick, dann einer, der gleich noch zweimal klickt
-		if i > 1:
-			tree._asked_at -= BuildMode.DOUBLE_CLICK / 2
+		if i > 0:  # die Uhr stellen: Auf vollem Rechner läge zwischen zwei Klicks mehr Zeit, als ein Doppelklick dauert
+			tree._asked_at = Time.get_ticks_msec() - (0 if i == 1 else BuildMode.DOUBLE_CLICK / 2)
 		await click.call()
 		assert_dict(research.researched).is_empty()
 		assert_str(tree._explain.state.text).is_equal(QUESTION)

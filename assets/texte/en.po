@@ -1425,12 +1425,12 @@ msgstr "This saved game is from a newer version of the game. Missing here: %s.\n
 #. Satz
 #. scripts/world/world.gd: _process
 msgid "Es wird dunkel. Fackeln (Holz über Stock) machen Licht. Freie Leute bleiben nachts lieber nahe am Lager."
-msgstr "It’s getting dark. Craft torches (wood above a stick). At night, free villagers stay near the storehouse."
+msgstr "It’s getting dark. Craft torches (wood above a stick). At night, people without orders stay near the storehouse."
 
 #. Satz
 #. scripts/world/world.gd: _process
 msgid "Es wird dunkel. Fackeln brauchen die Forschung „Feuer“. Freie Leute bleiben nachts lieber nahe am Lager."
-msgstr "It’s getting dark. Research “Fire” to make torches. At night, free villagers stay near the storehouse."
+msgstr "It’s getting dark. Research “Fire” to make torches. At night, people without orders stay near the storehouse."
 
 #. Satz
 #. scripts/world/world.gd: _on_building_finished
@@ -1879,8 +1879,8 @@ msgstr "Heals all, repairs buildings"
 
 #. Satz
 #. data/classes.json: classes.healer.tree.great_healing.description
-msgid "Im Umkreis von {radius} Blöcken: {heal} Leben für dich und deine Leute, {repair} für Gebäude. {seconds} Sekunden lang tragen Dorfbewohner 5 Stück mehr."
-msgstr "Restores {heal} health to you and your people, and {repair} to buildings, within {radius} blocks. For {seconds} seconds, villagers carry 5 more items."
+msgid "Im Umkreis von {radius} Blöcken: {heal} Leben für dich und deine Leute, {repair} für Gebäude. {seconds} Sekunden lang tragen deine Leute 5 Stück mehr."
+msgstr "Restores {heal} health to you and your people, and {repair} to buildings, within {radius} blocks. For {seconds} seconds, your people carry 5 more items."
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.healer.tree.wide_ring.name
@@ -3328,8 +3328,8 @@ msgstr "Stone Tools"
 
 #. Satz
 #. data/techs.json: stone_tools.description
-msgid "Figur und Dorfbewohner bauen 25 % schneller ab."
-msgstr "You and your villagers gather 25% faster."
+msgid "Du und deine Leute bauen 25 % schneller ab."
+msgstr "You and your people gather 25% faster."
 
 #. Name · höchstens 18 Zeichen
 #. data/techs.json: fire.name
@@ -3358,8 +3358,8 @@ msgstr "Pack Baskets"
 
 #. Satz
 #. data/techs.json: baskets.description
-msgid "Dorfbewohner tragen 5 Stück mehr."
-msgstr "Your villagers carry 5 more items."
+msgid "Deine Leute tragen 5 Stück mehr."
+msgstr "Your people carry 5 more items."
 
 #. Name · höchstens 18 Zeichen
 #. data/techs.json: scaffolding.name
@@ -3398,8 +3398,8 @@ msgstr "Bronze Tools"
 
 #. Satz
 #. data/techs.json: bronze_tools.description
-msgid "Figur und Dorfbewohner bauen noch einmal 25 % schneller ab."
-msgstr "You and your villagers gather another 25% faster."
+msgid "Du und deine Leute bauen noch einmal 25 % schneller ab."
+msgstr "You and your people gather another 25% faster."
 
 #. Name · höchstens 18 Zeichen
 #. data/techs.json: slings.name
@@ -3438,8 +3438,8 @@ msgstr "Foremen"
 
 #. Satz
 #. data/techs.json: overseers.description
-msgid "Figur und Dorfbewohner bauen 25 % schneller ab, deine Leute laufen 10 % schneller."
-msgstr "You and your villagers gather 25% faster. Your people move 10% faster."
+msgid "Du und deine Leute bauen 25 % schneller ab. Deine Leute laufen 10 % schneller."
+msgstr "You and your people gather 25% faster. Your people move 10% faster."
 
 #. Name · höchstens 18 Zeichen
 #. data/techs.json: iron_working.name
@@ -3458,8 +3458,8 @@ msgstr "Iron Tools"
 
 #. Satz
 #. data/techs.json: iron_tools.description
-msgid "Figur und Dorfbewohner bauen noch einmal 25 % schneller ab. Nötig für Kristallerz."
-msgstr "You and your villagers gather another 25% faster. Needed to mine crystal ore."
+msgid "Du und deine Leute bauen noch einmal 25 % schneller ab. Nötig für Kristallerz."
+msgstr "You and your people gather another 25% faster. Needed to mine crystal ore."
 
 #. Name · höchstens 18 Zeichen
 #. data/techs.json: stone_houses.name
@@ -3937,8 +3937,8 @@ msgstr "Construction site placed – press {map_view}, then hold {mine} on it to
 
 #. Satz
 #. scripts/buildings/build_mode.gd: _place
-msgid "Baustelle gesetzt. Freie Dorfbewohner bauen sie. Anklicken: abbrechen."
-msgstr "Construction site placed. Free villagers will build it. Click it to cancel."
+msgid "Baustelle gesetzt. Freie Leute bauen sie. Anklicken: abbrechen."
+msgstr "Construction site placed. People without orders will build it. Click it to cancel."
 
 #. Satz
 #. scripts/buildings/building.gd: demolish_problem
@@ -4373,7 +4373,7 @@ msgstr "Being repaired."
 #. Satz
 #. scripts/ui/train_window.gd: _repair_text
 msgid "Reparieren kostet %s. Freie Leute tun es von selbst."
-msgstr "Repairs cost %s. Free villagers take care of them."
+msgstr "Repairs cost %s. People without orders take care of them."
 
 #. Wort · „Reparieren kostet nichts“
 #. scripts/ui/train_window.gd: _repair_text
@@ -6120,15 +6120,15 @@ msgstr "Research"
 msgid "Im Dorf-Vorrat je Stück %s %s"
 msgstr "Worth %s %s each in the stockpile"
 
-#. Wort · Platz für eine Verzauberung: „(Werkzeug, 1 Platz)“
+#. Satz
 #. scripts/ui/item_slot.gd: tooltip
-msgid "Platz"
-msgstr "slot"
+msgid "Platz für 1 Verzauberung"
+msgstr "holds 1 enchantment"
 
-#. Wort · Plätze für Verzauberungen: „(Werkzeug, 2 Plätze)“
+#. Satz
 #. scripts/ui/item_slot.gd: tooltip
-msgid "Plätze"
-msgstr "slots"
+msgid "Platz für %d Verzauberungen"
+msgstr "holds %d enchantments"
 
 #. Satz
 #. scripts/ui/item_slot.gd: tooltip

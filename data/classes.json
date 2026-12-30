@@ -215,7 +215,7 @@
 					"name": "Große Heilung",
 					"level": 4,
 					"brief": "Heilt alle, repariert Gebäude",
-					"description": "Im Umkreis von {radius} Blöcken: {heal} Leben für dich und deine Leute, {repair} für Gebäude. {seconds} Sekunden lang tragen Dorfbewohner 5 Stück mehr.",
+					"description": "Im Umkreis von {radius} Blöcken: {heal} Leben für dich und deine Leute, {repair} für Gebäude. {seconds} Sekunden lang tragen deine Leute 5 Stück mehr.",
 					"ability": {
 						"icon": "great_healing", "color": "#b6ff9e", "sound": "great_heal",
 						"slot": 3, "kind": "circle", "energy": 70, "cooldown": 45,

@@ -135,7 +135,7 @@ static func icon_of(item: Dictionary) -> Texture2D:
 	return load(path) as Texture2D if item.has("icon") and ResourceLoader.exists(path) else null
 
 
-## Name, bei Ausrüstung mit Art und Plätzen für Verzauberungen, z. B. „Bronze-Spitzhacke (Werkzeug, 1 Platz)“.
+## Name, bei Ausrüstung mit Art und wie viele Verzauberungen sie trägt, z. B. „Bronze-Spitzhacke (Werkzeug, Platz für 1 Verzauberung)“.
 ## Verzauberungen kommen in eine zweite Zeile, genauso die Forschungspunkte, die ein seltener Rohstoff bringt.
 static func tooltip(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {}) -> String:
 	var data: Dictionary = items.get(slot["item"], {})
@@ -146,8 +146,10 @@ static func tooltip(slot: Dictionary, items: Dictionary, enchantments: Dictionar
 		return text if points <= 0.0 else text + "\n" + GameData.say("Im Dorf-Vorrat je Stück %s %s") % [
 			GameData.decimal(("%.2f" % points).trim_suffix("0")), GameData.say(BuildMode.POINTS["counted"][0 if points == 1.0 else 1])]
 	var places: int = int(equipment.get("enchant_slots", 0))
-	text = "%s (%s, %d %s)" % [text, GameData.say(Equipment.SLOT_NAMES.get(equipment.get("slot", ""), "?")), places,
-		GameData.say("Platz" if places == 1 else "Plätze")]
+	text += " (" + GameData.say(Equipment.SLOT_NAMES.get(equipment.get("slot", ""), "?"))
+	if places > 0:
+		text += ", " + (GameData.say("Platz für 1 Verzauberung") if places == 1 else GameData.say("Platz für %d Verzauberungen") % places)
+	text += ")"
 	var full: int = Equipment.durability_of(slot, items)
 	if full > 0:
 		text += "\n" + GameData.say("Haltbarkeit: %d von %d") % [int(slot.get("durability", full)), full]

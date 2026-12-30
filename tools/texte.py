@@ -34,7 +34,7 @@ CONTEXTS = {  # msgctxt -> was ein Übersetzer dazu wissen muss
 HINTS = {"Bild": "Überschrift: die Anzeige auf dem Bildschirm", "Ton": "Überschrift: Geräusche und Musik, nicht der Rohstoff", "Gesamt": "Lautstärke insgesamt",
 	"Nacht": "Überschrift, darunter: wie hell die Nacht ist", "Hilfe": "Überschrift, darunter: der Kasten „Nächster Schritt“", "An": "eingeschaltet", "Aus": "ausgeschaltet",
 	"Einfach": "Stufe der Schatten: grob", "Schön": "Stufe der Schatten: fein", "Schnell": "Spielmodus: kurze Partie", "Lang": "Spielmodus: lange Partie",
-	"Karte": "die Kartenansicht", "Figur": "die Figur des Spielers", "Platz": "Platz für eine Verzauberung: „(Werkzeug, 1 Platz)“", "Plätze": "Plätze für Verzauberungen: „(Werkzeug, 2 Plätze)“",
+	"Karte": "die Kartenansicht", "Figur": "die Figur des Spielers",
 	"Block": "Entfernung: „1 Block“", "Blöcke": "Entfernung: „12 Blöcke“", "N O S W": "Himmelsrichtungen auf dem Kompass, durch Leerzeichen getrennt",
 	"Wehr": "Überschrift über Kaserne, Burg, Türmen und Tor", "Werkstätten": "Überschrift über Werkbank, Schmelze, Schmiede und Pulvermühle",
 	"Bauen": "Überschrift über den Rezepten für Baublöcke, außerdem die Antwort, wenn man Leute zu einer Baustelle schickt", "Reparieren": "Antwort, wenn man Leute zu einem beschädigten Haus schickt",
