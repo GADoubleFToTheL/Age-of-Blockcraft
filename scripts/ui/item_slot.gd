@@ -60,8 +60,9 @@ func _init() -> void:
 	add_child(_wear)
 
 
-## Die Zahl steht unter dem Bild statt darauf: Im Vorrat wird sie vierstellig und verdeckte es.
+## Im Regal des Lagers: kein eigener Rahmen, und die Zahl steht unter dem Bild auf dem Brett. Sie wird dort vierstellig und verdeckte es.
 func count_below(picture: float) -> void:
+	self_modulate.a = 0.0
 	for shown: Control in [_icon, _swatch]:
 		shown.custom_minimum_size.y = picture
 		shown.size_flags_vertical = Control.SIZE_SHRINK_BEGIN

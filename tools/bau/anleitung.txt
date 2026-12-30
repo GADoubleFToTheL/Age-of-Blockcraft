@@ -240,8 +240,10 @@ an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
 - Neu daneben: ZIELE. Drei Spalten zeigen, was du schon geschafft hast und was
   noch Forschungspunkte bringt, bei großen Zielen auch, wie weit du bist
   ("12/50"). Darüber steht, was in deinem Zeitalter neu ist.
-- Im Lager hat jede Sorte ein Feld, die Zahl steht unter dem Bild. Linksklick
-  nimmt einen Stapel, Rechtsklick ein Stück.
+- Das Lager ist ein Regal: Rohstoffe, Alltag, Werkzeuge, Waffen, Rüstung und
+  Baublöcke haben je ein Fach, die Zahl steht auf dem Brett. Linksklick nimmt
+  einen Stapel, Rechtsklick ein Stück. Zeig darauf, dann steht unten, was es ist
+  und wie viel du davon bei dir hast.
 - Auf dem Startbildschirm geht alles auch ohne Maus: Pfeiltasten und Enter.
   Der goldene Rand zeigt, welcher Knopf dran ist, ein gewählter Regler wird
   golden. "Mitwirkende" rollst du mit den Pfeiltasten oder Bild auf und ab.

@@ -497,7 +497,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - **Runentisch** (`enchant_window.gd`): Die Fassungen kommen aus `"enchant_slots"`, der Text auf den Stufen aus den `"effects"` der Verzauberung (`Enchanting.effect_text`), ihr Bild aus `"icon"`. Auf dem Stein steht, was das Stück jetzt kann und mit der nächsten Stufe kann
     (`Enchanting.value_text`, Name des Werts aus `"measure"`, `"percent"` = als Prozent): nur das Stück, ohne Forschung und Klasse. Den Preis zeigt die Karte (`ActionCard`) immer, der Grund steht kurz neben dem Namen (`Research.short_problem`, die Taste als `KeyText`). Eine passende Verzauberung bekommt die ganze
     Fläche, zwei teilen sie sich, ab der dritten rollt es.
-  - Das Lager zeigt seine Sorten in der Reihenfolge von `items.json`, zwölf je Reihe. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.
+  - Das Lager ist ein Regal, je Art ein Fach (`StockWindow.kinds`): Rohstoffe zuerst, dann die Gruppen der Rezepte wie die Reiter der Werkbank; eine eigene `"group"` in `items.json` geht vor.
+    Mehr als `ABREAST` Sorten einer Art stehen in einem weiteren Fach. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.
   - **Forschung, Magie, Klasse** (`research_tree.gd`) und **Ziele** (`goals_window.gd`) sind Seiten eines Fensters, alle 1128 × 624, sonst sprängen die Reiter (`ResearchTree.tabs`)
     unter der Maus weg. Die Seite wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen eingerückt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei. Es passen
     fünf Spalten mit je sechs Forschungen und „Aufsteigen“ darüber. Linien gehen nur innerhalb einer Spalte und aus der Spalte davor, alles andere nennt die Zeile unten.
