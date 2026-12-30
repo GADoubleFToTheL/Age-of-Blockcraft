@@ -502,7 +502,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     unter der Maus weg. Die Seite wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen direkt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei; nur in der ersten
     Spalte steht oben, was in der zweiten zuerst weitergeht (`_leads_to`), sonst kreuzten sich die Linien. Es passen fünf Spalten mit je sechs Forschungen und „Aufsteigen“ darüber. Linien (`lines`) gehen nur innerhalb
     einer Spalte und aus der Spalte davor, jede Voraussetzung in eigener Spur (`_lanes`); alles andere nennt die Zeile unten.
-    Den Zustand einer Kachel setzt `PictureButton.set_state` (`READY` blau, `DONE` grün, `LOCKED` blass), den Rand geben `ReadyTile`, `DoneTile` und `OpenTile` (Klasse ohne freie Punkte).
+    Den Zustand einer Kachel setzt `PictureButton.set_state` (`READY` blau, `DONE` grün, `LOCKED` blass), den Rand geben `ReadyTile`, `DoneTile` und `OpenTile` (Klasse ohne freie Punkte). Nur diese vier Seiten benutzen im Theme
+    außerdem `ColumnField` (Spalte), `RuneField` (Karte einer Verzauberung), `PointSign` (blaues Schildchen „1 Punkt“, „bereit“), `NeededRing` (goldener Ring um alles Nötige) und `GoalPlace` (Platz auf dem Regal der Ziele).
     „Aufsteigen“ ist ein `PictureButton` mit dem Aussehen `GoalBoard`. Die Zeile unten ist auf allen vier Seiten eine `ExplainRow`: `say(bild, name, satz, was_gilt, farbe)`, immer gleich hoch.
     Eins von beiden (`"choice"`): Auf der Fuge zwischen den Kacheln sitzt das Schild „oder“ (`SignLabel`, seine Farbe gibt `self_modulate`). Der erste Klick fragt nur nach (`_asked`), auf der
     Kachel und in der Zeile unten. Ein Doppelklick zählt als einer, und zeigt die Maus woandershin, ist die Frage vergessen.

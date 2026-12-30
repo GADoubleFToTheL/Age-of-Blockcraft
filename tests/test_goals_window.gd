@@ -209,6 +209,7 @@ func test_every_goal_fits_its_shelf(language: String, _test_parameters := [["de"
 		page._show(place, id)  # auch was gerade auf der Tafel steht, kommt später aufs Regal
 		assert_vector(place.picture.position + place.picture.size * Vector2(0.5, 1.0)).is_equal_approx(Vector2(place.size.x / 2.0, 54), Vector2.ONE * 0.1)
 		_check_text(place.title, 2)
+		assert_float(place.title.size.x).is_less_equal(GoalsWindow.PLACE.size.x - 10.0)  # so weit stehen zwei Namen nebeneinander mindestens auseinander
 		page._show(card, id)
 		await await_idle_frame()
 		_check_text(card.title, 1)

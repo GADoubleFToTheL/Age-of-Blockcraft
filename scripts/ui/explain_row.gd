@@ -51,6 +51,6 @@ func say(picture: Texture2D, name_text: String, sentence: String, problem: Strin
 	_picture.texture = picture
 	title.text = name_text
 	state.text = problem
-	state.add_theme_color_override("font_color", color)
+	PictureButton.ink(state, color)
 	text.text = sentence
 	text.visible = not sentence.is_empty()

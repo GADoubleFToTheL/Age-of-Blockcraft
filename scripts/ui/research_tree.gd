@@ -66,6 +66,7 @@ var _stones: Array[Array] = []  ## nur dort: je Verzauberung [Runenstein, Schlos
 var _explain: ExplainRow
 var _respec: PictureButton
 var _news: Dictionary[String, String] = {}  ## Forschung -> news_of
+var _up: String = ""  ## _next_up beim letzten _refresh: Es zu suchen dauert länger als alles andere beim Zeigen
 var _pointed: String = ""  ## Kachel unter der Maus: id, ADVANCE oder RESPEC
 var _asked: String = ""  ## Seite einer Wahl, die schon einmal angeklickt ist: Der nächste Klick gilt für immer
 var _asked_at: int = 0  ## Uhrzeit des letzten Klicks darauf in Millisekunden
@@ -80,7 +81,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 	_research = village.research if hero == null else hero
 	_techs = filter_techs(_research.get_techs(), magic)
 	_tile = TILES[page()]
-	_ages = ages_of(_techs, magic and _techs.size() <= 4)
+	_ages = ages_of(_techs, magic and _techs.size() <= 4)  # vier passen nebeneinander, ab der fünften stehen sie nach Zeitalter untereinander
 	if magic and _ages.size() == _techs.size():
 		_tile.y += ABOUT
 	if page() == "research":  # auch ohne eine Forschung: Dort steht „Aufsteigen“
@@ -374,8 +375,8 @@ func _refresh() -> void:
 		_refresh_hero()
 	_refresh_stones()
 	if _hero == null:
-		var up: String = _next_up()
-		_frame.first = _advances[_next] if up == ADVANCE else _tiles.get(up)
+		_up = _next_up()
+		_frame.first = _advances[_next] if _up == ADVANCE else _tiles.get(_up)
 	_describe()
 	_canvas.queue_redraw()
 
@@ -478,7 +479,7 @@ func _refresh_columns() -> void:
 	var now: int = _research.age if _hero == null else _ages.filter(func(level: int) -> bool: return level <= _hero.age).max()
 	for column: int in _ages.size():
 		var age: int = _ages[column]
-		_headers[column].add_theme_color_override("font_color", WindowFrame.GOLD if age == now else WindowFrame.TEXT if age < now else WindowFrame.QUIET)
+		PictureButton.ink(_headers[column], WindowFrame.GOLD if age == now else WindowFrame.TEXT if age < now else WindowFrame.QUIET)
 		var ready: bool = age == now + 1 and _ready_signs.has(age) and _research.advance_problem(_village, _inventory).is_empty()
 		if _ready_signs.has(age):
 			_ready_signs[age].visible = ready
@@ -509,16 +510,19 @@ func _refresh_tile(id: String) -> void:
 	tile.cost.modulate.a = FADED if closed else 1.0
 	tile.note.modulate.a = tile.cost.modulate.a
 	if _abouts.has(id):
-		_abouts[id].add_theme_color_override("font_color", WindowFrame.QUIET if closed else WindowFrame.TEXT)
+		PictureButton.ink(_abouts[id], WindowFrame.QUIET if closed else WindowFrame.TEXT)
 		_abouts[id].get_child(0).modulate.a = PictureButton.PALE if closed else 1.0
 	if _hero == null:
-		tile.show_cost(tech.get("cost", {}), func(item_id: String) -> int: return 1 << 30 if done or closed else _have(item_id), int(tech.get("points", 0)))
-		tile.cost.visible = not done  # bezahlt ist bezahlt
-		if lost:
+		if done:  # bezahlt ist bezahlt
+			tile.cost.visible = false
+			tile.note.visible = false
+		elif lost:
 			tile.show_note("nicht gewählt")
 			tile.note.modulate.a = 1.0  # der Grund, kein blasser Preis
 		elif _asked == id and not tile.disabled:
 			tile.show_note("noch einmal klicken", true)
+		else:
+			tile.show_cost(tech.get("cost", {}), func(item_id: String) -> int: return 1 << 30 if closed else _have(item_id), int(tech.get("points", 0)))
 		if _signs.has(id):
 			_signs[id].self_modulate = WindowFrame.QUIET if done or closed else WindowFrame.GOLD
 	else:
@@ -554,11 +558,11 @@ func _refresh_stones() -> void:
 		var known: Array = stone[3].filter(func(level: Array) -> bool: return _research.researched.has(level[0]))
 		stone[0].self_modulate.a = PictureButton.PALE if known.is_empty() else 1.0
 		stone[1].visible = known.is_empty()
-		stone[2].add_theme_color_override("font_color", WindowFrame.QUIET if known.is_empty() else WindowFrame.TEXT)
+		PictureButton.ink(stone[2], WindowFrame.QUIET if known.is_empty() else WindowFrame.TEXT)
 		for level: Array in stone[3]:
 			level[1].texture = load("res://assets/ui/check.png") if level in known else null
 			for text: Label in level.slice(2):
-				text.add_theme_color_override("font_color", WindowFrame.DONE if level in known else WindowFrame.QUIET)
+				PictureButton.ink(text, WindowFrame.DONE if level in known else WindowFrame.QUIET)
 
 
 func _refresh_hero() -> void:
@@ -632,7 +636,7 @@ func _next_up() -> String:
 ## Zeile unten: Bild, Name, was es bringt und was noch im Weg steht. Zeigt die Maus auf nichts, steht da das Nächste, was man erforschen kann,
 ## in der Klasse Stufe und Erfahrung.
 func _describe() -> void:
-	var at: String = _next_up() if _pointed.is_empty() and _hero == null else _pointed
+	var at: String = _up if _pointed.is_empty() else _pointed
 	var picture: Texture2D = load("res://assets/ui/check.png") if _hero == null else ItemSlot.icon_of({"icon": _hero.info("icon", "")})
 	var named: String = GameData.say("Alles erforscht")
 	var text: String = ""

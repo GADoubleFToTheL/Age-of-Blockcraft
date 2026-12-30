@@ -125,4 +125,10 @@ func set_state(state: State, badge: bool = true) -> void:
 	show_badge("check" if state == State.DONE else "lock" if state == State.LOCKED else "")
 	_badge.visible = badge
 	_picture.modulate.a = PALE if state == State.LOCKED else PAST if state == State.DONE else 1.0
-	title.add_theme_color_override("font_color", WindowFrame.QUIET if state == State.LOCKED else WindowFrame.TEXT)
+	ink(title, WindowFrame.QUIET if state == State.LOCKED else WindowFrame.TEXT)
+
+
+## Schriftfarbe eines Texts. Die Seiten fragen bei jeder Änderung im Dorf, und das Setzen ist teuer, auch wenn sie gleich bleibt.
+static func ink(label: Label, color: Color) -> void:
+	if label.get_theme_color("font_color") != color:
+		label.add_theme_color_override("font_color", color)

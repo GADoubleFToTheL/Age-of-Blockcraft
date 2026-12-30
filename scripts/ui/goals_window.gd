@@ -2,9 +2,9 @@ class_name GoalsWindow
 extends Control
 ## Seite „Ziele“, der vierte Reiter neben Forschung, Magie und Klasse: je Gruppe ein Regal mit den Zielen aus data/milestones.json. Auf der
 ## goldenen Tafel oben steht das nächste, mit Satz, Punkten und Stand, auf den Brettern darunter alle anderen: Erreichtes in voller Farbe mit
-## Haken, was noch fehlt, wie aus dunklem Holz geschnitzt. Die Zeile unten erklärt, worauf man zeigt; sonst steht dort, was im laufenden Zeitalter neu ist ("news"
-## in data/ages.json). Hier ist nichts abzuholen, die Punkte kommen von selbst (Research.notice). Eine eigene Taste hat die Seite nicht: Nur
-## Esc schließt sie.
+## Haken, was noch fehlt, wie aus dunklem Holz geschnitzt. Die Zeile unten erklärt, worauf man zeigt; sonst steht dort, was im laufenden
+## Zeitalter neu ist ("news" in data/ages.json). Hier ist nichts abzuholen, die Punkte kommen von selbst (Research.notice). Eine eigene Taste
+## hat die Seite nicht: Nur Esc schließt sie.
 
 signal page_chosen(id: String)  ## Klick auf einen anderen Reiter (ResearchTree.PAGES)
 
@@ -170,7 +170,7 @@ func _refresh() -> void:
 		var done: int = ids.filter(_is_reached).size()
 		all += done
 		_reached[group].text = GameData.say("%d von %d") % [done, ids.size()]
-		_reached[group].add_theme_color_override("font_color", WindowFrame.DONE if done == ids.size() else WindowFrame.QUIET)
+		PictureButton.ink(_reached[group], WindowFrame.DONE if done == ids.size() else WindowFrame.QUIET)
 		var next: String = _next_of(ids)
 		_show(_cards[group], next)
 		var at: int = 0
@@ -208,7 +208,7 @@ func _describe() -> void:
 	for id: String in _places:
 		var shown: bool = _is_reached(id) or id == _pointed
 		_places[id].picture.material = null if shown else _carved
-		_places[id].title.add_theme_color_override("font_color", WindowFrame.TEXT if shown else WindowFrame.QUIET)
+		PictureButton.ink(_places[id].title, WindowFrame.TEXT if shown else WindowFrame.QUIET)
 	var age: Dictionary = _village.research.age_data(_village.research.age)
 	if not _pointed.is_empty():
 		var goal: Dictionary = _goals[_pointed]
@@ -265,7 +265,7 @@ class Place extends Button:
 		add_child(check)
 		check.position = _foot + (Vector2(24, -20) if golden else Vector2(10, -17))
 		if not golden:
-			_add_line(title, &"TileLabel", Rect2(1, 64, place_size.x - 2, 36))
+			_add_line(title, &"TileLabel", Rect2(5, 64, place_size.x - 10, 36))  # schmaler als der Platz: Sonst lesen sich zwei Namen nebeneinander wie einer
 			title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			add_child(bar)
 			bar.size = Vector2(64, 10)
@@ -319,7 +319,7 @@ class Place extends Button:
 		sentence.text = goal["description"]
 		points.text = "+%d" % points_of(goal)
 		count.text = GameData.say("geschafft") if reached else "" if how_far < 0 else "%d/%d" % [how_far, int(goal["trigger"]["count"])]
-		count.add_theme_color_override("font_color", WindowFrame.DONE if reached else WindowFrame.TEXT)
+		PictureButton.ink(count, WindowFrame.DONE if reached else WindowFrame.TEXT)
 
 
 	## Aufgerundet wie bei der Gutschrift (Research.notice).
