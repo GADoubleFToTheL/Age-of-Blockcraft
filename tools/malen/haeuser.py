@@ -1086,8 +1086,8 @@ def scriptorium(h):
     for sx in (-1, 1): h.balken((sx * x, y0 + 0.05, zv), (sx * x, y1 - 0.05, zv), 0.16, 0.16, 0.01, 1, enden=(None, None), farbe=dunkel)
     for y in (y0 + 0.06, y1 - 0.03): h.balken((-x - 0.05, y, zv), (x + 0.05, y, zv), 0.17, 0.13, 0.01, 1, farbe=dunkel)
     h.quader((0, 0.57, zv + 0.08), (1.86, 0.12, 0.26), fase=0.025, uneben=0.05, ohne="h")
-    # Oberlicht aus gelbem Glas mit drei Strahlen, darunter offen
-    k, q = 1.21, 0.73; P2 = np.array([(q * COS(a), k + q * SIN(a), zv - 0.05) for a in np.linspace(0, PI, 9)]); gx, gy, gw, gh, _ = FELDER["gluteisen"]; F = np.array([(0, i, i + 1) for i in range(1, 8)]); h.netz(P2, F, np.stack([gx + gw * (0.56 + 0.36 * (P2[:, 1] - k) / q), gy + gh * (0.66 + 0.08 * P2[:, 0])], 1)[F], "glow", 30, v3(1, 1, 1)); h.brett((-q, k, zv - 0.02), (q, k, zv - 0.02), 0.075, 0.06, v3(0, 0, 1), enden=(None, None), krumm=0.0, farbe=dunkel)
+    # Oberlicht mit drei Strahlen, nur nachts hell wie jede Scheibe, darunter offen
+    k, q = 1.21, 0.73; P2 = np.array([(q * COS(a), k + q * SIN(a), zv - 0.05) for a in np.linspace(0, PI, 9)]); gx, gy, gw, gh, _ = FELDER["wasser"]; F = np.array([(0, i, i + 1) for i in range(1, 8)]); h.netz(P2, F, np.stack([gx + gw * (0.56 + 0.36 * (P2[:, 1] - k) / q), gy + gh * (0.66 + 0.08 * P2[:, 0])], 1)[F], "window", 30, v3(0.13, 0.13, 0.20)); h.brett((-q, k, zv - 0.02), (q, k, zv - 0.02), 0.075, 0.06, v3(0, 0, 1), enden=(None, None), krumm=0.0, farbe=dunkel)
     for a, dick in ((45, 0.045), (90, 0.050), (135, 0.055)): h.brett((0, k, zv - 0.03), (q * COS(np.radians(a)), k + q * SIN(np.radians(a)), zv - 0.03), 0.055, dick, v3(0, 0, 1), enden=(None, None), krumm=0.0, farbe=dunkel)
     # Schreibpult mit Buch und Kerze, hinten ein Bücherbrett
     von = len(h.stuecke); h.quader((0, 0.72, 0.62), (0.58, 0.26, 0.34), feld="brett1", fase=0, ohne="uh"); v2 = len(h.stuecke); h.quader((0, 0, 0), (0.80, 0.05, 0.50), feld="brett2", fase=0.012, uneben=0.02); flaeche(h, [(-0.27, 0.045, 0.19), (0.27, 0.045, 0.19), (0.27, 0.045, -0.17), (-0.27, 0.045, -0.17)], "buch"); stellen(h, v2, (0, 0.91, 0.66), um_x=38, ganz=False)
