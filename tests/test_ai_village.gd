@@ -330,7 +330,7 @@ func test_raiders_turn_on_the_tower_that_covers_them() -> void:
 	ai.village.enemies.clear()
 
 
-## Vom Losziehen bis zum letzten Gefallenen: Zeile mit Zahl und Richtung, die Alarmglocke nur einmal.
+## Vom Losziehen bis zum letzten Gefallenen: ein Tuch mit Zahl und Entfernung, auf dem Kompass die Richtung, die Alarmglocke nur einmal.
 func test_player_is_warned_while_a_raid_is_on() -> void:
 	var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 2, "defend_radius": 30.0})
 	var player_village := Village.new(10)
@@ -349,7 +349,9 @@ func test_player_is_warned_while_a_raid_is_on() -> void:
 	var hud: Hud = auto_free((load("res://scenes/ui/hud.tscn") as PackedScene).instantiate())
 	add_child(hud)
 	hud._village = player_village
-	var warning := hud.get_node("Raid") as Label
+	var warning: WarningCloth = hud._raid_cloth
+	var says := func() -> String: return "%s, %s" % [warning.text, warning.number.text]
+	var signs := func() -> Array: return hud._compass.marks.map(func(mark: Dictionary) -> String: return mark["name"])
 	var bell: Array = ["raid", Sounds._get_node().get_instance_id()]
 	await get_tree().process_frame  # der Ton-Knoten hängt erst dann im Baum
 	Sounds._get_node()._last.erase(bell)
@@ -361,11 +363,13 @@ func test_player_is_warned_while_a_raid_is_on() -> void:
 	ai.think()
 	hud._process(0.0)
 	assert_bool(warning.visible).is_true()
-	assert_str(warning.text).is_equal("Angriff! 2 Soldaten, 120 Blöcke, links")
+	assert_str(says.call()).is_equal("Angriff! 2 Soldaten, 120 Blöcke")
+	assert_array(signs.call()).is_equal(["Angriff", ai.village.name])
+	assert_float(hud._compass.turn(hud._compass.marks[0]["at"] - focus.global_position)).is_equal_approx(-PI / 2.0, 0.01)  # links
 	assert_bool(Sounds._get_node()._last.erase(bell)).is_true()
 	near.take_damage(999.0)
 	hud._process(0.0)
-	assert_str(warning.text).is_equal("Angriff! 1 Soldat, 140 Blöcke, links")
+	assert_str(says.call()).is_equal("Angriff! 1 Soldat, 140 Blöcke")
 	await get_tree().process_frame  # der Gefallene ist gelöscht, steht aber bis zum nächsten Denk-Schritt noch im Trupp
 	hud._process(0.0)
 	assert_bool(warning.visible).is_true()
@@ -373,6 +377,7 @@ func test_player_is_warned_while_a_raid_is_on() -> void:
 	far.take_damage(999.0)
 	hud._process(0.0)
 	assert_bool(warning.visible).is_false()
+	assert_array(signs.call()).is_equal([ai.village.name])
 	player_village.enemies.clear()
 	ai.village.enemies.clear()
 
