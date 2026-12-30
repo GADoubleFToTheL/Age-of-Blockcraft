@@ -19,7 +19,7 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     "banner": (560, 200), "ornament": (440, 28),
     "panel": (64, 64, 18, 18, 18, 18), "tie": (24, 64), "band": (180, 36, 76, 10, 76, 10), "key": (28, 26, 8, 7, 8, 10),  # ab hier: was beim Spielen auf dem Bild liegt
     "warning": (112, 44, 36, 14, 36, 12), "warning_gold": (112, 44, 36, 14, 36, 12), "fill_life": (48, 16, 5, 5, 5, 5), "fill_gold": (48, 16, 5, 5, 5, 5),
-    "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12), "close": (28, 28), "nobody": (64, 64), "ribbon": (72, 30, 16, 8, 20, 12),
+    "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12), "close": (28, 28), "nobody": (64, 64), "ribbon": (76, 28, 20, 8, 20, 10),
 }
 TAFEL, FELD, RAND, SCHRIFT, BLAU, TINTE = (ink(c) for c in ("#2b1f17", "#1c140e", "#8f6a49", "#f4ead6", "#2f57a2", "#1b100b"))
 RUND, BRETT, KNIFF, SEILRAND = ink("#7f5434"), ink("#c99d66"), ink("#0f1730"), ink("#2a180d")  # KNIFF: Umriss von Tuch
@@ -485,13 +485,13 @@ def nobody(b):
 
 
 def ribbon(b):
-    """Fähnchen an einer Kachel („Empfohlen“): ein Tuchstreifen, links um ihren Rand geschlagen, rechts eingeschnitten. Derselbe Stoff wie das Tuch über den Fenstern."""
-    b.achsen = (1,); r = b.b; falz = vieleck(b, [(2.2, 19), (8.8, 19), (8.4, 27.0)]); b.auf(falz - 0.95, KNIFF); b.auf(falz, S(BLAU, -3.4))
-    pts = [(2.0, 2.6), (9, 1.9), (16, 2.1), (r - 20, 2.1), (r - 11, 1.8), (r - 2.4, 2.5), (r - 8.8, 12.2), (r - 2.9, 21.7), (r - 11, 22.4), (r - 20, 22.0), (16, 22.0), (9, 22.3), (1.8, 21.5)]
-    d = vieleck(b, pts); b.auf(vieleck(b, pts, 0, 0.6, 1.7), TINTE, 0.55, 10); b.auf(d - 0.95, KNIFF); b.auf(d, BLAU); b.d = d
-    for y, k in ((4.7, 1), (19.5, -1)): b.auf(np.abs(b.Y - y) - 0.95, S(BLAU, -2.4), nur=True); b.auf(np.abs(b.Y - y) - 0.5, SCHRIFT, nur=True)
-    for x, y0, y1, w, n, k in ((5.2, 22, 7, 3.2, -3, 1.0), (11.8, 2, 12, 2.4, 4, 0.7), (r - 13.5, 22, 9, 3.0, 3, 0.9), (r - 9.2, 2, 11, 2.2, -4, 0.7)): falte(b, x, y0, y1, w, n, k)
-    fase(b, d, 0.7, 1.6, -1.6)
+    """Fähnchen auf der Kante einer Kachel („Empfohlen“): ein goldener Tuchstreifen, an beiden Enden eingeschnitten. Gold, damit man es nie mit der blauen Wahl verwechselt."""
+    b.achsen = (1,); r = b.b; gold = ink("#dba63a"); braun = ink("#33200c")
+    pts = [(1.6, 2.2), (10, 1.7), (20, 2.0), (r - 20, 2.0), (r - 11, 1.6), (r - 1.4, 2.4), (r - 8.0, 11.6), (r - 1.9, 21.0), (r - 10, 21.6), (r - 20, 21.2), (20, 21.2), (11, 21.7), (1.3, 20.8), (7.6, 11.3)]
+    d = vieleck(b, pts); b.auf(vieleck(b, pts, 0, 0.5, 1.5), TINTE, 0.55, 8); b.auf(d - 0.95, braun); b.auf(d, gold); b.d = d
+    for y in (4.4, 18.9): b.auf(np.maximum(np.abs(b.Y - y) - 0.5, d + 0.6), S(gold, -1.9))
+    for x, y0, y1, w, n, k in ((11.5, 21, 8, 2.8, -3, 0.9), (16.2, 2, 11, 2.2, 3, 0.6), (r - 12.5, 21, 8, 2.8, 3, 0.9), (r - 16.8, 2, 11, 2.2, -3, 0.6)): falte(b, x, y0, y1, w, n, k)
+    fase(b, d, 0.8, 1.7, -1.7)
 
 
 MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
@@ -500,7 +500,7 @@ MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed,
 
 def kontrast(name, bild):
     """Schwächster Kontrast zwischen der Mitte eines Bedienteils und der Schrift, die das Spiel daraufsetzt."""
-    l, o, r, u = TEILE[name][2:] or (44, 20, 44, 34); schrift = {"board_disabled": "#d2c5b2", "field_disabled": "#c9b79c"}.get(name, "#2a180c" if name in ("board", "board_hover", "board_pressed", "key", "warning_gold") else "#f4ead6")
+    l, o, r, u = TEILE[name][2:] or (44, 20, 44, 34); schrift = {"board_disabled": "#d2c5b2", "field_disabled": "#c9b79c"}.get(name, "#2a180c" if name in ("board", "board_hover", "board_pressed", "key", "warning_gold", "ribbon") else "#f4ead6")
     hell = lambda c: to_linear(c) @ (0.2126, 0.7152, 0.0722) + 0.05; a, b = hell(np.array(rgb(schrift))), hell(np.asarray(bild)[o * 3:-u * 3, l * 3:-r * 3, :3] / 255); return float((np.maximum(a, b) / np.minimum(a, b)).min())
 
 

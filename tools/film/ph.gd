@@ -115,9 +115,9 @@ func karte(an: bool) -> void:
 ## Neues Spiel über die Knöpfe, ohne die Uhr anzuhalten
 func neu(mode: String, klasse: String, stufe: String = "Mittel") -> void:
 	get_tree().root.disable_3d = true
-	await _f(10); _click("Neues Spiel", 0); await _f(3); _number(); _click(mode); await _f(3)
-	if not mode.contains("friedlich"): _click(stufe); await _f(3)
-	_click(klasse)
+	await _f(10); _click("Neues Spiel", 0); await _f(3); _number(); await _choose(mode)
+	if not mode.contains("friedlich"): await _choose(stufe)
+	await _choose(klasse)
 	await warte_welt()
 
 func warte_welt() -> void:

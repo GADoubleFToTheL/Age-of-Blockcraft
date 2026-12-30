@@ -660,13 +660,13 @@ texture = ExtResource("keycap")
 edge = Vector4(8, 7, 8, 10)
 
 [sub_resource type="StyleBox" id="ribbon"]
-content_margin_left = 11.0
+content_margin_left = 18.0
 content_margin_top = 3.0
-content_margin_right = 15.0
-content_margin_bottom = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
 script = ExtResource("sharp_box")
 texture = ExtResource("ribbon")
-edge = Vector4(16, 8, 20, 12)
+edge = Vector4(20, 8, 20, 10)
 
 [resource]
 default_font = ExtResource("text")
@@ -697,6 +697,9 @@ ChoiceButton/colors/font_hover_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
 ChoiceButton/colors/font_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
 ChoiceButton/styles/hover_pressed = SubResource("board_chosen")
 ChoiceButton/styles/pressed = SubResource("board_chosen")
+ChosenTile/base_type = &"TileButton"
+ChosenTile/styles/hover = SubResource("tile_chosen")
+ChosenTile/styles/normal = SubResource("tile_chosen")
 CloseButton/base_type = &"Button"
 CloseButton/styles/focus = SubResource("focus_tight")
 CloseButton/styles/hover = SubResource("close_hover")
@@ -823,6 +826,7 @@ QuietLabel/font_sizes/font_size = 15
 RedCloth/base_type = &"PanelContainer"
 RedCloth/styles/panel = SubResource("warning")
 Ribbon/base_type = &"Label"
+Ribbon/colors/font_color = Color(0.1647, 0.0941, 0.0471, 1)
 Ribbon/font_sizes/font_size = 13
 Ribbon/fonts/font = ExtResource("bold")
 Ribbon/styles/normal = SubResource("ribbon")

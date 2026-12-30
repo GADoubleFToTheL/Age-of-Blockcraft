@@ -7,7 +7,7 @@ const BUTTON: Array[String] = ["normal", "hover", "pressed", "disabled"]
 const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"Button": ["normal", "hover", "pressed", "disabled", "focus"], "ChoiceButton": ["pressed", "hover_pressed"],
 	"TileButton": ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"], "KeyButton": ["normal", "hover", "pressed", "hover_pressed", "disabled"],
-	"DoneTile": ["disabled"], "LockedTile": ["normal"], "CloseButton": ["normal", "hover", "pressed", "focus"],
+	"DoneTile": ["disabled"], "LockedTile": ["normal"], "ChosenTile": ["normal", "hover"], "CloseButton": ["normal", "hover", "pressed", "focus"],
 	"TabButton": ["normal", "hover", "pressed", "hover_pressed", "focus"],
 	"HSlider": ["slider", "grabber_area", "grabber_area_highlight"], "ProgressBar": ["background", "fill"], "ThinBar": ["background", "fill"],
 	"VScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"], "HScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"],
@@ -15,7 +15,7 @@ const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"LineEdit": ["normal", "focus"], "PanelContainer": ["panel"], "WindowFrame": ["panel"], "WindowHead": ["panel"], "TooltipPanel": ["panel"],
 	"Slot": ["panel"], "SlotChosen": ["panel"], "SlotMagic": ["panel"], "SaveCard": ["panel"],
 	"HudBoard": ["panel"], "HudCell": ["panel"], "HudNote": ["panel"], "HintBand": ["panel"], "RedCloth": ["panel"], "GoldCloth": ["panel"], "LifeBar": ["fill"], "GoldBar": ["fill"],
-	"KeyCap": ["normal"],
+	"KeyCap": ["normal"], "Ribbon": ["normal"],
 }
 const LABELS: Array[String] = ["Label", "TooltipLabel", "QuietLabel", "HelpLabel", "TitleLabel", "ColumnLabel", "HudLabel", "TileLabel", "TileNote", "BarLabel", "KeyCap"]
 
@@ -63,7 +63,7 @@ func _scripts(dir_path: String) -> Array[String]:
 
 
 func test_every_button_is_easy_to_read() -> void:
-	for type: String in ["Button", "ChoiceButton", "BlueButton", "TileButton", "KeyButton", "DoneTile", "LockedTile", "DangerButton", "QuietButton", "TabButton"]:
+	for type: String in ["Button", "ChoiceButton", "BlueButton", "TileButton", "KeyButton", "DoneTile", "LockedTile", "ChosenTile", "DangerButton", "QuietButton", "TabButton"]:
 		var button: Button = auto_free(Button.new())
 		button.theme = _look
 		button.theme_type_variation = type
@@ -86,6 +86,7 @@ func test_every_color_is_easy_to_read_where_it_is_allowed() -> void:
 	_check(WindowFrame.TEXT, _box("RedCloth"), "Warnung")
 	_check(_look.get_color("font_color", "KeyCap"), _box("GoldCloth"), "Gutes auf dem goldenen Tuch")
 	_check(_look.get_color("font_color", "KeyCap"), _look.get_stylebox("normal", "KeyCap"), "Taste")
+	_check(_look.get_color("font_color", "Ribbon"), _look.get_stylebox("normal", "Ribbon"), "Fähnchen")
 
 
 func _box(type: String) -> SharpBox:

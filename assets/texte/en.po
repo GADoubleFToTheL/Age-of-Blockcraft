@@ -530,7 +530,10 @@ msgstr "All three slots are in use. Choose one for your new game."
 
 #. Wort
 #. scripts/ui/main_menu.gd: _open_page
-#. scripts/ui/window_frame.gd: show_help
+#. scripts/ui/settings_window.gd: _input
+#. scripts/ui/settings_window.gd: _reset
+#. scripts/ui/settings_window.gd: _show_page
+#. scripts/ui/settings_window.gd: _wait_for
 msgid "Zurück"
 msgstr "Back"
 
@@ -605,12 +608,6 @@ msgstr "No, Keep It"
 msgid "Platz %d ist jetzt leer."
 msgstr "Slot %d is now empty."
 
-#. Wort
-#. scripts/ui/main_menu.gd: _say
-#. scripts/ui/window_frame.gd: ask
-msgid "{release_mouse}: zurück"
-msgstr "{release_mouse}: back"
-
 #. Titel
 #. scripts/ui/main_menu.gd: _show_modes
 msgid "Spielmodus"
@@ -620,6 +617,12 @@ msgstr "Game Mode"
 #. scripts/ui/main_menu.gd: _show_modes
 msgid "Neues Spiel auf Platz %d – wähle einen Spielmodus"
 msgstr "New game in Slot %d – choose a game mode"
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_modes
+#. scripts/ui/main_menu.gd: _show_difficulties
+msgid "Weiter mit %s"
+msgstr "Continue with %s"
 
 #. Wort · steht im leeren Eingabefeld: irgendeine Zahl der Welt
 #. scripts/ui/main_menu.gd: _add_number
@@ -687,6 +690,16 @@ msgstr "New game in Slot %d, “%s” mode, “%s” difficulty. Choose your cla
 #. scripts/ui/main_menu.gd: _show_classes
 msgid "Wähle deine Klasse – sie bleibt für die ganze Partie."
 msgstr "Choose your class – you’ll keep it for the whole game."
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_classes
+msgid "Als %s weiterspielen"
+msgstr "Continue as %s"
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_classes
+msgid "Als %s beginnen"
+msgstr "Start as %s"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _show_classes
@@ -1103,6 +1116,11 @@ msgstr "%d waiting for room"
 #. scripts/ui/window_frame.gd: _init
 msgid "Schließen"
 msgstr "Close"
+
+#. Wort
+#. scripts/ui/window_frame.gd: ask
+msgid "{release_mouse}: zurück"
+msgstr "{release_mouse}: back"
 
 #. Satz
 #. scripts/world/benchmark.gd: _ready

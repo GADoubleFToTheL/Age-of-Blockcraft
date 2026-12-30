@@ -8,6 +8,7 @@ enum State { OPEN, LOCKED, DONE }
 const INSET: float = 6.0
 const BADGE: float = 20.0  ## Haken oder Schloss in der Ecke
 const PALE: float = 0.6
+const BEHIND := Color(0.75, 0.75, 0.75)  ## so viel dunkler ist das Bild, wenn aus der Reihe eine andere gewählt ist
 
 var lines := VBoxContainer.new()  ## Name, Preis oder Satz; darunter passt noch mehr
 var title := Label.new()
@@ -15,6 +16,7 @@ var cost: CostRow
 var note := Label.new()  ## Grund oder Zusatz statt des Preises
 var _picture: TextureRect
 var _badge: TextureRect = WindowFrame.image(null, BADGE)
+var _ink: Color = WindowFrame.QUIET  ## Farbe des Satzes
 
 
 func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: float, lying: bool = false, price_size: float = 13.0) -> void:
@@ -81,7 +83,8 @@ func show_cost(price: Dictionary, have: Callable, points: int = 0) -> void:
 ## Ein Satz statt des Preises: orange ein Grund („Ab Bronzezeit“), sonst leise ein Zusatz („Verbesserung“).
 func show_note(text: String, missing: bool = false) -> void:
 	note.text = text
-	note.add_theme_color_override("font_color", WindowFrame.MISSING if missing else WindowFrame.QUIET)
+	_ink = WindowFrame.MISSING if missing else WindowFrame.QUIET
+	note.add_theme_color_override("font_color", WindowFrame.TEXT if theme_type_variation == &"ChosenTile" else _ink)
 	note.visible = not text.is_empty()  # sonst rückt der Name in die obere Hälfte
 	cost.visible = false
 
@@ -89,6 +92,13 @@ func show_note(text: String, missing: bool = false) -> void:
 ## Blasses Bild: Dafür fehlt noch etwas, auch wenn man die Farbe im Preis nicht sieht. Drücken lässt sie sich trotzdem.
 func show_lacking(on: bool) -> void:
 	_picture.modulate.a = PALE if on else 1.0
+
+
+## Eine aus der Reihe ist gewählt: Sie liegt auf blauem Tuch, die anderen treten zurück. pointed: Die Maus zeigt gerade auf diese.
+func show_chosen(on: bool, pointed: bool = false) -> void:
+	theme_type_variation = &"ChosenTile" if on else &"TileButton"
+	note.add_theme_color_override("font_color", WindowFrame.TEXT if on else _ink)  # Leises und Orange wären auf dem Tuch nicht zu lesen
+	_picture.modulate = Color.WHITE if on or pointed else BEHIND
 
 
 ## Zeichen in der Ecke: "check", "lock" oder "" = keins.
