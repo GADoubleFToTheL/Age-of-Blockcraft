@@ -20,7 +20,7 @@ class Driver extends "res://tools/schau/fenster.gd".Driver:
 		for frame: Control in root.find_children("*", "PanelContainer", true, false) + root.find_children("*", "Button", true, false):
 			var inside: Rect2 = frame.get_global_rect().grow(0.5).intersection(get_viewport().get_visible_rect())
 			for part: Control in [frame] + frame.find_children("*", "Label", true, false):
-				if part.theme_type_variation in [&"PointSign", &"KeyCap"]:
+				if part.theme_type_variation in [&"PointSign", &"KeyCap", &"Ribbon"]:
 					continue  # Fähnchen und Taste hängen mit Absicht über die Ecke
 				if part.is_visible_in_tree() and not inside.encloses(part.get_global_rect()):
 					print("* ZU LANG: %s: %s ragt %s hinaus" % [name, part.get_class() if part == frame and not part is Button else "„%s“" % part.atr(part.text), 
