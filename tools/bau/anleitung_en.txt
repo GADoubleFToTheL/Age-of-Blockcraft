@@ -95,7 +95,7 @@ Endless World, Peaceful   normal    no ending, no enemy
   stood for five minutes. In "Quick", you also lose if they reach the Bronze Age
   first. You may then keep playing and can still win.
 
-DIFFICULTY            FIRST ATTACK      ATTACKERS                   BREAK AFTER
+DIFFICULTY            FIRST ATTACK      ATTACKERS                   TIME BETWEEN
 Easy                  after 30 minutes  2, then 1 more each time    6 minutes
 Medium (recommended)  after 20 minutes  4, then 2 more each time    4 minutes
 Hard                  after 15 minutes  6, then 3 more each time    6 minutes
