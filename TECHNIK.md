@@ -657,7 +657,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   nur über den Eingang (`_way_in`), sie sieht höchstens 300 Felder. Beide Grabungen eines Sammlers bleiben gemerkt (`_other_quarry`): Sonst fände er nach einem Wechsel nicht zurück.
   Jede von selbst begonnene Treppe steht mit Anfang, Richtung, Länge und letztem Besuch in `Village.pits` (auch im Spielstand). `Pits.tick` sieht je Dorf viermal in der
   Sekunde nach einer davon und schüttet zu, was von oben offen ist und keiner mehr braucht, mit dem Boden, der dort gewachsen ist (`WorldGenerator.cover`,
-  `WorldAccess.fill_in`). Der Sammler erfährt es über `reopen_pit`. Eine neue Grabungsart muss sich dort ebenso eintragen, sonst bleibt ihr Loch für immer.
+  `WorldAccess.fill_in`). Der Sammler erfährt es über `reopen_pit`. Was ohne Treppe gegraben wird (ein Vorkommen knapp unter dem Gras, der
+  Fluchtweg aus dem Boden), meldet `Villager._dig` mit `Pits.remember`: Sieht man von oben hinein, steht es als Grube der Länge 1 in der Liste und wartet `KEEP_SECONDS`. Wer an `_dig` vorbei gräbt,
+  muss sich dort ebenso eintragen, sonst bleibt sein Loch für immer.
 
 - Schon Bezahltes kommt mit `Village.give_back` zurück, nie mit `add_stock`: Das zählt als gesammelt und gäbe Forschungspunkte und Meilensteine.
 - `Building.demolish` (Abreißen) sendet kein `destroyed`: Daran hängen Erfahrung, Sieg und der Preis der Leute, die dort noch in Ausbildung waren.

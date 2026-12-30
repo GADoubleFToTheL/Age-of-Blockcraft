@@ -647,7 +647,7 @@ GRUBEN SCHLIESSEN SICH (neu)
 Deine Leute graben Treppen in den Boden, um an Stein und Erz zu kommen. Bisher
 blieben alle offen, und nach einer Stunde war das Dorf voller Löcher.
 - Ist einer mit seiner Treppe fertig, fällt sie Block für Block wieder zu, bis
-  dort Gras wächst. Beim Gegner ist es genauso.
+  dort Gras wächst. Einzelne Löcher ebenso. Beim Gegner ist es genauso.
 - Offen bleibt sie, solange jemand darin ist, auch du. Und für immer, wenn du
   darin eine Fackel aufstellst oder einen Block setzt.
 - Treppen, die du selbst befohlen hast, bleiben offen.
