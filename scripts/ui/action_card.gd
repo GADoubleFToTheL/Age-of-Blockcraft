@@ -76,6 +76,7 @@ func show_facts(seconds: float, costs: Dictionary, have: Callable) -> void:
 		(cost.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		last.move_child(button, -1)
 		lines.add_theme_constant_override("separation", 8)  # sonst läsen sich die Namen wie noch eine Zeile des Satzes
+		custom_minimum_size.y = picture.custom_minimum_size.y + 14.0  # sonst klebte der Knopf unter einem Satz mit zwei Zeilen am Rand
 	time.text = GameData.say("%d s") % ceili(seconds)
 	stock.show_stock(costs.keys(), have)
 
