@@ -55,6 +55,7 @@
 				},
 				"molten_rock": {
 					"name": "Gesteinsglut",
+					"icon": "abilities/molten_rock",
 					"level": 1,
 					"description": "Die Feuerkugel bricht Blöcke heraus, die du auch von Hand abbauen könntest. Sie landen im Inventar.",
 					"effects": [
@@ -74,6 +75,7 @@
 				},
 				"wildfire": {
 					"name": "Flächenbrand",
+					"icon": "abilities/wildfire",
 					"level": 4,
 					"requires": ["fireball"],
 					"description": "Der Umkreis der Feuerkugel wächst um 1,5 Blöcke. (Nur im Kampf)",
@@ -83,6 +85,7 @@
 				},
 				"fire_lance": {
 					"name": "Feuerlanze",
+					"icon": "abilities/fire_lance",
 					"level": 4,
 					"requires": ["fireball"],
 					"description": "Die Feuerkugel macht 40 % mehr Schaden und fliegt schneller. (Nur im Kampf)",
@@ -93,6 +96,7 @@
 				},
 				"deep_frost": {
 					"name": "Tiefer Frost",
+					"icon": "abilities/deep_frost",
 					"level": 4,
 					"requires": ["frost_ring"],
 					"description": "Der Frostkreis reicht 2 Blöcke weiter und hält 3 Sekunden länger. (Nur im Kampf)",
@@ -103,6 +107,7 @@
 				},
 				"great_impact": {
 					"name": "Großer Einschlag",
+					"icon": "abilities/great_impact",
 					"level": 6,
 					"requires": ["fire_chunk"],
 					"description": "Der Feuerbrocken ist 12 Sekunden früher wieder bereit und trifft 1,5 Blöcke weiter. (Nur im Kampf)",
@@ -164,6 +169,7 @@
 				},
 				"long_blessing": {
 					"name": "Langer Segen",
+					"icon": "abilities/long_blessing",
 					"level": 1,
 					"description": "Nach dem Heilkreis arbeiten und laufen alle 30 Sekunden länger schneller.",
 					"effects": [
@@ -195,6 +201,7 @@
 				},
 				"wide_ring": {
 					"name": "Weiter Kreis",
+					"icon": "abilities/wide_ring",
 					"level": 4,
 					"requires": ["healing_ring"],
 					"description": "Der Heilkreis heilt 30 % mehr und reicht 4 Blöcke weiter.",
@@ -205,6 +212,7 @@
 				},
 				"burning_light": {
 					"name": "Brennendes Licht",
+					"icon": "abilities/burning_light",
 					"level": 4,
 					"requires": ["healing_ring"],
 					"description": "Der Heilkreis macht außerdem 6 Schaden an Gegnern, mit jeder Stufe mehr. (Nur im Kampf)",
@@ -214,6 +222,7 @@
 				},
 				"steady_blessing": {
 					"name": "Steter Schutz",
+					"icon": "abilities/steady_blessing",
 					"level": 4,
 					"requires": ["blessing"],
 					"description": "Der Schutzsegen hält 6 Sekunden länger. (Nur im Kampf)",
@@ -223,6 +232,7 @@
 				},
 				"new_dawn": {
 					"name": "Neuer Morgen",
+					"icon": "abilities/new_dawn",
 					"level": 6,
 					"requires": ["great_healing"],
 					"description": "Die Große Heilung ist 20 Sekunden früher wieder bereit und repariert Gebäude zweieinhalbmal so stark.",
@@ -281,6 +291,7 @@
 				},
 				"light_legs": {
 					"name": "Leichte Beine",
+					"icon": "abilities/light_legs",
 					"level": 1,
 					"description": "Du springst immer höher, und der Sturmlauf kostet 10 Energie weniger und ist 3 Sekunden früher wieder bereit.",
 					"effects": [
@@ -336,6 +347,7 @@
 				},
 				"wide_whirl": {
 					"name": "Weiter Hieb",
+					"icon": "abilities/wide_whirl",
 					"level": 4,
 					"requires": ["whirl"],
 					"description": "Der Rundumschlag reicht 1,5 Blöcke weiter und kostet 10 Energie weniger. (Nur im Kampf)",
@@ -346,6 +358,7 @@
 				},
 				"far_call": {
 					"name": "Weiter Ruf",
+					"icon": "abilities/far_call",
 					"level": 6,
 					"requires": ["horn_call"],
 					"description": "Der Hornstoß wirkt 8 Sekunden länger und heilt alle um 25 Leben, mit jeder Stufe mehr.",
@@ -412,6 +425,7 @@
 				},
 				"second_shift": {
 					"name": "Zweite Schicht",
+					"icon": "abilities/second_shift",
 					"level": 1,
 					"description": "Der Arbeitsrausch hält 4 Sekunden länger.",
 					"effects": [
@@ -436,6 +450,7 @@
 				},
 				"foreman": {
 					"name": "Vorbild",
+					"icon": "abilities/foreman",
 					"level": 4,
 					"requires": ["work_rush"],
 					"description": "Der Arbeitsrausch wirkt auch auf deine Leute im Umkreis von 10 Blöcken.",
@@ -445,6 +460,7 @@
 				},
 				"big_charge": {
 					"name": "Große Ladung",
+					"icon": "abilities/big_charge",
 					"level": 4,
 					"requires": ["blast_charge"],
 					"description": "Die Sprengladung reißt ein größeres Loch und kostet 15 Energie weniger.",
@@ -464,6 +480,7 @@
 				},
 				"overtime": {
 					"name": "Überstunden",
+					"icon": "abilities/overtime",
 					"level": 6,
 					"requires": ["all_hands"],
 					"description": "„Alle anpacken“ wirkt 15 Sekunden länger und ist 15 Sekunden früher wieder bereit.",
@@ -548,6 +565,7 @@
 				},
 				"wind_runner": {
 					"name": "Windläufer",
+					"icon": "abilities/wind_runner",
 					"level": 4,
 					"requires": ["dodge"],
 					"description": "Der Ausweichsprung kostet 10 Energie weniger und ist 2 Sekunden früher wieder bereit.",
@@ -558,6 +576,7 @@
 				},
 				"dense_fan": {
 					"name": "Dichter Fächer",
+					"icon": "abilities/dense_fan",
 					"level": 4,
 					"requires": ["arrow_fan"],
 					"description": "Der Pfeilfächer hat 3 Pfeile mehr. (Nur im Kampf)",
@@ -576,6 +595,7 @@
 				},
 				"cloudburst": {
 					"name": "Wolkenbruch",
+					"icon": "abilities/cloudburst",
 					"level": 6,
 					"requires": ["arrow_rain"],
 					"description": "Der Pfeilregen dauert 2 Sekunden länger und ist 12 Sekunden früher wieder bereit. (Nur im Kampf)",
