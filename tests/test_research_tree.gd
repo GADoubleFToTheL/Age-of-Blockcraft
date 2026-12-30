@@ -98,7 +98,7 @@ func _check_places(name: String, techs: Dictionary, apart: bool = true) -> void:
 		if next > 0:
 			boxes["Aufsteigen"] = ResearchTree.node_rect(Vector3i(ages.find(next), 0, 0), ages.size())
 		for id: String in boxes:
-			assert_bool(Rect2(4, 0, 1068, 488).encloses(boxes[id])).override_failure_message("%s: %s ragt hinaus: %s" % [name, id, boxes[id]]).is_true()
+			assert_bool(Rect2(Vector2.ZERO, ResearchTree.AREA).encloses(boxes[id])).override_failure_message("%s: %s ragt hinaus: %s" % [name, id, boxes[id]]).is_true()
 			for other: String in boxes:
 				assert_bool(id != other and boxes[id].intersects(boxes[other])).override_failure_message("%s: %s liegt auf %s" % [name, id, other]).is_false()
 		var stretches: Array[Array] = []  # [Voraussetzung, Forschung, Strecke]
@@ -161,8 +161,8 @@ func test_every_tile_and_every_text_fits(language: String, _test_parameters := [
 			tree._refresh()
 			tree._point_at(ResearchTree.ADVANCE)
 			if language == "de":
-				assert_str(tree._info.text).contains("(Braucht ").contains(". Es fehlen: ")
-			assert_int(tree._info.get_line_count()).override_failure_message(tree._info.text).is_less_equal(2)
+				assert_str(tree._frame.foot.text).contains("(Braucht ").contains(". Es fehlen: ")
+			assert_int(tree._frame.foot._lines.get_line_count()).override_failure_message(tree._frame.foot.text).is_less_equal(2)
 		research.age = 9
 		for id: String in tree._tiles:
 			research.researched.clear()
@@ -176,7 +176,7 @@ func test_every_tile_and_every_text_fits(language: String, _test_parameters := [
 			assert_bool(tile.title.get_global_rect().intersects(tile._badge.get_global_rect())).override_failure_message(
 				"„%s“ läuft unter das Schloss" % tile.title.atr(tile.title.text)).is_false()
 			tree._point_at(id)
-			assert_int(tree._info.get_line_count()).override_failure_message(tree._info.text).is_less_equal(2)
+			assert_int(tree._frame.foot._lines.get_line_count()).override_failure_message(tree._frame.foot.text).is_less_equal(2)
 
 
 func test_build_bar_shows_only_unlocked_buildings() -> void:
@@ -199,11 +199,11 @@ func test_build_bar_shows_only_unlocked_buildings() -> void:
 func test_refresh_updates_tiles_in_place() -> void:
 	var research: Research = _village.research
 	var tree: ResearchTree = await _open()
-	assert_str(tree._info.text).is_equal("Kästchen anklicken: erforschen · R oder Esc: schließen")
+	assert_str(tree._frame.foot.text).is_equal("Kästchen anklicken: erforschen · R oder Esc: schließen")
 	var tile: PictureButton = tree._tiles["stone_tools"]
 	tile.mouse_entered.emit()
 	assert_bool(tile.disabled).is_true()  # noch keine Punkte
-	assert_str(tree._info.text).is_equal("Steinwerkzeug: Figur und Dorfbewohner bauen 25 % schneller ab. "
+	assert_str(tree._frame.foot.text).is_equal("Steinwerkzeug: Figur und Dorfbewohner bauen 25 % schneller ab. "
 		+ "Neu: Stein-Spitzhacke und vier weitere Rezepte. (Es fehlen: 10 Forschungspunkte, 10 Holz, 5 Stein)")
 	research.points = 50.0
 	_village.stock = {"wood": 20}
@@ -212,7 +212,7 @@ func test_refresh_updates_tiles_in_place() -> void:
 	assert_array(_numbers(tile.cost)).is_equal(["10", "10", "5"])
 	assert_array(tile.cost._numbers.values().map(func(number: Label) -> Color: return number.get_theme_color("font_color"))) \
 		.is_equal([WindowFrame.TEXT, WindowFrame.TEXT, WindowFrame.MISSING])
-	assert_str(tree._info.text).ends_with("(Es fehlt: 1 Stein)")
+	assert_str(tree._frame.foot.text).ends_with("(Es fehlt: 1 Stein)")
 	_inventory.add("stone", 1)
 	await get_tree().process_frame
 	assert_object(tree._tiles["stone_tools"]).is_same(tile)
@@ -226,7 +226,7 @@ func test_refresh_updates_tiles_in_place() -> void:
 	assert_str(tile.theme_type_variation).is_equal("DoneTile")  # grün, und der Haken sagt es auch ohne Farbe
 	assert_str(tile._badge.texture.resource_path).ends_with("check.png")
 	assert_bool(tile.disabled).is_true()
-	assert_str(tree._info.text).ends_with("(erforscht)")
+	assert_str(tree._frame.foot.text).ends_with("(erforscht)")
 	assert_str(tree._tiles["baskets"].theme_type_variation).is_equal("TileButton")
 	assert_object(tree._tiles["baskets"]._badge.texture).is_null()
 	assert_str(tree._points.text).is_equal("40")
@@ -247,16 +247,16 @@ func test_advancing_is_the_top_tile_of_the_next_column() -> void:
 	_village.stock = {"wood": 60, "stone": 60, "flint": 5}
 	tree._refresh()
 	board.mouse_entered.emit()
-	assert_str(tree._info.text).is_equal("Aufsteigen: Bronzezeit (Braucht Steinwerkzeug und Feuer. Es fehlen: 40 Holz)")
+	assert_str(tree._frame.foot.text).is_equal("Aufsteigen: Bronzezeit (Braucht Steinwerkzeug und Feuer. Es fehlen: 40 Holz)")
 	research.researched = {"stone_tools": true, "fire": true}
 	tree._refresh()
-	assert_str(tree._info.text).is_equal("Aufsteigen: Bronzezeit (Es fehlen: 40 Holz)")
+	assert_str(tree._frame.foot.text).is_equal("Aufsteigen: Bronzezeit (Es fehlen: 40 Holz)")
 	assert_object(board._badge.texture).is_null()
 	assert_array(_numbers(board.cost)).is_equal(["100", "60", "5"])
 	assert_that(board.cost._numbers["wood"].get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
 	_village.stock["wood"] = 100
 	tree._refresh()
-	assert_str(tree._info.text).is_equal("Aufsteigen: Bronzezeit (bereit zum Aufstieg)")
+	assert_str(tree._frame.foot.text).is_equal("Aufsteigen: Bronzezeit (bereit zum Aufstieg)")
 	var ink: Color = board.cost._numbers["wood"].get_theme_color("font_color")  # auf dem hellen Brett dunkel
 	assert_float(ink.get_luminance()).is_less(0.2)
 	assert_that(board.title.get_theme_color("font_color")).is_equal(ink)
@@ -297,7 +297,7 @@ func test_news_come_from_the_data() -> void:
 		assert_str(ResearchTree.news_of(case[0], buildings, units, recipes, items)).is_equal(case[1])
 	var tree: ResearchTree = await _open()
 	tree._point_at("bronze_tools")
-	assert_str(tree._info.text).contains(" Neu: Schmiede, Speerträger, Bronze-Spitzhacke und vier weitere Rezepte. (Ab Bronzezeit)")
+	assert_str(tree._frame.foot.text).contains(" Neu: Schmiede, Speerträger, Bronze-Spitzhacke und vier weitere Rezepte. (Ab Bronzezeit)")
 
 
 func test_tech_tree_and_magic_are_separate() -> void:
@@ -317,7 +317,7 @@ func test_magic_window_shows_only_magic() -> void:
 	trees[1]._refresh()
 	assert_array([trees[1]._points.text, trees[1]._amounts["mana"].text, trees[1]._amounts["crystal"].text]).is_equal(["0", "7", "2"])
 	trees[1]._point_at("rune_lore")
-	assert_str(trees[1]._info.text).contains("(Ab Eisenzeit)")
+	assert_str(trees[1]._frame.foot.text).contains("(Ab Eisenzeit)")
 
 
 ## Klassenbaum (Taste K): lernen und umlernen. Auf einer Fähigkeit stehen ihre Taste und ihre Energie, auf allem anderen „Verbesserung“.
@@ -330,7 +330,7 @@ func test_class_window_learns_and_resets() -> void:
 		assert_bool(tree._respec.disabled).is_true()
 		for id: String in tree._tiles:  # „(Nur im Kampf · Ab Stufe 4)“, nie zwei Klammern hintereinander
 			tree._point_at(id)
-			assert_str(tree._info.text).not_contains(") (").ends_with(")")
+			assert_str(tree._frame.foot.text).not_contains(") (").ends_with(")")
 		assert_str(tree._respec.note.text).is_equal("Noch keine Punkte verteilt")
 		hero.gain("block", 10000.0)
 		tree._refresh()
@@ -342,12 +342,12 @@ func test_class_window_learns_and_resets() -> void:
 		tree._refresh()
 		assert_bool(hero.researched.has(upgrade)).is_true()
 		tree._point_at(upgrade)
-		assert_str(tree._info.text).ends_with("gelernt)")
+		assert_str(tree._frame.foot.text).ends_with("gelernt)")
 		assert_bool(tree._respec.note.visible).is_false()
 		assert_array(_numbers(tree._respec.cost)).is_equal(["10", "10"])
 		assert_bool(tree._respec.disabled).is_true()  # noch nichts zum Bezahlen da
 		tree._point_at(ResearchTree.RESPEC)
-		assert_str(tree._info.text).ends_with("(Es fehlen: 10 Holz, 10 Stein)")
+		assert_str(tree._frame.foot.text).ends_with("(Es fehlen: 10 Holz, 10 Stein)")
 		_village.stock = {"wood": 10, "stone": 10}
 		tree._refresh()
 		assert_bool(tree._respec.disabled).is_false()
@@ -404,36 +404,36 @@ func test_a_choice_asks_before_it_is_final() -> void:
 	assert_that(board.self_modulate).is_equal(WindowFrame.GOLD)
 	var click: Callable = _click.bind(lower.get_global_rect().get_center(), tree.get_viewport())
 	tree._point_at("overseers")
-	assert_str(tree._info.text).ends_with(" Nur eins von beiden: Schreiber oder Vorarbeiter.")
+	assert_str(tree._frame.foot.text).ends_with(" Nur eins von beiden: Schreiber oder Vorarbeiter.")
 	for i: int in 4:  # ein Doppelklick, dann einer, der gleich noch zweimal klickt
 		if i > 1:
 			tree._asked_at -= BuildMode.DOUBLE_CLICK / 2
 		await click.call()
 		assert_dict(research.researched).is_empty()
-		assert_str(tree._info.text).is_equal(QUESTION)
-		assert_that(tree._info.get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
+		assert_str(tree._frame.foot.text).is_equal(QUESTION)
+		assert_that(tree._frame.foot.ink).is_equal(WindowFrame.MISSING)
 		assert_str(lower.note.text).is_equal("noch einmal klicken")
 		assert_bool(lower.note.visible and not lower.disabled).is_true()
 	tree._point_at("")
 	tree._point_at("overseers")
-	assert_bool(tree._info.has_theme_color_override("font_color")).is_false()
+	assert_that(tree._frame.foot.ink).is_equal(WindowFrame.TEXT)
 	assert_bool(lower.cost.visible and not lower.note.visible).is_true()  # wieder der Preis
 	tree._asked_at -= BuildMode.DOUBLE_CLICK
 	await click.call()  # die Maus war woanders: Er fragt noch einmal
 	assert_dict(research.researched).is_empty()
 	_village.add_stock("stone", 1)  # jemand liefert ab: Die Frage bleibt stehen
 	await get_tree().process_frame
-	assert_str(tree._info.text).is_equal(QUESTION)
+	assert_str(tree._frame.foot.text).is_equal(QUESTION)
 	tree._asked_at -= BuildMode.DOUBLE_CLICK
 	await click.call()
 	await get_tree().process_frame
 	assert_array(research.researched.keys()).is_equal(["overseers"])
 	assert_str(lower.theme_type_variation).is_equal("DoneTile")
-	assert_str(tree._info.text).ends_with("(erforscht)").not_contains("Nur eins von beiden")
+	assert_str(tree._frame.foot.text).ends_with("(erforscht)").not_contains("Nur eins von beiden")
 	assert_bool(upper.disabled).is_true()
 	assert_str(upper._badge.texture.resource_path).ends_with("lock.png")
 	assert_str(upper.note.text).is_equal("nicht gewählt")
 	assert_bool(upper.note.visible and not upper.cost.visible).is_true()
 	assert_that(board.self_modulate).is_equal(WindowFrame.QUIET)
 	tree._point_at("scribes")
-	assert_str(tree._info.text).ends_with("(Du hast „Vorarbeiter“ gewählt)").not_contains("Nur eins von beiden")
+	assert_str(tree._frame.foot.text).ends_with("(Du hast „Vorarbeiter“ gewählt)").not_contains("Nur eins von beiden")

@@ -18,6 +18,7 @@ var ink: Color = WindowFrame.TEXT:
 		ink = color
 		queue_redraw()
 var centered: bool = false
+var wraps: bool = false  ## bricht an der eigenen Breite um, wie ein Label mit autowrap: So hält er kein Fenster breiter, als es ist
 
 var _raw: String = ""
 var _lines := TextParagraph.new()
@@ -43,10 +44,13 @@ func say(raw: String) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED:
 		_build()
+	elif what == NOTIFICATION_RESIZED and wraps:
+		max_width = size.x
 
 
 func _get_minimum_size() -> Vector2:
-	return _lines.get_size().ceil() if not text.is_empty() else Vector2.ZERO
+	var needed: Vector2 = _lines.get_size().ceil() if not text.is_empty() else Vector2.ZERO
+	return Vector2(0.0, needed.y) if wraps else needed
 
 
 ## Zerlegt einen Text mit Marken (Controls.fill) in Stücke: String = Schrift, PackedStringArray = Taste (Bild, Aufschrift). Zeichen, die sonst

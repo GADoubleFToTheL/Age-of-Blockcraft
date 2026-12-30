@@ -6,9 +6,9 @@ extends Control
 
 signal page_chosen(id: String)  ## Klick auf einen anderen Reiter (ResearchTree.PAGES)
 
-const COLUMN: float = 346.0
-const GAP: int = 19  ## zwischen den Spalten: Drei passen genau ins Fenster
-const ROW: float = 41.0  ## je Ziel: Zehn passen unter die Zeilen zum Zeitalter
+const COLUMN: float = 342.0
+const GAP: int = 17  ## zwischen den Spalten: Drei passen genau ins Fenster
+const ROW: float = 38.0  ## je Ziel: Zehn passen unter die Zeilen zum Zeitalter
 const BOX := Vector2(24, 24)  ## Kästchen für den Haken
 
 var _village: Village
@@ -57,7 +57,7 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 
 func open() -> void:
 	visible = true
-	_frame.show_help("Esc: schließen")
+	_frame.show_help("{release_mouse}: schließen")
 	_refresh()
 
 
@@ -83,7 +83,7 @@ func _add_goal(column: VBoxContainer, id: String) -> void:
 	var lines := VBoxContainer.new()
 	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
-	lines.add_theme_constant_override("separation", -2)
+	lines.add_theme_constant_override("separation", -4)
 	row.add_child(lines)
 	var first := HBoxContainer.new()
 	lines.add_child(first)

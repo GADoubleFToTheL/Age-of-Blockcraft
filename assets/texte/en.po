@@ -295,8 +295,17 @@ msgstr "N E S W"
 #. scripts/ui/end_window.gd: _ready
 #. scripts/ui/overwrite_window.gd: _build
 #. scripts/ui/pause_menu.gd: _show_saving
-msgid "Esc: weiterspielen"
-msgstr "Esc: keep playing"
+msgid "{release_mouse}: weiterspielen"
+msgstr "{release_mouse}: keep playing"
+
+#. Wort
+#. scripts/ui/end_window.gd: _ready
+#. scripts/ui/main_menu.gd: _show_home
+#. scripts/ui/main_menu.gd: _show_slots
+#. scripts/ui/overwrite_window.gd: _build
+#. scripts/ui/pause_menu.gd: _ready
+msgid "Weiterspielen"
+msgstr "Continue"
 
 #. Titel · die Partie
 #. scripts/ui/end_window.gd: show_result
@@ -433,13 +442,6 @@ msgstr "Earlier save – %s"
 #. Knopf
 #. scripts/ui/main_menu.gd: _show_home
 #. scripts/ui/main_menu.gd: _show_slots
-#. scripts/ui/pause_menu.gd: _ready
-msgid "Weiterspielen"
-msgstr "Continue"
-
-#. Knopf
-#. scripts/ui/main_menu.gd: _show_home
-#. scripts/ui/main_menu.gd: _show_slots
 msgid "Neues Spiel"
 msgstr "New Game"
 
@@ -504,11 +506,10 @@ msgstr "Report from last time: %s"
 msgid "Alle drei Plätze sind belegt. Wähle, wohin das neue Spiel soll."
 msgstr "All three slots are in use. Choose one for your new game."
 
-#. Knopf
-#. scripts/ui/main_menu.gd: _finish_page
-#. scripts/ui/settings_window.gd: _ready
-msgid "Zurück"
-msgstr "Back"
+#. Wort
+#. scripts/ui/main_menu.gd: _open_page
+msgid "{release_mouse}: zurück"
+msgstr "{release_mouse}: back"
 
 #. Knopf
 #. scripts/ui/main_menu.gd: _show_slots
@@ -1019,8 +1020,8 @@ msgstr "Press a key…"
 
 #. Satz
 #. scripts/ui/settings_window.gd: _wait_for
-msgid "Neue Taste oder Maustaste drücken. Esc oder ein Klick daneben: abbrechen."
-msgstr "Press a new key or mouse button. To cancel, press Esc or click elsewhere."
+msgid "Neue Taste oder Maustaste drücken. {release_mouse} oder ein Klick daneben: abbrechen."
+msgstr "Press a new key or mouse button. To cancel, press {release_mouse} or click elsewhere."
 
 #. Satz
 #. scripts/ui/village_panel.gd: _init
@@ -1046,6 +1047,16 @@ msgstr "%d waiting for room"
 #. scripts/ui/village_panel.gd: waiting_text
 msgid "%d warten auf Platz"
 msgstr "%d waiting for room"
+
+#. Wort
+#. scripts/ui/window_frame.gd: _init
+msgid "Schließen"
+msgstr "Close"
+
+#. Wort
+#. scripts/ui/window_frame.gd: show_help
+msgid "Zurück"
+msgstr "Back"
 
 #. Satz
 #. scripts/world/benchmark.gd: _ready
@@ -3648,8 +3659,8 @@ msgstr "A New Age"
 
 #. Wort
 #. scripts/ui/goals_window.gd: open
-msgid "Esc: schließen"
-msgstr "Esc: close"
+msgid "{release_mouse}: schließen"
+msgstr "{release_mouse}: close"
 
 #. Satz
 #. scripts/ui/goals_window.gd: _refresh
@@ -3678,8 +3689,8 @@ msgstr "Goals"
 
 #. Satz
 #. scripts/ui/research_tree.gd: oben
-msgid "Kästchen anklicken: %s · {%s} oder Esc: schließen"
-msgstr "Click a tile to %s it · {%s} or Esc: close"
+msgid "Kästchen anklicken: %s · {%s} oder {release_mouse}: schließen"
+msgstr "Click a tile to %s it · {%s} or {release_mouse}: close"
 
 #. Satz
 #. scripts/ui/research_tree.gd: setup

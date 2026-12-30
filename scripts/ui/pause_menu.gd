@@ -12,26 +12,28 @@ var _difficulty: Button  ## null im Modus ohne Gegner
 var _save: Button
 var _to_menu: Button
 var _quit: Button
-var _version: Label  ## … des Spiels und die Zahl der Welt
-var _help: Label  ## wie es weitergeht, oder dass diese Partie nicht gespeichert wird
+var _version := Label.new()  ## … des Spiels und die Zahl der Welt
+var _frame: WindowFrame
 
 
 func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS  # das Menü selbst muss im angehaltenen Spiel weiter reagieren
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var frame: WindowFrame = WindowFrame.open_in(self, "Menü")
-	var box: VBoxContainer = frame.body
+	_frame = WindowFrame.open_in(self, "Menü")
+	var box: VBoxContainer = _frame.body
 	_add_button(box, "Weiterspielen", chosen.emit.bind("resume"))
-	_add_button(box, "Einstellungen", SettingsWindow.open_over.bind(self, frame))
+	_add_button(box, "Einstellungen", SettingsWindow.open_over.bind(self, _frame))
 	if bool(GameData.mode().get("enemy", true)):
 		_difficulty = _add_button(box, "", _next_difficulty)
 		_show_difficulty()
 	_save = _add_button(box, "Speichern", chosen.emit.bind("save"))
 	_to_menu = _add_button(box, "", chosen.emit.bind("menu"))
 	_quit = _add_button(box, "", chosen.emit.bind("quit"))
-	_help = _add_line(box, "")
-	_version = _add_line(box, "")
+	_version.theme_type_variation = &"HelpLabel"
+	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_version)
+	_frame.foot.centered = true
 	visibility_changed.connect(_show_saving)
 	_show_saving()
 
@@ -45,17 +47,8 @@ func _show_saving() -> void:
 	_quit.text = "Speichern und beenden" if saves else "Beenden"
 	_version.text = GameData.say("Version %s") % Program.shown_version() \
 		+ ("\n" + GameData.say("Welt %d") % GameSession.world_seed if GameSession.world_seed > 0 else "")
-	_help.text = "Esc: weiterspielen" if saves else "Diese Partie wird nicht gespeichert"
-	_help.add_theme_color_override("font_color", WindowFrame.QUIET if saves else WindowFrame.MISSING)
-
-
-func _add_line(box: VBoxContainer, text: String) -> Label:
-	var line := Label.new()
-	line.text = text
-	line.theme_type_variation = &"HelpLabel"
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(line)
-	return line
+	_frame.show_help("{release_mouse}: weiterspielen" if saves else "Diese Partie wird nicht gespeichert", "")
+	_frame.foot.ink = WindowFrame.QUIET if saves else WindowFrame.MISSING
 
 
 func _add_button(box: VBoxContainer, text: String, action: Callable) -> Button:
@@ -63,7 +56,6 @@ func _add_button(box: VBoxContainer, text: String, action: Callable) -> Button:
 	button.text = text
 	button.theme_type_variation = &"BigButton"
 	button.custom_minimum_size.x = BUTTON_WIDTH
-	button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
 	button.pressed.connect(action)
 	box.add_child(button)
 	return button

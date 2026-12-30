@@ -334,7 +334,7 @@ func test_every_page_of_the_menu_fits_the_smallest_screen(language: String, _tes
 	Program.crash_report = "user://berichte/bericht.log"
 	assert_vector(get_window().min_size).is_equal(MainMenu.SMALLEST_WINDOW)
 	menu._show_home()  # jetzt mit dem Hinweis
-	assert_int(menu.find_children("*", "Button", true, false).size()).is_equal(7)
+	assert_int(menu._home.find_children("*", "Button", true, false).size()).is_equal(7)
 	await _check_home(menu)
 	var hint: Label = menu._home.find_children("*", "Label", true, false).filter(func(label: Label) -> bool: return label.text.contains("in einem Bericht"))[0]
 	hint.text = "Der Bericht vom letzten Mal: bericht.log"  # wie nach „Bericht-Ordner öffnen“: Die Tafel wird so klein wie ihr Text
@@ -346,7 +346,7 @@ func test_every_page_of_the_menu_fits_the_smallest_screen(language: String, _tes
 	SaveGame._sound.clear()
 	menu._show_slots("Alle drei Plätze sind belegt. Wähle, wohin das neue Spiel soll.")
 	menu._say(MainMenu.CHANGED)
-	assert_int(menu.find_children("*", "Button", true, false).size()).is_equal(3 * 4 + 1)
+	assert_int(menu._page.find_children("*", "Button", true, false).size()).is_equal(3 * 4)
 	await _check(menu, "")
 	menu._show_delete(1)
 	await _check(menu, "")
@@ -377,7 +377,7 @@ func test_every_page_of_the_menu_fits_the_smallest_screen(language: String, _tes
 	var question := OverwriteWindow.new()
 	_screen.add_child(auto_free(question))
 	question._build(header.merged({"game": 3}), true, true)
-	assert_int(question.find_children("*", "Label", true, false).size()).is_equal(6)
+	assert_int(question._frame.body.find_children("*", "Label", true, false).size()).is_equal(4)
 	await _check(question, "")
 	GameSession.slot = 0
 	for file: String in DirAccess.get_files_at(SaveGame.dir):

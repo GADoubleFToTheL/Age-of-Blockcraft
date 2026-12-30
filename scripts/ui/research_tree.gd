@@ -11,10 +11,10 @@ signal advanced  ## Klick auf „Aufsteigen“ hat geklappt; Research.changed wa
 
 const PAGES: Dictionary[String, String] = {"research": "Forschung", "magic": "Magie", "class_tree": "Klasse", "goals": "Ziele"}  ## Ziele: GoalsWindow
 const WINDOW := Vector2(1128, 624)  ## mehr passt nicht in 1152 × 648 Punkte
-const AREA := Vector2(1076, 488)  ## davon innen frei, über der Zeile mit der Erklärung
+const AREA := Vector2(1060, 478)  ## davon innen frei, über der Fußzeile mit der Erklärung
 const TILE := Vector2(240, 52)  ## ab fünf Spalten werden sie schmaler
 const PICTURE: float = 36.0
-const GAP := Vector2(20, 8)
+const GAP := Vector2(17, 8)
 const HEADER: float = 34.0
 const MARGIN: float = 6.0  ## so weit reicht das Feld einer Spalte über ihre Kacheln hinaus
 const INDENT: float = 12.0
@@ -22,7 +22,8 @@ const LANE: float = 4.0  ## Abstand der Linien im Zwischenraum
 const LINE_COLOR := Color("7d6f5c")
 const SIGN := Vector2(46, 17)  ## Schild „oder“ auf der Fuge zwischen den beiden Seiten einer Wahl …
 const SIGN_FROM_RIGHT: float = 58.0  ## … seine Mitte: dort verdeckt es weder Preis noch Schloss
-const HELP: String = "Kästchen anklicken: %s · {%s} oder Esc: schließen"
+const EXPLAIN: float = 44.0  ## Höhe der Fußzeile, immer zwei Zeilen: Sonst springt der Baum beim Zeigen unter der Maus weg
+const HELP: String = "Kästchen anklicken: %s · {%s} oder {release_mouse}: schließen"
 const ADVANCE: String = "advance"  ## die Maus zeigt auf „Aufsteigen“ …
 const RESPEC: String = "respec"  ## … oder auf „Punkte neu verteilen“
 
@@ -50,7 +51,6 @@ var _signs: Dictionary[String, Label] = {}  ## obere Seite einer Wahl -> ihr Sch
 var _advances: Dictionary[int, PictureButton] = {}  ## Zeitalter -> „Aufsteigen“ in seiner Spalte; zu sehen ist nur das nächste
 var _status: Label  ## Klasse, Stufe und Erfahrung
 var _respec: PictureButton
-var _info: Label
 var _news: Dictionary[String, String] = {}  ## Forschung -> news_of
 var _pointed: String = ""  ## Kachel unter der Maus: id, ADVANCE oder RESPEC
 var _asked: String = ""  ## Seite einer Wahl, die schon einmal angeklickt ist: Der nächste Klick gilt für immer
@@ -75,7 +75,6 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 		_ages.sort()
 	_frame = WindowFrame.open_in(self, PAGES[page()])
 	_frame.custom_minimum_size = WINDOW
-	_frame.head.add_theme_constant_override("separation", 14)
 	if hero == null:
 		var rare: Array = items.values().filter(func(item: Dictionary) -> bool: return float(item.get("research_value", 0.0)) > 0.0)
 		_points = _add_amount(GameData.say("Forschungspunkte bringen Denkerhütte, Schreibstube, Ziele\nund seltene Rohstoffe im Dorf-Vorrat (%s)") % ", ".join(
@@ -103,9 +102,8 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 		_respec.pressed.connect(func() -> void:
 			if hero.respec(village, inventory):
 				Sounds.ui("enchant"))
-	_info = _add_text(_frame.body)
-	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.custom_minimum_size.y = 46.0  # immer zwei Zeilen: sonst springt der Baum beim Zeigen unter der Maus weg
+	_frame.show_help("")
+	_frame.foot.custom_minimum_size.y = EXPLAIN
 	_research.changed.connect(_queue_refresh)
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
@@ -122,29 +120,13 @@ func show_tabs(has_class: bool) -> void:
 		tabs(_frame, page(), has_class, page_chosen.emit)
 
 
-## Setzt die Reiter links ins Tuch. chosen(id) wird beim Klick auf einen anderen gerufen; der eigene ist gedrückt und nimmt keinen Klick an.
+## Die Reiter der vier Seiten. chosen(id) wird beim Klick auf einen anderen gerufen.
 static func tabs(frame: WindowFrame, current: String, has_class: bool, chosen: Callable) -> void:
-	frame.title.hide()
-	frame.head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var row := HBoxContainer.new()
-	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.head.add_child(row)
-	frame.head.move_child(row, 0)
-	for id: String in PAGES:
-		if id == "class_tree" and not has_class:
-			continue
-		var tab := Button.new()
-		tab.text = PAGES[id]
-		tab.theme_type_variation = &"TabButton"
-		tab.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
-		if id == current:
-			tab.toggle_mode = true
-			tab.button_pressed = true
-			tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		else:
-			tab.pressed.connect(chosen.bind(id))
-		row.add_child(tab)
+	var names: Dictionary = PAGES.duplicate()
+	if not has_class:
+		names.erase("class_tree")
+	frame.show_tabs(names, chosen)
+	frame.choose_tab(current)
 
 
 func open() -> void:
@@ -483,7 +465,6 @@ func _point_at(id: String) -> void:
 
 ## Zeile unten: was die Kachel unter der Maus bringt und was ihr noch im Weg steht, sonst leise die Hilfe.
 func _describe() -> void:
-	_info.remove_theme_color_override("font_color")
 	var text: String = GameData.say(HELP) % [GameData.say("erforschen" if _hero == null else "lernen"), page()]
 	var problem: String = ""
 	if _pointed == ADVANCE:
@@ -506,11 +487,12 @@ func _describe() -> void:
 			problem = GameData.say("erforscht" if _hero == null else "gelernt")
 	if not problem.is_empty():  # „(Nur im Kampf · Ab Stufe 4)“ statt zwei Klammern hintereinander
 		text = "%s · %s)" % [text.trim_suffix(")"), GameData.say(problem)] if text.ends_with(")") else "%s (%s)" % [text, GameData.say(problem)]
-	_info.text = Controls.fill(text)
-	_info.theme_type_variation = &"HelpLabel" if _pointed.is_empty() else &""
-	if not _asked.is_empty() and problem.is_empty():
-		_info.text = GameData.say("Noch einmal klicken: %s gilt für immer, %s fällt weg.") % [_techs[_asked]["name"], _techs[_research.rivals(_asked)[0]]["name"]]
-		_info.add_theme_color_override("font_color", WindowFrame.MISSING)
+	var asks: bool = not _asked.is_empty() and problem.is_empty()
+	if asks:
+		text = GameData.say("Noch einmal klicken: %s gilt für immer, %s fällt weg.") % [_techs[_asked]["name"], _techs[_research.rivals(_asked)[0]]["name"]]
+	_frame.foot.font_size = 14 if _pointed.is_empty() else 15
+	_frame.foot.ink = WindowFrame.MISSING if asks else WindowFrame.QUIET if _pointed.is_empty() else WindowFrame.TEXT
+	_frame.foot.say(text)
 
 
 func _draw_tree() -> void:

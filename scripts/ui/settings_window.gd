@@ -3,13 +3,12 @@ extends Control
 ## Einstellungen: ein Fenster für alles, aus Startbildschirm und Esc-Menü (open_over). Jede Änderung geht gleich an Options und wirkt
 ## sofort. Was gilt, kommt von dort zurück (_refresh), auch nach F11.
 
-const SIZE := Vector2(1116, 610)  ## für alle Seiten gleich, sonst springen die Knöpfe beim Blättern
-const HINT_HEIGHT: float = 49.0  ## Platz für zwei Zeilen Text: „… liegt jetzt auf …, … dafür auf …“
+const HINT_HEIGHT: float = 44.0  ## Platz für zwei Zeilen Text: „… liegt jetzt auf …, … dafür auf …“
 const LABEL_WIDTH: float = 205.0
 const ROW_HEIGHT: float = 48.0  ## Platz für zwei Zeilen Text
 const CHOICE_WIDTH: float = 510.0  ## Seite „Grafik“: rechts davon stehen die Sätze, alle in einer Spalte
 const ACTION_WIDTH: float = 180.0  ## Seite „Steuerung“: So passen drei Spalten nebeneinander und 14 Zeilen untereinander, ohne Rollen
-const KEY_SIZE := Vector2(160, 27)
+const KEY_SIZE := Vector2(158, 27)
 const KEY_GAP := Vector2i(16, 2)
 
 ## Seite -> Name, Aufbau, Abschnitte für „Vorgabe wiederherstellen“, Hinweis unten
@@ -19,11 +18,10 @@ var _pages: Dictionary = {
 	"controls": ["Steuerung", _build_controls, ["keys"], "Taste anklicken, neue drücken, fertig. Was ohne Knopf steht, ist fest."],
 }
 var _shown: String = "general"
-var _tabs: Dictionary = {}  ## Seite -> ihr Knopf
 var _page := VBoxContainer.new()
-var _hint := Label.new()
+var _frame: WindowFrame
 var _updates: Array[Callable] = []  ## zeigen je Regler und Knopfreihe der offenen Seite, was gilt (settings aus GameData.load_game)
-var _focus: FocusMode = FOCUS_NONE  ## im Spiel löst sonst die Leertaste den Knopf aus, auf dem Startbildschirm gehen auch die Pfeiltasten
+var _in_menu: bool = false  ## im Startbildschirm, nicht im Spiel
 var _waiting: String = ""  ## diese Eingabe wartet auf ihre neue Taste (Seite „Steuerung“); "" = keine
 
 
@@ -31,8 +29,7 @@ var _waiting: String = ""  ## diese Eingabe wartet auf ihre neue Taste (Seite �
 static func open_over(menu: Control, panel: Control) -> void:
 	Program.note("Fenster: SettingsWindow")
 	var window := SettingsWindow.new()
-	if menu is MainMenu:
-		window._focus = FOCUS_ALL
+	window._in_menu = menu is MainMenu
 	panel.hide()
 	window.tree_exited.connect(panel.show)
 	menu.add_child(window)
@@ -40,27 +37,22 @@ static func open_over(menu: Control, panel: Control) -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var frame: WindowFrame = WindowFrame.open_in(self, "Einstellungen")
-	frame.shade.hide()  # das Menü dahinter hat schon einen dunklen Grund
-	frame.custom_minimum_size = SIZE
+	_frame = WindowFrame.open_in(self, "Einstellungen")
+	_frame.shade.hide()  # das Menü dahinter hat schon einen dunklen Grund
+	_frame.custom_minimum_size = ResearchTree.WINDOW  # für alle Seiten gleich, sonst springen die Knöpfe beim Blättern
+	var names: Dictionary = {}
 	for id: String in _pages:
-		_tabs[id] = _add_button(frame.head, _pages[id][0], _show_page.bind(id), 150.0, true)
-		_tabs[id].theme_type_variation = &"TabButton"
-	var box: VBoxContainer = frame.body
+		names[id] = _pages[id][0]
+	_frame.show_tabs(names, _show_page)
+	_frame.first = _frame.tabs[_shown]
+	_frame.keeps_choice = _in_menu
 	_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_page.add_theme_constant_override("separation", 14)
-	box.add_child(_page)
-	box.add_child(HSeparator.new())
-	var foot := HBoxContainer.new()
-	box.add_child(foot)
-	_add_button(foot, "Vorgabe wiederherstellen", _reset, 230.0).size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_hint.custom_minimum_size.y = HINT_HEIGHT
-	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	foot.add_child(_hint)
-	_add_button(foot, "Zurück", queue_free, 170.0).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_frame.body.add_child(_page)
+	_add_button(_frame.actions, "Vorgabe wiederherstellen", _reset, 230.0)
+	_frame.foot.custom_minimum_size.y = HINT_HEIGHT
+	_frame.foot.font_size = 16
+	_frame.foot.ink = WindowFrame.TEXT
 	_show_page(_shown)
 	Options.start(get_tree()).changed.connect(_refresh)
 
@@ -98,26 +90,25 @@ func _input(event: InputEvent) -> void:
 		var worked: bool = Controls.code_of(action) == code
 		if worked:
 			_wait_for("")
-		_hint.text = answer
+		_frame.show_help(answer)
 		Sounds.ui("click" if worked else "denied")
 
 
 func _reset() -> void:
 	_pages[_shown][2].map(Options.reset)
 	if _shown == "controls":
-		_hint.text = "Alle Tasten sind wieder wie am Anfang."
+		_frame.show_help("Alle Tasten sind wieder wie am Anfang.")
 
 
 func _show_page(id: String) -> void:
 	_shown = id
-	for other: String in _tabs:
-		_tabs[other].set_pressed_no_signal(other == id)
+	_frame.choose_tab(id)
 	for child: Node in _page.get_children():
 		_page.remove_child(child)
 		child.queue_free()
 	_updates.clear()
 	_pages[id][1].call()
-	_hint.text = _pages[id][3]
+	_frame.show_help(_pages[id][3])
 	_refresh(GameData.load_game(GameData.SETTINGS_PATH))
 
 
@@ -132,9 +123,10 @@ func _build_general() -> void:
 	_page.add_child(columns)
 	var left: VBoxContainer = _add_column(columns, 10)
 	var language: HBoxContainer = _choice("language", "locale", ["Deutsch", "English"])
-	_add_row(left, "Sprache / Language", language, "Umstellen im Startbildschirm" if _focus == FOCUS_NONE else "")
-	for button: Button in language.get_children() if _focus == FOCUS_NONE else []:  # die Welt hat ihre Texte schon beim Laden übersetzt
+	_add_row(left, "Sprache / Language", language, "" if _in_menu else "Umstellen im Startbildschirm")
+	for button: Button in [] if _in_menu else language.get_children():  # die Welt hat ihre Texte schon beim Laden übersetzt
 		button.mouse_filter = MOUSE_FILTER_IGNORE
+		button.focus_mode = FOCUS_NONE
 		button.modulate.a = 0.55
 	_add_heading(left, "Bild")
 	_add_row(left, "Vollbild", _choice("display", "fullscreen", ["An", "Aus"]), "auch mit F11")
@@ -235,7 +227,7 @@ func _add_key(row: HBoxContainer, action: String, small: bool = false) -> Contro
 
 func _wait_for(action: String) -> void:
 	_waiting = action
-	_hint.text = _pages["controls"][3] if action.is_empty() else "Neue Taste oder Maustaste drücken. Esc oder ein Klick daneben: abbrechen."
+	_frame.show_help(_pages["controls"][3] if action.is_empty() else "Neue Taste oder Maustaste drücken. {release_mouse} oder ein Klick daneben: abbrechen.")
 	_refresh({})
 
 
@@ -276,7 +268,6 @@ func _slider(section: String, key: String, format: String, factor: float = 1.0) 
 	slider.step = 5.0
 	slider.custom_minimum_size.x = 220.0
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slider.focus_mode = _focus
 	slider.value_changed.connect(func(value: float) -> void: Options.set_value(section, key, value / factor))
 	if key in ["master", "effects"]:  # so laut ist es jetzt; im Esc-Menü ist es sonst still
 		slider.drag_ended.connect(func(_moved: bool) -> void: Sounds.ui("click"))
@@ -319,7 +310,6 @@ func _add_button(parent: Control, text: String, action: Callable, width: float =
 	var button := Button.new()
 	button.text = text
 	button.custom_minimum_size.x = width
-	button.focus_mode = _focus
 	button.toggle_mode = choice
 	if choice:
 		button.theme_type_variation = &"ChoiceButton"

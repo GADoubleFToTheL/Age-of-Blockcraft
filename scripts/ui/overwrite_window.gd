@@ -10,7 +10,7 @@ signal answered(answer: String)  ## "overwrite", "skip" (nicht speichern) oder "
 static var lock_seconds: float = 1.0
 
 var _buttons: Array[Button] = []
-var _esc: Label
+var _frame: WindowFrame
 
 
 ## header: Kopfdaten des laufenden Spiels; leaving: wer jetzt nicht speichert, verlässt das Spiel ohne Speichern; again: Während
@@ -34,8 +34,8 @@ static func ask(hud: Node, header: Dictionary, leaving: bool, again: bool) -> St
 func _build(header: Dictionary, leaving: bool, again: bool) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # das Fenster selbst muss im angehaltenen Spiel weiter reagieren
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var frame: WindowFrame = WindowFrame.open_in(self, "Anderen Spielstand überschreiben?")
-	var box: VBoxContainer = frame.body
+	_frame = WindowFrame.open_in(self, "Anderen Spielstand überschreiben?")
+	var box: VBoxContainer = _frame.body
 	var modes: Dictionary = GameData.load_json(GameData.MODES_PATH)
 	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH).get("classes", {})
 	var difficulties: Dictionary = GameData.load_json(GameData.DIFFICULTIES_PATH)
@@ -52,14 +52,14 @@ func _build(header: Dictionary, leaving: bool, again: bool) -> void:
 			.add_theme_color_override("font_color", WindowFrame.MISSING)
 	_add_button(box, "Überschreiben", "overwrite")
 	_add_button(box, "Ohne Speichern gehen" if leaving else "Nicht speichern", "skip")
-	frame.show_help("Esc: weiterspielen")
-	_esc = frame.foot
-	_esc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_esc.modulate.a = 0.4
+	_frame.show_help("{release_mouse}: weiterspielen", "Weiterspielen")
+	_frame.foot.modulate.a = 0.4
+	_frame.back.disabled = true
+	_buttons.append(_frame.back)
 
 
 func _unlock() -> void:
-	_esc.modulate.a = 1.0
+	_frame.foot.modulate.a = 1.0
 	for button: Button in _buttons:
 		button.disabled = false
 
@@ -76,7 +76,6 @@ func _add_button(box: VBoxContainer, text: String, answer: String) -> void:
 	var button := Button.new()
 	button.text = text
 	button.theme_type_variation = &"BigButton"
-	button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
 	button.disabled = true
 	button.pressed.connect(answered.emit.bind(answer))
 	box.add_child(button)

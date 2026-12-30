@@ -128,9 +128,7 @@ func test_the_tabs_lead_to_the_other_pages() -> void:
 		var page: GoalsWindow = _open(_goals, has_class)
 		var chosen: Array = []
 		page.page_chosen.connect(chosen.append)
-		for tab: Button in page.find_children("*", "Button", true, false):
-			if tab.mouse_filter == Control.MOUSE_FILTER_IGNORE:
-				assert_str(tab.text).is_equal("Ziele")
-			else:
-				tab.pressed.emit()
+		assert_bool(page._frame.tabs["goals"].button_pressed).is_true()
+		for id: String in page._frame.tabs:
+			page._frame.tabs[id].pressed.emit()  # der eigene tut nichts
 		assert_array(chosen).is_equal(["research", "magic", "class_tree"] if has_class else ["research", "magic"])
