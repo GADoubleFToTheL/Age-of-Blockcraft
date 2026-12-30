@@ -631,6 +631,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Erz aus den Wänden schon geholt. Als die Plätze enger lagen, stimmte der Ertrag an Stein, aber ab Minute 75 kam nur noch halb so viel Eisen heim. Steht das Gesuchte unter
   `"tunnel_steps"`, geht die Treppe am Fuß waagrecht weiter. Nach unten führt die Wegsuche
   nur über den Eingang (`_way_in`), sie sieht höchstens 300 Felder. Beide Grabungen eines Sammlers bleiben gemerkt (`_other_quarry`): Sonst fände er nach einem Wechsel nicht zurück.
+  Jede von selbst begonnene Treppe steht mit Anfang, Richtung, Länge und letztem Besuch in `Village.pits` (auch im Spielstand). `Pits.tick` sieht je Dorf viermal in der
+  Sekunde nach einer davon und schüttet zu, was von oben offen ist und keiner mehr braucht, mit dem Boden, der dort gewachsen ist (`WorldGenerator.cover`,
+  `WorldAccess.fill_in`). Der Sammler erfährt es über `reopen_pit`. Eine neue Grabungsart muss sich dort ebenso eintragen, sonst bleibt ihr Loch für immer.
 
 - Schon Bezahltes kommt mit `Village.give_back` zurück, nie mit `add_stock`: Das zählt als gesammelt und gäbe Forschungspunkte und Meilensteine.
 - `Building.demolish` (Abreißen) sendet kein `destroyed`: Daran hängen Erfahrung, Sieg und der Preis der Leute, die dort noch in Ausbildung waren.

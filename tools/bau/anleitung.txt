@@ -627,6 +627,18 @@ Dorfbewohner gegen dich, bis du weggingst, und seine Ladung kam nicht an.
 - Zum Ausprobieren: ein Lager bauen, dich davorstellen und mit Tab von oben
   zusehen, wie die beiden Sammler abliefern.
 
+GRUBEN SCHLIESSEN SICH (neu)
+----------------------------
+Deine Leute graben Treppen in den Boden, um an Stein und Erz zu kommen. Bisher
+blieben alle offen, und nach einer Stunde war das Dorf voller Löcher.
+- Ist einer mit seiner Treppe fertig, fällt sie Block für Block wieder zu, bis
+  dort Gras wächst. Beim Gegner ist es genauso.
+- Offen bleibt sie, solange jemand darin ist, auch du. Und für immer, wenn du
+  darin eine Fackel aufstellst oder einen Block setzt.
+- Treppen, die du selbst befohlen hast, bleiben offen.
+- Neue beginnen ein paar Schritte neben den Häusern, nicht mehr davor.
+- Löcher aus alten Spielständen bleiben, wie sie sind.
+
 WENN ETWAS SCHIEFGEHT (neu)
 ---------------------------
 DAS SPIEL STÜRZT AB
