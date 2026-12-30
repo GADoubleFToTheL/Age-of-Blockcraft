@@ -310,6 +310,25 @@ func test_arrows_and_enter_research() -> void:
 	assert_bool(_village.research.researched.has("stone_tools")).is_true()
 
 
+## Mit der Probe-Übersetzung: Jeder Text der drei Seiten kommt aus der Tabelle, worauf man auch zeigt, am Anfang, mittendrin und am Ende.
+func test_no_text_slips_past_the_table() -> void:
+	Pseudo.start()
+	before_test()
+	for tree: ResearchTree in [await _open(), await _open(true), await _open(false, _heroes()["mage"])]:
+		var research: Research = tree._research
+		var ids: Array = research.get_techs().keys().filter(func(id: String) -> bool: return tree._techs.has(id))
+		for known: Array in [[], ids.slice(0, ids.size() / 2), ids]:  # aus der Hälfte kommen „nicht gewählt“ und was noch fehlt
+			for id: String in known:
+				research.researched[id] = true
+				research.age = 3
+			tree._refresh()
+			assert_array(Pseudo.leaks(tree)).is_empty()
+			for id: String in tree._tiles.keys() + ([ResearchTree.ADVANCE] if tree._next > 0 else []) + ([ResearchTree.RESPEC] if tree._respec != null else []):
+				tree._point_at(id)
+				assert_array(Pseudo.leaks(tree._explain)).is_empty()
+	Pseudo.stop()
+
+
 ## „Aufsteigen“ steht oben in der nächsten Spalte, breiter als eine Forschung und immer mit dem Preis. Fehlt eine Forschung, hängt ein Schloss
 ## daran, und die Zeile unten nennt alle. Geht es, steht über der Spalte „bereit“ statt des Schlosses. Der Klick rückt es eine Spalte weiter.
 func test_advancing_is_the_board_over_the_next_column() -> void:

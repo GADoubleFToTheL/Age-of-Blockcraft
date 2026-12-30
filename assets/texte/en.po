@@ -4003,6 +4003,11 @@ msgstr "New in the %s:"
 
 #. Satz
 #. scripts/ui/goals_window.gd: _describe
+msgid "Jedes Ziel bringt Forschungspunkte"
+msgstr "Every goal earns research points"
+
+#. Satz
+#. scripts/ui/goals_window.gd: _describe
 msgid "Golden umrandet ist, was du als Nächstes schaffen kannst. Zeig auf ein Bild, dann liest du hier, was zu tun ist."
 msgstr "What you can do next is framed in gold. Point at any picture to read what to do."
 

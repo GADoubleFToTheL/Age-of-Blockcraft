@@ -504,7 +504,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     einer Spalte und aus der Spalte davor, jede Voraussetzung in eigener Spur (`_lanes`); alles andere nennt die Zeile unten.
     Den Zustand einer Kachel setzt `PictureButton.set_state` (`READY` blau, `DONE` grün, `LOCKED` blass), den Rand geben `ReadyTile`, `DoneTile` und `OpenTile` (Klasse ohne freie Punkte). Nur diese vier Seiten benutzen im Theme
     außerdem `ColumnField` (Spalte), `RuneField` (Karte einer Verzauberung), `PointSign` (blaues Schildchen „1 Punkt“, „bereit“), `NeededRing` (goldener Ring um alles Nötige) und `GoalPlace` (Platz auf dem Regal der Ziele).
-    „Aufsteigen“ ist ein `PictureButton` mit dem Aussehen `GoalBoard`. Die Zeile unten ist auf allen vier Seiten eine `ExplainRow`: `say(bild, name, satz, was_gilt, farbe)`, immer gleich hoch.
+    „Aufsteigen“ ist ein `PictureButton` mit dem Aussehen `GoalBoard`. Die Zeile unten ist auf allen vier Seiten eine `ExplainRow`: `tell(bild, name, satz, was_gilt, farbe)`, immer gleich hoch.
     Eins von beiden (`"choice"`): Auf der Fuge zwischen den Kacheln sitzt das Schild „oder“ (`SignLabel`, seine Farbe gibt `self_modulate`). Der erste Klick fragt nur nach (`_asked`), auf der
     Kachel und in der Zeile unten. Ein Doppelklick zählt als einer, und zeigt die Maus woandershin, ist die Frage vergessen.
     Was eine Forschung freischaltet („Neu: …“), liest `news_of` aus `"requires_tech"` der Gebäude, Einheiten und Rezepte: In `"description"` steht nur, was sie sonst noch bewirkt.

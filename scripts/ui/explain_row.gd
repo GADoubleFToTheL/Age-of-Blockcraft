@@ -46,8 +46,8 @@ func _init() -> void:
 		line.add_theme_font_size_override("font_size", 15)
 
 
-## Leer bleibt nur weg, was es nicht gibt.
-func say(picture: Texture2D, name_text: String, sentence: String, problem: String = "", color: Color = WindowFrame.QUIET) -> void:
+## Leer bleibt nur weg, was es nicht gibt. Nicht „say“: So heißt das Übersetzen (GameData.say), und tools/texte.py übersähe den Namen.
+func tell(picture: Texture2D, name_text: String, sentence: String, problem: String = "", color: Color = WindowFrame.QUIET) -> void:
 	_picture.texture = picture
 	title.text = name_text
 	state.text = problem

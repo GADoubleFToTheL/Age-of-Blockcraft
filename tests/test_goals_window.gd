@@ -182,6 +182,22 @@ func test_the_news_follow_the_age() -> void:
 
 ## Je Gruppe ein Regal. Jeder Name hat unter seinem Bild Platz, jeder Satz auf der goldenen Tafel und in der Zeile unten, auch mit den Punkten
 ## von „Schnell“. Alle Bilder stehen auf ihrem Brett, und kein Platz liegt auf einem anderen.
+func test_no_text_slips_past_the_table() -> void:
+	Pseudo.start()
+	before_test()
+	var page: GoalsWindow = _open()
+	for age: int in [1, 5]:  # in der Steinzeit gibt es nichts Neues, da steht etwas anderes in der Zeile unten
+		_village.research.age = age
+		page._point_at("")
+		assert_array(Pseudo.leaks(page)).is_empty()
+		for id: String in _goals:
+			page._point_at(id)
+			assert_array(Pseudo.leaks(page._explain)).is_empty()
+		for id: String in _goals:
+			_village.research.reached[id] = true
+	Pseudo.stop()
+
+
 func test_every_goal_fits_its_shelf(language: String, _test_parameters := [["de"], ["en"]]) -> void:
 	Pseudo.speak(language)
 	before_test()

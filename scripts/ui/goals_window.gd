@@ -215,13 +215,13 @@ func _describe() -> void:
 		var gain: String = GameData.say("bringt %d Forschungspunkte") % Place.points_of(goal)
 		if _count(goal["trigger"]) >= 0:
 			gain = "%d/%d · %s" % [_count(goal["trigger"]), int(goal["trigger"]["count"]), gain]
-		_explain.say(ItemSlot.icon_of(goal), goal["name"], goal["description"], GameData.say("geschafft") if _is_reached(_pointed) else gain,
+		_explain.tell(ItemSlot.icon_of(goal), goal["name"], goal["description"], GameData.say("geschafft") if _is_reached(_pointed) else gain,
 			WindowFrame.DONE if _is_reached(_pointed) else WindowFrame.GOLD)
 	elif age.has("news"):
-		_explain.say(ItemSlot.icon_of(age), GameData.say("%s – das ist neu:") % age["name"],
+		_explain.tell(ItemSlot.icon_of(age), GameData.say("%s – das ist neu:") % age["name"],
 			" ".join(age["news"].map(func(entry: Dictionary) -> String: return entry["text"])))
 	else:
-		_explain.say(load("res://assets/ui/points.png"), "Jedes Ziel bringt Forschungspunkte",
+		_explain.tell(load("res://assets/ui/points.png"), "Jedes Ziel bringt Forschungspunkte",
 			"Golden umrandet ist, was du als Nächstes schaffen kannst. Zeig auf ein Bild, dann liest du hier, was zu tun ist.")
 
 

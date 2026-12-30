@@ -679,7 +679,7 @@ func _describe() -> void:
 		color = WindowFrame.GOLD
 	if _pointed.is_empty() and not at in ["", ADVANCE]:
 		named = GameData.say("Als Nächstes: %s") % named
-	_explain.say(picture, named, text, problem, color)
+	_explain.tell(picture, named, text, problem, color)
 
 
 ## Felder der Spalten, davor die Linien. Zu der Kachel, auf die man zeigt, sind sie golden, und alles, was sie braucht, hat einen goldenen Rand,
