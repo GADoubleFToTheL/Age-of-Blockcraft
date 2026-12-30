@@ -108,7 +108,8 @@ func _is_somebody_in(village: Village, pit: Array) -> bool:
 	return is_inside(pit, figure) or village.all_units().any(func(unit: Node3D) -> bool: return is_inside(pit, unit.global_position))
 
 
-## Ist dieser Punkt in der Grube, auf einer Stufe oder in einer Nische daneben? Wer oben am Rand steht, ist es nicht.
+## Ist dieser Punkt in der Grube, auf einer Stufe oder in einer Nische daneben? Wer oben am Rand steht, ist es nicht. Wer weiter oben mitten in ihr
+## steht, schon: Dort kreuzt eine neuere Treppe, und die Erde käme bis zu ihm hinauf.
 static func is_inside(pit: Array, feet: Vector3) -> bool:
 	var from: Vector3 = feet - Vector3(pit[START]) - Vector3(0.5, 0.0, 0.5)
 	var way := Vector3(pit[WAY])
@@ -116,7 +117,9 @@ static func is_inside(pit: Array, feet: Vector3) -> bool:
 	var across: float = absf(from.dot(Vector3(-way.z, 0.0, way.x)))
 	if pit[LAST] == 1:
 		return maxf(absf(along - 1.0), across) < BESIDE and from.y > -1.0 - BESIDE and from.y < float(pit[STAIRS]) - 1.5
-	return from.y < -0.5 and along > 0.0 and along < float(pit[LAST]) + BESIDE and across < BESIDE and absf(from.y + minf(along, pit[STAIRS])) < BESIDE
+	var above: float = from.y + minf(along, pit[STAIRS])  # so hoch über der Stufe
+	return from.y < -0.5 and along > 0.0 and along < float(pit[LAST]) + BESIDE and across < BESIDE and above > -BESIDE \
+		and (above < BESIDE or across < 0.5 + Walker.BODY_RADIUS)
 
 
 ## Eine Fackel oder etwas, das die Figur hingesetzt hat: Hier geht jemand ein und aus.

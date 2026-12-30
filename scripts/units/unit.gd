@@ -455,7 +455,8 @@ func _physics_process(delta: float) -> void:
 						_attack_left = maxf(_attack_left, THROW_SECONDS)  # ausholen kann er erst, wenn er steht
 				else:
 					_make_room(delta, func(point: Vector3) -> bool:
-						return _distance_to_foe(point, box) <= _attack_range - 0.1)
+						var far: float = _distance_to_foe(point, box)
+						return far > BODY_RADIUS and far <= _attack_range - 0.1)  # nicht in ihn hinein
 					face(_goal)
 					if not blocked and _attack_left <= 0.0 and absf(angle_difference(rotation.y, _heading)) < PI / 6.0 and _is_far_enough(_foe):  # erst hindrehen
 						_attack_left = _stat("attack_cooldown", _attack_cooldown)

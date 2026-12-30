@@ -73,7 +73,7 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
   Treppen hat schon jemand das Erz aus den Wänden geholt. Vorher zählte jeder für sich, und die Gruben wanderten mit jeder Stunde weiter hinaus: Ab Minute 50 kam im
   eigenen Dorf kaum noch Erz heim. Der Boden um ein Lager erschöpft sich trotzdem langsam, ein neues Lager auf frischem Boden hilft also auf Dauer.
 - **Fertige Gruben schließen sich:** Ist einer mit seiner Treppe fertig, fällt ihr Eingang Block für Block wieder zu, bis dort Gras wächst. Sonst wäre das Dorf nach einer
-  Stunde voller Löcher. Offen bleibt sie, solange jemand darin ist, und für immer, wenn die Figur darin eine Fackel aufgestellt oder etwas gebaut hat. Ein einzelnes Loch über einem Vorkommen
+  Stunde voller Löcher. Offen bleibt sie, solange jemand darin oder auf einer neueren Treppe quer darüber ist, und für immer, wenn die Figur darin eine Fackel aufgestellt oder etwas gebaut hat. Ein einzelnes Loch über einem Vorkommen
   fällt genauso zu, sobald dort eine Minute lang niemand mehr gegraben hat. Neue Treppen beginnen
   mindestens vier Blöcke neben jedem Haus (`"yard"` in `data/work.json`). Was der Spieler befohlen hat, bleibt offen.
 - **Für Kristall jeder in seinem Stollen:** Kristall liegt tief und selten. Unten an der Treppe (16 Stufen) geht es 16 Blöcke waagrecht weiter, und jeder gräbt in eine
@@ -95,6 +95,7 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
   Ich-Sicht), der ist kurz nicht zu sehen, sonst füllte sein Gesicht das ganze Bild. Bleibst du in einem stehen, rückt er zur
   Seite und arbeitet dort weiter (nicht im engen Treppenschacht, da ist kein Platz). Gehst du nur hindurch, bleibt er auf seinem
   Posten. Gegnerische Soldaten und ihr Anführer kommen nicht durch dich hindurch.
+- **Jeder steht für sich:** Zwei auf demselben Fleck gehen auseinander, im dichtesten Gedränge wenigstens eine Körperbreite. Beim Laufen kreuzen sie sich weiter.
 - **Freund und Feind:** Über jedem Gegner steht ein kleines rotes Dreieck, hell umrandet, auch aus der Ferne und in der Karte. Es ist bei jedem Volk und bei Räubern dasselbe.
   So erkennt ihn auch, wer Rot und Grün schlecht unterscheidet. Den Lebensbalken sieht man erst, wenn etwas fehlt, bei Leuten und Häusern beider Seiten,
   beim Gegner mit hellem Rand und dem Dreieck darunter. Heile Häuser zeigen nichts. Von nahem wird ein Balken nie breiter als gut ein Zehntel der Bildhöhe.

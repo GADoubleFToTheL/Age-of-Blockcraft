@@ -234,6 +234,37 @@ func test_nobody_stays_inside_the_player() -> void:
 	assert_that(villager._spot).is_equal(right)
 
 
+## Zwei auf demselben Fleck gehen auseinander, auch direkt vor den Augen der Figur. Ist rundum jedes Feld besetzt, bleibt eine Lücke dazwischen.
+func test_two_on_the_same_spot_part_even_in_plain_view() -> void:
+	var flat := Mine.new(auto_free(VoxelTerrain.new()))
+	for away: float in [2.0, 6.0, 20.0]:  # so weit vor der Figur
+		for crowded: bool in [false, true]:
+			var at := Vector3(0.5, 0, 0.5)
+			var player: Player = _player_at(at + Vector3(0, 0, away))
+			var first: Villager = _digger(flat, at, at)
+			var second: Villager = _digger(flat, at, at)
+			var village: Village = first.village
+			second.village = village
+			village.leader = player
+			village.units.assign([first, second])
+			for x: int in range(-2, 3):
+				for z: int in range(-2, 3):
+					if crowded and (x != 0 or z != 0):
+						var other: Villager = _digger(flat, at + Vector3(x, 0, z), at)
+						other.village = village
+						village.units.append(other)
+			for unit: Villager in [first, second]:
+				unit._state = Villager.State.IDLE
+				unit._room_left = 0.0
+				unit._physics_process(0.01)
+			assert_that(first._spot).is_null()
+			assert_that(second._spot).override_failure_message("%.0f Blöcke vor der Figur, %s" % [away, "Gedränge" if crowded else "Platz"]).is_not_null()
+			for unit: Villager in village.units:
+				if unit != second:
+					assert_float(unit.global_position.distance_to(second._spot)).is_greater(0.54)
+			village.units.clear()
+
+
 ## Steckt die Kamera in einem der eigenen Leute (praktisch nur in der Ich-Sicht), ist er samt Lebensbalken und Ring nicht zu sehen:
 ## Sein Gesicht füllte das ganze Bild. Von der Schulter oder von der Karte aus verschwindet niemand, ein Gegner nie.
 func test_own_people_vanish_only_with_the_camera_inside_them() -> void:

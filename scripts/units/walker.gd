@@ -23,8 +23,10 @@ const REPLAN_GOAL_MOVED: float = 1.5  ## ab so viel Zielbewegung lohnt ein neuer
 const WAYPOINT_RADIUS: float = 0.25  ## so nah an der Zellenmitte gilt ein Wegpunkt als erreicht
 const CROWD_RADIUS: float = 6.0  ## so weit um sich weicht ein Angreifer stehenden Einheiten aus
 const SAME_SPOT: float = 0.45  ## näher beieinander stehen zwei Einheiten "auf demselben Fleck"
-const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz machen muss
+const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz machen muss …
+const ROOM_FIRST_SECONDS: float = 0.1  ## … und so bald, nachdem er angekommen ist
 const ROOM_TRY_SECONDS: float = 2.0  ## so lange versucht er, das freie Feld zu erreichen
+const NOSE: float = 3.0  ## so nah vor die Figur tritt dabei keiner; weiter weg stört er nicht
 const DIG_MAX_FALL: int = 20  ## Notfall-Graben: so tief schaut er in ein Loch hinunter
 const DIG_UNDER_BUILDING: float = 20.0  ## ... so viele Felder Umweg sind besser, als unter ein Gebäude zu graben
 const DIG_THROUGH_WALL: float = 3.0  ## ... und so viele, als dass ein Sammler durch die eigene Mauer gräbt
@@ -75,6 +77,8 @@ var _dig_to: Vector3i  ## ... und das Nachbarfeld, in das er sich von dort vorar
 var _dig_seen: Dictionary = {}  ## ... Feld -> wie oft er schon dort war oder hinwollte
 var _spot_time: float = 0.0
 var _room_left: float = 0.0
+var _look_left: float = 0.0  ## Sekunden, bis er im Lauf wieder nachsieht, ob er in einem anderen steckt
+var _is_behind: bool = false  ## … und ob er darum gerade zurückbleibt
 var _heading: float = 0.0  ## Blickrichtung (rotation.y), in die er sich gerade dreht
 
 
@@ -274,7 +278,8 @@ static func _is_way_clear(from: Vector3, to: Vector3, is_solid: Callable) -> boo
 
 
 ## Steht er in der stehenden Figur des Spielers oder auf demselben Fleck wie ein anderer Stehender, rückt er auf ein freies Nachbarfeld,
-## für das keep gilt (z. B. „noch in Schlagweite“). Von zweien weicht nur der später Entstandene aus, sonst liefen beide zum selben Feld.
+## für das keep gilt (z. B. „noch in Schlagweite“), und ist keins mehr frei, in eine Lücke. Von zweien weicht nur der später Entstandene aus, sonst
+## liefen beide zum selben Feld.
 func _make_room(delta: float, keep: Callable) -> void:
 	if _spot != null:
 		var to := Vector2(_spot.x - global_position.x, _spot.z - global_position.z)
@@ -302,11 +307,30 @@ func _make_room(delta: float, keep: Callable) -> void:
 			break
 	if not crowded:
 		return
-	var taken: Dictionary = Building.blocked_columns(village.all_buildings())
-	taken.merge(standing_columns(village.all_units(), self, null, global_position, 4.0))
-	_spot = free_spot(global_position, _world.is_solid, taken, func(point: Vector3) -> bool:
-		return keep.call(point) and not _in_player(point) and not _before_player(point))
+	var houses: Dictionary = Building.blocked_columns(village.all_buildings())
+	var taken: Dictionary = houses.merged(standing_columns(village.all_units(), self, null, global_position, 4.0))
+	var is_before: bool = _before_player(global_position) and not _in_player(global_position)  # wer schon vor ihr steht, darf dort bleiben
+	var may_go := func(point: Vector3) -> bool: return keep.call(point) and not _in_player(point) and (is_before or not _before_player(point))
+	_spot = free_spot(global_position, _world.is_solid, taken, may_go)
+	if _spot == null:
+		_spot = _gap(houses, may_go)
 	_spot_time = 0.0
+
+
+## Dicht gedrängt, z. B. zu zehnt um einen Gegner: die nächste Lücke auf gleicher Höhe, eine Körperbreite von jedem anderen entfernt.
+func _gap(houses: Dictionary, may_go: Callable) -> Variant:
+	var others: Array[Node3D] = village.all_units().filter(func(node: Node3D) -> bool:
+		return node != self and node.global_position.distance_to(global_position) < 3.0)
+	for far: float in [0.6, 1.2, 1.8]:
+		for i: int in 12:
+			var point: Vector3 = global_position + Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 12.0) * far
+			var cell := Vector3i((point + Vector3(0.0, 0.1, 0.0)).floor())
+			if not houses.has(Vector2i(cell.x, cell.z)) \
+					and others.all(func(node: Node3D) -> bool: return node.global_position.distance_to(point) > BODY_RADIUS * 2.0 - 0.05) \
+					and _world.is_solid(cell + Vector3i.DOWN) and not _world.is_solid(cell) and not _world.is_solid(cell + Vector3i.UP) \
+					and _is_way_clear(global_position, point, _world.is_solid) and may_go.call(point):
+				return point
+	return null
 
 
 static func _is_standing(body: CharacterBody3D) -> bool:
@@ -325,9 +349,9 @@ func _in_player(point: Vector3) -> bool:
 func _before_player(point: Vector3) -> bool:
 	if not village.leader is Player:
 		return false
-	var to: Vector3 = point - village.leader.global_position
+	var to := Vector2(point.x - village.leader.global_position.x, point.z - village.leader.global_position.z)
 	var forward: Vector3 = -village.leader.global_basis.z
-	return Vector2(to.x, to.z).normalized().dot(Vector2(forward.x, forward.z)) > 0.7
+	return to.length() < NOSE and to.normalized().dot(Vector2(forward.x, forward.z)) > 0.7
 
 
 ## Steckt die Kamera in ihm (praktisch nur in der Ich-Sicht)? Dann füllte sein Gesicht das ganze Bild. Gilt nur für die eigenen
@@ -363,6 +387,7 @@ func _walk(delta: float) -> void:
 	if _arrive(delta, to_goal.length()):
 		return
 	_spot = null  # er läuft wirklich weiter: ein altes Ausweichfeld gilt am nächsten Halt nicht mehr
+	_room_left = minf(_room_left, ROOM_FIRST_SECONDS)
 	# Weg planen: beim Loslaufen, und danach höchstens alle REPLAN_SECONDS, wenn der Weg zu Ende ist oder das Ziel wandert.
 	_replan_left -= delta
 	var outdated: bool = _path.is_empty() or _map_grows or _path_goal.distance_to(_goal) > REPLAN_GOAL_MOVED
@@ -400,11 +425,21 @@ func _walk(delta: float) -> void:
 			direction = Vector2(_dig_to.x + 0.5 - global_position.x, _dig_to.z + 0.5 - global_position.z).normalized()
 		if _handle_obstacle(direction, may_dig):
 			return
-	var speed: float = _walk_speed()
+	var speed: float = _walk_speed() * (0.5 if _state == State.ATTACK and _is_in_another(delta) else 1.0)
 	velocity.x = direction.x * speed
 	velocity.z = direction.y * speed
 	if direction != Vector2.ZERO:  # sonst drehte er sich auf jeder Treppenstufe einmal um sich selbst
 		_heading = atan2(-direction.x, -direction.y)
+
+
+## Zwei, die denselben Gegner jagen, laufen sonst leicht genau ineinander. Der später Entstandene bleibt zurück, bis man beide sieht.
+func _is_in_another(delta: float) -> bool:
+	_look_left -= delta
+	if _look_left <= 0.0:
+		_look_left = ROOM_FIRST_SECONDS
+		_is_behind = village.units.any(func(other: Walker) -> bool: return other.get_instance_id() < get_instance_id() \
+			and other.global_position.distance_squared_to(global_position) < SAME_SPOT * SAME_SPOT and not _is_standing(other))
+	return _is_behind
 
 
 ## Waagrechter Abstand vom Dorfbewohner (oder von point) zum Rand eines Kastens.

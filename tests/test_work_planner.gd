@@ -576,6 +576,26 @@ func test_a_pit_stays_open_for_whoever_is_down_there() -> void:
 	assert_bool(world.is_solid(Vector3i(8, -1, 0))).is_true()
 
 
+## Quer über die alte Treppe führt eine neuere, drei Blöcke höher. Wer dort steht, wird nicht eingegraben, wer daneben gräbt, hält sie nicht offen.
+func test_nobody_is_buried_where_two_stairs_cross() -> void:
+	var world := HillWorld.new(auto_free(VoxelTerrain.new()), BLOCKS, func(_x: int, _z: int) -> int: return 0)
+	var village: Village = _village()
+	_building(village, Vector3i(-1, 1, -1), false)
+	var parts: Array = _pit(village, world)
+	var unit: Villager = parts[0]
+	unit._quarry_step = 0  # die alte braucht niemand mehr: von (6, 1, 0) zehn Stufen nach Osten
+	for step: int in range(1, 11):
+		Villager.quarry_step_blocks(Vector3i(12, 1, -3), Vector3i(0, 0, 1), step).map(world.remove)
+	var feet := Vector3i(12, -2, 0)  # auf der neuen, unter freiem Himmel und genau über Stufe 6 der alten
+	assert_bool(world.is_solid(feet)).is_false()
+	unit.global_position = Vector3(feet) + Vector3(0.5, 0.0, 0.5)
+	_let_pass(parts[2], 60.0)
+	assert_bool(world.is_solid(feet) or world.is_solid(feet + Vector3i.UP)).is_false()
+	unit.global_position.z += 2.0
+	_let_pass(parts[2], 60.0)
+	assert_array([village.pits.is_empty(), world.is_solid(feet)]).is_equal([true, true])
+
+
 ## Auch ein einzelnes Loch fällt zu: wer nach einem Vorkommen unter dem Gras gräbt oder aus dem Boden heraus. Was man von oben nicht sieht, was der Spieler
 ## befohlen hat und was weit draußen liegt, bleibt.
 func test_a_single_hole_closes_too() -> void:

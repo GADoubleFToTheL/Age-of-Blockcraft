@@ -34,7 +34,7 @@ INHALT
   über ein Brett mit vier Reitern.
   So siehst du es: Starte ein neues Spiel, sieh an den oberen Rand, drücke Tab.
 - Bäume haben weiches Laub und je Landschaft eine eigene Form. Dazu kommen
-  Büsche, Findlinge, Ufer an den Seen und ausgetretene Wege.
+  Büsche, Findlinge, Ufer an den Seen und in deinem Dorf ausgetretene Wege.
   So siehst du es: Lauf in einem neuen Spiel in den nächsten Wald.
 - Nebenan wohnt eines von drei Völkern, jedes sieht anders aus (Abschnitt 9).
   So siehst du es: Nimm als Zahl der Welt 1, 2 oder 3 und geh im Spiel dem

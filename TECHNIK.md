@@ -642,7 +642,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Bremst man Gegner auf unter ein Viertel, geben sie nach 3 Sekunden ihr Ziel auf.
 - Einheiten liegen auf Kollisions-Ebene 2 und stoßen nur an Ebene 1 (Gelände, Gebäude, Figur) und an fremde Tore (8 oder 16), nie aneinander. Für die eigenen Leute setzt
   `World._add_unit` eine Ausnahme mit der Figur. Damit keiner in ihr stehen bleibt, ruft jeder Zustand, in dem eine Einheit steht, `_make_room`
-  auf (`unit.gd`, `_physics_process`); ein neuer solcher Zustand gehört dort und in `_can_go_on_from` dazu. Unsichtbar ist eine eigene
+  auf (`unit.gd`, `_physics_process`); ein neuer solcher Zustand gehört dort und in `_can_go_on_from` dazu. Genauso gehen zwei auseinander, die auf demselben Fleck
+  stehen: auf ein freies Feld (`free_spot`), im Gedränge in eine Lücke (`_gap`), nie vor die Nase der Figur (`NOSE`). Unsichtbar ist eine eigene
   Einheit nur, solange die Kamera in ihr steckt (`_camera_inside`).
 - Baustelle und Angriffsziel einer Einheit können schon gelöscht sein, auch wenn sie mitten im Schritt den Zustand wechselt (`_after_mining`).
   Ein gelöschtes Objekt abzufragen meldet Godot nur mit Glück als Skriptfehler, sonst stürzt das Spiel ab (Signal 11): vorher `is_instance_valid`.
@@ -706,6 +707,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `heimweg.gd` | Kommen die Leute ins Lager, wenn die Figur sieben Minuten davorsteht? Vorrat nach 375 Sekunden, längster Heimweg, wie lange jemand in ihr steht. | wie `sturm.gd` |
 | `einfuehrung.gd` | Kommt ein Neuling, der nur den Kasten „Nächster Schritt“ liest, vor Minute 15 zu Lager, erster Forschung und Kaserne? Er denkt je Schritt 20 Sekunden nach, drückt die Tasten aus dem Text und klickt mit der Maus. | wie `sturm.gd` |
 | `fackeln.gd` | Wie viel länger rechnet ein Nachtbild mit 40 Fackeln im Blick? Dreißigmal abwechselnd ohne und mit. | keines, dafür `RES=960x540` |
+| `gedraenge.gd` | Wie oft und wie lange stecken zwei Leute ineinander, zu fünft und zu zehnt um die Figur, acht gegen acht, vor einem Haus, beim Marschieren? | `--headless --fixed-fps 60 --disable-render-loop` |
 | `ruckeln.gd` | Gleitet alles bei 144 Bildern je Sekunde? Schritte der Kamera beim Gehen, Blick nach der Maus, Drehung der Leute, Versetzen, Ausweichsprung. | `--rendering-method dummy --fixed-fps 144 --disable-render-loop` |
 
 Stürzt ein Messlauf mit „signal 11“ ab und steht davor `propagate_notification`, war es der Ton-Teil der Engine (zweimal in Dutzenden Läufen, nachgelesen in

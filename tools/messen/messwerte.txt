@@ -826,3 +826,10 @@ Mittel, vorher auf nachher:	Dorf 866 auf 866 ms, Karte nah 926 auf 927, Karte we
 ## Bretterwand hinter den Fenstern und helle Schnittkante der Umrisse in „Ziele“ (4.9, letzte Runde der Fenster): Zeit je Bild ohne / mit, 1920×1080, Rechner ohne Grafikkarte, nur die Seite,
 ## die Welt dahinter nicht gezeichnet, im selben Lauf abwechselnd, je 200 Bilder, mittlerer Wert. Es ist eine Fläche mehr so groß wie das Fenster, auf einer Grafikkarte nicht gemessen
 Forschung 128 / 158 ms, Ziele 121 / 164, Inventar 126 / 144. Zum Vergleich: Für die Welt dahinter rechnen alle Kerne zusammen rund 800 ms je Bild (1280×720, „Mittel“, siehe oben)
+## gedraenge.gd: Anteil der Zeit, in der zwei Leute desselben Dorfes ineinanderstecken (näher als 0,3 Blöcke), und das längste Stück davon, vorher (3058e9e) / nachher.
+## Gewünscht: keins länger als zwei Sekunden. Vorher fand im Gedränge keiner ein freies Feld, und vor den Augen der Figur wich niemand aus
+Um die Figur:	fünf, sie steht 4 % (0,5 s) / 4 % (0,5 s), sie geht vor 45 % (1,9 s) / 45 % (0,6 s), sie läuft seitlich 47 % (1,6 s) / 42 % (1,1 s), zehn, sie steht 96 % (12,3 s) / 19 % (1,5 s)
+Unter sich:	acht gegen acht 100 % (13,6 s) / 14 % (0,7 s), acht am Haus 18 % (1,0 s) / 9 % (0,3 s), acht marschieren 20 % (0,9 s) / 18 % (1,1 s)
+## kampf.gd, KLASSE=warrior SAAT=1 und 2, je drei Kämpfe, vorher / nachher: alle gewonnen, eigene Leute übrig im Schnitt. Das Auseinandergehen macht also keine Seite stärker
+Mittel:	Minute 34 5,5 / 5,9 von 7, Minute 44 4,7 / 4,5 von 7, Minute 45 5,0 / 5,0 von 5, Minute 59 6,3 / 6,2 von 7
+Schwer:	Minute 28 5,8 / 5,5 von 8, Minute 36 6,4 / 6,5 von 9
