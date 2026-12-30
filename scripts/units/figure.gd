@@ -29,7 +29,7 @@ const FLASH_PAUSE: float = 0.35  ## … und frühestens so lange nach dem letzte
 const FLINCH: float = 0.18  ## so lange zuckt er vom Angreifer weg …
 const FLINCH_DEGREES: float = 12.0  ## … und so weit
 const STRIKE: String = "attack-melee-right"
-const OVERHEAD: float = 0.16  ## bei dieser Sekunde von STRIKE ist der Arm oben und schlägt gleich zu
+const OVERHEAD: float = 0.25  ## bei dieser Sekunde von STRIKE saust die Klinge gerade von oben herunter, nach vier Bildern ist sie am Gegner
 const TRAIL: float = deg_to_rad(75.0)  ## so weit zieht die Klinge dabei einen hellen Bogen nach
 
 static var white: StandardMaterial3D = _flare()  ## liegt beim Aufblitzen über der Gestalt, eins für alle

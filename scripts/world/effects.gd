@@ -153,7 +153,7 @@ static func hit(figure: Figure, attacker: Node3D) -> void:
 		return
 	for i: int in SPARKS:
 		_node._throw(CHIP, at + _any(0.06), out * randf_range(0.5, 2.0) + _any(randf_range(2.0, 4.5)) + Vector3.UP * randf_range(0.5, 1.5),
-			randf_range(0.14, 0.26), randf_range(0.18, 0.32), CHEST, Color(1.0, 0.84, 0.52, 1.0), 0.0, 0.0, 2.0)
+			randf_range(0.14, 0.26), randf_range(0.18, 0.32), CHEST, Color(1.0, 0.78, 0.36, 0.8), 0.0, 0.0, 2.0)
 	_node._throw(PUFF, at + out * 0.1, out * 0.7 + _any(0.4), 0.8, 0.4, 0.55, _shade(DUST, 0.08), 0.0, figure.global_position.y)
 
 

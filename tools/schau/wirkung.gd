@@ -56,7 +56,7 @@ class Driver extends "res://_schau/helfer.gd":
 			for outside: bool in [false, true]:
 				_p.inventory._slots[0] = {"item": "iron_sword", "count": 1}; _p.inventory.select(0); _p._set_third_person(outside); var foe: Villager = _foe("swordsman", 0.0, 2.2, PI); await _f(40)
 				_sheet("hieb_schulter" if outside else "hieb_ich", await _film([0, 1, 2, 3, 5, 7, 9, 14], func() -> void: _p.swing(); foe.take_damage(1.0, _p); _p.slash()), 4); _gone([foe]); await _f(30)
-			_p._set_third_person(false); var own: Villager = _put(_w, _w._village, "swordsman", _at + Vector3(-0.75, 0.05, -3.2)); own.set_physics_process(false); own.rotation.y = -PI / 2.0
+			_p._set_third_person(false); _p.inventory.load_state({}); var own: Villager = _put(_w, _w._village, "swordsman", _at + Vector3(-0.75, 0.05, -3.2)); own.set_physics_process(false); own.rotation.y = -PI / 2.0
 			var other: Villager = _foe("clubman", 0.75, 3.2, PI / 2.0); await _f(30)
 			_sheet("hieb_soldat", await _film([0, 1, 2, 3, 5, 7, 9, 14], func() -> void: own._figure.slash(); other.take_damage(1.0, own)), 4); _gone([other]); _w._village.units.erase(own); own.queue_free()
 		if _wants("tod"):
