@@ -5,6 +5,7 @@ Die Deckkraft eines Bildpunkts sagt, ab welchem Fortschritt er offen ist (0 = so
 Seine Farbe sagt, wie hell es dort drinnen ist, halb = genau die Farbe des Materials; die gibt das Spiel dazu.
 
 Risse: Die Linien sind von Hand gesetzt: Am Schlagpunkt bricht ein kantiges Stück an, aus seinen Ecken laufen fünf Brüche nach außen, gabeln sich und umschließen zum Schluss Stücke. Der Zufall zackt nur ihre Kanten.
+Drinnen ist es dunkel wie in den Fugen des Steins, nie schwarz: Sonst liegen sie wie mit Tusche gezogen auf dem Block.
 Alle vier Bildränder werden an denselben beiden Stellen gekreuzt (RAND), dadurch laufen die Risse um jede Kante des Blocks herum weiter.
 """
 import os, sys
@@ -135,7 +136,7 @@ def bild_aus(zeit, hell):  # dunkel wird kühl, hell warm; die Zeit bleibt über
 if __name__ == "__main__":
     ziel = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/effects")
     bild, moeglich = malen()
-    for name, fertig in (("cracks", np.dstack([np.full((N, N, 3), 8, np.uint8), np.maximum(bild, 1)])), ("notch", bild_aus(*kerbe())), ("crumbs", bild_aus(*kruemel()))):
+    for name, fertig in (("cracks", np.dstack([np.full((N, N, 3), (44, 40, 41), np.uint8), np.maximum(bild, 1)])), ("notch", bild_aus(*kerbe())), ("crumbs", bild_aus(*kruemel()))):
         Image.fromarray(fertig, "RGBA").save(os.path.join(ziel, name + ".png"), optimize=True)
     print(f"gezeichnet {moeglich:.1%} der Fläche")
     for wann, soll in TREPPE[1:-1]:

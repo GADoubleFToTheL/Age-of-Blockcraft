@@ -160,6 +160,7 @@ nur die Vorderansicht prüfen, im Spiel sieht man fast immer den Rücken oder de
 **Stein reißt** (`cracks.png`). Die Linien sind von Hand gesetzt: Am Schlagpunkt bricht zuerst ein eckiges Stück heraus, von dort laufen
 fünf gerade Brüche mit harten Knicken zum Rand, gabeln sich an den Knicken und umschließen zuletzt Splitter. Breit am Schlagpunkt, dünn am Ende, nie rund und nie von allein mitten in der Fläche.
 Bedeckt sind nacheinander 0,3 / 1,8 / 4,5 / 8,0 / 11,5 % (prüft das Skript). An allen vier Rändern kreuzen sie dieselben Stellen, dann läuft der Riss um die Blockkante weiter.
+Drinnen so dunkel wie die Fugen des Steins (rund `#45423e` am Tag), nie schwarz: Sonst liegt er wie mit Tusche gezogen auf dem Block.
 Im Spiel liegt der Grund ein Stück tiefer als der Rand und bekommt dasselbe Licht wie der Block. Eine feste Farbe ohne Licht sieht am Tag wie Kreide aus und leuchtet nachts.
 
 **Holz bekommt eine Kerbe** (`notch.png`): zuerst ein schmaler Keil, dann ein breiter Spalt quer zu den Fasern, oben und unten stehen Fasern ab, jede in eigener Länge. Drinnen ist das Holz frisch und hell (`#b3865a`), viel heller als die Rinde.
