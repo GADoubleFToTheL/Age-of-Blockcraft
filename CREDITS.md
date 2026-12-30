@@ -55,16 +55,16 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
   mit `formen.py` und `werkstoffe.py`, die Motive stehen in `rohstoffe.py`, `werkzeug.py`, `ausruestung.py` und `faehigkeiten.py`.
   Genauso die Runensteine in `assets/icons/enchantments/`: `verzauberungen.py`.
 - `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und `assets/weapons/` (alle Waffen, Werkzeuge und Geschosse):
-  `figuren.py` mit `huellen.py`, Waffen und Werkzeug aus denselben Formen wie ihre Bilder in der Leiste. `assets/units/arms/`: der eigene Arm in der Ich-Sicht, `eigener_arm.py`. `assets/units/nations/`: Fell, Schwingen und Hauben der Gegner-Völker, `voelker.py`.
+  `figuren.py` mit `huellen.py`, Waffen und Werkzeug aus denselben Formen wie ihre Bilder in der Leiste. `assets/units/arms/`: der eigene Arm in der Ich-Sicht, `eigener_arm.py`. `assets/units/nations/`: Fell, Schwingen und Hauben der Gegner-Völker, `voelker.py`. `assets/units/foes/`: ihre Gesichter, `figuren.py --feinde`.
   Fremd ist daran nur das Gerüst mit den Bewegungen, siehe „Blocky Characters“ unten.
 - Pflanzen, Steinchen, Busch, Findling, Stumpf und das Laub an den Kronen in `assets/blocks/` (`tall_grass` bis `pebbles`, `bush` bis `snowy_rock`, `*_twigs`, `plants.png`): `pflanzen.py`.
 - `assets/sky/`: Wolken und Mond, `himmel.py`. `assets/blocks/torch.glb` und `lantern.glb`: Fackel und Laterne, `fackel.py` und `laterne.py` mit Bauteilen und Bild der Häuser.
 - `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/buildings/nations/` und `assets/icons/nations/`: Aufsteckteile und Fahnenzeichen der Gegner-Völker, `voelkerhaeuser.py`. `assets/effects/smoke.png` aus `rauch.py`,
   `cracks.png`, `notch.png` und `crumbs.png` daneben (so bricht ein Block auf) aus `risse.py`, `swing.png` (Bogen an der Klinge) aus `hieb.py`.
-- `assets/icons/`: Gebäude, Einheiten und Klassen, mit `aufnahme.py` aus den eigenen Modellen aufgenommen. Spielmodi und Schwierigkeitsgrade (`modes/`, `difficulties/`): `karten.py`, aus diesen Aufnahmen, den eigenen Block-Bildern und gemaltem Himmel.
-- Rahmen, Knöpfe, Felder und Zeichen der Fenster in `assets/ui/`: `oberflaeche.py`, mit Holz, Seil und Tuch aus `hausblatt.py`. Die Platte zum Herstellen mit der Stickerei auf dem Tuch, die Nische der Figur, die Runenplatte,
-  die Fassung für Runen, das Regal im Lager und der Stein des Kristallschreins (`bench`, `bench_small`, `cloth_mark`, `niche`, `rune_slab`, `socket`, `rack`, `shrine_slab`): `werkbank.py`.
-  Die Zeichen auf der Runenplatte sind frei erfunden.
+- `assets/icons/`: Gebäude, Einheiten und Klassen, mit `aufnahme.py` aus den eigenen Modellen aufgenommen. Spielmodi und Schwierigkeitsgrade (`modes/`, `difficulties/`): `karten.py`, im laufenden Spiel aus eigenen Modellen und Blöcken gestellt und fotografiert.
+- Rahmen, Knöpfe, Felder und Zeichen der Fenster in `assets/ui/`: `oberflaeche.py`, mit Holz, Seil und Tuch aus `hausblatt.py`. Die Platte zum Herstellen mit der Stickerei auf dem Tuch, die Nische der Figur, die Bühne der
+  Klassen, die Runenplatte, die Fassung für Runen, das Regal im Lager, der Stein des Kristallschreins, die Tafel und das Brett für die Ziele (`bench`, `bench_small`, `cloth_mark`, `niche`, `stage`, `stage_light`, `rune_slab`,
+  `socket`, `rack`, `shrine_slab`, `goal_card`, `shelf`): `werkbank.py`. Feuer und Kranz über der Hand der Klassen (`stage_fireball`, `stage_healing_ring`): `faehigkeiten.py`. Die Zeichen auf der Runenplatte sind frei erfunden.
 
 ## Schriften (SIL Open Font License 1.1)
 

@@ -111,7 +111,7 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 		add_child(_figure)
 		return
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color.html(String(unit_data.get("color", "#ffffff"))) * (Color.WHITE if village == null else village.tint)
+	material.albedo_color = Color.html(String(unit_data.get("color", "#ffffff"))) * (Color.WHITE if village == null else village.cloth)
 	($Body as MeshInstance3D).material_override = material
 
 

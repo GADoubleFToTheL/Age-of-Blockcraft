@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, world_vertex_coords, specular_disabled, depth_draw_always;
 // Gras, Blumen, Pilze und Steinchen: kleine Modelle im Block-Netz, alle mit einem Bild (plants.png). Jede Pflanze dreht sich zufällig um die Mitte ihrer Zelle,
-// damit sie nicht in Reihen stehen, und wiegt sich im Wind. Von 48 bis 60 Blöcken schrumpft sie weg, in der Karte fehlt sie.
+// damit sie nicht in Reihen stehen, und wiegt sich im Wind. Von 48 bis 60 Blöcken und dicht vor der Kamera schrumpft sie weg, in der Karte fehlt sie.
 // Dazu die Blattballen, die an den Kronen über die Kanten der Laub-Blöcke hinausstehen (BlockLibrary._leafy).
 // Sie zählt als durchsichtig (ALPHA), obwohl sie es nicht ist: So wirft sie keinen Schatten und Godot rechnet jede Ecke einmal statt bis zu sechsmal.
 #include "res://assets/skylight.gdshaderinc"
@@ -63,7 +63,8 @@ void vertex() {
 #ifdef MAP
 		at = vec3(0.0); // von so weit oben flimmerten sie nur
 #else
-		at *= 1.0 - smoothstep(48.0, 60.0, distance(CAMERA_POSITION_WORLD, cell));
+		float away = distance(CAMERA_POSITION_WORLD, cell + vec3(0.5, 0.3, 0.5));
+		at *= smoothstep(0.35, 0.95, away) - smoothstep(48.0, 60.0, away); // dicht vor der Kamera deckte ein Halm das halbe Bild zu
 #endif
 		place = cell + vec3(0.5, 0.0, 0.5) + at;
 		patch = patch_at(cell);

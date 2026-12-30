@@ -388,7 +388,15 @@ func test_classes_reference_known_things() -> void:
 		assert_bool(ResourceLoader.exists(Figure.MODEL_DIR + String(entry["model"]) + ".glb")).override_failure_message("'%s': Modell fehlt" % class_id).is_true()
 		for item_id: String in entry.get("start_items", {}):
 			assert_bool(_items.has(item_id)).override_failure_message("'%s' startet mit unbekanntem '%s'" % [class_id, item_id]).is_true()
-		assert_bool(not entry.has("weapon") or ResourceLoader.exists(Models.WEAPON_DIR + String(entry["weapon"]) + ".glb")).is_true()
+		var stage: Dictionary = entry["stage"]
+		for weapon: String in [entry.get("weapon", ""), stage.get("nocks", "")]:
+			assert_bool(weapon.is_empty() or ResourceLoader.exists(Models.WEAPON_DIR + weapon + ".glb")).override_failure_message("'%s': '%s' fehlt" % [class_id, weapon]).is_true()
+		assert_bool(Color.html_is_valid(String(stage["light"]))).is_true()
+		assert_bool(not stage.has("shows") or tree[stage["shows"]].has("ability") and ResourceLoader.exists("res://assets/ui/stage_%s.png" % stage["shows"])).is_true()
+		assert_bool(entry.has("weapon") or stage.has("shows")).override_failure_message("'%s' steht mit leeren Händen da" % class_id).is_true()
+		var figure: Figure = auto_free(Figure.create(entry["model"], 1.8, Color.WHITE))
+		for part: String in stage["pose"]:
+			assert_object(figure.find_child(part, true, false)).override_failure_message("'%s': Teil '%s' gibt es nicht" % [class_id, part]).is_not_null()
 		var hero := Hero.new(config, class_id, _items)
 		var slots: Array = []
 		var effects: Array = entry["effects"].duplicate()
@@ -445,6 +453,11 @@ func test_milestones_reference_known_things() -> void:
 		assert_int(int(milestones[milestone_id].get("points", 0))).is_greater(0)
 		assert_bool(String(milestones[milestone_id].get("description", "")).ends_with(".")).override_failure_message("Meilenstein '%s' ohne Beschreibung" % milestone_id).is_true()
 		assert_array(["Dorf", "Rohstoffe", "Kampf und Magie"]).override_failure_message("Meilenstein '%s': unbekannte Gruppe" % milestone_id).contains([milestones[milestone_id].get("group", "")])
+		assert_int(milestones.values().filter(func(other: Dictionary) -> bool: return other["group"] == milestones[milestone_id]["group"]).size()).override_failure_message(
+			"Mehr als zehn Ziele passen in kein Regal (GoalsWindow)").is_less_equal(10)
+		assert_object(ItemSlot.icon_of(milestones[milestone_id])).override_failure_message("Meilenstein '%s': \"icon\" fehlt oder das Bild in assets/" % milestone_id).is_not_null()
+		assert_int(milestones.values().filter(func(other: Dictionary) -> bool: return other["icon"] == milestones[milestone_id]["icon"]).size()).override_failure_message(
+			"Meilenstein '%s': Dasselbe Bild hat schon ein anderer" % milestone_id).is_equal(1)
 	# Punkte kommen aus Zeit und Taten, nicht aus Abraum: Von Stein kommen über hundert Stück je Minute, da bliebe nie etwas knapp.
 	assert_array(_items.keys().filter(func(item_id: String) -> bool: return float(_items[item_id].get("research_value", 0.0)) != 0.0)) \
 		.is_equal(["bronze", "iron", "crystal"])
@@ -565,7 +578,7 @@ func test_every_enchantment_place_can_be_filled() -> void:
 			.is_less_equal(fitting)
 
 
-## Jedes Volk hat Namen, Farben, Begrüßung und einen Plan, der aufgeht. Geprüft wird, was im Spiel ankommt: sein Eintrag über dem Gemeinsamen.
+## Jedes Volk hat Namen, Farbe, Begrüßung und einen Plan, der aufgeht. Geprüft wird, was im Spiel ankommt: sein Eintrag über dem Gemeinsamen.
 func test_ai_data() -> void:
 	var cloths: Dictionary[Color, String] = {Color.html(GameData.load_json(GameData.PLAYER_PATH)["cloth"]): "der Spieler",
 		Color.html(GameData.load_json(GameData.WORLD_PATH)["guard"]["cloth"]): "die Räuber"}
@@ -574,12 +587,11 @@ func test_ai_data() -> void:
 		var ai: Dictionary = GameData.load_game(GameData.AI_PATH)
 		_check_ai(ai)
 		assert_str(ai["hello"]).override_failure_message("'%s': die Begrüßung nennt den Namen nicht" % id).contains(ai["name"])
-		assert_float(Color.html(ai["color"]).get_luminance()).override_failure_message("'%s': Im Balken sähe man nicht, wie viel Leben noch da ist" % id) \
-			.is_between(0.35, 0.85)  # sein Grund ist fast schwarz, sein Rand fast weiß
 		var mine: Color = Color.html(ai["cloth"])
-		for other: Color in cloths:  # auf einen Blick muss man sehen, wer da kommt
+		assert_bool(mine.h < 0.17 and mine.s > 0.6 and mine.v > 0.7).override_failure_message("'%s': Feinde tragen eine leuchtend warme Farbe, Blau sind wir" % id).is_true()
+		for other: Color in cloths:  # auf einen Blick muss man sehen, wer da kommt. Fremde Völker dürfen sich näher sein: In einem Spiel gibt es immer nur eins
 			assert_float(absf(mine.r - other.r) + absf(mine.g - other.g) + absf(mine.b - other.b)) \
-				.override_failure_message("'%s' sieht aus wie %s" % [id, cloths[other]]).is_greater(0.5)
+				.override_failure_message("'%s' sieht aus wie %s" % [id, cloths[other]]).is_greater(0.2 if cloths[other].begins_with("'") else 0.5)
 		cloths[mine] = "'%s'" % id
 	GameSession.nation = GameSession.DEFAULT_NATION
 
@@ -611,8 +623,7 @@ func _check_ai(ai: Dictionary) -> void:
 	var start: Dictionary = buildings.get(String(ai.get("start_building", "")), {})
 	assert_bool(bool(start.get("dropoff", false))).is_true()  # ohne Lager könnten die Dorfbewohner nichts abliefern
 	assert_array(start.get("spawns", [])).is_not_empty()  # ohne Dorfbewohner arbeitet niemand
-	for key: String in ["color", "cloth"]:
-		assert_bool(Color.html_is_valid(ai[key])).is_true()
+	assert_bool(Color.html_is_valid(ai["cloth"])).is_true()
 	assert_str(ai["name"]).is_not_empty()
 	assert_float(float(ai.get("distance", 0.0))).is_greater(float(settings["village_view_distance"]))  # nicht im eigenen Dorf
 	assert_int(int(settings["village_view_distance"])).is_between(32, int(settings["graphics"]["view_distance"]))

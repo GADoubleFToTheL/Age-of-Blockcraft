@@ -152,9 +152,34 @@ class Driver extends "res://_schau/helfer.gd":
 		var from: int = Engine.get_physics_frames(); var cost: float = _cpu()
 		while Engine.get_physics_frames() - from < ticks: await get_tree().process_frame
 		return (_cpu() - cost) / (Engine.get_physics_frames() - from)
+	## Was kostet ein Bild? Ein Dorf mit 60 Leuten, die stillhalten, aus den Augen der Figur und in der Karte (Zoom 35 und 80), dann eine Wiese mit Bäumen bei ORT ("x,z,Grad",
+	## 0 = Norden, 90 = Osten, Vorgabe -23,13,176 in Welt 21): Rechenzeit aller Fäden je Bild, davon der Haupt-Faden, Zeichenaufrufe, Dreiecke, Grafikspeicher. Ohne Grafikkarte zeichnet der
+	## Rechner selbst: Es gilt nur das Verhältnis zweier Stände, beide gleichzeitig gestartet. Aufruf: TEIL=bild ZAHL=21 RES=1280x720 EXTRA="--fixed-fps 60" [GRAFIK=low].
+	func _cost(name: String, frames: int = 40) -> void:
+		await _f(10); var all: float = _threads(); var main: float = _cpu(); var calls: float = 0.0; var faces: float = 0.0
+		for i: int in frames:
+			await get_tree().process_frame
+			calls += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME); faces += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+		print("* bild %-12s %.0f ms je Bild, Haupt-Faden %.1f ms, %.0f Aufrufe, %.0f Dreiecke, %.0f MB Grafikspeicher" % [name, (_threads() - all) / frames, (_cpu() - main) / frames,
+			calls / frames, faces / frames, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
+	func _bild(w: Node, p: Vector3i) -> void:
+		get_tree().root.disable_3d = true; _dorf(w, Vector2i(p.x, p.z), 4, 12); await _settled(600.0)
+		_leute(w, "gatherer", 30, "wood"); _leute(w, "archer", 15); _leute(w, "swordsman", 15); await _f(300); await _settled(600.0)
+		for unit: Villager in w._village.units: unit.set_physics_process(false)
+		var player: Player = w._player; var map: MapView = player._map_view; player.set_physics_process(false); player._head.rotation.x = -0.12
+		player.global_position = Vector3(p.x + 0.5, w._world_access.ground_y(p.x, p.z + 18, p.y + 60, 120) + 1.0, p.z + 18.5); player.rotation.y = 0.0; await _f(30); await _settled(600.0)
+		get_tree().root.disable_3d = false; await _f(20); await _shot("dorf"); await _cost("Dorf")
+		player._set_map_view(true); map.global_position = Vector3(p); await _f(60)
+		for zoom: float in [35.0, 80.0]: map._distance = zoom; map._place_camera(); await _f(30); await _settled(900.0); await _f(10); await _shot("karte_%d" % int(zoom)); await _cost("Karte %d" % int(zoom))
+		player._set_map_view(false); get_tree().root.disable_3d = true
+		var place: PackedStringArray = (OS.get_environment("ORT") if OS.get_environment("ORT") != "" else "-23,13,176").split(","); var x: int = int(place[0]); var z: int = int(place[1])
+		player.global_position = Vector3(x + 0.5, w._world_access.generator.get_height(x, z) + 1.0, z + 0.5); player.rotation.y = deg_to_rad(-float(place[2])); player._head.rotation.x = 0.0; await _f(60); await _settled(900.0)
+		get_tree().root.disable_3d = false; await _f(20); await _shot("wiese"); await _cost("Wiese")
 	func run() -> void:
+		if OS.get_environment("GRAFIK") != "": Options.set_preset(OS.get_environment("GRAFIK"))  # low, medium oder high statt der Vorgabe
 		if OS.get_environment("TEIL") == "kampf": await _kampf(); return
 		var w: Node = await _start("Normal", "Krieger"); GameSession.slot = 0; w._autosave_seconds = 0.0; var p := Vector3i(w._player.global_position.floor()); var z := Zeichnen.new(); w.add_child(z)
+		if OS.get_environment("TEIL") == "bild": z.queue_free(); await _bild(w, p); get_tree().quit(0); return
 		if OS.get_environment("TEIL") == "turm":
 			_dorf(w, Vector2i(p.x, p.z), 8, 25); _leute(w, "gatherer", 100, "wood"); _leute(w, "archer", 40); _leute(w, "swordsman", 60); await _settled(); await _tuerme(w, p); get_tree().quit(0); return
 		await _rate("Anfang", z); z.ms = 0.0

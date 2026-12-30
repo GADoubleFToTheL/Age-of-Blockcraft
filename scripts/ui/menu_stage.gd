@@ -163,6 +163,7 @@ func _build_ground() -> bool:
 	var mesher := VoxelMesherBlocky.new()
 	mesher.library = _library
 	var ground := MeshInstance3D.new()
+	ground.layers |= Figure.GROUND_LAYER
 	ground.name = "Ground"
 	ground.mesh = mesher.build_mesh(_land, [])
 	ground.position = Vector3(_corner() + Vector3i.ONE) - Vector3(_ground.center.x, int(_data["level"]) + 1, _ground.center.y)

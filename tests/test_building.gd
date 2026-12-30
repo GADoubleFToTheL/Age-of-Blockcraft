@@ -335,7 +335,7 @@ func test_shrine_without_crystal_or_unfinished_does_nothing() -> void:
 
 func test_place_pays_registers_and_marks_owner() -> void:
 	var village := Village.new(5)
-	village.tint = Color(1.0, 0.5, 0.5)
+	village.cloth = Color(1.0, 0.5, 0.5)
 	var root: Node3D = auto_free(Node3D.new())
 	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"]
 	assert_object(BuildMode.place("storehouse", data, Vector3i.ZERO, village, null, null, root)).is_null()  # kein Holz

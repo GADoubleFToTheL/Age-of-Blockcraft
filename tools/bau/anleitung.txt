@@ -66,14 +66,16 @@ Seine Fahne auf dem Kompass zeigt, wo es wohnt und wie weit es ist.
   tragen Fell mit zwei Hauern, auf ihren Dächern ragen Hauer auf, größer als ein
   Mann. Die Falkenleute haben Schwingen auf dem Rücken, über ihrem Dorf wehen
   lange Wimpel an hohen Stangen. Die Köhlerleute stecken in Hauben und Umhängen
-  aus Leder, ihre Häuser stützen verkohlte Stämme, und daneben qualmen Meiler.
+  aus Leder mit einem Saum wie Glut, ihre Häuser stützen verkohlte Stämme, und
+  daneben qualmen Meiler. Feinde tragen immer Rot, Gelb oder Orange, deine Leute
+  Blau. Aus der Nähe schauen Feinde grimmig und tragen Kriegsbemalung.
   Ihre Anführer tragen dasselbe eine Nummer größer.
 - NEU: Jedes Volk hat ein eigenes Zeichen auf seinen Fahnen: Eberkopf,
   Falkenkopf oder brennender Meiler. Du siehst es auch, wenn sie sich vorstellen,
   auf dem Kompass und auf dem Tuch "Angriff!".
-- Einen Gegner erkennst du immer am kleinen Dreieck mit hellem Rand über dem
-  Kopf. Es hat die Farbe seines Volks, bei Räubern die von hellem Leinen. Der
-  Lebensbalken kommt erst dazu, wenn etwas fehlt.
+- Einen Gegner erkennst du immer am kleinen roten Dreieck mit hellem Rand über
+  dem Kopf, egal zu welchem Volk er gehört. Der Lebensbalken kommt erst dazu,
+  wenn etwas fehlt.
 - In deinen alten Spielständen wohnen die Eberleute nebenan.
 
 ANGREIFER WEHREN SICH (neu)
@@ -217,12 +219,15 @@ Hinter dem Menü lebt jetzt ein Dorf im Abendlicht.
   steht gleich darunter.
 - "Neues Spiel" nimmt den ersten freien Platz. Sind alle drei belegt, wählst
   du, wo es hin soll.
+- Spielmodus, Schwierigkeitsgrad und Klasse (neu): Ein Klick wählt nur aus,
+  das Bild wird blau. Weiter geht es mit dem blauen Knopf unten rechts, mit
+  einem Doppelklick oder mit Enter.
 - "Spielstände" zeigt alle drei Plätze. Neu: Du kannst einen Platz löschen.
   Zur Sicherheit bleiben die Dateien auf deinem PC liegen.
 - Esc geht auf jeder Seite einen Schritt zurück.
 - Nach deinem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse
   du auf welchem Schwierigkeitsgrad schon gewonnen hast.
-- "Mitwirkende und Lizenzen" nennt alle, deren freie Arbeit im Spiel steckt.
+- "Mitwirkende" (klein, ganz unten) nennt alle, deren freie Arbeit im Spiel steckt.
 - Kommt dein PC mit dem Dorf nicht mit oder steht die Grafik auf "Niedrig",
   ist es ein stehendes Bild.
 
@@ -231,18 +236,24 @@ FENSTER AUS HOLZ, SEIL UND TUCH (neu)
 Alle Fenster sehen jetzt aus, als hätte sie dein Dorf gebaut: vier Rundhölzer,
 an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
 - Was du drücken kannst, ist ein helles Brett oder ein Feld mit Holzrand.
-- Blau mit hellem Rand heißt: gewählt. Grün mit Haken: fertig. Orange: Es
-  fehlt etwas, was genau, steht dabei.
+- Blaues Tuch mit hellem Rand heißt: gewählt. Grün mit Haken: fertig. Orange:
+  Es fehlt etwas, was genau, steht dabei.
 - Die Schrift ist neu und auch auf großen Bildschirmen scharf.
 - In den Einstellungen wechselst du die Seite oben im blauen Tuch.
 - Ebenso bei Forschung, Magie und Klasse: Sie sind jetzt Seiten eines Fensters.
   R, M und K führen weiter direkt hin, auch von einer Seite zur anderen. Jede
   Forschung hat ein Bild, und der Preis steht als Bilder mit Zahlen darunter.
+- Ein blauer Rand heißt: Das geht jetzt. Grüner Rand mit Haken: Das hast du
+  schon. Blass mit Schloss: Das kommt später. Helle Linien zeigen, was du wofür
+  brauchst, und das goldene Brett "Aufsteigen" führt ins nächste Zeitalter.
 - Zeig auf eine Forschung: Unten steht, was sie bringt, was sie neu freischaltet
-  (Gebäude, Leute, Rezepte) und alles, was dir dafür noch fehlt.
-- Neu daneben: ZIELE. Drei Spalten zeigen, was du schon geschafft hast und was
-  noch Forschungspunkte bringt, bei großen Zielen auch, wie weit du bist
-  ("12/50"). Darüber steht, was in deinem Zeitalter neu ist.
+  (Gebäude, Leute, Rezepte) und alles, was dir dafür noch fehlt. Zeigst du auf
+  nichts, steht dort, was du als Nächstes erforschen kannst.
+- Neu daneben: ZIELE, drei Regale. Was du geschafft hast, steht in Farbe darauf,
+  was noch fehlt, wie aus Holz geschnitzt. Auf den goldenen Tafeln oben stehen
+  die nächsten Ziele: was zu tun ist, wie viele Forschungspunkte es bringt und
+  bei großen auch, wie weit du bist ("12/50"). Zeig auf ein Bild, dann liest du
+  unten mehr. Dort steht sonst, was in deinem Zeitalter neu ist.
 - Das Lager ist ein Regal: Rohstoffe, Alltag, Werkzeuge, Waffen, Rüstung und
   Baublöcke haben je ein Fach, die Zahl steht auf dem Brett. Linksklick nimmt
   einen Stapel, Rechtsklick ein Stück. Zeig darauf, dann steht unten, was es ist
@@ -427,8 +438,9 @@ TREFFER, ABBAU UND EXPLOSIONEN SIEHT MAN JETZT (neu)
 - Explosionen haben Feuer, Rauch und Funken, und aus dem Krater fliegen
   Brocken. Raketen und Feuerkugeln ziehen eine Rauchspur, und Pfeile, die
   danebengehen, bleiben kurz stecken.
-- Wer getroffen wird, wird kurz heller und zuckt weg, Freund und Feind. Funken
-  stieben, und deine Klinge zieht einen hellen Bogen, wenn sie trifft.
+- Wer getroffen wird, wird kurz heller und zuckt weg, Freund und Feind. Wo der
+  Schlag sitzt, blitzt ein kleiner Stern auf, Funken stieben, und deine Klinge
+  zieht einen hellen Bogen, wenn sie trifft.
 - Lebensbalken siehst du nur bei Verletzten, und aus der Nähe verdecken sie
   nichts mehr.
 - Wer besiegt ist, kippt um, liegt kurz da und verblasst.
@@ -635,6 +647,18 @@ Dorfbewohner gegen dich, bis du weggingst, und seine Ladung kam nicht an.
 - Zum Ausprobieren: ein Lager bauen, dich davorstellen und mit Tab von oben
   zusehen, wie die beiden Sammler abliefern.
 
+GRUBEN SCHLIESSEN SICH (neu)
+----------------------------
+Deine Leute graben Treppen in den Boden, um an Stein und Erz zu kommen. Bisher
+blieben alle offen, und nach einer Stunde war das Dorf voller Löcher.
+- Ist einer mit seiner Treppe fertig, fällt sie Block für Block wieder zu, bis
+  dort Gras wächst. Einzelne Löcher ebenso. Beim Gegner ist es genauso.
+- Offen bleibt sie, solange jemand darin ist, auch du. Und für immer, wenn du
+  darin eine Fackel aufstellst oder einen Block setzt.
+- Treppen, die du selbst befohlen hast, bleiben offen.
+- Neue beginnen ein paar Schritte neben den Häusern, nicht mehr davor.
+- Löcher aus alten Spielständen bleiben, wie sie sind.
+
 WENN ETWAS SCHIEFGEHT (neu)
 ---------------------------
 DAS SPIEL STÜRZT AB
@@ -831,8 +855,9 @@ Ist es dir zu schwer oder zu leicht, stell den Schwierigkeitsgrad um (Esc).
 KLASSEN
 -------
 Bei "Neues Spiel" wählst du als Letztes eine Klasse: Magier, Heiler, Krieger,
-Baumeister oder Schütze. Sie bleibt für die ganze Partie. Zeig auf eine Figur:
-Darunter steht, was sie kann, mit Bildern ihrer drei Fähigkeiten.
+Baumeister oder Schütze. Sie bleibt für die ganze Partie. Klick auf eine Figur:
+Darunter steht, was sie kann, mit Bildern ihrer drei Fähigkeiten. Der blaue
+Knopf unten rechts beginnt die Partie mit ihr.
 Ein ALTER SPIELSTAND fragt beim Weiterspielen einmal nach der Klasse und
 beginnt dann bei Stufe 1. Alles andere darin bleibt, wie es war.
 
@@ -853,7 +878,8 @@ ERFAHRUNG UND KLASSENBAUM (Taste K):
 - Im Klassenbaum gibst du die Punkte aus. Du hast am Ende 7 Punkte für neun
   Felder - du musst dich also entscheiden.
 - Jedes Kästchen hat ein eigenes Bild und sagt in einer Zeile, was es
-  bringt (neu). Zeig darauf, dann steht unten die ganze Erklärung.
+  bringt (neu). Zeig darauf, dann steht unten die ganze Erklärung. Hast du
+  Punkte frei, tragen alle, die du lernen kannst, einen blauen Rand.
 - UMLERNEN: "Punkte neu verteilen" unten rechts gibt alle Punkte zurück. Das
   kostet 10 Holz und 10 Stein je gelerntem Feld.
 
@@ -1616,11 +1642,12 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
     (alle stehen auf der Seite "Ziele": Taste R, dann oben "Ziele" anklicken)
 - Taste R öffnet den Forschungsbaum, je Zeitalter eine Spalte. Kästchen
   anklicken = erforschen (kostet Punkte und etwas Rohstoffe, wirkt sofort).
-  Grün mit Haken = erforscht, orange Zahl = davon fehlt etwas, blass = noch
-  gesperrt (Maus drauf nennt den Grund).
-- "Aufsteigen" steht oben in der Spalte des nächsten Zeitalters. Die Bronzezeit
-  braucht Steinwerkzeug und Feuer, 100 Holz, 60 Stein und 5 Feuerstein. Der
-  Preis steht immer da; ein Schloss heißt, dass noch eine Forschung fehlt.
+  Blauer Rand = das geht jetzt, grüner Rand mit Haken = erforscht, orange Zahl
+  = davon fehlt etwas, blass = noch gesperrt (Maus drauf nennt den Grund).
+- "Aufsteigen", das goldene Brett, steht oben in der Spalte des nächsten
+  Zeitalters. Die Bronzezeit braucht Steinwerkzeug und Feuer, 100 Holz, 60
+  Stein und 5 Feuerstein. Der Preis steht immer da; ein Schloss heißt, dass
+  noch eine Forschung fehlt.
 - Unter der Erde liegen Kupfer- und Zinnerz. Abbauen geht erst in der
   Bronzezeit: du mit einer Stein-Spitzhacke, die Dorfbewohner (Steinhauer)
   nach der Forschung "Steinwerkzeug".

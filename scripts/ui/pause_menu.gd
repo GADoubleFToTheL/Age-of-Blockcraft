@@ -5,6 +5,7 @@ extends Control
 ## Vor dem Verlassen wird gespeichert, wenn ein Speicherplatz gewählt ist (GameSession.slot).
 
 const BUTTON_WIDTH: float = 320.0
+const EXIT_GAP: float = 12.0  ## Luft vor den beiden Ausgängen
 
 signal chosen(action: String)  ## "resume", "save", "menu", "quit" oder "difficulty" (umgestellt, dabei bleibt das Menü offen)
 
@@ -28,8 +29,14 @@ func _ready() -> void:
 		_difficulty = _add_button(box, "", _next_difficulty)
 		_show_difficulty()
 	_save = _add_button(box, "Speichern", chosen.emit.bind("save"))
+	WindowFrame.mix_boards(box)
+	var gap := Control.new()  # danach kommen die beiden Ausgänge
+	gap.custom_minimum_size.y = EXIT_GAP
+	box.add_child(gap)
 	_to_menu = _add_button(box, "", chosen.emit.bind("menu"))
 	_quit = _add_button(box, "", chosen.emit.bind("quit"))
+	for exit: Button in [_to_menu, _quit]:
+		exit.theme_type_variation = &"QuietButton"
 	_version.theme_type_variation = &"HelpLabel"
 	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_version)

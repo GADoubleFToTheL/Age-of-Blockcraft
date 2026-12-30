@@ -72,6 +72,10 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
 - **Gruben bleiben beim Lager:** Jeder gräbt seine eigene Treppe, auf dem nächsten freien Platz rund um ein Lager und immer dort, wo der Boden noch unberührt ist: Neben alten
   Treppen hat schon jemand das Erz aus den Wänden geholt. Vorher zählte jeder für sich, und die Gruben wanderten mit jeder Stunde weiter hinaus: Ab Minute 50 kam im
   eigenen Dorf kaum noch Erz heim. Der Boden um ein Lager erschöpft sich trotzdem langsam, ein neues Lager auf frischem Boden hilft also auf Dauer.
+- **Fertige Gruben schließen sich:** Ist einer mit seiner Treppe fertig, fällt ihr Eingang Block für Block wieder zu, bis dort Gras wächst. Sonst wäre das Dorf nach einer
+  Stunde voller Löcher. Offen bleibt sie, solange jemand darin ist, und für immer, wenn die Figur darin eine Fackel aufgestellt oder etwas gebaut hat. Ein einzelnes Loch über einem Vorkommen
+  fällt genauso zu, sobald dort eine Minute lang niemand mehr gegraben hat. Neue Treppen beginnen
+  mindestens vier Blöcke neben jedem Haus (`"yard"` in `data/work.json`). Was der Spieler befohlen hat, bleibt offen.
 - **Für Kristall jeder in seinem Stollen:** Kristall liegt tief und selten. Unten an der Treppe (16 Stufen) geht es 16 Blöcke waagrecht weiter, und jeder gräbt in eine
   andere Richtung (`tunnel_steps` in `data/work.json`). Vorher standen alle in derselben Treppe: Zwölf Leute fanden in einer Viertelstunde drei bis fünf
   Kristalle, jetzt 58 bis 89 (drei Welten gemessen). Alles andere suchen sie wie bisher. Fünf Kristalle gehören zum
@@ -91,7 +95,7 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
   Ich-Sicht), der ist kurz nicht zu sehen, sonst füllte sein Gesicht das ganze Bild. Bleibst du in einem stehen, rückt er zur
   Seite und arbeitet dort weiter (nicht im engen Treppenschacht, da ist kein Platz). Gehst du nur hindurch, bleibt er auf seinem
   Posten. Gegnerische Soldaten und ihr Anführer kommen nicht durch dich hindurch.
-- **Freund und Feind:** Über jedem Gegner steht ein kleines Dreieck in der Farbe seines Volks, hell umrandet, auch aus der Ferne und in der Karte.
+- **Freund und Feind:** Über jedem Gegner steht ein kleines rotes Dreieck, hell umrandet, auch aus der Ferne und in der Karte. Es ist bei jedem Volk und bei Räubern dasselbe.
   So erkennt ihn auch, wer Rot und Grün schlecht unterscheidet. Den Lebensbalken sieht man erst, wenn etwas fehlt, bei Leuten und Häusern beider Seiten,
   beim Gegner mit hellem Rand und dem Dreieck darunter. Heile Häuser zeigen nichts. Von nahem wird ein Balken nie breiter als gut ein Zehntel der Bildhöhe.
 
@@ -237,7 +241,7 @@ Punkte gibt es durch:
   einem alten Spielstand mehrere hat, behält sie, und alle arbeiten. Eine neue geht erst, wenn keine mehr steht
 - **Seltenes:** Bronze und Eisen bringen einen halben Punkt, sobald sie im Dorf-Vorrat ankommen, Kristall einen ganzen (`research_value` in
   `items.json`). Stein, Holz, Lehm, Erde, Sand und Erze bringen nichts
-- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 28 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
+- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 29 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
   Leute), Rohstoffe (z. B. erstes Kupfer, erster Fund, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 
@@ -256,11 +260,13 @@ In der Pulverzeit sind es **Rekruten** (zehn Plätze mehr, und jede Ausbildung d
 auch für alle, die schon da sind.
 
 Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
-stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte und zeigt seinen Preis immer; fehlt noch eine Forschung, hängt
-ein Schloss daran. Beim Zeigen steht unten, was eine Forschung bringt, was sie freischaltet („Neu: Schmiede, Speerträger …“, aus den Daten) und alles,
-was noch fehlt. **Forschung, Magie, Klasse und Ziele** sind Reiter eines Fensters, die Tasten `R`, `M` und `K` führen direkt zu ihrer Seite, auch von
-einer anderen aus. **Ziele** zeigt alle Meilensteine mit Haken, Punkten und Stand („12/50“) und
-darüber, was im laufenden Zeitalter neu ist (`"news"` in `ages.json`). Abzuholen ist dort nichts, die Punkte kommen von selbst.
+stehen darunter, helle Linien zeigen den Weg. Ein blauer Rand heißt: Das geht jetzt. Grüner Rand mit Haken: erforscht. Blass: gesperrt. „Aufsteigen“
+ist ein goldenes Brett oben in der nächsten Spalte und zeigt seinen Preis immer; fehlt noch eine Forschung, hängt ein Schloss daran. In der Zeile unten
+steht, was eine Forschung bringt, was sie freischaltet („Neu: Schmiede, Speerträger …“, aus den Daten) und alles, was noch fehlt; zeigt die Maus auf nichts,
+steht dort das Nächste, was man erforschen kann. **Forschung, Magie, Klasse und Ziele** sind Reiter eines Fensters, die Tasten `R`, `M` und `K` führen direkt
+zu ihrer Seite, auch von einer anderen aus. **Ziele** ist ein Regal für alle Meilensteine: Was erreicht ist, steht in Farbe darauf, was fehlt wie aus Holz
+geschnitzt. Auf drei goldenen Tafeln stehen die nächsten Ziele mit Satz, Punkten und Stand („12/50“), unten, was im laufenden Zeitalter neu ist (`"news"` in
+`ages.json`). Abzuholen ist dort nichts, die Punkte kommen von selbst.
 
 **Ein neues Zeitalter wird gefeiert:** Nach dem Klick auf „Aufsteigen“ geht das Fenster zu, und oben rollt für zehn Sekunden ein Banner auf: der Name
 und drei Zeilen, was jetzt geht (`"news"` in `data/ages.json`). Das Spiel läuft weiter, Klicks gehen hindurch. Eine neue Stufe der Klasse meldet
@@ -328,8 +334,9 @@ Teilen.
   Grafik „Niedrig“ und auf einem PC, der nicht mitkommt, ist es ein stehendes Bild.
   - „Weiterspielen“ lädt mit einem Klick den jüngsten Stand, der sich laden lässt; welcher das ist, steht darunter. „Neues Spiel“ nimmt den ersten leeren
     der drei Plätze, sonst wählt der Spieler in der Liste. Danach kommen Modus mit der Zahl der Welt (siehe 6j), Schwierigkeitsgrad (siehe 7) und
-    Klasse (siehe 6e). Jede Wahl ist eine Kachel mit Bild und zwei kurzen Zeilen; wer darauf zeigt, liest darunter mehr. „Normal“ und „Mittel“ tragen
-    das Fähnchen „Empfohlen“.
+    Klasse (siehe 6e). Jede Wahl ist eine Kachel mit Bild und zwei kurzen Zeilen, darunter steht mehr. Ein Klick wählt nur, der blaue Knopf
+    unten rechts geht weiter („Weiter mit Normal“, „Als Magier beginnen“), ebenso ein Doppelklick oder Enter. „Normal“ und „Mittel“ tragen das
+    Fähnchen „Empfohlen“ und sind anfangs gewählt.
   - „Spielstände“ ist die Liste aller drei Plätze mit „Weiterspielen“, „Neues Spiel“ und „Löschen“.
   - Ab dem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat (siehe 7).
   - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter: Der gewählte Knopf hat einen goldenen Rand, lange Texte rollen mit den Pfeiltasten.
@@ -453,6 +460,8 @@ Teilen.
 Beim neuen Spiel wählt man als Letztes eine Klasse. Sie gilt für die ganze Partie. Unter den Figuren stehen die drei
 Fähigkeiten der Klasse mit Bild, auf die man gerade zeigt. Alte Spielstände fragen beim Weiterspielen einmal nach und
 beginnen bei Stufe 1.
+Jede Figur steht auf einer kleinen Bühne, in eigener Haltung und im Licht ihrer Farbe: Feuer über der Hand des Magiers, der Kranz der Heilerin, Schwert, Spitzhacke,
+gespannter Bogen. Es bewegt sich nur die gewählte und die unter der Maus (`"stage"` in `data/classes.json`).
 
 | Klasse | Grundwerte | Q (von Anfang an) | C (ab Stufe 1) | T (ab Stufe 4) |
 |---|---|---|---|---|
@@ -543,13 +552,14 @@ beginnen bei Stufe 1.
 - Bewusst nicht: Pfeile in der Welt, gesperrte Tasten, Belohnungen, Schritte nach der Steinzeit.
 
 ## 6i. Was man sieht: Treffer, Besiegte, Abbau, Explosionen
-- **Getroffen:** Die Gestalt wird für einen Augenblick heller und zuckt vom Angreifer weg, ihr Gesicht bleibt zu erkennen. Auf der Seite, von der der Schlag kam, fliegen
-  ein paar helle Funken und etwas Staub, und die Klinge, die trifft, zieht kurz einen hellen Bogen nach. Kein Blut, keine Schadenszahlen.
+- **Getroffen:** Die Gestalt wird für einen Augenblick heller und zuckt vom Angreifer weg, ihr Gesicht bleibt zu erkennen. Wo der Schlag sitzt, strahlt
+  kurz ein kleiner Stern auf, dazu ein paar Funken und etwas Staub, und die Klinge, die trifft, zieht kurz einen hellen Bogen nach. Kein Blut, keine Schadenszahlen.
 - **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Sie fällt dorthin, wo Platz ist: nach hinten, vor einer Wand oder an einer
   Kante zur Seite, zuletzt nach vorn. Ist nirgends Platz, sinkt sie in sich zusammen. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein
   Ziel und belegt keinen Platz im Dorf.
 - **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich vor dem Lager wieder, sobald das Land
   dort gezeichnet ist, spätestens nach drei Sekunden. So lange steht die Figur still, und niemand kann sie angreifen.
+- **Schatten unter den Füßen:** Unter jeder Gestalt ist der Boden etwas dunkler, auch nachts und im Schatten eines Hauses. So steht sie auf dem Boden und schwebt nicht.
 - **Zielen:** Helle Winkel an den Ecken zeigen, welcher Block gemeint ist, auf Schnee so gut wie bei Nacht. Der Block selbst bleibt frei.
 - **Abbauen:** Stein reißt, Holz bekommt eine helle Kerbe mit abstehenden Fasern, Erde, Sand, Schnee und Laub krümeln. Bei jedem Schlag fliegen Splitter, die aussehen wie ein Stück vom Block,
   beim Holz schmale helle Späne: vier mit dem passenden Werkzeug, sonst zwei. Ist er weg, zerspringt er und staubt kurz in seiner Farbe. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine
@@ -654,7 +664,7 @@ Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur e
 - **Das Alte Portal** ist eine Ruine mit eigenem Platz (7 × 7 Blöcke): ein gebrochener Steinring aus denselben Steinen und Zeichen wie das Große Portal, aber
   ohne Licht. Eine Hälfte steht noch, von der anderen liegen die Stücke bemoost davor. Darunter lagern die Wachen. Es ist ein Vorbote: Wer später das Große
   Portal baut, erkennt es wieder. Reparieren oder benutzen kann man es nicht.
-- **Räuber** gehören zu keinem Volk. Sie tragen helles, ungefärbtes Leinen, Lebensbalken und Dreieck sind sandfarben. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
+- **Räuber** gehören zu keinem Volk. Sie tragen helles, ungefärbtes Leinen, das rote Dreieck haben sie wie jeder Gegner. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
   greifen an, wer in Sicht kommt (12 bis 14 Blöcke, am Alten Portal weiter), laufen aber wie jeder Soldat niemandem weiter als zwei Sichtweiten nach.
   Bei ihnen zählt das vom Feuer aus, weglocken lassen sie sich also nicht. Das Dorf überfallen sie nie, auch ein Haus gleich neben ihrem Lager lassen sie
   stehen, nur gegen einen Turm, der auf sie schießt, wehren sie sich. Die Kiste geht erst auf, wenn keiner mehr im Umkreis von 20 Blöcken ist
@@ -714,9 +724,9 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 
 | | Eberleute | Falkenleute | Köhlerleute |
 |---|---|---|---|
-| Farbe | Rot | Gelb | Kohlschwarz |
+| Farbe | Rot | Gelb | Glut-Orange |
 | Fahnenzeichen | Eberkopf | Falkenkopf | Meiler mit Flamme |
-| Leute | Fellkragen mit zwei Hauern | Schwingen auf dem Rücken | Lederhaube und Umhang |
+| Leute | Fellkragen mit zwei Hauern | Schwingen auf dem Rücken | Lederhaube und Umhang mit glühendem Saum |
 | Lager, Hütte, Kaserne, Burg | Hauer, Borsten und Fell auf dem Dach | hohe Stangen mit Wimpeln, Schwingen | verkohlte Stämme, qualmende Meiler |
 | Art | kommen früh und kämpfen von nah | Schützen und Türme | lange ruhig, dann Schusswaffen |
 | Was dagegen hilft | Türme und Schützen | Rüstung und schnelle Leute | früh angreifen oder sich rüsten |
@@ -736,8 +746,10 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   - Köhlerleute 30: 4, 36: 6, 41: 6, 47: 6, 53: 10, 59: 14, 65: 14, 71: 14, 76: 14, 82: 15, 89: 16, 95: 16, 101: 17, 107: 17, 116: 17, 123: 23. Bis Minute 47 Keulen und Speere, ab 53 vier und ab 59 acht Pistolen, ab 82 eine Rakete, ab 89 das erste Maschinengewehr, in Minute 123 fünf davon und vier Raketen.
   - Das Eisen bremst alle drei (aus Erz kommen rund 30 je fünf Minuten, dazu etwas vom Markt), und ein großer Teil davon ersetzt Gefallene. Darum stehen die ersten Schützen
     mit der neuen Waffe weit vorn im Plan: Sonst griffen alle drei von Minute 60 bis 150 mit demselben Trupp an.
-- Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch Lebensbalken und Dreieck (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
-  sichere Zeichen für einen Gegner bleibt das hell umrandete Dreieck. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.
+- Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`). Regel: Feinde tragen immer eine warme Farbe, wir Blau. Das frühere Kohlschwarz der Köhlerleute sah aus wie unsere Ritter. Das sichere Zeichen für
+  einen Gegner ist das rote, hell umrandete Dreieck, bei allen Völkern dasselbe: In der Farbe des Volks sah man es auf Sand, Feuer und bei Nacht schlecht. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie
+  das Blau des Spielers.
+- Aus der Nähe erkennt man einen Feind auch am Gesicht: gesenkte Brauen, gerader Mund und quer über Nase und Wangen ein Streifen Kriegsbemalung in seiner Farbe. Unsere Leute schauen freundlich.
 - Jedes Volk erkennt man schon am Umriss, auch nachts und aus der Karte. Das Fahnenzeichen steht auf den Fahnen, neben der Begrüßung, auf dem Tuch „Angriff!“ und auf dem Kompass.
   Die Teile sind nur zum Ansehen: Treffen kann man sie nicht, und Werte ändern sie nicht.
 - Der Anführer ist bei allen derselbe, in der Farbe seines Volks und mit der größeren Fassung ihrer Tracht. Stände von früher und Welten ohne Zahl: Eberleute, rot wie bisher.

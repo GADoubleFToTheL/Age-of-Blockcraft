@@ -46,6 +46,7 @@ Tiere (Wolf, Hase, Schwalbe, Kopf der Schildkröte) mit gezeichnetem Umriss und 
 Geht es um einen Gegenstand oder die Energie, liegt sein fertiges Bild (`aus()`) oder der Blitz auf demselben Feld in der Farbe der Klasse, dazu genau ein Zeichen, was sich ändert: Funken = heißer, Schlagstriche =
 härter, Sicheln = schneller, Glanz = hält länger, Wellen = weiter, Plus = mehr, Stern = Meister. Beim Blitz sagt das Drumherum, wem er gehört: Kristallkugel (Magier), Blätter (Heiler), Wind (Krieger), zwei weitere Blitze
 (Baumeister). Kein Kästchen im Klassenbaum zeigt ein nacktes Bild ohne Feld.
+Was in der Klassenwahl über der Hand schwebt (`buehne()`, `stage_….png`), leuchtet selbst: heller Kern, kein dunkler Saum, runder Schein. Godot zählt schwache Deckung zu hell, deshalb steht sie dort hoch 2,2: Sonst sieht man das Viereck des Bilds.
 In der Forschung ist es umgekehrt, dort hat keines ein Feld: `FREI` in `faehigkeiten.py` legt das Motiv einer Fähigkeit nur mit seinem dunklen Saum nach `assets/icons/techs/`.
 
 ## Runensteine
@@ -53,12 +54,13 @@ Verzauberungen (`verzauberungen.py`) sind Steine ohne Feld: grauer Stein wie am 
 Die Einlage ist eine Fläche, kein Strich: Dünne Linien sind in 36 Punkten weg. Zwischen zwei Teilen bleibt mindestens 0.05 Stein stehen.
 
 ## Querbilder
-Spielmodi und Schwierigkeitsgrade (`karten.py`), 640 × 360: Himmel, blasse Hügel in flachen Stufen, Land aus den Blöcken des Spiels, darauf Häuser und Leute aus `assets/icons/`, vorn ein großes Ding. In 192 × 108 zählt nur dieses Ding, der Rest sagt die Stimmung.
-- Schwierigkeit steckt in der **Zahl** der Gegner (einer, drei, fünf) und im **Licht** (Morgen, Abend, Nacht), immer vor demselben Tor. So versteht man sie auch in Grau.
-- Du bist blau, der Gegner rot (Eberleute), wie im Spiel. `ikone(…, rot=True)` färbt nur den Stoff um.
-- Leute sind Büsten: Sie stehen hinter einer Kante, die den Schnitt verdeckt. Nichts spiegeln, das Licht käme sonst von rechts.
-- Die Kamera ist die der Häuser (`BLICK`, `SEITE`). Bäume höchstens fünf Blöcke hoch und vor dem Horizont, sonst schweben ihre Kronen ohne Stamm am oberen Rand. Am Seitenrand kein Baum: Angeschnitten ist er nur ein dunkler Streifen.
-- Gras in vollem Licht zeigt die Farbe seines Block-Bilds, nicht heller: Vorn steht das Ding, nicht die Wiese. Unter etwas Goldenem liegt grauer Kies, kein Sand.
+Spielmodi und Schwierigkeitsgrade, 960 × 540: echte Szenen aus dem laufenden Spiel, gestellt und fotografiert (`karten.gd`, gestartet mit `karten.py`). Erst so klein ansehen, wie sie auf der Seite stehen (184 × 104 und 300 × 169): Dort zählt genau **ein** großes Ding, mindestens halb so hoch wie das Bild, vor ruhigem Grund.
+- **Eine Reihe, ein Blick:** Die drei Stufen zeigen dasselbe Tor aus derselben Kamera. Nur die Zahl der Gegner (einer, drei, ein Trupp) und das Licht (Tag, Abend, Mondnacht) erzählen, so versteht man sie auch in Grau. Genauso die beiden endlosen Welten: dieselbe Hütte am See, am Morgen mit Blumen, bei Nacht mit Fackeln am anderen Ufer.
+- Du bist blau, der Gegner rot mit Hauern. Uns sieht man bei der Arbeit oder von hinten, den Gegner von vorn.
+- **Leute** stehen auf dem Boden, ganz im Bild oder vom unteren Rand beschnitten, jeder in anderer Haltung. Das Gesicht ist frei und im Licht, Waffe oder Fackel stehen daneben. Am Rand nichts Wichtiges, oben in der Mitte sitzt das Band „Empfohlen“.
+- **Kamera** in Brusthöhe, 31 bis 40 Grad, die Ferne leicht unscharf. Leere Wiese vorn höchstens ein Viertel des Bilds.
+- **Licht** ist nur das des Spiels: Die Szene dreht sich zur Sonne, nicht umgekehrt. Nachts leuchten Fackeln in den Händen, der Mond steht dafür im Bild. Wolken kann man schieben (`himmel()`): keine hinter einem Kopf.
+- Danach nur verkleinern, wenig schärfen, Farben eine Spur kräftiger. Nichts dazumalen.
 
 ## Zwei Rezepte, ein Gegenstand
 Jedes Rezept nennt dann sein eigenes Bild (`"icon"` in `recipes.json`): hinten das Ergebnis, vorn links die Zutat (`glas_aus()` in `rohstoffe.py`). Unten rechts steht die Stückzahl.
@@ -66,7 +68,7 @@ Jedes Rezept nennt dann sein eigenes Bild (`"icon"` in `recipes.json`): hinten d
 ## Gebäude, Einheiten, Klassen
 `aufnahme.py` fotografiert die Modelle des Spiels und gibt jedem Foto Kantenlicht, Umriss und Schatten der Gegenstände. Nichts nachmalen: Nach jedem neuen Modell läuft das Skript noch einmal.
 - **Licht** wie oben, die Volksfarbe ist das Blau des Spielers. Das Motiv füllt 0.92 des Bilds, damit es in 40 bis 64 Punkten groß genug ist.
-- **Gebäude** schräg von rechts oben, ganz im Bild. **Einheiten** vom Gürtel an, die Waffe ganz im Bild. **Klassen** nur Kopf und Brust: Sie stehen im Spiel am kleinsten.
+- **Gebäude** schräg von rechts oben, ganz im Bild. **Einheiten** vom Gürtel an, die Waffe ganz im Bild. **Klassen** nur Kopf und Brust, ohne Waffe: Sie stehen im Spiel am kleinsten. Von hinten kommt bei ihnen das farbige Licht ihrer Bühne in der Klassenwahl (`"stage"` in `classes.json`).
 - Personen enden unten im Bogen wie eine Büste. Gerade abgeschnitten sehen sie ausgerissen aus.
 - Eine lange Waffe macht die Person klein. Der Speer rutscht deshalb für das Foto durch die Faust (`SLIDE`), die Spitze steht nur knapp über dem Kopf. Die Armbrust ist gekippt (`ROLL`): Flach gehalten wäre ihr Bogen ein breiter Strich.
 

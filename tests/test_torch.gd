@@ -319,6 +319,41 @@ func test_grass_is_in_nobodys_way() -> void:
 	_access.remove(cell)
 
 
+## Von hinten gesehen zählt erst, was vor der Figur liegt: weder das Gras zwischen ihr und der Kamera noch ein Gegner in ihrem Rücken.
+func test_from_behind_aims_past_the_own_back() -> void:
+	var player: Player = _world._player
+	var interaction: BlockInteraction = player._interaction
+	var foe := Village.new(5)
+	_world._village.enemies.append(foe)
+	_look(-20.0)  # leicht nach oben: So tief geht die Kamera hinunter bis ins Gras
+	player._set_third_person(true)
+	player._put_at(player.global_position)
+	var camera: Vector3 = player._camera.global_position
+	var ahead: Vector3 = -player._camera.global_basis.z
+	assert_float(camera.distance_to(player._head.global_position)).is_greater(2.0)
+	var grass := Vector3i((camera + ahead * 0.6).floor())
+	var before: String = _access.block_at(grass)
+	_access.set_block(grass, "tall_grass")
+	var behind: Villager = _world._add_unit(foe, "clubman", "", camera + ahead * 1.4 - Vector3(0.0, 0.9, 0.0))
+	behind.set_physics_process(false)
+	assert_float(Combat.ray_distance(behind, camera, ahead)).is_less(2.0)  # er steht wirklich im Fadenkreuz
+	assert_object(interaction.pointed_voxel(-1.0, true)).is_null()
+	assert_object(interaction.pointed_thing(null)).is_null()
+	assert_object(interaction.pointed_foe(20.0)).is_null()
+	behind.global_position = interaction._sight_start() + ahead * 1.5 - Vector3(0.0, 0.9, 0.0)
+	assert_object(interaction.pointed_thing(null)).is_same(behind)
+	assert_bool(interaction._in_attack_reach(behind)).is_true()
+	player._set_third_person(false)
+	player._put_at(player.global_position)
+	assert_vector(interaction._sight_start()).is_equal_approx(player._head.global_position, Vector3.ONE * 0.01)
+	_world._village.enemies.erase(foe)
+	behind.free()
+	if before.is_empty():
+		_access.remove(grass)
+	else:
+		_access.set_block(grass, before)
+
+
 ## Was man auf eine Pflanze setzt, ersetzt sie. Ein Schlag genügt für sie, und ohne Boden steht sie nicht.
 func test_flowers_give_way() -> void:
 	var cell: Vector3i = _feet + Vector3i(0, 0, -2)

@@ -2,7 +2,7 @@ class_name LandPicture
 extends Node
 ## Das gewachsene Land von oben, als Bild mit einem Punkt je Blocksäule: rot = hier liegt ein See, grün = Höhe des obersten Blocks (& 255). Daran sieht
 ## das Wasser sein Ufer und die Karte ihre Geländekanten (assets/land.gdshaderinc). Gemalt wird auf einem eigenen Faden, wenn die Kamera weiterzieht.
-## shortcut: Was jemand aufschüttet, steht nicht darin. Nötig erst, wenn Leute Hügel bauen oder Seen zuschütten sollen.
+## Was jemand aufgräbt oder aufschüttet, weiß SkyMap.
 
 const TILE: int = 32  ## Kantenlänge eines Stücks in Säulen. In solchen Schritten folgt das Bild der Kamera
 const SIZE: int = 12 * TILE  ## Kantenlänge des Bildes: So weit sieht man in der Karte

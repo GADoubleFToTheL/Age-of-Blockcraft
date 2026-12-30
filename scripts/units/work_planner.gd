@@ -12,6 +12,7 @@ const STAIR_START: int = 6  ## so weit vom Lager beginnen die ersten Treppen
 const STAIR_GAP: int = 5  ## so weit liegt die nächste weg, daneben wie dahinter: So sieht man an ihren Wänden Erz, das man von keiner anderen sieht
 const STAIR_ROWS: int = 13  ## so viele Reihen passen um ein Lager, die letzte beginnt 66 Blöcke weit weg: Dahinter trägt der Boden nicht mehr
 const STAIR_WALK_SHARE: float = 0.2  ## so viel zählt der Weg dorthin gegenüber dem zum Lager
+const STAIR_OPEN: int = 3  ## so viele Stufen sind auf ebenem Boden nach oben offen, danach ist sie ein Gang unter der Erde
 const STAIR_TRIES: int = 4  ## so viele Plätze prüft einer auf einmal genau (je gut eine halbe Millisekunde), damit es nicht ruckelt
 const REPAIR_LATER: float = 1.0e5  ## Blöcke, um die ein beschädigtes Haus weiter weg zählt: Jede Baustelle geht vor
 
@@ -148,10 +149,11 @@ static func stair_spots() -> Array[Array]:
 
 
 ## Bester freier Platz für eine Treppe dieser Länge: [Anfang, Richtung], leer = gerade keiner. Es zählt, wie weit es von dort zum Lager ist und
-## ein wenig der Weg dorthin. used: Village.stairs; is_firm(Zelle): Trägt der Boden dort? Weit weg vom Dorf ist er nicht geladen, und wer
-## hinausliefe, bliebe für immer stehen. fits(Anfang, Richtung): Taugt der Platz? Wenn nicht, kommt er zu used, dann sieht dort keiner mehr nach.
-static func stair_place(centers: Array[Vector3i], from: Vector3, steps: int, used: Dictionary[Vector3i, bool], is_firm: Callable,
-		fits: Callable) -> Array[Vector3i]:
+## ein wenig der Weg dorthin. used: Village.stairs; yards: Hier liegt nie der offene Eingang. is_firm(Zelle): Trägt der Boden dort? Weit weg vom
+## Dorf ist er nicht geladen, und wer hinausliefe, bliebe für immer stehen. fits(Anfang, Richtung): Taugt der Platz? Wenn nicht, kommt er zu used
+## (ebenso einer in yards), dann sieht dort keiner mehr nach.
+static func stair_place(centers: Array[Vector3i], from: Vector3, steps: int, used: Dictionary[Vector3i, bool], yards: Array[Rect2i],
+		is_firm: Callable, fits: Callable) -> Array[Vector3i]:
 	var places: Array[Array] = []  # die günstigsten: [Kosten, laufende Nummer, Anfang, Richtung]
 	var limit: float = INF
 	for center: Vector3i in centers:
@@ -163,7 +165,13 @@ static func stair_place(centers: Array[Vector3i], from: Vector3, steps: int, use
 			if used.has(stair_key(start, direction)):
 				continue
 			var cost: float = float(spot[0]) + Vector2(start.x - from.x, start.z - from.z).length() * STAIR_WALK_SHARE
-			if cost < limit and is_firm.call(start) and is_firm.call(start + direction * steps):
+			if cost >= limit:
+				continue
+			var end: Vector3i = start + direction * STAIR_OPEN
+			var hole := Rect2i(mini(start.x, end.x), mini(start.z, end.z), absi(end.x - start.x) + 1, absi(end.z - start.z) + 1)
+			if yards.any(func(yard: Rect2i) -> bool: return yard.intersects(hole)):
+				used[stair_key(start, direction)] = true
+			elif is_firm.call(start) and is_firm.call(start + direction * steps):
 				places.append([cost, spot[1], start, direction])
 				if places.size() > STAIR_TRIES:
 					places.sort()

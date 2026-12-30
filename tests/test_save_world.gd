@@ -82,6 +82,7 @@ func test_world_comes_back_as_it_was() -> void:
 	(village.units[1] as Villager).group = 2
 	world._player.inventory.add("wood", 9)
 	world._worn._trails[Vector2i(-3, 7)] = 0.6  # ein Trampelpfad
+	village.pits.append([Vector3i(30, 5, 40), Vector3i.RIGHT, 16, 16, 300.0])  # sie muss sich nach dem Laden noch schließen
 	world._player.global_position = Vector3(12.5, 23.0, 14.5)
 	world._play_time = 321.0
 	world._guide.done = true
@@ -173,8 +174,8 @@ func test_the_world_from_a_number_comes_back() -> void:
 	var falcon: Dictionary = GameData.load_json(GameData.AI_PATH)["nations"]["falcon"]
 	assert_str(loaded._hello).is_equal(falcon["hello"])  # gespeichert wurde in den ersten anderthalb Minuten, da stand es noch aus
 	var enemy: Village = loaded._village.enemies[0]
-	assert_array([enemy.name, enemy.cloth, enemy.tint, loaded._ai._plan.size(), loaded._ai._attack["guard"]]) \
-		.is_equal(["Falkenleute", Color.html(falcon["cloth"]), Color.html(falcon["color"]), falcon["plan"].size(), falcon["attack"]["guard"]])
+	assert_array([enemy.name, enemy.cloth, loaded._ai._plan.size(), loaded._ai._attack["guard"]]) \
+		.is_equal(["Falkenleute", Color.html(falcon["cloth"]), falcon["plan"].size(), falcon["attack"]["guard"]])
 	GameSession.world_seed = 0
 	var again: LandGenerator = loaded._world_access.generator
 	assert_int(again.world_seed).is_equal(7)

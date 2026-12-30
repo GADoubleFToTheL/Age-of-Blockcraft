@@ -20,6 +20,7 @@
 	"dig_stairs_for": ["stone", "flint", "copper_ore", "tin_ore", "iron_ore", "sulfur", "crystal"],
 	"max_stair_steps": 16,
 	"tunnel_steps": { "crystal": 16 },
+	"yard": 4,
 	"builders_per_site": 2,
 	"flee_radius": 10.0,
 	"calm_seconds": 6.0,

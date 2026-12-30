@@ -6,7 +6,8 @@ extends PanelContainer
 
 const PORTRAIT := Vector2(64, 64)
 const SMALL_PORTRAIT: float = 34.0  ## so hoch wie ein Knopf
-const BUTTON: float = 176.0  ## alle gleich breit, auch „Vorigen Stand laden“ passt
+const BUTTON: float = 176.0  ## alle gleich breit, auch „Vorigen Stand laden“ passt …
+const DANGER: float = 116.0  ## … nur der rote ist kleiner
 
 var box := VBoxContainer.new()  ## je Stand eine Reihe, darüber vielleicht eine Meldung
 var _modes: Dictionary
@@ -85,14 +86,16 @@ func add_save(place: String, header: Dictionary, problem: String, extra: String 
 	return buttons
 
 
-## kind: „BlueButton“ = was man hier meistens will, „QuietButton“ = leise, „“ = ein gewöhnliches Brett.
+## kind: „BlueButton“ = was man hier meistens will, „“ = gewöhnlich, „QuietButton“ = Nebensache, „DangerButton“ = zerstört etwas.
 static func add_button(row: HBoxContainer, text: String, action: Callable, kind: StringName) -> void:
 	var button := Button.new()
 	button.text = text
 	button.theme_type_variation = kind
-	button.custom_minimum_size.x = BUTTON
+	button.custom_minimum_size.x = DANGER if kind == &"DangerButton" else BUTTON
 	button.pressed.connect(action)
 	row.add_child(button)
+	if kind == &"DangerButton":
+		WindowFrame.keep_apart(row)
 
 
 func _add_label(parent: Control, text: String, kind: StringName, color := Color.TRANSPARENT) -> Label:

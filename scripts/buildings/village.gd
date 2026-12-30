@@ -12,11 +12,10 @@ var tree_radius: int = Villager.TREE_SEARCH_RADIUS  ## so weit vom nächsten Lag
 var night_reach: float = 1.0  ## Anteil dieser Weite, den freie Leute gerade gehen: am Tag 1, nachts weniger (setzt World)
 var research: Research  ## null in Tests ohne Forschung
 var name: String = ""
-var tint: Color = Color.WHITE  ## Schimmer: der Lebensbalken eines Gegners und die schlichten Formen ohne Modell (Weiß = unverändert)
-var cloth: Color = Color.WHITE  ## Volksfarbe: Fahnen, Planen und Vorhänge seiner Häuser, Kleidung seiner Leute
+var cloth: Color = Color.WHITE  ## Volksfarbe: Fahnen, Planen und Vorhänge seiner Häuser, Kleidung seiner Leute, dazu schlichte Formen ohne Modell
 var nation: Dictionary = {}  ## sein Volk aus ai.json: was seine Leute ("people") und Häuser ("houses") am Umriss zeigt. Leer = wie alle
 var icon: Texture2D  ## sein Fahnenzeichen für die Anzeige, null = keins
-var is_foe: bool = false  ## Gegner der Figur: Leute und Gebäude tragen immer einen Lebensbalken mit hellem Rand und Dreieck
+var is_foe: bool = false  ## Gegner der Figur: Über seinen Leuten steht immer ein rotes Dreieck, und ihre Lebensbalken sind rot mit hellem Rand
 var spares_houses: bool = false  ## seine Leute greifen nur Leute an, keine Häuser (Räuber)
 var main_building: Building  ## erstes fertiges Lager
 var enemies: Array[Village] = []  ## die anderen Völker der Welt
@@ -27,6 +26,7 @@ var planner: WorkPlanner  ## Entscheidungen der freien Dorfbewohner; null in Tes
 ## Plätze für Treppen, die vergeben sind oder nicht taugen (WorkPlanner.stair_key).
 ## Steht nicht im Spielstand: Nach dem Laden sieht man dem Boden an, wo schon gegraben wurde.
 var stairs: Dictionary[Vector3i, bool] = {}
+var pits: Array[Array] = []  ## angefangene Treppen und einzelne Löcher: Was davon offen ist, fällt wieder zu (siehe Pits)
 ## Was in dieser Partie gezählt wurde: "enemy", "lost", "block", "raid", "leader" (für Ziele und Bilanz). Steht "incomplete" darin, ist der
 ## Spielstand von früher, und was davor geschah, fehlt.
 var counts: Dictionary = {}

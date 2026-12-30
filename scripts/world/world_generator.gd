@@ -73,6 +73,11 @@ func get_height(x: int, z: int) -> int:
 	return roundi(_noise.get_noise_2d(x, z) * HEIGHT_AMPLITUDE)
 
 
+## Nummer des Blocks, der hier ganz oben wächst (top) oder gleich darunter liegt. Lehm zählt nicht mit.
+func cover(_x: int, _z: int, top: bool) -> int:
+	return grass_id if top else dirt_id
+
+
 ## Baum in einem 8×8-Feld: {} oder {"base": Fußpunkt des Stamms, "height": Stammhöhe, "leaves": Block der Krone, "reach": so weit ragt sie zur
 ## Seite, "top": so hoch über dem Fußpunkt liegt ihr oberster Block}.
 ## Fester Zufall aus den Feld-Koordinaten, damit jeder Start und jeder Block denselben Baum sieht.

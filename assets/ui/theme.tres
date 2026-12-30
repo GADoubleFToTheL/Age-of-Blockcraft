@@ -32,6 +32,15 @@
 [ext_resource type="Texture2D" path="res://assets/ui/fill_life.png" id="fill_life"]
 [ext_resource type="Texture2D" path="res://assets/ui/fill_gold.png" id="fill_gold"]
 [ext_resource type="Texture2D" path="res://assets/ui/ribbon.png" id="ribbon"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_b.png" id="board_b"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_b_hover.png" id="board_b_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_b_pressed.png" id="board_b_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_c.png" id="board_c"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_c_hover.png" id="board_c_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_c_pressed.png" id="board_c_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/field_ready.png" id="field_ready"]
+[ext_resource type="Texture2D" path="res://assets/ui/field_column.png" id="field_column"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_goal.png" id="board_goal"]
 
 [sub_resource type="StyleBox" id="board"]
 content_margin_left = 14.0
@@ -58,6 +67,60 @@ content_margin_right = 14.0
 content_margin_bottom = 8.0
 script = ExtResource("sharp_box")
 texture = ExtResource("board_pressed")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_b"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_b")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_b_hover"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_b_hover")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_b_pressed"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_b_pressed")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_c"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_c")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_c_hover"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_c_hover")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_c_pressed"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_c_pressed")
 edge = Vector4(12, 10, 12, 14)
 
 [sub_resource type="StyleBox" id="board_disabled"]
@@ -659,14 +722,145 @@ script = ExtResource("sharp_box")
 texture = ExtResource("keycap")
 edge = Vector4(8, 7, 8, 10)
 
-[sub_resource type="StyleBox" id="ribbon"]
-content_margin_left = 11.0
-content_margin_top = 3.0
-content_margin_right = 15.0
+[sub_resource type="StyleBox" id="tile_ready"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field_ready")
+edge = Vector4(8, 8, 8, 8)
+
+[sub_resource type="StyleBox" id="tile_ready_hover"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field_ready")
+edge = Vector4(8, 8, 8, 8)
+tint = Color(1.3, 1.3, 1.3, 1)
+
+[sub_resource type="StyleBox" id="tile_ready_pressed"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field_ready")
+edge = Vector4(8, 8, 8, 8)
+tint = Color(0.75, 0.75, 0.75, 1)
+
+[sub_resource type="StyleBox" id="tile_ready_lacking"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field_ready")
+edge = Vector4(8, 8, 8, 8)
+tint = Color(0.8, 0.8, 0.8, 1)
+
+[sub_resource type="StyleBoxEmpty" id="goal_place"]
+
+[sub_resource type="StyleBoxFlat" id="needed_ring"]
+bg_color = Color(0, 0, 0, 0)
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.8431, 0.4157, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="point_sign"]
+content_margin_left = 6.0
+content_margin_top = 1.0
+content_margin_right = 6.0
+content_margin_bottom = 1.0
+bg_color = Color(0.1843, 0.3412, 0.6353, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7765, 0.8471, 0.9843, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBox" id="column_field"]
+content_margin_left = 9.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field_column")
+edge = Vector4(8, 8, 8, 8)
+
+[sub_resource type="StyleBox" id="rune_field"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
 content_margin_bottom = 8.0
 script = ExtResource("sharp_box")
+texture = ExtResource("field_column")
+edge = Vector4(8, 8, 8, 8)
+
+[sub_resource type="StyleBox" id="goal_board"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_goal")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="goal_board_hover"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_goal")
+edge = Vector4(12, 10, 12, 14)
+tint = Color(1.12, 1.12, 1.12, 1)
+
+[sub_resource type="StyleBox" id="goal_board_pressed"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_goal")
+edge = Vector4(12, 10, 12, 14)
+tint = Color(0.86, 0.86, 0.86, 1)
+
+[sub_resource type="StyleBox" id="goal_board_locked"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_goal")
+edge = Vector4(12, 10, 12, 14)
+tint = Color(0.84, 0.82, 0.8, 1)
+
+[sub_resource type="StyleBox" id="ribbon"]
+content_margin_left = 18.0
+content_margin_top = 3.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
+script = ExtResource("sharp_box")
 texture = ExtResource("ribbon")
-edge = Vector4(16, 8, 20, 12)
+edge = Vector4(20, 8, 20, 10)
 
 [resource]
 default_font = ExtResource("text")
@@ -678,6 +872,14 @@ BarLabel/font_sizes/font_size = 14
 BarLabel/fonts/font = ExtResource("bold")
 BigButton/base_type = &"Button"
 BigButton/font_sizes/font_size = 19
+BigButton2/base_type = &"BigButton"
+BigButton2/styles/hover = SubResource("board_b_hover")
+BigButton2/styles/normal = SubResource("board_b")
+BigButton2/styles/pressed = SubResource("board_b_pressed")
+BigButton3/base_type = &"BigButton"
+BigButton3/styles/hover = SubResource("board_c_hover")
+BigButton3/styles/normal = SubResource("board_c")
+BigButton3/styles/pressed = SubResource("board_c_pressed")
 BlueButton/base_type = &"MainButton"
 BlueButton/font_sizes/font_size = 17
 Button/colors/font_color = Color(0.1647, 0.0941, 0.0471, 1)
@@ -697,6 +899,9 @@ ChoiceButton/colors/font_hover_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
 ChoiceButton/colors/font_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
 ChoiceButton/styles/hover_pressed = SubResource("board_chosen")
 ChoiceButton/styles/pressed = SubResource("board_chosen")
+ChosenTile/base_type = &"TileButton"
+ChosenTile/styles/hover = SubResource("tile_chosen")
+ChosenTile/styles/normal = SubResource("tile_chosen")
 CloseButton/base_type = &"Button"
 CloseButton/styles/focus = SubResource("focus_tight")
 CloseButton/styles/hover = SubResource("close_hover")
@@ -823,6 +1028,7 @@ QuietLabel/font_sizes/font_size = 15
 RedCloth/base_type = &"PanelContainer"
 RedCloth/styles/panel = SubResource("warning")
 Ribbon/base_type = &"Label"
+Ribbon/colors/font_color = Color(0.1647, 0.0941, 0.0471, 1)
 Ribbon/font_sizes/font_size = 13
 Ribbon/fonts/font = ExtResource("bold")
 Ribbon/styles/normal = SubResource("ribbon")
@@ -889,3 +1095,32 @@ WindowFrame/base_type = &"PanelContainer"
 WindowFrame/styles/panel = SubResource("frame_cloth")
 WindowHead/base_type = &"PanelContainer"
 WindowHead/styles/panel = SubResource("head")
+ColumnField/base_type = &"PanelContainer"
+ColumnField/styles/panel = SubResource("column_field")
+GoalBoard/base_type = &"Button"
+GoalBoard/colors/font_disabled_color = Color(0.1647, 0.0941, 0.0471, 1)
+GoalBoard/styles/disabled = SubResource("goal_board_locked")
+GoalBoard/styles/hover = SubResource("goal_board_hover")
+GoalBoard/styles/normal = SubResource("goal_board")
+GoalBoard/styles/pressed = SubResource("goal_board_pressed")
+GoalPlace/base_type = &"Button"
+GoalPlace/styles/focus = SubResource("focus_tight")
+GoalPlace/styles/hover = SubResource("goal_place")
+GoalPlace/styles/normal = SubResource("goal_place")
+GoalPlace/styles/pressed = SubResource("goal_place")
+NeededRing/base_type = &"PanelContainer"
+NeededRing/styles/panel = SubResource("needed_ring")
+OpenTile/base_type = &"TileButton"
+OpenTile/styles/disabled = SubResource("tile")
+RuneField/base_type = &"PanelContainer"
+RuneField/styles/panel = SubResource("rune_field")
+PointSign/base_type = &"Label"
+PointSign/font_sizes/font_size = 14
+PointSign/fonts/font = ExtResource("bold")
+PointSign/styles/normal = SubResource("point_sign")
+ReadyTile/base_type = &"TileButton"
+ReadyTile/colors/font_disabled_color = Color(0.9569, 0.9176, 0.8392, 1)
+ReadyTile/styles/disabled = SubResource("tile_ready_lacking")
+ReadyTile/styles/hover = SubResource("tile_ready_hover")
+ReadyTile/styles/normal = SubResource("tile_ready")
+ReadyTile/styles/pressed = SubResource("tile_ready_pressed")

@@ -45,7 +45,7 @@ HINTS = {"Bild": "Überschrift: die Anzeige auf dem Bildschirm", "Ton": "Übersc
 	"Schütze": "Klasse mit Bogen und Schusswaffen", "Vorbild": "Verbesserung: Der Arbeitsrausch wirkt auch auf die Leute ringsum", "Sparsam": "Verbesserung: Schüsse kosten seltener Munition",
 	"Alltag": "Überschrift über den Rezepten für Bretter, Stöcke, Fackeln und Laternen", "Stock": "Holzstock zum Herstellen", "Erde": "der Block, nicht der Planet", "Pflaster": "gepflasterter Boden",
 	"Glück": "Verzauberung: mehr Ausbeute", "Tor": "im Zaun oder in der Mauer", "Menü": "Überschrift nach Esc im Spiel",
-	"Umstellen im Startbildschirm": "steht im laufenden Spiel neben der gesperrten Sprachwahl, zwei Zeilen zu je etwa 15 Zeichen", "Verloren": "die Partie", "Gewonnen!": "die Partie", "Ab %s": "%s = ein Zeitalter, davor geht es noch nicht", "Zufall": "steht im leeren Eingabefeld: irgendeine Zahl der Welt",
+	"Umstellen im Startbildschirm": "steht im laufenden Spiel klein unter „Sprache / Language“, höchstens etwa 28 Zeichen", "Verloren": "die Partie", "Gewonnen!": "die Partie", "Ab %s": "%s = ein Zeitalter, davor geht es noch nicht", "Zufall": "steht im leeren Eingabefeld: irgendeine Zahl der Welt",
 	"controls:^": "die Taste links neben der 1, auf einer US-Tastatur steht dort `", "controls:´": "die zweite Taste rechts neben der 0, auf einer US-Tastatur steht dort =",
 	"Kurzname:N,": "Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt", "controls:Num ,": "Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt"}
 KEYS = {"^", "´", "N,"}  # Zeichen auf deutschen Tasten, für die es auf Englisch ein anderes gibt

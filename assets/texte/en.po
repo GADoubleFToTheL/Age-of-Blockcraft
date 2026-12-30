@@ -358,13 +358,6 @@ msgstr "N E S W"
 
 #. Wort
 #. scripts/ui/end_window.gd: _ready
-#. scripts/ui/overwrite_window.gd: _build
-#. scripts/ui/pause_menu.gd: _show_saving
-msgid "{release_mouse}: weiterspielen"
-msgstr "{release_mouse}: keep playing"
-
-#. Wort
-#. scripts/ui/end_window.gd: _ready
 #. scripts/ui/main_menu.gd: _show_home
 #. scripts/ui/main_menu.gd: _show_slots
 #. scripts/ui/main_menu.gd: _add_card
@@ -510,13 +503,12 @@ msgstr "Saved Games"
 msgid "Einstellungen"
 msgstr "Settings"
 
-#. Knopf
+#. Wort
 #. scripts/ui/main_menu.gd: _show_home
-#. scripts/ui/main_menu.gd: _show_credits
-msgid "Mitwirkende und Lizenzen"
-msgstr "Credits and Licenses"
+msgid "Mitwirkende"
+msgstr "Credits"
 
-#. Knopf
+#. Wort
 #. scripts/ui/main_menu.gd: _show_home
 #. scripts/ui/pause_menu.gd: _show_saving
 msgid "Beenden"
@@ -620,8 +612,13 @@ msgstr "Delete Slot %d?"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _show_delete
-msgid "Danach ist der Platz leer. Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen, das Spiel zeigt sie nur nicht mehr."
-msgstr "This will empty the slot. Just in case, the files stay in your saved games folder, but the game won’t show them anymore."
+msgid "Danach ist der Platz leer."
+msgstr "This will empty the slot."
+
+#. Satz
+#. scripts/ui/main_menu.gd: _show_delete
+msgid "Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen, das Spiel zeigt sie nur nicht mehr."
+msgstr "Just in case, the files stay in your saved games folder, but the game won’t show them anymore."
 
 #. Wort
 #. scripts/ui/main_menu.gd: _show_delete
@@ -638,11 +635,10 @@ msgstr "No, Keep It"
 msgid "Platz %d ist jetzt leer."
 msgstr "Slot %d is now empty."
 
-#. Wort
-#. scripts/ui/main_menu.gd: _say
-#. scripts/ui/window_frame.gd: ask
-msgid "{release_mouse}: zurück"
-msgstr "{release_mouse}: back"
+#. Titel
+#. scripts/ui/main_menu.gd: _show_credits
+msgid "Mitwirkende und Lizenzen"
+msgstr "Credits and Licenses"
 
 #. Titel
 #. scripts/ui/main_menu.gd: _show_modes
@@ -653,6 +649,12 @@ msgstr "Game Mode"
 #. scripts/ui/main_menu.gd: _show_modes
 msgid "Neues Spiel auf Platz %d – wähle einen Spielmodus"
 msgstr "New game in Slot %d – choose a game mode"
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_modes
+#. scripts/ui/main_menu.gd: _show_difficulties
+msgid "Weiter mit %s"
+msgstr "Continue with %s"
 
 #. Wort · steht im leeren Eingabefeld: irgendeine Zahl der Welt
 #. scripts/ui/main_menu.gd: _add_number
@@ -721,6 +723,16 @@ msgstr "New game in Slot %d, “%s” mode, “%s” difficulty. Choose your cla
 msgid "Wähle deine Klasse – sie bleibt für die ganze Partie."
 msgstr "Choose your class – you’ll keep it for the whole game."
 
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_classes
+msgid "Als %s weiterspielen"
+msgstr "Continue as %s"
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_classes
+msgid "Als %s beginnen"
+msgstr "Start as %s"
+
 #. Satz
 #. scripts/ui/main_menu.gd: _show_classes
 msgid "Ohne Gegner bringt diese Klasse wenig."
@@ -760,6 +772,12 @@ msgstr "A slot only holds two games. Overwriting will remove this from your list
 #. scripts/ui/overwrite_window.gd: _build
 msgid "Überschreiben"
 msgstr "Overwrite"
+
+#. Knopf
+#. scripts/ui/overwrite_window.gd: _build
+#. scripts/ui/pause_menu.gd: _show_saving
+msgid "{release_mouse}: weiterspielen"
+msgstr "{release_mouse}: keep playing"
 
 #. Wort
 #. scripts/ui/overwrite_window.gd: _build
@@ -863,7 +881,7 @@ msgstr "Restore Defaults"
 msgid "Alle Tasten sind wieder wie am Anfang."
 msgstr "All keys are back to their defaults."
 
-#. Wort · steht im laufenden Spiel neben der gesperrten Sprachwahl, zwei Zeilen zu je etwa 15 Zeichen
+#. Wort · steht im laufenden Spiel klein unter „Sprache / Language“, höchstens etwa 28 Zeichen
 #. scripts/ui/settings_window.gd: _build_general
 msgid "Umstellen im Startbildschirm"
 msgstr "Change it in the main menu"
@@ -966,10 +984,15 @@ msgstr "Music"
 msgid "Nacht"
 msgstr "Night"
 
+#. Wort
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Helligkeit"
+msgstr "Brightness"
+
 #. Satz
 #. scripts/ui/settings_window.gd: _build_general
-msgid "Helligkeit\nauch unter der Erde"
-msgstr "Brightness\nunderground too"
+msgid "auch unter der Erde"
+msgstr "underground too"
 
 #. Titel · Überschrift, darunter: der Kasten „Nächster Schritt“
 #. scripts/ui/settings_window.gd: _build_general
@@ -1074,8 +1097,8 @@ msgstr "Unlimited"
 
 #. Satz
 #. scripts/ui/settings_window.gd: _build_graphics
-msgid "Weniger Bilder: leiser Lüfter,\nweniger Strom."
-msgstr "Fewer frames: quieter fan,\nless power."
+msgid "Weniger Bilder: leiser Lüfter, weniger Strom."
+msgstr "Fewer frames: quieter fan, less power."
 
 #. Titel · die Figur des Spielers
 #. scripts/ui/settings_window.gd: _build_controls
@@ -1136,6 +1159,11 @@ msgstr "%d waiting for room"
 #. scripts/ui/window_frame.gd: _init
 msgid "Schließen"
 msgstr "Close"
+
+#. Wort
+#. scripts/ui/window_frame.gd: ask
+msgid "{release_mouse}: zurück"
+msgstr "{release_mouse}: back"
 
 #. Satz
 #. scripts/world/benchmark.gd: _ready
@@ -4002,19 +4030,45 @@ msgid "Ein neues Zeitalter"
 msgstr "A New Age"
 
 #. Wort
-#. scripts/ui/goals_window.gd: open
+#. scripts/ui/goals_window.gd: setup
 msgid "{release_mouse}: schließen"
 msgstr "{release_mouse}: close"
 
-#. Satz
+#. Wort
 #. scripts/ui/goals_window.gd: _refresh
-msgid "%d von %d erreicht"
-msgstr "%d of %d reached"
+msgid "%d von %d"
+msgstr "%d of %d"
 
 #. Satz
-#. scripts/ui/goals_window.gd: _show_news
+#. scripts/ui/goals_window.gd: _refresh
+msgid "%d von %d geschafft"
+msgstr "%d of %d complete"
+
+#. Wort
+#. scripts/ui/goals_window.gd: _describe
+msgid "bringt %d Forschungspunkte"
+msgstr "earns %d research points"
+
+#. Wort
+#. scripts/ui/goals_window.gd: _describe
+#. scripts/ui/goals_window.gd: show_goal
+msgid "geschafft"
+msgstr "complete"
+
+#. Satz
+#. scripts/ui/goals_window.gd: _describe
 msgid "%s – das ist neu:"
 msgstr "New in the %s:"
+
+#. Satz
+#. scripts/ui/goals_window.gd: _describe
+msgid "Jedes Ziel bringt Forschungspunkte"
+msgstr "Every goal earns research points"
+
+#. Satz
+#. scripts/ui/goals_window.gd: _describe
+msgid "Golden umrandet ist, was du als Nächstes schaffen kannst. Zeig auf ein Bild, dann liest du hier, was zu tun ist."
+msgstr "What you can do next is framed in gold. Point at any picture to read what to do."
 
 #. Wort
 #. scripts/ui/research_tree.gd: oben
@@ -4028,8 +4082,8 @@ msgstr "Goals"
 
 #. Satz
 #. scripts/ui/research_tree.gd: oben
-msgid "Kästchen anklicken: %s · {%s} oder {release_mouse}: schließen"
-msgstr "Click a tile to %s it · {%s} or {release_mouse}: close"
+msgid "{%s} oder {release_mouse}: schließen"
+msgstr "{%s} or {release_mouse}: close"
 
 #. Satz
 #. scripts/ui/research_tree.gd: setup
@@ -4038,6 +4092,7 @@ msgstr "Research points come from the thinkers’ hut, scriptorium, goals,\nand 
 
 #. Wort
 #. scripts/ui/research_tree.gd: setup
+#. scripts/ui/research_tree.gd: _describe
 msgid "Punkte neu verteilen"
 msgstr "Reset Upgrades"
 
@@ -4113,8 +4168,13 @@ msgstr "Class points to spend: %d"
 
 #. Wort
 #. scripts/ui/research_tree.gd: _build
-msgid "Aufsteigen"
-msgstr "Advance"
+msgid "bereit"
+msgstr "ready"
+
+#. Wort
+#. scripts/ui/research_tree.gd: _build
+msgid "1 Punkt"
+msgstr "1 point"
 
 #. Wort · kleines Schild zwischen zwei Kästchen: Nur eins von beiden geht
 #. scripts/ui/research_tree.gd: _build
@@ -4133,28 +4193,18 @@ msgstr "click again"
 
 #. Wort
 #. scripts/ui/research_tree.gd: _describe
-msgid "erforschen"
-msgstr "research"
-
-#. Wort
-#. scripts/ui/research_tree.gd: _describe
-msgid "lernen"
-msgstr "learn"
+msgid "Alles erforscht"
+msgstr "Everything researched"
 
 #. Wort
 #. scripts/ui/research_tree.gd: _describe
 msgid "Aufsteigen: %s"
 msgstr "Advance to the %s"
 
-#. Wort
-#. scripts/ui/research_tree.gd: _describe
-msgid "bereit zum Aufstieg"
-msgstr "you’re ready"
-
 #. Satz
 #. scripts/ui/research_tree.gd: _describe
-msgid "Punkte neu verteilen: Alle Klassenpunkte sind wieder frei, die Rohstoffe sind weg."
-msgstr "Reset Upgrades: Spend resources to get all your class points back."
+msgid "Alle Klassenpunkte sind wieder frei, die Rohstoffe sind weg."
+msgstr "All your class points are free again. The resources are spent."
 
 #. Satz
 #. scripts/ui/research_tree.gd: _describe
@@ -4165,6 +4215,21 @@ msgstr "You can only pick one: %s."
 #. scripts/ui/research_tree.gd: _describe
 msgid " oder "
 msgstr " or "
+
+#. Satz
+#. scripts/ui/research_tree.gd: _describe
+msgid "Du hast Punkte frei: Klick auf ein blaues Kästchen, um es zu lernen."
+msgstr "You have points to spend: Click a blue tile to learn it."
+
+#. Satz
+#. scripts/ui/research_tree.gd: _describe
+msgid "Jede neue Stufe bringt dir einen Klassenpunkt."
+msgstr "Every new level gives you a class point."
+
+#. Satz
+#. scripts/ui/research_tree.gd: _describe
+msgid "Alle Punkte sind verteilt. Willst du etwas anderes lernen, verteil sie neu."
+msgstr "All your points are spent. To learn something else, reset your upgrades."
 
 #. Wort
 #. scripts/ui/research_tree.gd: _describe
@@ -4178,8 +4243,33 @@ msgstr "learned"
 
 #. Satz
 #. scripts/ui/research_tree.gd: _describe
-msgid "Noch einmal klicken: %s gilt für immer, %s fällt weg."
-msgstr "Click again to choose %s for good. You’ll give up %s."
+msgid "Noch einmal klicken: „%s“ gilt für immer, „%s“ fällt weg."
+msgstr "Click again to choose “%s” for good. You’ll give up “%s”."
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "bereit zum Aufstieg"
+msgstr "you’re ready"
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "Kästchen anklicken: %s"
+msgstr "Click the tile to %s it"
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "erforschen"
+msgstr "research"
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "lernen"
+msgstr "learn"
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "Als Nächstes: %s"
+msgstr "Next: %s"
 
 #. Titel
 #. scripts/ui/research_tree.gd: _add_enchantments
@@ -4195,6 +4285,11 @@ msgstr "Use these to enchant your gear at the rune table."
 #. scripts/ui/research_tree.gd: _add_enchantments
 msgid "passt auf: %s"
 msgstr "goes on: %s"
+
+#. Wort
+#. scripts/ui/research_tree.gd: _add_goal
+msgid "Aufsteigen"
+msgstr "Advance"
 
 #. Wort
 #. scripts/ui/train_window.gd: oben

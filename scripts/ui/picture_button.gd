@@ -3,11 +3,13 @@ extends Button
 ## Kachel zum Drücken: Bild, Name und darunter der Preis oder ein Satz. Stehend (Bau-Brett, Ausbilden) oder liegend (Forschung, Runentisch).
 ## Neu bauen nur, wenn sich ändert, welche Kacheln es gibt: Ein Neubau verschluckt den Klick. Preis, Satz und Zustand lassen sich ändern.
 
-enum State { OPEN, LOCKED, DONE }
+enum State { OPEN, LOCKED, DONE, READY }
 
 const INSET: float = 6.0
 const BADGE: float = 20.0  ## Haken oder Schloss in der Ecke
 const PALE: float = 0.6
+const BEHIND := Color(0.75, 0.75, 0.75)  ## so viel dunkler ist das Bild, wenn aus der Reihe eine andere gewählt ist
+const PAST: float = 0.8  ## Bild von etwas Erledigtem: Es tritt hinter das zurück, was jetzt geht
 
 var lines := VBoxContainer.new()  ## Name, Preis oder Satz; darunter passt noch mehr
 var title := Label.new()
@@ -15,6 +17,7 @@ var cost: CostRow
 var note := Label.new()  ## Grund oder Zusatz statt des Preises
 var _picture: TextureRect
 var _badge: TextureRect = WindowFrame.image(null, BADGE)
+var _ink: Color = WindowFrame.QUIET  ## Farbe des Satzes
 
 
 func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: float, lying: bool = false, price_size: float = 13.0) -> void:
@@ -81,7 +84,8 @@ func show_cost(price: Dictionary, have: Callable, points: int = 0) -> void:
 ## Ein Satz statt des Preises: orange ein Grund („Ab Bronzezeit“), sonst leise ein Zusatz („Verbesserung“).
 func show_note(text: String, missing: bool = false) -> void:
 	note.text = text
-	note.add_theme_color_override("font_color", WindowFrame.MISSING if missing else WindowFrame.QUIET)
+	_ink = WindowFrame.MISSING if missing else WindowFrame.QUIET
+	note.add_theme_color_override("font_color", WindowFrame.TEXT if theme_type_variation == &"ChosenTile" else _ink)
 	note.visible = not text.is_empty()  # sonst rückt der Name in die obere Hälfte
 	cost.visible = false
 
@@ -91,9 +95,26 @@ func show_lacking(on: bool) -> void:
 	_picture.modulate.a = PALE if on else 1.0
 
 
+## Eine aus der Reihe ist gewählt: Sie liegt auf blauem Tuch, die anderen treten zurück. pointed: Die Maus zeigt gerade auf diese.
+func show_chosen(on: bool, pointed: bool = false) -> void:
+	theme_type_variation = &"ChosenTile" if on else &"TileButton"
+	note.add_theme_color_override("font_color", WindowFrame.TEXT if on else _ink)  # Leises und Orange wären auf dem Tuch nicht zu lesen
+	_picture.modulate = Color.WHITE if on or pointed else BEHIND
+
+
 ## Zeichen in der Ecke: "check", "lock" oder "" = keins.
 func show_badge(picture: String) -> void:
 	_badge.texture = null if picture.is_empty() else load("res://assets/ui/%s.png" % picture)
+
+
+## Haken oder Schloss auf die untere rechte Ecke des Bilds: Auf einer schmalen liegenden Kachel braucht der Name die ganze Breite.
+func badge_on_picture() -> void:
+	var side: float = _picture.custom_minimum_size.x
+	_badge.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	_badge.offset_left = INSET + side - BADGE + 3.0
+	_badge.offset_top = side / 2.0 - BADGE + 3.0
+	_badge.offset_right = _badge.offset_left + BADGE
+	_badge.offset_bottom = _badge.offset_top + BADGE
 
 
 ## Gesperrt, aber zum Anklicken: blass, flach und mit Schloss. Für eine liegende Kachel, die sich beim Klick oder Zeigen erklärt (Rezepte).
@@ -105,12 +126,19 @@ func show_locked(on: bool) -> void:
 	title.add_theme_color_override("font_color", WindowFrame.QUIET if on else WindowFrame.TEXT)
 
 
-## LOCKED: blass, mit Schloss. DONE: grün, mit Haken. Beide lassen sich nicht drücken. badge = false lässt das Zeichen weg, wenn schon über
-## der ganzen Reihe eins steht.
+## LOCKED: blass, mit Schloss. DONE: grüner Rand, mit Haken, etwas zurückgenommen. Beide lassen sich nicht drücken. READY: blauer Rand, das geht
+## jetzt; fehlen nur Rohstoffe, setzt der Aufrufer disabled, und er bleibt blau. badge = false lässt das Zeichen weg, wenn schon über der ganzen
+## Reihe eins steht.
 func set_state(state: State, badge: bool = true) -> void:
-	disabled = state != State.OPEN
-	theme_type_variation = &"DoneTile" if state == State.DONE else &"TileButton"
-	show_badge("" if state == State.OPEN else "check" if state == State.DONE else "lock")
+	disabled = state == State.LOCKED or state == State.DONE
+	theme_type_variation = &"DoneTile" if state == State.DONE else &"ReadyTile" if state == State.READY else &"TileButton"
+	show_badge("check" if state == State.DONE else "lock" if state == State.LOCKED else "")
 	_badge.visible = badge
-	_picture.modulate.a = PALE if state == State.LOCKED else 1.0
-	title.add_theme_color_override("font_color", WindowFrame.QUIET if state == State.LOCKED else WindowFrame.TEXT)
+	_picture.modulate.a = PALE if state == State.LOCKED else PAST if state == State.DONE else 1.0
+	ink(title, WindowFrame.QUIET if state == State.LOCKED else WindowFrame.TEXT)
+
+
+## Schriftfarbe eines Texts. Die Seiten fragen bei jeder Änderung im Dorf, und das Setzen ist teuer, auch wenn sie gleich bleibt.
+static func ink(label: Label, color: Color) -> void:
+	if label.get_theme_color("font_color") != color:
+		label.add_theme_color_override("font_color", color)

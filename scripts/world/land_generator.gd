@@ -394,6 +394,10 @@ func get_height(x: int, z: int) -> int:
 	return part_at(x >> 4, z >> 4).heights[(z & 15) << 4 | (x & 15)]
 
 
+func cover(x: int, z: int, top: bool) -> int:
+	return part_at(x >> 4, z >> 4).grounds[(z & 15) << 4 | (x & 15)] if top else _under[land_at(x, z)]
+
+
 ## Steht hier Wasser über dem Boden?
 func is_wet(x: int, z: int) -> bool:
 	return part_at(x >> 4, z >> 4).wet[(z & 15) << 4 | (x & 15)] == 1

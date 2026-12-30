@@ -267,13 +267,13 @@ func launch(gun: Dictionary, damage: float, turn: float = 0.0) -> void:
 	var range_limit: float = float(gun.get("range", 60.0))
 	var direction: Vector3 = spread((-_camera.global_basis.z).rotated(_camera.global_basis.y.normalized(), deg_to_rad(turn)),
 		float(gun.get("spread_degrees", 0.0)), randf(), randf())
-	var aim: Vector3 = _camera.global_position + direction * (range_limit + _camera.global_position.distance_to(_head.global_position))
-	var hit: VoxelRaycastResult = world.raycast(_camera.global_position, direction, range_limit)
-	var distance: float = _camera.global_position.distance_to(aim) if hit == null else hit.distance
-	var foe: Node3D = Combat.pick(Combat.targets_of(_village.enemies), _camera.global_position, direction, distance)
+	var from: Vector3 = _sight_start()
+	var hit: VoxelRaycastResult = world.raycast(from, direction, range_limit)
+	var distance: float = range_limit if hit == null else hit.distance
+	var foe: Node3D = Combat.pick(Combat.targets_of(_village.enemies), from, direction, distance)
 	if foe != null:
-		distance = Combat.ray_distance(foe, _camera.global_position, direction)
-	aim = _camera.global_position + direction * distance
+		distance = Combat.ray_distance(foe, from, direction)
+	var aim: Vector3 = from + direction * distance
 	var muzzle: Vector3 = _head.global_transform * MUZZLE
 	# Dicht vor einer Wand steckt die Mündung schon darin, an Ecken und Brüstungen stünde ein Block oder Gebäude in
 	# ihrer Bahn, das im Fadenkreuz gar nicht zu sehen ist: dann startet der Schuss am Auge.
@@ -527,10 +527,16 @@ func _set_progress(value: float) -> void:
 		mining_progress_changed.emit(minf(value, 1.0))
 
 
-## Strahl von der Kamera aus, damit er in 1st und 3rd Person genau durchs Fadenkreuz geht.
+## Hier beginnt jeder Blick durchs Fadenkreuz. Von hinten gesehen erst auf Höhe der Figur: Gras und Gegner zwischen ihr und der Kamera stehen in ihrem Rücken.
+func _sight_start() -> Vector3:
+	var ahead: Vector3 = -_camera.global_basis.z
+	return _camera.global_position + ahead * maxf(ahead.dot(_head.global_position - _camera.global_position), 0.0)
+
+
+## Strahl in Blickrichtung der Kamera, damit er in 1st und 3rd Person genau durchs Fadenkreuz geht.
 ## Reichweite ab dem Kopf; ohne Angabe die normale Reichweite der Figur. torches: auch Fackeln und Pflanzen zählen, zum Abbauen und Setzen.
 func pointed_voxel(distance: float = -1.0, torches: bool = false) -> VoxelRaycastResult:
-	var from: Vector3 = _camera.global_position
+	var from: Vector3 = _sight_start()
 	var limit: float = (_stat("reach", reach) if distance < 0.0 else distance) + from.distance_to(_head.global_position)
 	return _terrain_tool.raycast(from, -_camera.global_basis.z, limit) if torches else world.raycast(from, -_camera.global_basis.z, limit)
 
@@ -542,7 +548,7 @@ func pointed_thing(hit: VoxelRaycastResult) -> Node3D:
 		return null
 	if hit != null and world.is_flora(hit.position):
 		hit = pointed_voxel()
-	var from: Vector3 = _camera.global_position
+	var from: Vector3 = _sight_start()
 	var direction: Vector3 = -_camera.global_basis.z
 	var max_distance: float = _stat("reach", reach) + from.distance_to(_head.global_position)
 	if hit != null:
@@ -555,14 +561,14 @@ func pointed_thing(hit: VoxelRaycastResult) -> Node3D:
 ## Feind im Fadenkreuz bis max_distance (weiter als die eigene Reichweite, für Befehle an Soldaten), sonst null.
 func pointed_foe(max_distance: float) -> Node3D:
 	var hit: VoxelRaycastResult = pointed_voxel(max_distance)
-	var from: Vector3 = _camera.global_position
+	var from: Vector3 = _sight_start()
 	return Combat.pick(Combat.targets_of(_village.enemies), from, -_camera.global_basis.z,
 		max_distance + from.distance_to(_head.global_position) if hit == null else hit.distance)
 
 
 ## Kann die Figur das mit der Hand treffen? Das Lager eines Funds gehört niemandem und geht nicht kaputt.
 func _in_attack_reach(target: Node3D) -> bool:
-	var from: Vector3 = _camera.global_position
+	var from: Vector3 = _sight_start()
 	return not target in _village.landmarks and Combat.ray_distance(target, from, -_camera.global_basis.z) <= attack_reach + from.distance_to(_head.global_position)
 
 

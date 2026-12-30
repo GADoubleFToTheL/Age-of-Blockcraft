@@ -30,7 +30,7 @@ void vertex() {
 		spin = mat3(across, way, cross(across, way));
 	}
 	tail = slim > 1.5 ? 0.5 - VERTEX.y : 0.0;
-	float thick = slim > 1.5 ? 0.13 * (1.0 - tail) + 0.01 : 1.0 - 0.75 * slim;
+	float thick = slim > 1.5 ? 0.075 * (1.0 - tail) + 0.01 : 1.0 - 0.75 * slim;
 	place += spin * (VERTEX * vec3(thick, 1.0, thick)) * size;
 	picture = MODEL_MATRIX[0].y;
 	UV = 0.5 + PIECE * ((abs(NORMAL.y) > 0.5 ? VERTEX.xz : abs(NORMAL.x) > 0.5 ? VERTEX.zy : VERTEX.xy) + number * vec2(0.3, 0.45) - 0.9); // eher aus der Mitte: Dort liegt das Erz
@@ -40,7 +40,8 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = block_by_night(COLOR.rgb * texture(pictures, vec3(UV, picture)).rgb);
-	EMISSION = COLOR.rgb * COLOR.a * mix(vec3(2.0), vec3(1.6, 0.45, 0.08), smoothstep(0.1, 0.8, tail)); // Funken glühen
+	EMISSION = COLOR.rgb * COLOR.a * mix(vec3(2.0), vec3(1.6, 0.45, 0.08), smoothstep(0.1, 0.8, tail)) // Funken glühen …
+		+ COLOR.a * smoothstep(0.3, 0.0, tail) * step(0.001, tail); // … und sind vorn weiß
 	AO = skylight(place);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

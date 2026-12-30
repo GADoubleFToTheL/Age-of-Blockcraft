@@ -19,11 +19,10 @@
 	"nations": {
 		"boar": {
 			"name": "Eberleute",
-			"color": "#ff5c33",
 			"cloth": "#d8392c",
 			"hello": "Deine Nachbarn sind die Eberleute. Sie kommen früh und kämpfen von nah: Stell ihnen eigene Keulenkämpfer in den Weg, später Türme und Schützen.",
 			"icon": "icons/nations/boar",
-			"people": { "default": "boar_pelt", "leader": "boar_lord" },
+			"people": { "default": "boar_pelt", "slinger": "boar_roll", "archer": "boar_roll", "crossbowman": "boar_roll", "pistoleer": "boar_trim", "machine_gunner": "boar_trim", "rocketeer": "boar_trim", "leader": "boar_lord" },
 			"houses": {
 				"storehouse": { "part": "nations/boar_storehouse" },
 				"hut": { "part": "nations/boar_hut" },
@@ -110,7 +109,6 @@
 		},
 		"falcon": {
 			"name": "Falkenleute",
-			"color": "#ffc21a",
 			"cloth": "#e8b01e",
 			"hello": "Deine Nachbarn sind die Falkenleute. Sie schießen von weitem und bauen Türme: Rüstung und schnelle Leute helfen.",
 			"icon": "icons/nations/falcon",
@@ -198,11 +196,10 @@
 		},
 		"charcoal": {
 			"name": "Köhlerleute",
-			"color": "#8d8a96",
-			"cloth": "#34313a",
+			"cloth": "#e8741e",
 			"hello": "Deine Nachbarn sind die Köhlerleute. Sie bleiben lange ruhig, haben aber als Erste Schusswaffen: Greif früh an oder rüste dich.",
 			"icon": "icons/nations/charcoal",
-			"people": { "default": "charcoal_hood", "spearman": "charcoal_cape", "swordsman": "charcoal_cape", "knight": "charcoal_cape", "crossbowman": "charcoal_cape", "pistoleer": "charcoal_cape", "machine_gunner": "charcoal_cape", "leader": "charcoal_lord" },
+			"people": { "default": "charcoal_cape", "gatherer": "charcoal_hood", "clubman": "charcoal_hood", "slinger": "charcoal_hood", "archer": "charcoal_collar", "knight": "charcoal_collar", "rocketeer": "charcoal_collar", "leader": "charcoal_lord" },
 			"houses": {
 				"storehouse": { "part": "nations/charcoal_storehouse", "smoke": [2.02, 1.3, 1.98] },
 				"hut": { "part": "nations/charcoal_hut", "smoke": [0, 3.6, 0] },

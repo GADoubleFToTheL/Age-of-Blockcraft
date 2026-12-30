@@ -37,7 +37,9 @@ func _initialize() -> void:
 	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
 	for id: String in classes:
 		if _wants("classes/" + id):
-			await _person("classes/" + id, classes[id])
+			_rim.light_color = Color.html(String(classes[id]["stage"]["light"]))  # von hinten dasselbe Licht wie auf ihrer Bühne in der Klassenwahl
+			_rim.light_energy = 1.8
+			await _person("classes/" + id, {"model": classes[id]["model"]})  # ohne Waffe: In dieser Größe zählt nur der Kopf
 	quit()
 
 

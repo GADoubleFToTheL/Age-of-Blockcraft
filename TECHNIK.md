@@ -14,8 +14,11 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `_finish_page`). `_back` ist der eine Weg zurück, für den Knopf und für Esc. Zurück aus der Wahl des Modus geht es dorthin, woher man kam (`_came_from`).
   Jede neue Seite geht durch `_focus_first` und nimmt danach 0,4 Sekunden keinen Klick an (`FRESH`): Sonst trifft sie der zweite eines Doppelklicks.
   Modus, Schwierigkeitsgrad und Klasse baut `_add_choices` als Kacheln mit Bild: `"brief"` (höchstens zwei kurze Zeilen, `\n` trennt sie) steht auf der Kachel,
-  `"description"` darunter im Feld, sobald man auf die Kachel zeigt oder sie mit den Pfeiltasten wählt. `"recommended": true` gibt ihr das Fähnchen „Empfohlen“ und die erste Wahl.
-  Bei der Klasse stehen im Feld auch ihre Fähigkeiten mit Bild und `"brief"` (`_abilities_of`, alles aus dem Klassenbaum mit `"ability"`).
+  `"description"` darunter im Feld. `"recommended": true` gibt ihr das Fähnchen „Empfohlen“ und die erste Wahl. Klick und Pfeiltasten wählen nur (`_chosen`), weiter geht der blaue Knopf in
+  `actions`, ein Doppelklick oder Enter. Wer eine Kachel wählt, sobald sie die Pfeiltasten erreichen, darf nicht aus Versehen darüber laufen: Darum sind die Wege von „Zurück“, Kreuz, Feld und
+  blauem Knopf zu den Kacheln fest (`_below`). Wer zurückkommt, findet seine Wahl wieder.
+  Bei der Klasse stehen im Feld auch ihre Fähigkeiten mit Bild und `"brief"` (`_abilities_of`, alles aus dem Klassenbaum mit `"ability"`), und in jeder Kachel steht statt eines Bilds die Figur
+  auf ihrer Bühne (`FigureView`). Nur die gewählte und die unter der Maus leben, die anderen sind stehende Bilder: Fünf 3D-Bühnen in jedem Bild neu zu zeichnen kostete zu viel.
 - **Welt:** Es gibt zwei Rechnungen. `WorldGenerator` (Fassung 1) baut die eine Welt von früher und ändert sich nie, das prüft `tests/test_land.gd`.
   `LandGenerator` (Fassung 2) baut aus einer Zahl und `"land"` in `data/world.json` jedes Mal eine andere: bei einem neuen Spiel, wenn
   `GameSession.world_seed` über 0 ist. Das Menü setzt immer eine (`_start` in `main_menu.gd`), 0 gibt es nur ohne Menü, also in Tests. Nach dem Laden steht
@@ -74,9 +77,10 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   (Anzahl = `head_count`), `find` (eine Kiste geöffnet). Was sich über die Partie summiert, zählt `Village.count` und meldet es selbst: `enemy` und `lost` (jemand fällt), `block` (die
   Figur baut ab, auch durch Sprengen), `leader`, `raid` (Angriff vorbei, Lager steht). Diese Zahlen (`Village.counts`) stehen im Spielstand, auch für die
   Bilanz am Ende. Eine neue Art braucht ihre Meldung im Code und einen Fall in `tests/test_milestones.gd`, ein neues Ziel einer vorhandenen Art nur Daten.
-  Beide Völker bekommen die Punkte. Die Seite „Ziele“ (`goals_window.gd`) zeigt je `"group"` eine Spalte in der Reihenfolge der Datei, höchstens zehn
-  untereinander. Den Stand („12/50“) kennt sie bei `people`, `block` und `enemy`. Was `"enemy": true` hat, fehlt in der friedlichen Welt, die Art
-  `find` in der Welt von früher.
+  Beide Völker bekommen die Punkte. Die Seite „Ziele“ (`goals_window.gd`) zeigt je `"group"` ein Regal, höchstens zehn Ziele: eines groß auf der goldenen Tafel, die übrigen auf den Brettern in der Reihenfolge
+  der Datei. Jedes braucht ein eigenes `"icon"`. Auf die Tafel kommt das erste offene, das im laufenden Zeitalter zu schaffen ist (`_next_of`). Welches das ist, steht in keiner Datei, `ages_needed` liest es aus den
+  anderen: `"age"` und `"drop"` der Blöcke, `"recipe"`, `"convert"` und `"age"` der Gebäude, `"requires_tech"` der Rezepte und Verzauberungen. Den Stand („12/50“) kennt die Seite bei `people`, `block` und `enemy`.
+  Was `"enemy": true` hat, fehlt in der friedlichen Welt, die Art `find` in der Welt von früher.
 - **Funde** (`finds.gd`, nur mit `LandGenerator`): `"finds"` in `data/world.json` sagt, wann was wo auftaucht, `"find_site"`, wie ein Lager aussieht (`"model"`
   und `"solid"` wie bei einem Gebäude, dazu `"fire"` und `"chest"`). Ein Fund kann unter `"site"` ein eigenes nennen, so das Alte Portal: sein Modell
   und darin das Teil `camp`, von dem Zelt, Feuer, Kiste und Deckel kommen. Je größer der Platz, desto eher landet er in einer fremden Landschaft (7 × 7 Blöcke: in
@@ -94,7 +98,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Startbildschirm nennt immer die Zahlen der Eberleute: Sie kommen am frühesten, „kein Angriff vor …“ stimmt also für alle. Ihre Begrüßung gibt `World` nach
   90 Sekunden an `Hud.hello`, dort wartet sie, bis sonst nichts Großes dasteht.
 - **Woran man ein Volk am Umriss erkennt**, steht ebenfalls dort. `"people"` nennt je Einheit ihr Teil aus `assets/units/nations/` (`"default"` für alle übrigen),
-  `"houses"` je Gebäude eines aus `assets/buildings/` (`"part"`), dazu auf Wunsch eine andere Stelle für den Rauch (`"smoke"`), `"icon"` sein Fahnenzeichen. Fehlt etwas davon, sieht es
+  jedes Netz darin heißt wie der Körperteil, an dem es hängt (eine Haube dreht sich mit dem Kopf). Wer ein solches Teil trägt, bekommt von `figure.gd` auch den grimmigen Kopf seiner Einheit aus `assets/units/foes/`.
+  `"houses"` nennt je Gebäude eines aus `assets/buildings/` (`"part"`), dazu auf Wunsch eine andere Stelle für den Rauch (`"smoke"`), `"icon"` sein Fahnenzeichen. Fehlt etwas davon, sieht es
   dort aus wie bei allen. `World` legt alles als `Village.nation` und `Village.icon` ab, der Spieler und die Räuber haben nichts davon. Das Zeichen steht neben der Begrüßung, auf dem Tuch
   „Angriff!“ und als Marke ihres Dorfs im Kompass. Ein neues Volk braucht also nur Daten, Modelle und ein Bild (Test `data`).
 - **Spieler, Gegner, Räuber:** `World._villages` sind Spieler und Gegner: Vorrat, Forschung, Spielstand, Ausbildung. Die Räuber (Wachen der Funde) sind auch ein `Village`,
@@ -164,7 +169,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Land von oben:** `LandPicture` (`land_picture.gd`) malt ein Bild mit einem Punkt je Blocksäule: rot = hier liegt ein See, grün = Höhe des obersten
   Blocks. Das rechnet ein eigener Faden, immer wenn die Kamera 32 Säulen weiter ist. `assets/land.gdshaderinc` macht daraus zusammen mit `SkyMap` die
   Oberseite des Bodens (`ground_at`), also auch in Gruben. Daran findet das Wasser sein Ufer und die Karte ihre Geländekanten (helle Oberkante in
-  `blocks.gdshader`). Was jemand aufschüttet, steht nicht darin, und die Welt von früher hat keins (`on_land_map` ist dann überall falsch).
+  `blocks.gdshader`). Was jemand aufschüttet, steht nicht darin, das merkt sich `SkyMap` (`_raised`, Deckkraft ihres Bilds), sonst liefe eine Kante durch jedes eingeebnete Dorf. Die Welt von früher hat keins (`on_land_map` ist dann überall falsch).
 - **Ausgetretener Boden:** `WornGround` (`worn_ground.gd`) führt ein Bild mit einem Punkt je Blocksäule: wie ausgetreten es dort ist. `BlockLibrary.show_worn` gibt
   es den Shadern von Blöcken und Pflanzen. Das ist nur Farbe, kein Block ändert sich. Welches Bild eine Oberseite dort zeigt, nennt `"worn"` in
   `data/blocks.json`; ohne läuft sich dort nichts ab (Gebautes, Fels, Schnee). Die Ringe um die Häuser ergeben sich aus `all_buildings` (auch beim Gegner und in
@@ -174,7 +179,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
   gefahrlos laufen kann, während Ziele sterben. Alle Lebensbalken sind ein und dasselbe Netz mit eigenen Werten je Balken
   (`assets/ui/health_bar.gdshader`), damit viele zusammen kaum etwas kosten. Der Shader hält sie zwischen 2,5 und 10,5 % der Bildhöhe (`SMALLEST`, `LARGEST`)
-  und zeichnet bei vollem Leben nur das Dreieck des Gegners. Ob überhaupt etwas zu sehen ist, sagt `Combat.show_health`. Wer Gegner ist, sagt `Village.is_foe`.
+  und zeichnet bei vollem Leben nur das Dreieck des Gegners. In der Karte hält er es über dem Kopf, auch von schräg oben (`HEAD`), und teilt seine Farbe durch
+  `exposure`: Nachts stellt die Karte das ganze Bild heller, das Rot brannte sonst zu Weiß aus. Ob überhaupt etwas zu sehen ist, sagt `Combat.show_health`. Wer Gegner ist, sagt `Village.is_foe`.
 - **Platz im Dorf:** `Village.head_count()` zählt Einheiten und alle in Ausbildung. Wer mit einem Lager kommt (`"spawns"`) und keinen Platz
   hat, wartet als Zahl in `Building.waiting` (steht auch im Spielstand). `_move_in` in `world.gd` sieht in jedem Bild nach, ob einer nachrücken
   kann, egal wodurch der Platz frei wurde. Der Gegner lässt niemanden warten, den er nicht braucht (`_forgo_surplus` in `ai_village.gd`),
@@ -273,8 +279,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/texte.py [--pruefen\|--fertig\|--liste\|--mehrfach\|--json\|--teile <ordner>\|--einsetzen <dateien>]` | alle Texte des Spiels und `assets/texte/en.po`: auffrischen, prüfen, lesbar ausgeben, für vier Übersetzer teilen und wieder zusammensetzen. Zwei Sekunden, ohne Godot |
 | `python3 tools/malen/bloecke.py [namen]` | Block-Bilder malen, dazu die Würfel fürs Inventar. Jedes Mal dasselbe Ergebnis. Stil und Zielwerte stehen in `tools/malen/STIL.md` |
 | `python3 tools/malen/{rohstoffe,werkzeug,ausruestung,faehigkeiten,verzauberungen}.py [namen]` | Bilder der Gegenstände, Fähigkeiten und Verzauberungen: als Körper gerechnet und beleuchtet, rund eine Minute je Bild. Stil in `tools/malen/STIL_BILDER.md`, Übersicht danach in `/tmp/aob/malen/` |
-| `python3 tools/malen/figuren.py [namen]` | Einheiten, Klassen, Waffen und Werkzeug malen: Modell und Bild, zwei bis vier Minuten je Figur, `--probe` in einer Minute nur zum Ansehen. Werkbank dazu: `huellen.py`, Stil in `tools/malen/STIL.md` |
-| `python3 tools/malen/voelker.py [boar falcon charcoal]` | was die Leute der drei Gegner-Völker am Körper tragen, nach `assets/units/nations/`: je Volk ein Bild und zwei bis drei Modelle, rund sechs Minuten je Volk, `--probe` in einer Minute nur zum Ansehen. Stil in `tools/malen/STIL.md`, „Völker“ |
+| `python3 tools/malen/figuren.py [namen]` | Einheiten, Klassen, Waffen und Werkzeug malen: Modell und Bild, zwei bis vier Minuten je Figur, `--probe` in einer Minute nur zum Ansehen. Mit `--feinde` nur die Köpfe der Einheiten noch einmal, mit grimmigem Gesicht, nach `assets/units/foes/` (nach jeder Änderung an einem Kopf neu starten). Werkbank dazu: `huellen.py`, Stil in `tools/malen/STIL.md` |
+| `python3 tools/malen/voelker.py [boar falcon charcoal]` | was die Leute der drei Gegner-Völker am Körper tragen, nach `assets/units/nations/`: je Volk ein Bild und zwei bis vier Modelle, rund sechs Minuten je Volk, `--probe` in einer Minute nur zum Ansehen. Stil in `tools/malen/STIL.md`, „Völker“ |
 | `python3 tools/malen/voelkerhaeuser.py [boar_hut boar …]` | Aufsteckteile ihrer Häuser nach `assets/buildings/nations/` (je Teil eine Viertelminute) und ihre Fahnenzeichen nach `assets/icons/nations/` (je ein bis zwei Minuten). Nach jeder Änderung an `hausblatt.py`, `haeuser.py` oder `"cloth"` in `data/ai.json` neu starten |
 | `python3 tools/malen/eigener_arm.py [namen]` | den rechten Arm der sechs Spielerfiguren noch einmal für die Ich-Sicht malen, viermal so dicht: Modell und Bild nach `assets/units/arms/`, rund anderthalb Minuten je Arm |
 | `python3 tools/malen/{risse,hieb}.py` | wie ein Block aufbricht (Risse, Kerbe, Krümel) und der helle Bogen an der Klinge, nach `assets/effects/`, wenige Sekunden |
@@ -289,9 +295,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/film/aufnehmen.sh <szene> [klein\|ohne]` | eine Szene aus `tools/film/dreh/` filmen, Full HD mit Ton. `klein` = schnelle Vorschau mit Bildtafel, `ohne` = nur auf Fehler prüfen. Jedes Bild wird einzeln gerechnet, der Film läuft trotzdem in normalem Tempo |
 | `tools/film/schneiden.py <ziel.mp4>` | die aufgenommenen Szenen überblenden, Musik aus dem Spiel darunterlegen, Lautstärke angleichen. Reihenfolge und Musik stehen oben in der Datei |
 | `python3 tools/malen/oberflaeche.py [namen]` | Rahmen, Knöpfe, Felder und Zeichen der Fenster nach `assets/ui/` malen, alle zusammen in rund zwei Minuten. Feste Ränder je Bild in `TEILE`. Stil in `tools/malen/STIL.md`, „Bedienteile“ |
-| `python3 tools/malen/werkbank.py [ordner/] [namen]` | Platte zum Herstellen, Regal im Lager, Nische der Figur, Runenplatte, Fassung und den Stein des Kristallschreins nach `assets/ui/` malen. Maße in `MASSE`, dieselben Zahlen stehen in `inventory_window.gd`, `enchant_window.gd` und `convert_window.gd` |
+| `python3 tools/malen/werkbank.py [ordner/] [namen]` | Platte zum Herstellen, Regal im Lager, Nische der Figur, Bühne der Klassen, Runenplatte, Fassung, den Stein des Kristallschreins, Tafel und Brett der Ziele nach `assets/ui/` malen. Maße in `MASSE`, dieselben Zahlen stehen in `inventory_window.gd`, `enchant_window.gd` und `convert_window.gd` |
 | `python3 tools/malen/aufnahme.py [buildings/hut units/leader …]` | Bilder der Gebäude, Einheiten und Klassen für die Fenster nach `assets/icons/`, aufgenommen aus ihren Modellen. Ohne Namen alle. Nach jedem neuen Modell laufen lassen, danach `--import` |
-| `python3 tools/malen/karten.py [vorschau] [namen]` | Querbilder der Spielmodi und Schwierigkeitsgrade nach `assets/icons/`, einige Minuten je Bild, `vorschau` zehn Sekunden. Nimmt Block-Bilder, Häuser und Leute, wie sie gerade sind: Nach großen Änderungen daran neu starten |
+| `python3 tools/malen/karten.py [namen]` | Bilder der Spielmodi und Schwierigkeitsgrade nach `assets/icons/`: stellt die Szenen im laufenden Spiel (`karten.gd`), fotografiert und verkleinert sie, alle acht in rund zehn Minuten. Nach großen Änderungen an Blöcken, Häusern, Leuten oder Licht neu starten, danach `--import` |
 | `python3 tools/bau/welt/karten.py 1 2 3` | Landkarten der Welten 1, 2 und 3 ohne das Spiel, dieselbe Rechnung wie `LandGenerator`, nur ohne Fels am steilen Hang, ausgefranste Stufen und zugeschüttete Pfützen. Rot ist die erste Richtung des Gegners. Taugt sie nicht, wohnt er im Spiel woanders (`find_enemy`) |
 | `python3 tools/malen/messen.py [namen]` | Kontrast, Wiederholung und Ränder der Block-Bilder in Zahlen |
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
@@ -371,6 +377,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   der Maus sofort. Ein Test, der die Figur dreht und gleich danach zielt, ruft es selbst auf. Nach jedem Rechenschritt steht der Kopf genau
   über dem Körper: Dann messen die Federarme der Außensicht, wie weit die Kamera zurück darf, und Arm und Kamera gleiten mit. Sonst zittert
   das Bild, sobald etwas im Rücken ist.
+- Jeder Blick durchs Fadenkreuz beginnt bei `BlockInteraction._sight_start`: aus den Augen an der Kamera, von hinten erst auf Höhe der Figur. Sonst trifft man Gras, Blöcke und Gegner,
+  die zwischen der Kamera und dem eigenen Rücken stehen. Wer einen neuen Strahl braucht, nimmt denselben Anfang.
 - Die gezeichnete Kamera misst man bei `RenderingServer.frame_pre_draw` mit `get_camera_transform()`, ohne `--disable-render-loop`. In
   `_process` ist der Wert veraltet und zeigt ein Zittern, das es nicht gibt.
 - Einheiten drehen sich über `_heading` (0,2 Sekunden für eine halbe Drehung), nicht `rotation.y` direkt setzen.
@@ -470,7 +478,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   (`tests/test_screen.gd` öffnet alle), lange Listen rollen in einem `FittedScroll`. Bühnen für 3D-Bilder in Fenstern (`SubViewport`) wachsen nicht von
   selbst mit, sonst sind sie in 4K unscharf (`FigureView._fit`). `tools/schau/fenster.gd` fotografiert alles in fünf Größen.
 - **Fenster** bauen kein eigenes Aussehen, sie nehmen Bauteile aus `scripts/ui/`:
-  - `WindowFrame.open_in(self, "Titel", bild)` legt dunklen Grund, Mitte, Rahmen und Tuch an. Inhalt in `body`, Zahlen rechts im Tuch in `head`, Reiter links im Tuch mit `show_tabs(namen, wähle)` und
+  - `WindowFrame.open_in(self, "Titel", bild)` legt dunklen Grund, Mitte, Rahmen und Tuch an. Inhalt in `body`, Zahlen rechts im Tuch in `head`, Reiter links im Tuch mit `show_tabs(namen, wähle)` (mit `true` dahinter bleibt der Titel davor stehen) und
     `choose_tab`. Leerer Titel = kein Tuch. Er rückt von selbst neben den Kasten „Nächster Schritt“, solange er höchstens 882 breit ist. Das Tuch hängt nach dem Inhalt im Baum, damit Tab das Kreuz zuletzt erreicht:
     Wer im Fenster nach Texten sucht, sucht in `body`.
     - Fußzeile: `show_help("{interact} oder {release_mouse}: schließen")` zeigt links die Hilfe (`foot`, ein `KeyText`, der umbricht). Führt Esc auf eine andere Seite, steht mit einem zweiten Wert
@@ -480,14 +488,18 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     - Tastatur: Beim Öffnen ist nichts gewählt, sonst drückte die Leertaste (Springen) etwas. Die erste Pfeiltaste wählt `first` oder das erste Teil mit `FOCUS_ALL`, ein Mausklick nimmt die Wahl wieder weg. Im
       Startbildschirm bleibt sie (`keeps_choice`). Kacheln (`PictureButton`) machen erst mit, wenn das Fenster ihnen `FOCUS_ALL` gibt.
   - `SaveCard`: Karte eines Speicherplatzes (Liste, Löschen, Überschreiben). `add_save` legt eine Reihe je Spiel an und gibt den Platz für ihre Knöpfe zurück, der wichtigste kommt zuletzt und steht damit ganz rechts.
+    „Löschen“ ist rot und hält Abstand (`WindowFrame.keep_apart`).
     Was sie über einen Stand sagt, zerlegt `SaveCard.facts`; `MainMenu.save_text` macht daraus eine Zeile.
-  - `FigureView.new(modell, waffe, tuchfarbe)`: eine Figur in Bewegung auf eigener Bühne, z. B. in der Klassenwahl. Größe über `custom_minimum_size`, `figure.hold("…")` wechselt, was sie hält.
+  - `FigureView.new(modell, waffe, tuchfarbe)`: eine Figur in Bewegung auf eigener Bühne, z. B. im Inventar. Größe über `custom_minimum_size`, `figure.hold("…")` wechselt, was sie hält.
+    Mit dem Eintrag der Klasse als viertem Wert steht sie auf der gemalten Bühne der Klassenwahl, so wie `"stage"` in `data/classes.json` es sagt: `"light"` Farbe des Lichts von hinten, `"turn"` Drehung in Grad,
+    `"right"` so viele Blöcke rückt sie mit ihrer Baumscheibe nach rechts, `"pose"` Drehung der Körperteile in Grad (Teile wie im Modell: `arm-right`, `leg-left` …), `"shows"` eine Fähigkeit aus dem Klassenbaum, die als Bild
+    `assets/ui/stage_<kennung>.png` über der rechten Hand schwebt, `"aims"` hält die Waffe im Anschlag, `"nocks"` ein Geschoss in der linken Hand. `live(false)` macht daraus ein stehendes Bild.
   - Die Farben stehen in `WindowFrame` als Konstanten (`TEXT`, `QUIET`, `MISSING`, `DONE`, `GOLD`, Fläche des Fensters `GROUND`), das gemeinsame Aussehen gibt `WindowFrame.look()`: Es macht aus dem 96er Bild den kleinen Knauf der Regler, für den gewählten einen helleren.
   - `CostRow`: ein Preis als Bilder mit Zahlen. `show_cost(preis, wie_viel_ist_da, punkte)`, was fehlt, ist orange. Auf einem hellen Brett braucht er dunkle Zahlen (`ink`). `show_stock(ids, have)` zeigt damit, wie viel man hat. `PictureButton`: Kachel mit Bild, Name und Preis oder Grund, stehend oder liegend. Sie braucht ihre Breite (`custom_minimum_size`), sonst verkleinert `CostRow.fit` die Bilder im Preis. `explain` meldet, sobald Maus oder Pfeiltasten darauf zeigen,
     `show_locked` macht sie blass mit Schloss, aber drückbar. `ActionCard`: große Karte mit Satz, Preis und hellem Knopf, für bis zu zwei Einheiten (`TrainWindow.FEW`) und jede Verzauberung. `show_facts` stellt Dauer und Bestand davor, wo beides sonst nirgends steht.
     Kacheln nur neu bauen, wenn andere da sein müssen (`BuildBoard.rebuild`, `TrainWindow._rebuild`): Ein Neubau mitten im Klick verschluckt ihn. Was fehlt, steht daneben immer auch in Worten.
-  - `SharpBox` zeichnet die dreifach feinen Bilder aus `assets/ui/` als Neun-Felder-Rahmen, scharf bis 4K. Innenabstände stehen immer in `theme.tres`. Weitere Typen dort: `BigButton`, `ChoiceButton` (gewählt =
-    blau), `TabButton` (auf dem Tuch), `CloseButton`, `TileButton`, `DoneTile`, `LockedTile` (blass, aber drückbar), `DangerButton` (rot, zerstört etwas), `BlueButton` (die eine Hauptsache einer Seite), `QuietButton` (dunkles Holz, Nebensache), `KeyButton`, `Slot…` für Felder, `SaveCard` (Feld mit mehr Rand), `Ribbon` (Label als Fähnchen, „Empfohlen“), `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
+  - `SharpBox` zeichnet die dreifach feinen Bilder aus `assets/ui/` als Neun-Felder-Rahmen, scharf bis 4K. Innenabstände stehen immer in `theme.tres`. Weitere Typen dort: `BigButton` (dazu `BigButton2` und `BigButton3`, dasselbe Brett mit anderen Kerben, `WindowFrame.mix_boards` verteilt sie auf eine Spalte), `ChoiceButton` (gewählt =
+    blau), `TabButton` (auf dem Tuch), `CloseButton`, `TileButton`, `DoneTile`, `LockedTile` (blass, aber drückbar), `ChosenTile` (gewählt aus einer Reihe, siehe `PictureButton.show_chosen`), `DangerButton` (rot, zerstört etwas), `BlueButton` (die eine Hauptsache einer Seite), `QuietButton` (dunkles Holz, Nebensache), `KeyButton`, `Slot…` für Felder, `SaveCard` (Feld mit mehr Rand), `Ribbon` (Label als Fähnchen, „Empfohlen“), `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
   - Knöpfe außerhalb eines Fensters (Bau-Brett) haben `FOCUS_NONE`, sonst drückt die Leertaste (Springen) sie. In den Fenstern wandert der goldene Rand (`focus` in `theme.tres`) mit den Pfeiltasten, ein gewählter Regler füllt sich golden. Der helle Rand des großen Knopfs gehört zu seinem Brett. Lange Texte rollen dort mit den Pfeiltasten (`MainMenu._unhandled_input`).
   - `ItemSlot`: ein Feld mit Bild und Zahl. `show_ghost(id, items)` zeigt den Gegenstand nur blass, ohne Zahl: So liegt ein angeklicktes Rezept im Raster. `choosable` macht es mit Maus und Pfeiltasten wählbar,
     `count_below` stellt die Zahl unter das Bild. Losgelassen meldet Godot die Maustaste dem Feld, auf dem gedrückt wurde: `InventoryWindow._drop` sucht das Feld darunter selbst.
@@ -501,14 +513,19 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - Das Lager ist ein Regal, je Art ein Fach (`StockWindow.kinds`): Rohstoffe zuerst, dann die Gruppen der Rezepte wie die Reiter der Werkbank; eine eigene `"group"` in `items.json` geht vor.
     Mehr als `ABREAST` Sorten einer Art stehen in einem weiteren Fach. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.
   - **Forschung, Magie, Klasse** (`research_tree.gd`) und **Ziele** (`goals_window.gd`) sind Seiten eines Fensters, alle 1128 × 624, sonst sprängen die Reiter (`ResearchTree.tabs`)
-    unter der Maus weg. Die Seite wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen eingerückt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei. Es passen
-    fünf Spalten mit je sechs Forschungen und „Aufsteigen“ darüber. Linien gehen nur innerhalb einer Spalte und aus der Spalte davor, alles andere nennt die Zeile unten.
+    unter der Maus weg. Die Seite wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen direkt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei; nur in der ersten
+    Spalte steht oben, was in der zweiten zuerst weitergeht (`_leads_to`), sonst kreuzten sich die Linien. Es passen fünf Spalten mit je sechs Forschungen und „Aufsteigen“ darüber. Linien (`lines`) gehen nur innerhalb
+    einer Spalte und aus der Spalte davor, jede Voraussetzung in eigener Spur (`_lanes`); alles andere nennt die Zeile unten.
+    Den Zustand einer Kachel setzt `PictureButton.set_state` (`READY` blau, `DONE` grün, `LOCKED` blass), den Rand geben `ReadyTile`, `DoneTile` und `OpenTile` (Klasse ohne freie Punkte). Nur diese vier Seiten benutzen im Theme
+    außerdem `ColumnField` (Spalte), `RuneField` (Karte einer Verzauberung), `PointSign` (blaues Schildchen „1 Punkt“, „bereit“), `NeededRing` (goldener Ring um alles Nötige) und `GoalPlace` (Platz auf dem Regal der Ziele).
+    „Aufsteigen“ ist ein `PictureButton` mit dem Aussehen `GoalBoard`. Die Zeile unten ist auf allen vier Seiten eine `ExplainRow`: `tell(bild, name, satz, was_gilt, farbe)`, immer gleich hoch.
     Eins von beiden (`"choice"`): Auf der Fuge zwischen den Kacheln sitzt das Schild „oder“ (`SignLabel`, seine Farbe gibt `self_modulate`). Der erste Klick fragt nur nach (`_asked`), auf der
     Kachel und in der Zeile unten. Ein Doppelklick zählt als einer, und zeigt die Maus woandershin, ist die Frage vergessen.
     Was eine Forschung freischaltet („Neu: …“), liest `news_of` aus `"requires_tech"` der Gebäude, Einheiten und Rezepte: In `"description"` steht nur, was sie sonst noch bewirkt.
-    Wie groß die Kacheln einer Seite sind, steht in `TILES`: Klasse und Magie haben nur drei Spalten und darum große Bilder. Im Klassenbaum steht unter dem Namen `"brief"` (eine Zeile, höchstens
-    36 Zeichen; jede Zahl darin muss auch in `"description"` stehen, das prüft `test_data`), bei Fähigkeiten dazu Taste und Energie. Unter den Magie-Forschungen zeigt `_add_enchantments` jede
-    Verzauberung mit ihren Stufen, direkt aus `enchantments.json`.
+    Wie groß die Kacheln einer Seite sind, steht in `TILES`: Die Klasse hat nur drei Spalten und darum große Bilder. Im Klassenbaum steht unter dem Namen `"brief"` (eine Zeile, höchstens
+    36 Zeichen; jede Zahl darin muss auch in `"description"` stehen, das prüft `test_data`), bei Fähigkeiten dazu Taste und Energie.
+    Bis zu vier Magie-Forschungen stehen nebeneinander, jede in ihrer eigenen Spalte (`ages_of(techs, true)`, ein Zeitalter hat dann mehrere) und um `ABOUT` höher: Darauf steht, was sie bringt, und klein die Runensteine, die
+    damit eine Stufe bekommen. Ab der fünften ordnen sie sich wie die anderen Forschungen nach Zeitaltern. Darunter zeigt `_add_enchantments` jede Verzauberung mit ihren Stufen, direkt aus `enchantments.json`.
     Bild: `"icon"` in `techs.json`, `ages.json` und an jeder Verbesserung in `classes.json`; eine Fähigkeit bekommt es von selbst. Ohne `"icon"` zeigt eine Verbesserung das Bild ihrer Fähigkeit, das meldet `tests/test_data.gd`: Kein Bild steht zweimal in einem Baum. Nach dem
     Klick auf „Aufsteigen“ kommt das Signal `advanced`, später als `Research.changed`.
   - Ein Fenster misst höchstens 1128 × 624, mit Bild im Kopf 604 hoch (es ragt 22 hinaus). `→` haben die Schriften nicht, dafür gibt es `assets/ui/arrow.png` (Test `theme`).
@@ -592,6 +609,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Ein Splitter trägt ein Stück vom Bild seines Blocks (`BlockLibrary.any_side`), die Staubwolke hat `"color"` aus `data/blocks.json`.
 - So bricht ein Block auf: `cracks.gdshader` liest aus der Deckkraft des Bilds, ab welchem Fortschritt ein Punkt offen ist, aus der Farbe, wie hell es dort drinnen ist. Welches der drei Bilder dran ist, entscheidet
   der Ton des Blocks (`"sound"` in `data/blocks.json`): `"wood"` die Kerbe, Erde, Sand, Schnee und Laub die Krümel, alles andere die Risse (`BREAKS` in `block_interaction.gd`).
+- Der Stern am Treffer (`puff.gdshader`, `STAR` in `effects.gd`) ist eine Wolke aus demselben Vorrat. Trifft die Figur selbst, liegt er auf der Höhe, auf die sie zielt.
+- Der Schatten unter den Füßen ist ein `Decal` (`Figure._shade`). Er liegt nur auf dem Gelände (`Figure.GROUND_LAYER`, in `world.tscn` beim `VoxelTerrain`), nicht auf Schuhen und Häusern,
+  und verschwindet ab 40 Blöcken. Decals und Lampen teilen sich 512 Plätze je Bild.
 - Ein Treffer hellt auf, indem er die Farben der Gestalt malnimmt (`Figure.white`, `BLEND_MODE_MUL`). Farbe dazuzugeben legt einen weißen Schleier über das Gesicht.
 - Der Bogen an der Klinge (`SwingArc`) ist ein Netz aus den letzten Lagen der Waffe und hängt an ihr. Es gibt je Waffe nur einen, und er kommt höchstens so oft wie das Aufblitzen.
 - Mehr als drei Blitze in der Sekunde über einem Viertel des Bildes machen manche Menschen krank (WCAG 2.3.1). Darum blitzt eine Figur
@@ -621,7 +641,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - `height` in `data/units.json` ist nur fürs Auge, Platz braucht jede Einheit gleich viel. Gemessen wird bis zum Scheitel, Hut und Krone ragen darüber hinaus.
 - Volksfarbe: `"cloth"` in `data/player.json`, `data/ai.json` (je Volk) und `data/world.json` (Räuber). `figure.gdshader` färbt nur den Stoff, den der Alpha-Kanal des Bildes nennt (1 = nie, 0,2 = ganz). Alpha ist hier also
   keine Durchsichtigkeit. Ab 20 Blöcken Entfernung verstärkt der Shader die Farbe, sonst wird sie beim Verkleinern blass und Freund und Feind sehen auf der weggezoomten Karte gleich aus.
-  `"color"` in `data/ai.json` ist der Lebensbalken des Volks, heller als sein Stoff (sonst verschwände Kohlschwarz), und färbt Formen ohne Modell. Gleiche Figuren eines Volkes teilen sich eine Oberfläche, wer eine davon ändert, ändert alle.
+  Dieselbe Farbe tönt schlichte Formen ohne Modell. Lebensbalken und Dreieck eines Gegners sind immer rot (`health_bar.gdshader`). Gleiche Figuren eines Volkes teilen sich eine Oberfläche, wer eine davon ändert, ändert alle.
 - Ab gut 10 Blöcken zeichnet Godot einfachere Fassungen der Figuren (`LOD_BIAS` in `figure.gd`). Fehlt aus der Nähe ein Teil von Hut oder Saum, ist der Wert zu klein.
 - Neue Figur = Modell mit denselben sechs Teilen und Bewegungen (`tools/malen/figuren.py`) und der Name als `"model"` in den Daten. Danach `tools/malen/aufnahme.py` für ihr Bild in den Fenstern.
 - Frisches Gelände trägt erst, wenn seine Kollision geladen ist. Figur und Einheiten warten so lange (`has_collision` in `WorldAccess`), sonst
@@ -638,6 +658,11 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Erz aus den Wänden schon geholt. Als die Plätze enger lagen, stimmte der Ertrag an Stein, aber ab Minute 75 kam nur noch halb so viel Eisen heim. Steht das Gesuchte unter
   `"tunnel_steps"`, geht die Treppe am Fuß waagrecht weiter. Nach unten führt die Wegsuche
   nur über den Eingang (`_way_in`), sie sieht höchstens 300 Felder. Beide Grabungen eines Sammlers bleiben gemerkt (`_other_quarry`): Sonst fände er nach einem Wechsel nicht zurück.
+  Jede von selbst begonnene Treppe steht mit Anfang, Richtung, Länge und letztem Besuch in `Village.pits` (auch im Spielstand). `Pits.tick` sieht je Dorf viermal in der
+  Sekunde nach einer davon und schüttet zu, was von oben offen ist und keiner mehr braucht, mit dem Boden, der dort gewachsen ist (`WorldGenerator.cover`,
+  `WorldAccess.fill_in`). Der Sammler erfährt es über `reopen_pit`. Was ohne Treppe gegraben wird (ein Vorkommen knapp unter dem Gras, der
+  Fluchtweg aus dem Boden), meldet `Villager._dig` mit `Pits.remember`: Sieht man von oben hinein, steht es als Grube der Länge 1 in der Liste und wartet `KEEP_SECONDS`. Wer an `_dig` vorbei gräbt,
+  muss sich dort ebenso eintragen, sonst bleibt sein Loch für immer.
 
 - Schon Bezahltes kommt mit `Village.give_back` zurück, nie mit `add_stock`: Das zählt als gesammelt und gäbe Forschungspunkte und Meilensteine.
 - `Building.demolish` (Abreißen) sendet kein `destroyed`: Daran hängen Erfahrung, Sieg und der Preis der Leute, die dort noch in Ausbildung waren.

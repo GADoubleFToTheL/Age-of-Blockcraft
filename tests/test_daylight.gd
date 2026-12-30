@@ -112,10 +112,12 @@ func test_at_night_the_moon_shines() -> void:
 	assert_vector(clock._sun.basis.z).is_equal_approx(Daylight.direction(Daylight.angles(_data["moon"])), Vector3.ONE * 0.01)
 	assert_float(clock._sun.light_energy).is_greater(0.0)
 	assert_bool(clock._sun.visible).is_true()
+	assert_float(clock._sun.shadow_opacity).is_equal(_data["moon_shade"])
 	var smoke: StandardMaterial3D = ((auto_free(Building.SMOKE.instantiate()) as GPUParticles3D).draw_pass_1 as QuadMesh).material
 	assert_bool(smoke.albedo_color.is_equal_approx(Color.html(_data["night_smoke"]))).is_true()
 	clock.hold(0.35)
 	assert_float(clock.night).is_equal(0.0)
+	assert_float(clock._sun.shadow_opacity).is_equal(1.0)
 	assert_bool(smoke.albedo_color == Color.WHITE).is_true()
 	clock.hold(0.86)
 	clock.free()
@@ -140,7 +142,7 @@ func test_the_map_falls_evenly_to_its_night() -> void:
 		var moonlit := Color(sqrt(ground.r), sqrt(ground.g), sqrt(ground.b))
 		var height: float = clock._sun.basis.z.y
 		return map.environment.tonemap_exposure * (light.call(map.environment.ambient_light_color, ground) * map.environment.ambient_light_energy
-			+ (1.0 if meadow else Daylight.lit(rad_to_deg(asin(height)))) * light.call(clock._sun.light_color, moonlit) * clock._sun.light_energy * maxf(0.0, height))
+			+ (1.0 if meadow else Daylight.lit(rad_to_deg(asin(height)), clock._sun.shadow_opacity)) * light.call(clock._sun.light_color, moonlit) * clock._sun.light_energy * maxf(0.0, height))
 	for slider: float in [0.7, 1.0, 2.0]:
 		clock.set_brightness(slider)
 		var meadow: float = brightness.call(0.86, true)

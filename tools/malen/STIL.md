@@ -140,7 +140,7 @@ Die Form steht als `"clumps"` in `data/world.json`: eine Krone ist ein bis vier 
 ## Figuren
 
 Gemalt mit `figuren.py` (was jeder trägt) und `huellen.py` (Werkbank), Werkstoffe zum Teil aus `werkstoffe.py`. Kleidung, Haar und Gesicht entstehen als genaue Formen und
-werden mit gemaltem Licht auf eine einfache Hülle übertragen: etwa 1100 bis 1700 Dreiecke und ein Bild mit 1024 Punkten je Figur. Gürtel, Säume und Falten sind gemalt und bekommen keine eigenen Flächen. Skelett und Bewegungen kommen aus „Blocky Characters“ (Kenney).
+werden mit gemaltem Licht auf eine einfache Hülle übertragen: etwa 1100 bis 1750 Dreiecke (der Anführer knapp 1900, von ihm gibt es je Dorf nur einen) und ein Bild mit 1024 Punkten je Figur. Gürtel, Säume und Falten sind gemalt und bekommen keine eigenen Flächen. Skelett und Bewegungen kommen aus „Blocky Characters“ (Kenney).
 Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <name> tools/schau/figuren.gd 400`.
 
 **Ein Merkmal je Figur**, das man in 40 Punkten Höhe und als schwarzen Umriss erkennt, alles andere bleibt ruhig:
@@ -154,7 +154,7 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 | Schwertkämpfer | Kettenhaube, Helm mit Nasenschutz, Waffenrock mit Sonne | Eisen, Gold |
 | Bogenschütze | spitze Kapuze mit gezacktem Schulterkragen, Köcher | Olivgrün, Leder |
 | Armbrustschütze | breiter Eisenhut mit Stoffband, große schräge Bolzentasche an der Hüfte, senkrecht gestepptes Wams | Olivgrün, Rotbraun, Eisen |
-| Ritter | geschlossener Topfhelm mit Goldband und Sehschlitz, darum ein gedrehter Stoffkranz, breite Schulterplatten, kurzer Umhang | heller Stahl, Gold |
+| Ritter | geschlossener Topfhelm mit Goldband und Sehschlitz, darum ein gedrehter Stoffkranz, breite Schulterplatten mit einem Streifen in der Volksfarbe (von oben wäre er sonst nur grau, ob Freund oder Feind), kurzer Umhang | mattes Eisen (hellste Stelle um 200, mit mehr Glanz liegt Schnee auf dem Helm), Gold |
 | Pistolenschütze | Zweispitz mit Goldborte, weißer Schulterriemen | Creme, Schwarz, Gold |
 | MG-Schütze | breiter Stahlhelm, gekreuzte Patronengurte | Stahl, Messing |
 | Raketenschütze | Schutzbrille auf Lederkappe, zwei Raketen auf dem Rücken | dunkle Schürze, Leder |
@@ -168,15 +168,23 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 - **Volksfarbe** nur auf Stoff (`VOLK`), nie auf Haut, Haar, Metall oder Waffe. Das Skript malt den Stoff hellgrau und schreibt in den Alpha-Kanal, wo gefärbt wird (1 = nie, 0,2 = ganz).
   Aus der Karte sieht man nur Kopf und Schultern: Jede Einheit trägt die Farbe an mindestens einer dieser Stellen. Klassen zeigen sie an Schärpe, Armbinde oder Ärmelband, ihre Hauptfarbe ist die ihrer Fähigkeitenbilder.
   Ausnahme Krieger: Leuchtendes Rot heißt auf der Karte Gegner (Eberleute). Darum ist sein Rock dunkles Weinrot, und mindestens ein Fünftel von ihm trägt dort die Volksfarbe.
-  Immer auch bei größtem Zoom (80, eine Figur ist dort 13 Punkte hoch) Blau neben Rot, Gelb und Kohlschwarz (die drei Völker) ansehen: Braunes Leder und Rot verschwimmen dort zuerst.
+  Immer auch bei größtem Zoom (80, eine Figur ist dort 13 Punkte hoch) Blau neben Rot, Gelb und Glut-Orange (die drei Völker) ansehen: Braunes Leder und Rot verschwimmen dort zuerst.
 - **Stoff** hat große ruhige Flächen und wenige tiefe Falten, die an Gürtel, Ellbogen und Saum entstehen. **Fell** steht nur an Rändern. **Metall** ist auf runden Flächen matt (`BLECH`, `HELMSTAHL`),
   sonst sieht es nach Chrom aus. **Haar** fällt von einem Scheitel, Strähnen aus einem Punkt sehen aus wie ein Strohdach. Enden die Strähnen oben auf dem Kopf in einem Ring, sieht er aus wie eine Baumscheibe.
   Bei Busch und Bürste folgen die Strähnen dem Umriss und stehen auch vorn aufrecht, waagerechte Linien sehen aus wie gestapelte Scheiben.
 - **Das Gesicht ist die hellste ruhige Fläche am Kopf.** Kappen, Lederhelme und Haar bleiben dunkler, sonst ziehen sie im Dorf jeden Blick auf sich. In der Karte ist das Tuch in der Volksfarbe das Auffälligste.
   Ausnahmen: blanke Stahlhelme (Schwertkämpfer, Ritter, Armbrustschütze, Krieger, MG-Schütze) und das graue Haar der Alten, beide matt und mit breitem dunklem Rand.
 - **Gesichter** sind freundlich: große Augen, ein Lächeln. Verschieden werden sie durch Hautton, Augenfarbe, Brauen, Nase, Bart und Frisur.
+  Nur Feinde schauen grimmig (`FEIND`, `figuren.py --feinde`): dicke Brauen, die zur Nase hin fallen, darunter ein schräges Oberlid, der Mund gerade mit hängenden Winkeln, und quer über Nase und Wangen ein Streifen
+  Kriegsbemalung in ihrer Farbe. Es ist derselbe Mensch, kein Ungeheuer: keine roten Augen, keine Reißzähne.
+- **Von hinten** sieht der Spieler seine Leute die halbe Zeit. Jeder Hinterkopf braucht ein Band in der Volksfarbe oder eine Naht in der Mitte und darunter einen Haaransatz oder Nackenschutz, eine glatte Fläche sieht aus wie eine Truhe.
+  Leder bis in den Nacken bleibt eine Truhe, auch mit Naht und Nieten (die wurden zu Türen und Beschlägen): Der Nackenschutz endet auf halber Höhe, die untere Hälfte ist Haar.
+  Eine Kapuze hat eine Naht über den Scheitel und einen langen Zipfel, der herunterhängt (kurz und schräg abstehend war er ein Horn). Langes Haar endet in einzelnen Strähnen (`fransen()`), nie an einer geraden Kante.
 - **Maße:** von der Sohle bis zum Scheitel 2,7. Hüte und Helme enden höchstens 1,35 über dem Hals: Darüber sitzt der Lebensbalken, und die Klassenauswahl schneidet ab.
-  Was unter die Hüfte hängt, gehört geteilt an die Beine, sonst schneidet es beim Laufen durch. Nie zwei Flächen genau aufeinander.
+  Nie zwei Flächen genau aufeinander.
+- **Hüfte:** Kittel, Panzer, Robe und Rock enden unter der Hüfte am Rumpf, mit einem ausgestellten Saum, der ungleich auf und ab schwingt (`rock()`). Eine gerade Kante sieht aus wie ein Kasten auf zwei Klötzen. Was tiefer reicht,
+  hängt geteilt an den Beinen und trägt denselben Stoff: Beim Laufen hebt sich der Schenkel durch den Saum, und dann fällt es nicht auf. Schärpenenden und Waffenrock sind eigene Bahnen am Rumpf (`streifen()`), nie halb auf Rumpf und halb auf Bein gemalt.
+- **Schild:** Seine Rückseite liegt am Unterarm an (`rundschild()`). Eine Handbreit daneben schwebt er.
 - **Hand** (`hand()`): Die rechte füllt aus der Ich-Sicht die Ecke des Bildschirms, gut dreimal so groß wie an der Figur. Vier Finger greifen als eine Reihe unter dem Griff durch, der Daumen liegt
   schräg über ihren Spitzen, das Handgelenk ist schmaler als Hand und Ärmel. Nägel nur ohne Handschuh, Röte nur an Knöcheln und Kuppen. Der rechte Arm der sechs Spielerfiguren ist doppelt so dicht gemalt
   wie der Rest (`dichte`). Vor die Kamera halten, bevor er fertig ist: Von dort sieht man nur Innenseite, Daumen und Ärmel.
@@ -220,14 +228,17 @@ Die Splitter passen dazu: beim Holz schmale helle Späne, viermal so lang wie di
 Lebensbalken, Dreiecke und Zielecken sind keine Dinge, sondern Zeichen: ohne Licht und Schatten, mit gleich starken Linien, klein genug, dass man zuerst den Menschen oder den Block sieht.
 
 **Lebensbalken** (`assets/ui/health_bar.gdshader`): runde Enden, dunkle Linie `#1a1312` außen, beim Gegner innen ein cremefarbener Rand `#f5ebd6`, nie reines Weiß. Die Füllung ist oben heller und unten dunkler,
-wie ein runder Stab: eigene Leute grün `#5cb83d` bis rot `#db3821`, Gegner in der Farbe ihres Volks. Das Dreieck hängt unter dem Balken und zeigt auf den, dem er gehört. Unverletzt steht dort nur das Dreieck.
-Aus der Nähe höchstens 10,5 % der Bildhöhe breit, aus der Ferne mindestens 2,5 %.
+wie ein runder Stab: eigene Leute grün `#5cb83d` bis rot `#db3821`, Gegner immer rot `#e3291a`, egal welches Volk. Das Dreieck hängt unter dem Balken und zeigt auf den, dem er gehört. Unverletzt steht dort nur das Dreieck.
+Aus der Nähe höchstens 10,5 % der Bildhöhe breit, aus der Ferne mindestens 2,5 %. In der Karte ist das Dreieck bis zu 1,6-mal so groß, und zwischen ihm und dem Kopf bleibt Luft.
 
 **Zielecken** (`assets/effects/aim.gdshader`): an jeder Ecke des angezielten Blocks ein Winkel, ein Fünftel der Kante lang, warmweiß mit dunklem Rand, überall drei Punkte stark, egal wie nah. Die Mitte jeder Fläche bleibt frei: Dort sieht man, was man abbaut.
 Hell mit dunklem Rand liest man auf Schnee so gut wie im Stollen, eine schwarze Linie allein verschwindet nachts.
 
-**Treffer:** Der Getroffene wird 0,1 Sekunden lang in seinen eigenen Farben gut doppelt so hell, etwas wärmer. Nichts legt sich über ihn, das Gesicht bleibt zu erkennen. Aus der Brust stieben sieben Funken: vorn heiß und hell (`#ffc75c`), nach hinten dünn und dunkelorange, immer in Flugrichtung,
-dazu ein Wölkchen Staub. Die Klinge, die trifft, zieht 0,12 Sekunden lang einen Bogen wie von einem trockenen Pinsel nach (`hieb.py`): helle Kante an der Spitze, darunter ein paar Strähnen, zum Griff hin nichts.
+**Treffer:** Der Getroffene wird 0,1 Sekunden lang in seinen eigenen Farben gut doppelt so hell, etwas wärmer. Nichts färbt ihn weiß, das Gesicht bleibt zu erkennen. Wo es ihn trifft, steht 0,13 Sekunden lang ein Stern mit neun ungleich langen
+Zacken, innen fast weiß, außen golden, höchstens so groß wie sein Kopf. Dazu fünf glühende Streifen, vorn heiß und hell (`#ffc75c`), nach hinten dünn und dunkelorange, immer in Flugrichtung, vier runde Funken und ein Wölkchen Staub. Die Klinge, die trifft, zieht 0,12 Sekunden lang einen Bogen wie von einem trockenen Pinsel nach (`hieb.py`): helle Kante an der Spitze, darunter ein paar Strähnen, zum Griff hin nichts.
+
+**Schatten unter den Füßen** (`assets/effects/shade.tres`): ein runder, ganz weicher Fleck, gut einen Block breit, in der Mitte 45 % dunkler. Er ersetzt den Schatten der Sonne nicht, er füllt die Lücke unter den Schuhen:
+Ohne ihn stehen alle, die im Schatten oder im Mondlicht sind, wie aufgeklebt da. **Mondschatten** sind halb so dunkel wie die der Sonne (`"moon_shade"`), sonst bleibt darin nur das warme Licht der Lampen übrig, und der Boden wird fleckig braun.
 
 ## Häuser
 
@@ -326,16 +337,20 @@ und die Fahnenzeichen. Wer was trägt, steht in `data/ai.json`. **Jedes Volk hat
 |---|---|---|---|---|
 | Eberleute | ein U | Zwei Hauer steigen aus einem Fellkragen neben dem Kopf auf, über den Rücken läuft ein Borstenkamm. | Zwei Hauer, größer als ein Mann, wachsen aus dem Dach. Auf dem First Borsten und Fell. | Eberkopf von vorn, hell auf Rot |
 | Falkenleute | ein V | Zwei Schwingen aus langen Federn stehen hinter den Schultern, die innersten ragen über den Kopf. | Hohe Stangen mit langen Wimpeln, an den Giebeln dieselben Schwingen. | Falkenkopf von der Seite, dunkel auf Gelb |
-| Köhlerleute | ein A | Ein steifer Lederkragen läuft ohne Hals in eine Haube über, wie ein Zelt. | Verkohlte Stämme lehnen aneinander und kreuzen sich oben. Daneben qualmt ein Meiler. | Meiler mit Flamme, hell auf Schwarz |
+| Köhlerleute | ein A | Haube mit First, darunter ein enger dicker Lederkragen und ein Umhang, der unten weit ausschwingt wie ein Zelt. Alle Säume glühen. | Verkohlte Stämme lehnen aneinander und kreuzen sich oben. Daneben qualmt ein Meiler. | Meiler dunkel, die Flamme hell, auf Orange |
 
 - **Zuerst der schwarze Schatten.** `BLICKE="schatten"` zeigt Leute und Dörfer der drei Völker schwarz auf hell, so groß wie im Spiel und in der Karte. Wer dort eines nicht sofort benennt, braucht größere Formen, keine Einzelheiten.
-- Am Rumpf, nicht am Kopf: Gesicht, Helm, Hut und Waffe bleiben frei, daran erkennt man Rang und Waffe. Nur die Haube sitzt am Kopf. Wer dort schon etwas trägt, bekommt allein den Umhang.
+- **Feinde tragen warm, wir Blau.** Eberleute Rot, Falkenleute Gelb, Köhlerleute Glut-Orange, und zwar an denselben Stellen wie bei uns das Blau: Ärmel, Band am Helm, Rock. Die Köhlerleute waren zuerst kohlschwarz, da hielt man sie für unsere Ritter.
+- Am Rumpf, nicht am Kopf: Gesicht, Helm, Hut und Waffe bleiben frei, daran erkennt man Rang und Waffe. Nur die Haube sitzt am Kopf. Wer dort schon etwas trägt, bekommt sie nicht: nie eine Kopfbedeckung über einer anderen.
+- **Nichts liegt breit auf den Schultern.** Ein Kragen endet, wo die Arme anfangen. Darüber hinaus steht er ab wie der Hut eines Pilzes und verdeckt die Ärmel, und von oben ist die Volksfarbe weg. Ein Umhang bleibt bis unter die Hände zwischen den Armen und wird erst dort weit.
+- Mehrere Fassungen je Volk, nach dem, was die Einheit sonst trägt: schwer für Nahkämpfer und Anführer, schmal für Schützen (Köcher, Raketen und Bogen liegen darüber), klein auf den Röcken der Pulverzeit.
+- Danach jede Einheit jedes Volks einmal von hinten und von oben ansehen: `VOLK=boar ATELIER="leader gatherer …" tools/schauen.sh <name> tools/schau/figuren.gd 900`.
 - Der Anführer trägt dasselbe eine Nummer größer und dichter.
 - Handfest wie Kleidung und Bau: Fell, Horn, Leder, Seil, Ruß. Volksfarbe auch hier nur auf Stoff.
 - An einem Haus ragt unter 1,9 Blöcken nichts hinaus, dort arbeiten Leute. Ausnahme ist der Meiler in der freien Ecke neben dem Lager.
-- Je Teil ein Netz. Leute: 300 bis 800 Dreiecke, ein Bild je Volk, sein Alpha sagt wie bei den Figuren, was gefärbt wird. Häuser: 1300 bis 4100 Dreiecke, das Bild der Häuser, höchstens drei Materialien.
+- Je Teil ein Netz, dazu eins am Kopf, wenn dort etwas sitzt. Leute: 240 bis 800 Dreiecke, ein Bild je Volk, sein Alpha sagt wie bei den Figuren, was gefärbt wird. Häuser: 1300 bis 4100 Dreiecke, das Bild der Häuser, höchstens drei Materialien.
 - **Häufige Fehler:** gleich hohe Spitzen in einer Reihe (Krone oder Zaun, also zur Mitte hin höher und jede anders) · Federn mit runden Enden und Lücken bis zum Fuß (eine gestreifte Hand) oder alle gleich lang (das Rad eines Truthahns; eine Schwinge ist innen am längsten, spitz, unten überdeckt, davor liegt Deckgefieder) ·
-  Hauer ohne dunkle Spitze, die nach außen kippt (Banane), oder aus dem Feld `putz` (ein geschälter Ast; Elfenbein ist das weiße `tuch` mit Falten der Länge nach) · Borsten senkrecht und breit (ein Zaun; sie sind schmal, unten fast schwarz und nach hinten gekämmt) · Kohle in Schwarz (nachts und als Fläche ohne Form, also dunkles Violettgrau mit heller Asche oben) · Meiler mit glattem Hals (ein Krug) oder ohne Stangen darüber (im Umriss ein runder Haufen) · Umhang aus gewölbten Streifen mit einer Fuge dazwischen (eine Daunenjacke; Lederstreifen liegen wie Schuppen übereinander, jede Kante genäht) oder überall Asche (Stein; sie liegt nur oben auf) ·
+  Hauer ohne dunkle Spitze, die nach außen kippt (Banane), oder aus dem Feld `putz` (ein geschälter Ast; Elfenbein ist das weiße `tuch` mit Falten der Länge nach) · Borsten senkrecht und breit (ein Zaun; sie sind schmal, unten fast schwarz und nach hinten gekämmt) oder als Reihe großer Dreiecke (ein Fächer aus Blättern; viele feine, ungleich lang) · Kohle in Schwarz (nachts und als Fläche ohne Form, also dunkles Violettgrau mit heller Asche oben) · Meiler mit glattem Hals (ein Krug) oder ohne Stangen darüber (im Umriss ein runder Haufen) · Umhang aus gewölbten Streifen mit einer Fuge dazwischen (eine Daunenjacke; Lederstreifen liegen wie Schuppen übereinander, jede Kante genäht) oder überall Asche (Stein; sie liegt nur oben auf) · Umhang ohne Futter (wer besiegt am Boden liegt, zeigt die Unterseite: schwarz wird sie eine Platte, also innen helles, rohes Leder) · Kragen über dem Halstuch der Figur (beim Vorbeugen sticht nur dessen Vorderkante heraus, ein loses Rechteck; unter dem Kinn liegt der Kragen tiefer als das Tuch) ·
   helles Zeichen auf Gelb (nicht zu lesen, dort ist es dunkel) · Vielecke verkehrt herum gezeichnet, dann fehlen sie auf einer Seite.
 
 **Die Farbe einer Ecke ist Licht, kein Bildwert:** Das Spiel nimmt sie mit dem Bild mal. 0,2 sieht halb so hell aus, 0,05 ein Viertel, über 1 wird abgeschnitten. Verkohltes Holz ist darum 0,15 und nicht 0,4,
@@ -434,7 +449,10 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 - **Dreifach gemalt:** Ein Punkt der Grundgröße 1280 × 720 sind drei Bildpunkte. Was schmaler ist als ein Punkt, sieht man nur auf großen Bildschirmen, also darf nichts Wichtiges darin stecken.
 - **Gestreckt:** Zwischen den festen Rändern (`TEILE`) macht `strecken()` einen weichen Übergang. Risse, Äste und Falten bleiben ganz in den Ecken, sonst läuft an der Grenze ein Schmierstreifen über den Knopf.
 - **Zustände auch ohne Farbe:** Maus darüber = heller Rand ringsum. Gedrückt = zwei Punkte tiefer, oben ein dunkler Spalt, kaum noch Kante. Gesperrt = flach, ohne helle Kante. Gewählt = Tuch
-  mit hellem Saum. Erledigt = dazu das Haken-Bild. Verzaubert = doppelter Rand.
+  mit hellem Saum. Verzaubert = doppelter Rand.
+- **Drei Zustände einer Kachel, überall dieselben:** *Geht jetzt* = blauer Rand, drei Punkte breit mit heller Kante, alles in voller Kraft (`field_ready`). *Fertig* = dunkler Grund, grüner Rand,
+  Haken, das Bild auf 80 % (`field_done`). *Gesperrt* = Bild 60 %, Schrift leise, ein einziges Schloss; hängt es schon über der Spalte, trägt die Kachel keins. Fehlen nur Rohstoffe, bleibt der Rand
+  blau, und die Zahl im Preis ist orange. Grüne Flächen gibt es nicht: Gegen Ende ist das meiste fertig, dann leuchtete das Falsche.
 - **Zeichen** kommen aus dem Studio der Gegenstände (`STIL_BILDER.md`), aber mit doppelt so dickem Umriss: Man sieht sie in 14 bis 36 Punkten. Leute (`people`) sind
   keine neu erfundenen Köpfe, sondern zwei aus den eigenen Bildern der Einheiten ausgeschnitten: vorn ein ganzes, freundliches Gesicht, dahinter im Schatten eine blaue Mütze.
 - **Jedes Fenster ist gleich gebaut** (`WindowFrame`): innen ringsum 34 Punkte Rand, oben 56 unter dem Tuch. Reiter immer links im Tuch, Zahlen rechts, ganz rechts das Kreuz: zwei geschälte Zweige, in der Mitte mit
@@ -442,15 +460,25 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
   „Zurück“; schließt es nur, reichen Kreuz und Taste. Unten rechts steht nur, was weiterführt.
 - **Vier Knöpfe, sonst keine:** Blau (`BlueButton`) die eine Hauptsache einer Seite, helles Holz (`Button`) alles Gewöhnliche, dunkles Holz (`QuietButton`, `#705236`) die Nebensache,
   Rotbraun (`DangerButton`, `#8c3428`) was etwas zerstört. Ein roter Knopf steht 60 Punkte vom nächsten weg (bei Gebäuden „Abreißen“ ganz links unten), die sichere Antwort ist blau. Ein vertieftes Feld ist nie ein Knopf.
+- **Große Knöpfe übereinander** (Startseite, Menü) sind reihum drei verschieden gesägte Bretter (`SAEGE`), sonst sitzt jede Kerbe an derselben Stelle. Was hinausführt oder Nebensache ist (Mitwirkende, Beenden), steht nach
+  einer Lücke, dunkel und kleiner.
 - **Kacheln** (`PictureButton`) stehen da, wo viel zur Wahl steht, **Karten** (`ActionCard`: großes Bild, Satz, Preis, heller Knopf) da, wo es höchstens zwei Dinge gibt. Nie eine kleine Kachel in einem großen, leeren Fenster.
   Reihenfolge überall: was geht, dann wofür etwas fehlt, zuletzt das Gesperrte. Gesperrt = blasses Bild, Schloss **auf** dem Bild und ein Wort warum. Je Karte ist ein Knopf hell, sonst keiner. Zwischen Name und sichtbarem Rand bleibt Luft.
-- **Karte** (Spielstände): links das Bild, 64 Punkte, daneben leise der Platz, groß wer es ist, leise der Rest. Rechts die Knöpfe, alle gleich breit, der wichtigste blau und bei jeder Karte an derselben Stelle ganz rechts.
+- **Karte** (Spielstände): links das Bild, 64 Punkte, daneben leise der Platz, groß wer es ist, leise der Rest. Rechts die Knöpfe, alle gleich breit, der wichtigste blau und bei jeder Karte an derselben Stelle ganz rechts. Nur „Löschen“ ist schmaler, rot und steht für sich.
   Ein leerer Platz zeigt eine ins Feld geschnitzte Figur (`nobody`), damit alle Karten denselben Aufbau haben.
 - **Bildkachel** (Modus, Schwierigkeitsgrad, Klasse): oben das Bild von Rand zu Rand, darunter der Name (17) und leise (14) ein oder zwei kurze Zeilen, alle Kacheln einer Reihe gleich lang. Der ganze Satz
-  steht in einem Feld unter der Reihe und gehört zu der Kachel mit dem hellen Rand. Bei der Klasse stehen dort auch ihre Fähigkeiten: Bild (44), Name, leise der kurze Satz.
-- **Fähnchen** (`ribbon`, „Empfohlen“): schmales Tuch über dem linken Rand der Kachel, die Spitze eingeschnitten. Höchstens eines je Reihe.
-- **Liegende Kachel** (Forschung, Magie, Klasse): links das Bild, so hoch wie die Kachel ohne Rand, daneben der Name und darunter leise, was es bringt. Je weniger Spalten, desto größer das Bild. Gesperrt = Bild 60 %,
-  Schrift 75 % (noch 4,5 : 1). Auf Grün (erledigt) ist auch der zweite Satz hell, leise wäre dort nicht zu lesen. Die Spalten der vier Seiten haben dasselbe dunkle Feld an derselben Stelle.
+  steht in einem Feld unter der Reihe und gehört zur gewählten. **Gewählt** heißt: Die ganze Kachel ist blaues Tuch, die Bilder der anderen sind ein Viertel dunkler, bis die Maus auf sie zeigt. Ein Klick wählt nur,
+  weiter geht es mit dem blauen Knopf unten rechts, der die Wahl beim Namen nennt. Bei der Klasse stehen dort auch ihre Fähigkeiten: Bild (44), Name, leise der kurze Satz.
+- **Fähnchen** (`ribbon`, „Empfohlen“): schmales Tuch auf der oberen Kante der Kachel, beide Enden eingeschnitten, vom Bild verdeckt es nichts. Golden, denn Blau heißt „gewählt“. Höchstens eines je Reihe.
+- **Liegende Kachel** (Forschung, Magie, Klasse): links das Bild, so hoch wie die Kachel ohne Rand, daneben der Name und darunter Preis oder leise ein Satz. Je weniger Spalten, desto größer das Bild.
+  Haken und Schloss sitzen auf der Bildecke, sonst fehlt dem Namen der Platz. Auf der Seite „Magie“ ist die Kachel eine Karte: darunter ein Satz und klein (30) die Runensteine, die sie bringt. Die Spalten der vier Seiten haben dasselbe dunkle Feld an derselben Stelle (`field_column`), ihr Rand ist halb so hell wie der einer Karte.
+- **Wege zwischen Kacheln:** vier Punkte breit, heller Sand (`#c3b7a2`) mit dunklem Rand, runde Ecken. Zwischen zwei Spalten sind 38 Punkte frei, jede Voraussetzung hat darin ihre eigene Spur.
+  Zeigt man auf eine Kachel, werden ihre Wege golden, alles Nötige bekommt einen goldenen Ring, die übrigen treten zurück. In der Farbe der Rahmen liest niemand eine Linie als Weg.
+- **Gold am Rand heißt Ziel:** ein Beschlag aus Goldblech, an den Ecken genagelt (`beschlag()`), sonst nirgends. „Aufsteigen“ ist ein helles Brett darin (`board_goal`); sein Preis liegt in einem
+  dunklen Feld, denn Orange ist auf hellem Holz nicht zu lesen. Das nächste Ziel steht auf einer dunklen Tafel darin (`goal_card`).
+- **Die Zeile unten** (`ExplainRow`, 72 hoch) erklärt auf allen vier Seiten, worauf man zeigt: Bild (54), groß der Name, dahinter in Gold, Grün oder Orange, was gerade gilt, darunter der Satz. Nie leer: Zeigt man
+  auf nichts, steht dort das Nächste, was geht.
+- **Zeile in den Einstellungen:** links der Name (17), direkt darunter leise und klein (14), was es bewirkt, daneben die Knöpfe. Nie die Erklärung rechts hinter die Knöpfe: Dazwischen klafft ein Loch.
 - **Erste Seite:** Schriftzug, Zierseil und Knöpfe sind genau gleich breit (440 Punkte), sonst wirkt die Spalte schief.
 - **Häufige Fehler:** weiche Flecken auf dem Tuch (sieht aus wie Tarnmuster, lange ruhige Bahnen nehmen) · Schatten auf Blau mit der Farbtreppe für Holz (leuchtet, `ton()` rechnet Blau anders) ·
   Strähnen eines Seilendes aus einem einzigen Punkt (wird ein Fischschwanz) · Grate im Herz (wird ein Edelstein).
@@ -463,7 +491,11 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 | Darauf | Tuch `#2f57a2`, Eisen `#6d7787`, Späne `#e6c48e` | Das Ergebnis liegt auf einem blauen Tuch mit hellem Saum. Ist es leer, sieht man den gestickten Umriss einer Spitzhacke (`cloth_mark`): Eine leere blaue Fläche mit hellem Rand hielte man für einen Knopf. Der Hammer daneben zeigt, was hier geschieht (statt eines Pfeils). Wenige Späne, nur am Rand |
 | Schiefertafel | `#2a303a`, Leiste `#b98d5a` | hier steht alles in Worten: Name, Zutaten, Grund. Wischspuren ganz leise, die Schrift hat Vorrang |
 | Nische (`niche`) | Bretter `#3a2a20` | dunkel, damit die Figur davor leuchtet. Sie steht auf einer Baumscheibe |
+| Bühne der Klassen (`stage`, darüber `stage_light`) | Bretter `#33241b`, Licht je Klasse | dieselben Bretter und dieselbe Baumscheibe, größer und mit Dielen. Von hinten kommt Licht in der Farbe der Klasse: Es liegt auf den Brettern, am Boden und als Kante auf der Figur. So kennt man die fünf schon an der Farbe. Jede hat eine eigene Haltung und zeigt mit einer Hand, was sie kann: Waffe, Werkzeug oder ihre Fähigkeit. Das Gesicht bleibt frei, und bei zweien, die ähnlich dastehen, ist eine gedreht. Vor der erhobenen Faust hängt ein kleines, kühles Fülllicht: Ihre Unterseite ist dunkel gemalt, sonst hätte die Figur zwei verschiedene Hände |
 | Runenplatte (`rune_slab`) | Stein `#86817f`, Zeichen `#3fdbe6` | graue Platte mit abgeschlagenem Rand, warm genug, dass sie neben dem Holz nicht lila wirkt. Schale im Ring aus vierzehn eigenen Zeichen, sie leuchten nur schwach; eines weist zum Feld mit dem Namen |
+| Zieltafel (`goal_card`) | Bretter `#3a2a20`, Beschlag golden | dieselbe Nische mit Baumscheibe, darauf steht das Bild der Sache wie eine Trophäe. Rechts daneben ruhiges, dunkles Holz für die Schrift |
+| Regalbrett (`shelf`) | oben `#b58550`, vorn `#77502c` | die Bilder stehen auf der hellen Oberkante, nie davor. Jedes zweite Brett gespiegelt, sonst zählt man Äste und Nägel |
+| Noch nicht erreicht (`carved.gdshader`) | `#17100b` bis `#99794f` | dasselbe Bild wie aus dunklem Holz geschnitzt, nur hell und dunkel. So ist das Regal auch am Anfang voll, und jede Farbe darauf ist ein Erfolg |
 | Stein des Kristallschreins (`shrine_slab`) | Stein `#86817f`, links `#3fdbe6`, rechts `#a06cf5` | dieselbe Platte wie am Runentisch, mit zwei Schalen im Kerbenring. Das Licht läuft durch eine breite Rinne von der einen in die andere und wird dabei violett: ein Pfeil, den es dort wirklich gibt. Unter jeder Schale ein dunkles Schriftfeld, darunter ihr Knopf, genauso breit |
 | Regalfach (`rack`) | Rückwand `#1f1810`, Brett `#754a2c`, Kante `#c08f58` | ein Fach je Art, zwischen zwei Pfosten. Die Dinge stehen auf der hellen Vorderkante, die Zahl steht darunter auf dem Brett, mit zwei Nägeln fest. Oben links ihr Name, klein und leise |
 | Fassung (`socket`) | Bronze `#b97b38` | Ring mit vier Krallen, leer ein dunkles Loch mit Raute, voll sitzt ein Runenstein darin. So zählt man freie Plätze ohne Zahl |

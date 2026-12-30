@@ -18,7 +18,7 @@ class Driver extends "res://_schau/helfer.gd":
 	func _nation(id: String) -> Village:
 		GameSession.nation = id; var data: Dictionary = GameData.load_game(GameData.AI_PATH)
 		var village: Village = _w._new_village(GameData.load_game(GameData.SETTINGS_PATH), GameData.load_game(GameData.ITEMS_PATH))
-		village.is_foe = true; village.name = data["name"]; village.unit_limit = 99; village.cloth = Color.html(data["cloth"]); village.tint = Color.html(data["color"])
+		village.is_foe = true; village.name = data["name"]; village.unit_limit = 99; village.cloth = Color.html(data["cloth"])
 		if OS.get_environment("OHNE") == "": village.nation = data; village.icon = ItemSlot.icon_of(data)
 		return village
 	func _pic(name: String, from: Vector3, to: Vector3, fov: float) -> void:
@@ -106,8 +106,9 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("anzeige"):
 			for layer: Node in layers: layer.visible = true
 			for k: int in people.size(): people[k].visible = true; people[k].position = _ground + Vector3(APART * (k / 10 - 1) + (k % 10 - 4.5) * 1.15, 0, 2.0 + 0.5 * (k % 2)); people[k].reset_physics_interpolation()
-			player.rotation.y = 0.0
+			player.visible = true; player.rotation.y = 0.0  # versteckt bliebe ihre Kamera am Start stehen
 			for i: int in 3:
+				for house: Building in _ready_houses(): house.visible = house.village == _sides[i]
 				player._put_at(_ground + Vector3(APART * (i - 1), 0.1, 12.0))
 				var enemies: Array[Village] = [_sides[i]]; _w._village.enemies = enemies; var raid: Array[Node3D] = [people[10 * i + 1], people[10 * i + 3]]; _sides[i].raid = raid
 				player._hud.show_hint(GameData.load_json(GameData.AI_PATH)["nations"][_id(i)]["hello"], 60.0, _sides[i].icon); player._camera.current = true; get_tree().root.disable_3d = false; await _sec(2.0); await _f(6)
@@ -125,7 +126,7 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("fall"):
 			await _build(1.0); get_tree().root.disable_3d = false; await _f(3); _blind()
 			for i: int in 3:
-				var x: float = APART * (i - 1); _cam.fov = VILLAGE_FOV; _cam.look_at_from_position(_ground + VILLAGE_FROM + Vector3(x, 0, 0), _ground + VILLAGE_TO + Vector3(x, 0, 0)); _cam.current = true; _photo(3)
+				var x: float = APART * (i - 1); _cam.fov = VILLAGE_FOV; _cam.look_at_from_position(_ground + VILLAGE_FROM + Vector3(x, 0, 0), _ground + VILLAGE_TO + Vector3(x, 0, 0)); _cam.current = true; await _f(2); _photo(3)  # erst nach einem Schritt steht sie auch für den Zeichner dort
 				var images: Array = await _film([0, 8, 16, 24, 32, 44], func() -> void:
 					for house: Building in _sides[i].buildings.duplicate(): house.take_damage(99999.0))
 				_sheet("fall_%s" % _id(i), images, 3, 0.5)
