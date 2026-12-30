@@ -27,6 +27,7 @@ var planner: WorkPlanner  ## Entscheidungen der freien Dorfbewohner; null in Tes
 ## Plätze für Treppen, die vergeben sind oder nicht taugen (WorkPlanner.stair_key).
 ## Steht nicht im Spielstand: Nach dem Laden sieht man dem Boden an, wo schon gegraben wurde.
 var stairs: Dictionary[Vector3i, bool] = {}
+var pits: Array[Array] = []  ## angefangene Treppen und einzelne Löcher: Was davon offen ist, fällt wieder zu (siehe Pits)
 ## Was in dieser Partie gezählt wurde: "enemy", "lost", "block", "raid", "leader" (für Ziele und Bilanz). Steht "incomplete" darin, ist der
 ## Spielstand von früher, und was davor geschah, fehlt.
 var counts: Dictionary = {}

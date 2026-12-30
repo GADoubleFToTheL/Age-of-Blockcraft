@@ -105,6 +105,22 @@ func test_saved_worlds_stay_as_they_were() -> void:
 	assert_str(_checksum(_world(1))).is_equal(NEW_WORLD)
 
 
+## Womit sich eine Grube wieder schließt (WorldAccess.fill_in), muss das sein, was dort gewachsen ist. Nur Lehm kommt nicht wieder.
+func test_the_cover_is_what_grows_there() -> void:
+	var clay: int = _library.get_model_index_from_resource_name("clay")
+	for generator: WorldGenerator in [_world(1), _old_world()]:
+		var seen: Dictionary = {}
+		for x: int in range(-640, 640, 23):
+			for z: int in range(-640, 640, 61):
+				var top: int = generator.get_height(x, z)
+				for y: int in [top, top - 1]:
+					var here: int = _section(generator, Vector3i(x >> 4, y >> 4, z >> 4)).get_voxel(x & 15, y & 15, z & 15, TYPE)
+					seen[here] = true
+					if here != clay:
+						assert_int(generator.cover(x, z, y == top)).override_failure_message("Bei %d, %d, %d" % [x, y, z]).is_equal(here)
+		assert_int(seen.size()).is_greater(1)
+
+
 ## Beim Laden steht die Richtung des Gegners schon im Stand, und die Werte kommen aus der Kopie dort.
 func test_a_number_gives_the_same_world_every_time() -> void:
 	var record: Dictionary = {"seed": 7, "distance": 160.0, "land": _land}

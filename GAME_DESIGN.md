@@ -72,6 +72,9 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
 - **Gruben bleiben beim Lager:** Jeder gräbt seine eigene Treppe, auf dem nächsten freien Platz rund um ein Lager und immer dort, wo der Boden noch unberührt ist: Neben alten
   Treppen hat schon jemand das Erz aus den Wänden geholt. Vorher zählte jeder für sich, und die Gruben wanderten mit jeder Stunde weiter hinaus: Ab Minute 50 kam im
   eigenen Dorf kaum noch Erz heim. Der Boden um ein Lager erschöpft sich trotzdem langsam, ein neues Lager auf frischem Boden hilft also auf Dauer.
+- **Fertige Gruben schließen sich:** Ist einer mit seiner Treppe fertig, fällt ihr Eingang Block für Block wieder zu, bis dort Gras wächst. Sonst wäre das Dorf nach einer
+  Stunde voller Löcher. Offen bleibt sie, solange jemand darin ist, und für immer, wenn die Figur darin eine Fackel aufgestellt oder etwas gebaut hat. Neue Treppen beginnen
+  mindestens vier Blöcke neben jedem Haus (`"yard"` in `data/work.json`). Was der Spieler befohlen hat, bleibt offen.
 - **Für Kristall jeder in seinem Stollen:** Kristall liegt tief und selten. Unten an der Treppe (16 Stufen) geht es 16 Blöcke waagrecht weiter, und jeder gräbt in eine
   andere Richtung (`tunnel_steps` in `data/work.json`). Vorher standen alle in derselben Treppe: Zwölf Leute fanden in einer Viertelstunde drei bis fünf
   Kristalle, jetzt 58 bis 89 (drei Welten gemessen). Alles andere suchen sie wie bisher. Fünf Kristalle gehören zum

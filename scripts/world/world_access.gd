@@ -86,6 +86,12 @@ func set_block(pos: Vector3i, block_name: String) -> void:
 		_note_change(pos)
 
 
+## Schüttet diese Zelle wieder zu, wie der Boden hier gewachsen ist: ganz oben Gras, Sand oder Schnee, darunter Erde. Erz wächst nicht nach.
+func fill_in(pos: Vector3i) -> void:
+	_tool.set_voxel(pos, generator.cover(pos.x, pos.z, pos.y == generator.get_height(pos.x, pos.z)))
+	_note_change(pos)
+
+
 ## Von Hand gesetzter Block (Figur): wie set_block, und der Wald erfährt davon.
 func place(pos: Vector3i, block_name: String) -> void:
 	set_block(pos, block_name)
