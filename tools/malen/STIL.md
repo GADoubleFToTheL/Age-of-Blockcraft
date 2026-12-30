@@ -435,7 +435,8 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 - **Gestreckt:** Zwischen den festen Rändern (`TEILE`) macht `strecken()` einen weichen Übergang. Risse, Äste und Falten bleiben ganz in den Ecken, sonst läuft an der Grenze ein Schmierstreifen über den Knopf.
 - **Zustände auch ohne Farbe:** Maus darüber = heller Rand ringsum. Gedrückt = zwei Punkte tiefer, oben ein dunkler Spalt, kaum noch Kante. Gesperrt = flach, ohne helle Kante. Gewählt = Tuch
   mit hellem Saum. Erledigt = dazu das Haken-Bild. Verzaubert = doppelter Rand.
-- **Zeichen** kommen aus dem Studio der Gegenstände (`STIL_BILDER.md`), aber mit doppelt so dickem Umriss: Man sieht sie in 14 bis 36 Punkten.
+- **Zeichen** kommen aus dem Studio der Gegenstände (`STIL_BILDER.md`), aber mit doppelt so dickem Umriss: Man sieht sie in 14 bis 36 Punkten. Leute (`people`) sind
+  keine neu erfundenen Köpfe, sondern zwei aus den eigenen Bildern der Einheiten ausgeschnitten: vorn ein ganzes, freundliches Gesicht, dahinter im Schatten eine blaue Mütze.
 - **Jedes Fenster ist gleich gebaut** (`WindowFrame`): innen ringsum 34 Punkte Rand, oben 56 unter dem Tuch. Reiter immer links im Tuch, Zahlen rechts, ganz rechts das Kreuz: zwei geschälte Zweige, in der Mitte mit
   Seil gebunden wie die Ecken des Rahmens (`close`, 28 Punkte). Unten links die Hilfe mit gezeichneten Tasten. Führt Esc auf eine andere Seite, steht davor ein dunkles
   „Zurück“; schließt es nur, reichen Kreuz und Taste. Unten rechts steht nur, was weiterführt.

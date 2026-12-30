@@ -431,14 +431,15 @@ def bud():
 
 
 def people():
-    """Leute: zwei Köpfe mit Schultern, kantig wie die Figuren."""
-    haut, blau = w.Material(["#4a1f16", "#9a5636", "#dc9a68", "#f7c999", "#fff0d8"], gloss=0.05), w.Material(["#101d44", "#1f3f86", "#3a68bf", "#7fa6ea", "#dfeaff"], gloss=0.05); haar = lambda c: w.Material(c, gloss=0.1, tight=10); teile = []
-    auge = w.Material(["#0c0a10", "#1c161c", "#2c2226"], gloss=0)
-    for x, y, z, k, c in ((-0.42, 0.20, -0.5, 0.92, ["#1d0e0a", "#41230f", "#74421e", "#a8713c", "#e0b27c"]), (0.34, 0.0, 0.2, 1.0, ["#3a1206", "#7a2e0c", "#c05a1c", "#ea9448", "#ffdca4"])):
-        kopf = lambda dx, dy, dz, a, b, d, r=0.08: w.box((x + dx * k, y + dy * k, z + dz * k), (a * k, b * k, d * k), r * k)
-        teile += [(kopf(0, 0.26, 0, 0.40, 0.42, 0.36), haut), (w.union(kopf(0, 0.64, -0.03, 0.46, 0.19, 0.42, 0.10), kopf(0, 0.36, -0.22, 0.46, 0.40, 0.26, 0.10)), haar(c)), (w.union(kopf(-0.18, 0.26, 0.36, 0.065, 0.10, 0.03, 0.03), kopf(0.18, 0.26, 0.36, 0.065, 0.10, 0.03, 0.03)), auge),
-                  (w.melt(0.12, kopf(0, -0.62, 0, 0.40, 0.44, 0.34, 0.12), kopf(0, -0.52, 0, 0.62, 0.26, 0.30, 0.14)), blau)]
-    return _studio(teile, 0.94, yaw=-16, pitch=4)
+    """Leute: zwei aus dem Dorf, ihre Köpfe aus den eigenen Bildern ausgeschnitten (aufnahme.py). Vorn das ganze Gesicht, der hintere liegt im Schatten."""
+    n = 384; v, u = (np.mgrid[:n, :n] + 0.5) / n; blatt = Image.new("RGBA", (n, n))
+    for name, x, y, k, hell, rand in (
+            ("gatherer", -129, -62, 1.74, 0.78, ((87, 82), (94, 64), (108, 48), (130, 42), (168, 42), (186, 56), (190, 80), (188, 100), (184, 140), (174, 168), (150, 180), (122, 180), (98, 172), (92, 152), (87, 140), (90, 95))),
+            ("slinger", -61, 58, 1.96, 1.0, ((93, 34), (106, 16), (130, 8), (180, 8), (206, 18), (216, 34), (217, 100), (212, 116), (198, 124), (196, 140), (172, 154), (136, 156), (116, 148), (113, 128), (102, 124), (98, 100), (94, 60)))):
+        f = np.asarray(Image.open(os.path.join(w.ZIEL, "icons/units", name + ".png")).convert("RGBA").transform((n, n), Image.AFFINE, (1 / k, 0, -x / k, 0, 1 / k, -y / k), Image.BICUBIC), float) / 255
+        d = polygon([((a * k + x) / n, (b * k + y) / n) for a, b in rand], 0.012)(u, v) * n
+        blatt.alpha_composite(w.finish(to_linear(f[..., :3]) * hell, np.clip(f[..., 3] * 16 - 15, 0, 1) * np.clip(0.5 - d, 0, 1), None, n, 0.026, 0.35))
+    return blatt.resize((96, 96), Image.LANCZOS)
 
 
 def chest():

@@ -31,6 +31,7 @@ func _init() -> void:
 	add_child(lines)
 	var head := HBoxContainer.new()
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_theme_constant_override("separation", 8)
 	_age.theme_type_variation = &"ColumnLabel"
 	_age.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_age_picture)
@@ -38,6 +39,7 @@ func _init() -> void:
 	for part: Array in [["points", _points], ["people", _people]]:
 		var pair := HBoxContainer.new()
 		pair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pair.add_theme_constant_override("separation", 2)  # wie unten im Vorrat: Bild und Zahl gehören sichtbar zusammen
 		pair.add_child(WindowFrame.image(load("res://assets/ui/%s.png" % part[0]), 24.0))
 		pair.add_child(part[1])
 		head.add_child(pair)
