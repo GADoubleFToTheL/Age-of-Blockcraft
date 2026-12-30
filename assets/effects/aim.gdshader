@@ -8,7 +8,7 @@ const float BORDER = 1.5; // so viel steht der Rand über
 void vertex() {
 	vec3 at = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 along = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	float wide = (LINE + BORDER * (1.0 - COLOR.r)) * 2.0 * max(-at.z, 0.0) / (PROJECTION_MATRIX[1][1] * 1080.0);
+	float wide = (LINE + BORDER * (1.0 - COLOR.r)) * 2.0 * max(-at.z, 0.0) / (abs(PROJECTION_MATRIX[1][1]) * 1080.0); // abs: Godot dreht das Bild auf den Kopf, sonst wären die Enden zu kurz statt zu lang
 	at += (normalize(cross(at, along)) * UV.y + along * UV.x) * wide;
 	VERTEX = at * (0.988 - 0.004 * COLOR.r); // ein wenig näher zum Auge, sonst versinkt die Hälfte im Block daneben
 }
