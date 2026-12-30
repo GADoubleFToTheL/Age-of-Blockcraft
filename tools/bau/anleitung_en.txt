@@ -155,7 +155,8 @@ shrine needs you: Press E there. The market never touches your last 800 stone.
 6. AGES AND RESEARCH
 --------------------
 Press R. Point at a picture to read what the research does and what you still
-need. A click buys it. "Advance" takes you to the next age.
+need. A click buys it. "Advance" takes you to the next age. The board turns gold
+as soon as you can.
 AGE             COST TO ADVANCE                     RESEARCH FIRST
 Bronze Age      100 wood, 60 stone, 5 flint         Stone Tools, Fire
 Iron Age        150 wood, 200 stone, 20 bronze      Bronze Tools
@@ -336,7 +337,8 @@ If the portal still stands after five minutes, you win. If not, build another.
 
 11. CRAFTING
 ------------
-- With I, the grid has 2 by 2 hollows, at the workbench and smithy (E) 3 by 3.
+- With I, the grid has 2 by 2 hollows, the others are plugged. At the workbench
+  and smithy (E) it is 3 by 3.
   Only the smithy makes firearms and gear out of bronze and iron.
 - Click a recipe to see a faint picture of where everything goes. Put the items
   into the hollows and click the result on the blue cloth. A right-click puts

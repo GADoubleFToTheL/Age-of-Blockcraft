@@ -62,7 +62,7 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 - `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/buildings/nations/` und `assets/icons/nations/`: Aufsteckteile und Fahnenzeichen der Gegner-Völker, `voelkerhaeuser.py`. `assets/effects/smoke.png` aus `rauch.py`,
   `cracks.png`, `notch.png` und `crumbs.png` daneben (so bricht ein Block auf) aus `risse.py`, `swing.png` (Bogen an der Klinge) aus `hieb.py`.
 - `assets/icons/`: Gebäude, Einheiten und Klassen, mit `aufnahme.py` aus den eigenen Modellen aufgenommen. Spielmodi und Schwierigkeitsgrade (`modes/`, `difficulties/`): `karten.py`, im laufenden Spiel aus eigenen Modellen und Blöcken gestellt und fotografiert.
-- Rahmen, Knöpfe, Felder und Zeichen der Fenster in `assets/ui/`: `oberflaeche.py`, mit Holz, Seil und Tuch aus `hausblatt.py`. Die Platte zum Herstellen mit der Stickerei auf dem Tuch, die Nische der Figur, die Bühne der
+- Rahmen, Bretterwand, Knöpfe, Felder und Zeichen der Fenster in `assets/ui/`: `oberflaeche.py`, mit Holz, Seil und Tuch aus `hausblatt.py`. Die Platte zum Herstellen mit der Stickerei auf dem Tuch, die Nische der Figur, die Bühne der
   Klassen, die Runenplatte, die Fassung für Runen, das Regal im Lager, der Stein des Kristallschreins, die Tafel und das Brett für die Ziele (`bench`, `bench_small`, `cloth_mark`, `niche`, `stage`, `stage_light`, `rune_slab`,
   `socket`, `rack`, `shrine_slab`, `goal_card`, `shelf`): `werkbank.py`. Feuer und Kranz über der Hand der Klassen (`stage_fireball`, `stage_healing_ring`): `faehigkeiten.py`. Die Zeichen auf der Runenplatte sind frei erfunden.
 

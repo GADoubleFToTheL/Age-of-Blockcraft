@@ -191,7 +191,8 @@ Kristallschrein drückst du E. Der Markt lässt immer 800 Stein liegen.
 7. ZEITALTER UND FORSCHUNG
 --------------------------
 Drücke R. Zeig auf ein Bild, dann steht unten, was die Forschung bringt und was
-noch fehlt. Ein Klick kauft sie. Das nächste Zeitalter beginnt mit "Aufsteigen".
+noch fehlt. Ein Klick kauft sie. Das nächste Zeitalter beginnt mit "Aufsteigen",
+das Brett wird golden, sobald es geht.
 ZEITALTER       AUFSTIEG KOSTET                     DAVOR ERFORSCHEN
 Bronzezeit      100 Holz, 60 Stein, 5 Feuerstein    Steinwerkzeug, Feuer
 Eisenzeit       150 Holz, 200 Stein, 20 Bronze      Bronzewerkzeug
@@ -364,7 +365,8 @@ fünf Minuten noch, hast du gewonnen. Sonst baust du ein neues.
 
 12. HERSTELLEN
 --------------
-- Mit I hat das Raster 2 mal 2 Mulden, an Werkbank und Schmiede (E) 3 mal 3.
+- Mit I hat das Raster 2 mal 2 Mulden, in den anderen stecken Stopfen. An
+  Werkbank und Schmiede (E) sind es 3 mal 3.
   Ausrüstung aus Bronze und Eisen und Schusswaffen macht nur die Schmiede.
 - Ein Klick auf ein Rezept zeigt blass, wie es liegen muss. Leg die Zutaten in
   die Mulden und klicke auf das Ergebnis auf dem blauen Tuch. Ein Rechtsklick

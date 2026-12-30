@@ -10,13 +10,13 @@ const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"DoneTile": ["disabled"], "ReadyTile": ["normal", "hover", "pressed", "disabled"], "OpenTile": ["disabled"], "GoalBoard": ["normal", "hover", "pressed", "disabled"], "GoalPlace": ["normal", "hover", "pressed", "focus"], "LockedTile": ["normal"],
 	"ChosenTile": ["normal", "hover"], "ColumnField": ["panel"], "NeededRing": ["panel"], "RuneField": ["panel"], "PointSign": ["normal"], "CloseButton": ["normal", "hover", "pressed", "focus"],
 	"TabButton": ["normal", "hover", "pressed", "hover_pressed", "focus"],
-	"GoalCard": ["focus"],
+	"GoalCard": ["focus"], "GoalEdge": ["panel"],
 	"HSlider": ["slider", "grabber_area", "grabber_area_highlight"], "ProgressBar": ["background", "fill"], "ThinBar": ["background", "fill"],
 	"VScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"], "HScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"],
 	"ItemList": ["panel", "selected", "hovered", "hovered_selected"], "HSeparator": ["separator"], "VSeparator": ["separator"],
 	"LineEdit": ["normal", "focus"], "PanelContainer": ["panel"], "WindowFrame": ["panel"], "WindowHead": ["panel"], "TooltipPanel": ["panel"],
-	"Slot": ["panel"], "SlotChosen": ["panel"], "SlotMagic": ["panel"], "SaveCard": ["panel"],
-	"HudBoard": ["panel"], "HudCell": ["panel"], "HudNote": ["panel"], "HintBand": ["panel"], "RedCloth": ["panel"], "GoldCloth": ["panel"], "LifeBar": ["fill"], "GoldBar": ["fill"],
+	"Slot": ["panel"], "SlotChosen": ["panel"], "SlotMagic": ["panel"], "SaveCard": ["panel"], "EmptyCard": ["panel"],
+	"HudBoard": ["panel"], "HudCell": ["panel"], "HudNote": ["panel"], "HintBand": ["panel"], "RedCloth": ["panel"], "GoldCloth": ["panel"], "LifeBar": ["fill"], "GoldBar": ["fill"], "CountBar": ["background"],
 	"KeyCap": ["normal"], "Ribbon": ["normal"],
 }
 const LABELS: Array[String] = ["Label", "TooltipLabel", "QuietLabel", "HelpLabel", "TitleLabel", "ColumnLabel", "HudLabel", "TileLabel", "TileNote", "BarLabel", "KeyCap", "PointSign"]
@@ -89,15 +89,19 @@ func test_every_color_is_easy_to_read_where_it_is_allowed() -> void:
 	_check(_look.get_color("font_color", "KeyCap"), _box("GoldCloth"), "Gutes auf dem goldenen Tuch")
 	_check(_look.get_color("font_color", "KeyCap"), _look.get_stylebox("normal", "KeyCap"), "Taste")
 	_check(_look.get_color("font_color", "Ribbon"), _look.get_stylebox("normal", "Ribbon"), "Fähnchen")
+	_check(_look.get_color("font_color", "PointSign"), _look.get_stylebox("normal", "PointSign"), "blaues Fähnchen")
 
 
 func _box(type: String) -> SharpBox:
 	return _look.get_stylebox("panel", type) as SharpBox
 
 
-## Kontrast nach WCAG zwischen Schrift und Bildmitte. Was durchscheint, liegt dabei auf Weiß wie vor einer Wolke.
+## Kontrast nach WCAG zwischen Schrift und Bildmitte, so hell, wie das Theme sie tönt. Was durchscheint, liegt dabei auf der Wand des Fensters,
+## sonst auf Weiß wie vor einer Wolke.
 func _check(text: Color, ground: SharpBox, what: String) -> void:
 	var image: Image = ground.texture.get_image()
+	var wall: Image = null if ground.ground == null else ground.ground.get_image()
+	var under: Color = Color.WHITE if wall == null else wall.get_pixelv(wall.get_size() / 2)
 	var lights: Array[float] = [text.srgb_to_linear().get_luminance() + 0.05,
-		Color.WHITE.blend(image.get_pixelv(image.get_size() / 2)).srgb_to_linear().get_luminance() + 0.05]
+		under.blend(image.get_pixelv(image.get_size() / 2) * ground.tint).srgb_to_linear().get_luminance() + 0.05]
 	assert_float(lights.max() / lights.min()).override_failure_message("%s: Kontrast nur %.1f" % [what, lights.max() / lights.min()]).is_greater_equal(4.5)

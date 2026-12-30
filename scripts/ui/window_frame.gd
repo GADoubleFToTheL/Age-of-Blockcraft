@@ -5,7 +5,7 @@ extends PanelContainer
 ## open_in(self, "Titel") baut ihn auf. Der Inhalt kommt in body, die Fußzeile über show_help, weitere Knöpfe dort in actions, Reiter über
 ## show_tabs, Leben oder Punkte rechts in head. Kreuz und „Zurück“ tun, was Esc tut: Das Fenster muss nur auf „release_mouse“ hören.
 
-const GROUND := Color("#2b1f17")  ## die Fläche im Rahmen (assets/ui/frame.png)
+const FIELD := Color("#1c140e")  ## Grund eines dunklen Felds (assets/ui/field.png)
 const TEXT := Color("f4ead6")
 const QUIET := Color("c9b79c")  ## Erklärung; nie auf dem Tuch
 const MISSING := Color("ffb060")  ## fehlt oder Warnung, immer mit Worten; nie auf dem Tuch oder einem hellen Brett
@@ -166,17 +166,21 @@ func show_help(text: String, leave: String = "") -> void:
 	_foot_row.show()
 
 
-## Eine Frage, die sich nicht zurücknehmen lässt: ganz rechts in Blau die sichere Antwort no, sie tut dasselbe wie Esc, mit Abstand links
-## davon in Rot yes. Ergebnis: der Knopf für yes.
-func ask(yes: String, no: String, help: String = "{release_mouse}: zurück") -> Button:
+## Eine Frage, die sich nicht zurücknehmen lässt: ganz rechts in Blau die sichere Antwort no, direkt davor die Taste, die dasselbe tut (Esc),
+## und mit Abstand links davon in Rot yes. Ergebnis: der Knopf für yes.
+func ask(yes: String, no: String) -> Button:
 	back.theme_type_variation = &"BlueButton"
-	show_help(help, no)
+	show_help("", no)
 	var button := Button.new()
 	button.text = yes
 	button.theme_type_variation = &"DangerButton"
 	button.custom_minimum_size.x = BACK
 	actions.add_child(button)
 	keep_apart(actions)
+	var key := KeyText.new()
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	actions.add_child(key)
+	key.say("{release_mouse}")
 	return button
 
 

@@ -1,7 +1,7 @@
 class_name ResearchTree
 extends Control
 ## Seite „Forschung“ (Taste R): je Zeitalter eine Spalte, darin eine Kachel je Forschung, ihre Folgen direkt darunter. Ein Klick erforscht.
-## „Aufsteigen“, das goldene Brett, steht oben in der nächsten Spalte. Die Anordnung kommt von selbst aus data/techs.json (siehe layout).
+## „Aufsteigen“, ein breites Brett, steht oben in der nächsten Spalte und ist golden, sobald der Klick etwas tut. Die Anordnung kommt von selbst aus data/techs.json (siehe layout).
 ## Mit magic = true ist es die Seite „Magie“ (Taste M): nur Magie-Forschungen, kein Aufstieg, im Kopf auch Mana und Kristall, darunter die
 ## Verzauberungen, für die man das alles erforscht.
 ## Mit hero ist es die Seite „Klasse“ (Taste K, data/classes.json): Spalten nach Stufe, darunter Erfahrung und Umlernen.
@@ -23,15 +23,17 @@ const HEADER: float = 32.0
 const BEFORE: float = 14.0  ## so weit reicht das Feld einer Spalte links über ihre Kacheln hinaus, dort laufen die Klammern …
 const MARGIN: float = 6.0  ## … so weit rechts …
 const BELOW: float = 12.0  ## … und auf der Seite „Magie“ unter die letzte
-const FADED: float = 0.75  ## Schrift auf gesperrten Kacheln: noch 4,5 : 1
-const LINE := Color("c3b7a2")  ## heller Sand, dreimal so hell wie der Rand einer Spalte
-const EDGE := Color("120b07")  ## ihr dunkler Rand
+const LINE := Color("c3b7a2")  ## heller Sand: Hier geht es gerade weiter
+const SHUT := Color("6b4e35")  ## dunkelbraun: Hier geht es noch nicht weiter
+const EDGE := Color("120b07")  ## dunkler Rand jeder Linie
 const LINE_WIDTH: float = 4.0
 const LANE: float = 10.0  ## Abstand zweier Linien, die nebeneinander laufen
 const CURVE: float = 7.0  ## Ecken einer Linie sind rund: ein Weg, keine Leitung
-const BOARD := Vector4(11, 3, 3, 3)  ## so weit ragt „Aufsteigen“ über den Platz einer Kachel hinaus: links, oben, rechts, unten
+const BOARD := Vector4(11, 5, 3, 6)  ## so weit ragt „Aufsteigen“ über den Platz einer Kachel hinaus: links, oben, rechts, unten
+const LIFT: float = 3.0  ## … und so viel höher als die Mitte steht darauf alles: Unten ist das Brett dicker
 const SIGN := Vector2(46, 17)  ## Schild „oder“ auf der Fuge zwischen den beiden Seiten einer Wahl …
 const SIGN_FROM_RIGHT: float = 58.0  ## … seine Mitte: dort verdeckt es weder Preis noch Schloss
+const OVER: int = 6  ## so weit hängen die blauen Fähnchen („1 Punkt“, „bereit“) über die Ecke ihrer Kachel oder Spalte
 const KEYS: String = "{%s} oder {release_mouse}: schließen"
 const ADVANCE: String = "advance"  ## die Maus zeigt auf „Aufsteigen“ …
 const RESPEC: String = "respec"  ## … oder auf „Punkte neu verteilen“
@@ -62,7 +64,8 @@ var _buys: Dictionary[String, Label] = {}  ## nur auf der Seite „Klasse“: Fe
 var _advances: Dictionary[int, PictureButton] = {}  ## Zeitalter -> „Aufsteigen“ in seiner Spalte; zu sehen ist nur das nächste
 var _ready_signs: Dictionary[int, Label] = {}  ## Zeitalter -> das Schild „bereit“ über seiner Spalte, dort, wo sonst das Schloss hängt
 var _abouts: Dictionary[String, Label] = {}  ## nur auf der Seite „Magie“: Forschung -> der Satz auf ihrer Kachel, was sie bringt
-var _stones: Array[Array] = []  ## nur dort: je Verzauberung [Runenstein, Schloss darauf, Name, Stufen], je Stufe [nötige Forschung, Haken, Nummer, Wirkung]
+var _stones: Array[Array] = []  ## nur dort: je Verzauberung [Runenstein, Schloss darauf, Stufen], je Stufe [nötige Forschung, Haken, Nummer, Wirkung]
+var _next_mark: Panel  ## goldener Beschlag auf der Kachel, die unten „Als Nächstes“ heißt
 var _explain: ExplainRow
 var _respec: PictureButton
 var _news: Dictionary[String, String] = {}  ## Forschung -> news_of
@@ -186,7 +189,8 @@ static func ages_of(techs: Dictionary, each: bool = false) -> Array[int]:
 ## Platz je Forschung: x = Spalte (Zeitalter), y = Zeile, z = wie viele Voraussetzungen in derselben Spalte darüber stehen. Folgen stehen
 ## direkt unter ihrer Voraussetzung, bei zweien in derselben Spalte unter der letzten, sonst gilt die Reihenfolge der Datei. Nur in der ersten
 ## Spalte steht oben, was in der zweiten zuerst weitergeht: So kreuzt sich keine Linie. In der Spalte des Zeitalters next bleibt oben eine
-## Zeile für „Aufsteigen“ frei. Hat ein Zeitalter mehrere Spalten, stehen seine Forschungen nebeneinander.
+## Zeile für „Aufsteigen“ frei. Hat ein Zeitalter mehrere Spalten, stehen seine Forschungen nebeneinander. Im Klassenbaum nennt jedes Feld seine
+## Zeile selbst ("row"): Dort steht jede Folge auf der Höhe dessen, was sie braucht, auch wenn die Spalte davor weniger Felder hat.
 static func layout(techs: Dictionary, ages: Array[int], next: int = 0) -> Dictionary[String, Vector3i]:
 	var cells: Dictionary[String, Vector3i] = {}
 	for column: int in ages.size():
@@ -205,6 +209,7 @@ static func layout(techs: Dictionary, ages: Array[int], next: int = 0) -> Dictio
 	for id: String in cells:
 		var aside: int = mini(cells[id].y, ages.count(ages[cells[id].x]) - 1)
 		cells[id] += Vector3i(aside, -aside, 0)
+		cells[id].y = int(techs[id].get("row", cells[id].y))
 	return cells
 
 
@@ -375,6 +380,10 @@ func _refresh() -> void:
 		_refresh_hero()
 	_refresh_stones()
 	_up = _next_up()
+	_next_mark.visible = _hero == null and _tiles.has(_up)
+	if _next_mark.visible:
+		_next_mark.position = _tiles[_up].position
+		_next_mark.size = _tiles[_up].size
 	_frame.first = _advances[_next] if _up == ADVANCE else _tiles.get(_up)
 	_describe()
 	_canvas.queue_redraw()
@@ -399,9 +408,9 @@ func _build() -> void:
 			_advances[_ages[column]] = _add_goal(_ages[column], top.grow_individual(BOARD.x, BOARD.y, BOARD.z, BOARD.w))
 			var sign: Label = _add_text(_canvas, 0, &"PointSign", GameData.say("bereit"))
 			sign.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-			sign.offset_left = top.end.x + BOARD.z  # beide Ränder rechts: Nur so wächst es nach links, wie lang das Wort auch ist
+			sign.offset_left = top.end.x + MARGIN + OVER  # beide Ränder rechts: Nur so wächst es nach links, wie lang das Wort auch ist
 			sign.offset_right = sign.offset_left
-			sign.offset_top = 5.0
+			sign.offset_top = 4.0
 			_ready_signs[_ages[column]] = sign
 	for id: String in _techs:
 		var tile := PictureButton.new(picture_of(_techs[id], _techs), String(_techs[id].get("name", id)), Vector2.ZERO, TILES[page()].y - AROUND, true, PRICES[page()])
@@ -413,6 +422,7 @@ func _build() -> void:
 			(tile._picture.get_parent() as BoxContainer).add_theme_constant_override("separation", 10)  # ein großes Bild braucht mehr Abstand
 		if _tile.y > TILES[page()].y:
 			_abouts[id] = _add_about(tile, _techs[id].get("description", "") + _news[id])
+			tile.faded = WindowFrame.TEXT  # sonst wäre der Name so leise wie der Satz darunter
 		_explain_at(tile, id)
 		tile.pressed.connect(_choose.bind(id))
 		_canvas.add_child(tile)
@@ -422,22 +432,32 @@ func _build() -> void:
 			tile.show_note(_techs[id].get("brief", ""))
 			_buys[id] = _add_text(tile, 0, &"PointSign")
 			_buys[id].text = "1 Punkt"
-			_buys[id].set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 7)
+			_buys[id].set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, -OVER)
 			if _techs[id].has("ability"):  # darunter: mit welcher Taste und wie viel Energie
 				tile.cost.visible = true
 				tile.cost.get_parent().move_child(tile.cost, -1)
 				_keys[id] = _add_text(tile.cost, 0, &"KeyCap")
 				tile.cost.add_child(WindowFrame.image(load("res://assets/ui/energy.png"), 18.0))
 				_energies[id] = _add_text(tile.cost, 14)
+	_next_mark = Panel.new()
+	_next_mark.theme_type_variation = &"GoalEdge"
+	_next_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.add_child(_next_mark)
 	for id: String in _techs:
 		if _research.rivals(id).any(func(rival: String) -> bool: return _tiles.has(rival) and not _signs.has(rival)):
-			var board: Label = _add_text(_canvas)
-			board.text = GameData.say("oder")
-			board.theme_type_variation = &"SignLabel"
-			board.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			board.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			board.size = SIGN
-			_signs[id] = board
+			_signs[id] = or_sign(_canvas)
+
+
+## Das kleine Schild „oder“, auch am Runentisch.
+static func or_sign(parent: Control) -> Label:
+	var board := Label.new()
+	board.text = GameData.say("oder")
+	board.theme_type_variation = &"SignLabel"
+	board.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	board.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	parent.add_child(board)  # erst hier gilt seine kleine Schrift, vorher wäre es höher
+	board.size = SIGN
+	return board
 
 
 ## Bild, Name und Preis rücken auf der hohen Kachel nach oben, darunter steht der Satz.
@@ -447,7 +467,7 @@ func _add_about(tile: PictureButton, text: String) -> Label:
 	top.offset_bottom = TILES[page()].y - PictureButton.INSET
 	tile._badge.set_anchor_and_offset(SIDE_TOP, 0.0, top.offset_bottom - PictureButton.BADGE + 1.0)
 	tile._badge.set_anchor_and_offset(SIDE_BOTTOM, 0.0, top.offset_bottom + 1.0)
-	var about: Label = _add_text(tile, 14, &"", text)
+	var about: Label = _add_text(tile, 14, &"QuietLabel", text)
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	about.add_theme_constant_override("line_spacing", -1)
 	about.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 9)
@@ -505,18 +525,15 @@ func _refresh_tile(id: String) -> void:
 	if not now and not done and not closed:
 		tile.theme_type_variation = &"OpenTile"
 	tile.disabled = not _research.research_problem(id, _village, _inventory).is_empty()
-	tile.cost.modulate.a = FADED if closed else 1.0
-	tile.note.modulate.a = tile.cost.modulate.a
-	if _abouts.has(id):
-		PictureButton.ink(_abouts[id], WindowFrame.QUIET if closed else WindowFrame.TEXT)
-		_abouts[id].get_child(0).modulate.a = PictureButton.PALE if closed else 1.0
+	tile.cost.modulate = PictureButton.PALE if closed else Color.WHITE
+	tile.note.modulate = tile.cost.modulate
 	if _hero == null:
 		if done:  # bezahlt ist bezahlt
 			tile.cost.visible = false
 			tile.note.visible = false
 		elif _is_lost(id):
 			tile.show_note("nicht gewählt")
-			tile.note.modulate.a = 1.0  # der Grund, kein blasser Preis
+			tile.note.modulate = Color.WHITE  # der Grund, kein gedämpfter Preis
 		elif _asked == id and not tile.disabled:
 			tile.show_note("noch einmal klicken", true)
 		else:
@@ -542,28 +559,38 @@ func _is_lost(id: String) -> bool:
 	return _research.rivals(id).any(func(rival: String) -> bool: return _research.researched.has(rival))
 
 
-## Fehlt eine Forschung, hängt ein Schloss daran: Mit Sammeln allein geht es dann nicht weiter. Welche, steht beim Zeigen in der Zeile unten.
+## Golden nur, wenn der Klick etwas tut. Fehlt eine Forschung, hängt ein Schloss daran, und statt des Preises steht da, welche zuerst: Mit Sammeln
+## allein geht es dann nicht weiter. Alles, was fehlt, steht beim Zeigen in der Zeile unten.
 func _refresh_advance() -> void:
 	var board: PictureButton = _advances[_next]
+	var needed: Array = _needed_to_advance()
 	board.disabled = not _research.advance_problem(_village, _inventory).is_empty()
-	board.show_cost(_research.next_age().get("advance_cost", {}), _have)
-	board.show_badge("" if _is_way_open() else "lock")
+	if needed.is_empty():
+		board.show_cost(_research.next_age().get("advance_cost", {}), _have)
+	else:
+		board.show_note(GameData.say("Erst %s") % _research.get_techs()[needed[0]]["name"], true)
+	board.show_badge("" if needed.is_empty() else "lock")
+	board.show_lacking(not needed.is_empty())
+	PictureButton.ink(board.title, board.get_theme_color("font_disabled_color" if board.disabled else "font_color"))
+
+
+## Die Forschungen, die für das nächste Zeitalter noch fehlen.
+func _needed_to_advance() -> Array:
+	return _research.next_age().get("required_techs", []).filter(func(needed: String) -> bool: return not _research.researched.has(needed))
 
 
 ## Sind alle Forschungen da, die das nächste Zeitalter braucht?
 func _is_way_open() -> bool:
-	return _next > 0 and _research.next_age().get("required_techs", []).all(func(needed: String) -> bool: return _research.researched.has(needed))
+	return _next > 0 and _needed_to_advance().is_empty()
 
 
-## Eine Verzauberung, die noch keine Stufe hat, ist gedämpft und trägt ein einziges Schloss, wie am Runentisch.
+## Eine Verzauberung, die noch keine Stufe hat, trägt ein einziges Schloss, wie am Runentisch. Ihre Rune leuchtet trotzdem: Hier soll man Magie sehen.
 func _refresh_stones() -> void:
 	for stone: Array in _stones:
-		var known: Array = stone[3].filter(func(level: Array) -> bool: return _research.researched.has(level[0]))
-		stone[0].self_modulate.a = PictureButton.PALE if known.is_empty() else 1.0
+		var known: Array = stone[2].filter(func(level: Array) -> bool: return _research.researched.has(level[0]))
 		stone[1].visible = known.is_empty()
-		PictureButton.ink(stone[2], WindowFrame.QUIET if known.is_empty() else WindowFrame.TEXT)
-		for level: Array in stone[3]:
-			level[1].texture = load("res://assets/ui/check.png") if level in known else null
+		for level: Array in stone[2]:
+			level[1].visible = level in known
 			for text: Label in level.slice(2):
 				PictureButton.ink(text, WindowFrame.DONE if level in known else WindowFrame.QUIET)
 
@@ -659,7 +686,7 @@ func _describe() -> void:
 		var tech: Dictionary = _techs[at]
 		picture = picture_of(tech, _techs)
 		named = tech.get("name", at)
-		text = tech.get("description", "") + _news[at] if _hero == null else _hero.description(at)
+		text = "" if _abouts.has(at) else tech.get("description", "") + _news[at] if _hero == null else _hero.description(at)  # sonst stünde es zweimal da
 		var rivals: Array = _research.rivals(at)
 		var sides: Array = _techs.keys().filter(func(id: String) -> bool: return id == at or id in rivals)  # von oben nach unten
 		if sides.size() > 1 and not sides.any(func(id: String) -> bool: return _research.researched.has(id)):
@@ -696,19 +723,27 @@ func _draw_tree() -> void:
 		if _ages.find(_ages[column]) == column:  # hat ein Zeitalter mehrere Spalten, liegen sie in einem Feld
 			var place: Rect2 = column_rect(column, _ages.size(), _tile).merge(column_rect(_ages.rfind(_ages[column]), _ages.size(), _tile))
 			_canvas.draw_style_box(field, Rect2(place.position, Vector2(place.size.x, _canvas.size.y)))
-	var is_shown := func(from: String, way: Array) -> bool: return not _pointed.is_empty() and _pointed in [from, way[0]]
-	var shown: bool = _ways.keys().any(func(from: String) -> bool: return _ways[from].any(func(way: Array) -> bool: return is_shown.call(from, way)))
-	for gold: bool in [false, true]:
-		for from: String in _ways:
+	var colors: Dictionary[Color, Dictionary] = {SHUT: {}, WindowFrame.DONE: {}, LINE: {}, WindowFrame.GOLD: {}}  # die letzten liegen oben
+	for from: String in _ways:
+		for way: Array in _ways[from]:
+			var color: Color = WindowFrame.GOLD if not _pointed.is_empty() and _pointed in [from, way[0]] else way_color(from, way[0])
+			colors[color].get_or_add(from, []).append(way[1])
+	for color: Color in colors:
+		for from: String in colors[color]:
 			for core: bool in [false, true]:  # erst der dunkle Rand aller Linien einer Forschung: So laufen sie vor den anderen vorbei
-				for way: Array in _ways[from]:
-					if is_shown.call(from, way) == gold:
-						var color: Color = WindowFrame.GOLD if gold else LINE.darkened(0.55) if shown else LINE
-						_canvas.draw_polyline(way[1], color if core else Color(EDGE, 0.8), LINE_WIDTH if core else LINE_WIDTH + 3.0, true)
+				for points: PackedVector2Array in colors[color][from]:
+					_canvas.draw_polyline(points, color if core else Color(EDGE, 0.8), LINE_WIDTH if core else LINE_WIDTH + 3.0, true)
 	var needed: Array = [] if _pointed in ["", RESPEC] else _research.next_age().get("required_techs", []) if _pointed == ADVANCE else _requires(_techs[_pointed])
 	for id: String in needed:
 		if _tiles.has(id):
 			_canvas.draw_style_box(get_theme_stylebox("panel", "NeededRing"), _tiles[id].get_rect())
+
+
+## Eine Linie hat die Farbe der Kachel, zu der sie führt: grün = erforscht, hell = das geht jetzt, dunkelbraun = gesperrt. In der Klasse zählt, wo
+## sie anfängt: Ab einer gelernten Fähigkeit ist sie grün. Ob die Stufe schon reicht, zeigt dort die Kachel selbst.
+func way_color(from: String, to: String) -> Color:
+	var id: String = to if _hero == null else from
+	return WindowFrame.DONE if _research.researched.has(id) else SHUT if _is_closed(id) else LINE
 
 
 func _add_text(parent: Control, font_size: int = 0, kind: StringName = &"", text: String = "") -> Label:
@@ -771,10 +806,10 @@ func _add_enchantments(enchantments: Dictionary) -> void:
 		names.alignment = BoxContainer.ALIGNMENT_CENTER
 		names.add_theme_constant_override("separation", 0)
 		top.add_child(names)
-		var title: Label = _add_text(names, 19, &"ColumnLabel", enchantment["name"])
+		_add_text(names, 19, &"ColumnLabel", enchantment["name"])
 		_add_text(names, 14, &"QuietLabel", GameData.say("passt auf: %s") % ", ".join(
 			enchantment["applies_to"].map(func(kind: String) -> String: return GameData.say(Equipment.SLOT_NAMES[kind]))))
-		var about: Label = _add_text(lines_box, 14, &"", enchantment["description"])
+		var about: Label = _add_text(lines_box, 14, &"QuietLabel", enchantment["description"])
 		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		about.custom_minimum_size.y = 42.0  # zwei Zeilen: So fangen die Stufen auf jeder Karte gleich hoch an
 		var levels: Array = []
@@ -782,15 +817,15 @@ func _add_enchantments(enchantments: Dictionary) -> void:
 			var step: Dictionary = enchantment["levels"][level]
 			var line := HBoxContainer.new()
 			lines_box.add_child(line)
-			var mark: TextureRect = WindowFrame.image(null, 18.0)
-			line.add_child(mark)
 			var number: Label = _add_text(line, 14, &"", Enchanting.NUMERALS[level])
 			number.custom_minimum_size.x = 20.0
 			var effect: Label = _add_text(line, 14, &"", Enchanting.effect_text(step))
 			effect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var mark: TextureRect = WindowFrame.image(load("res://assets/ui/check.png"), 18.0)
+			line.add_child(mark)
 			_add_text(line, 14, &"QuietLabel", _techs.get(step["requires_tech"], {}).get("name", ""))
 			levels.append([step["requires_tech"], mark, number, effect])
-		_stones.append([stone, lock, title, levels])
+		_stones.append([stone, lock, levels])
 
 
 ## Eine Kachel, die wie ein Brett aussieht.
@@ -803,19 +838,23 @@ func _add_board(parent: Control, icon: Texture2D, text: String, id: String) -> P
 	return board
 
 
-## „Aufsteigen“, das Ziel der Spalte: ein helles Brett in goldenem Beschlag, breiter als die Forschungen darunter. Der Preis steht in einem
-## dunklen Feld, dort sieht man auch die orangen Zahlen.
+## „Aufsteigen“, das Ziel der Spalte: ein helles Brett in goldenem Beschlag oder, solange es nicht geht, ein mattes dunkles, breiter als die
+## Forschungen darunter. Der Preis oder was fehlt steht in einem dunklen Feld, dort sieht man auch Orange.
 func _add_goal(number: int, place: Rect2) -> PictureButton:
 	var board: PictureButton = _add_board(_canvas, ItemSlot.icon_of(_research.age_data(number)), "Aufsteigen", ADVANCE)
 	board.theme_type_variation = &"GoalBoard"
-	board._picture.custom_minimum_size = Vector2.ONE * (place.size.y - AROUND)
+	board._picture.custom_minimum_size = Vector2.ONE * (TILE.y - 10.0)
 	board.title.theme_type_variation = &"ColumnLabel"
 	board.title.add_theme_font_size_override("font_size", 19)
-	board.title.add_theme_color_override("font_color", board.get_theme_color("font_color"))
-	board.lines.add_theme_constant_override("separation", 1)
-	board.cost.draw.connect(func() -> void:
-		board.cost.draw_style_box(get_theme_stylebox("panel", "Slot"), Rect2(Vector2(-3, -1), board.cost.size + Vector2(8, 2))))
+	board.lines.add_theme_constant_override("separation", -1)
+	board.lines.sort_children.connect(board.lines.queue_redraw)
+	board.lines.draw.connect(func() -> void:
+		var below: Control = board.note if board.note.visible else board.cost
+		board.lines.draw_style_box(get_theme_stylebox("panel", "Slot"), below.get_rect().grow_individual(3, 1, 5, 1)))
 	board.badge_on_picture()
+	for part: Control in [board._picture.get_parent(), board._badge]:
+		part.offset_top -= LIFT
+		part.offset_bottom -= LIFT
 	board.custom_minimum_size = place.size
 	board.position = place.position
 	board.size = place.size

@@ -47,7 +47,8 @@ func add_save(place: String, header: Dictionary, problem: String, extra: String 
 	var who: String = GameData.say("Leer" if empty else "Nicht ladbar")
 	var what: String = "" if empty else GameData.say(problem)
 	var when: String = ""
-	var color: Color = WindowFrame.QUIET if empty else WindowFrame.MISSING
+	var color: Color = WindowFrame.TEXT if empty else WindowFrame.MISSING
+	var flat: bool = small or empty  # eine Zeile genügt
 	if problem.is_empty():
 		var parts: PackedStringArray = facts(header, _modes, _classes, _difficulties)
 		who = parts[0] if parts[1].is_empty() else parts[1]
@@ -59,11 +60,11 @@ func add_save(place: String, header: Dictionary, problem: String, extra: String 
 	box.add_child(row)
 	var face: Texture2D = ItemSlot.icon_of(_classes.get(header.get("class", ""), {})) if problem.is_empty() else null
 	var portrait: TextureRect = WindowFrame.image(face if face != null else load("res://assets/ui/nobody.png"), 0.0)
-	portrait.custom_minimum_size = Vector2(PORTRAIT.x, SMALL_PORTRAIT if small else PORTRAIT.y)
+	portrait.custom_minimum_size = Vector2(PORTRAIT.x, SMALL_PORTRAIT if flat else PORTRAIT.y)
 	row.add_child(portrait)
-	var lines: BoxContainer = HBoxContainer.new() if small else VBoxContainer.new()
-	lines.alignment = BoxContainer.ALIGNMENT_BEGIN if small else BoxContainer.ALIGNMENT_CENTER
-	lines.add_theme_constant_override("separation", 12 if small else 0)
+	var lines: BoxContainer = HBoxContainer.new() if flat else VBoxContainer.new()
+	lines.alignment = BoxContainer.ALIGNMENT_BEGIN if flat else BoxContainer.ALIGNMENT_CENTER
+	lines.add_theme_constant_override("separation", 12 if flat else 0)
 	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(lines)
 	var right := VBoxContainer.new()
@@ -72,7 +73,11 @@ func add_save(place: String, header: Dictionary, problem: String, extra: String 
 		_add_label(lines, "%s: %s" % [GameData.say(place), who], &"", color)
 		_add_label(lines, what + (" · " + when if not when.is_empty() else ""), &"HelpLabel")
 	else:
-		_add_label(lines, place, &"HelpLabel")
+		var head := HBoxContainer.new()
+		head.add_theme_constant_override("separation", 8)
+		lines.add_child(head)
+		_add_label(head, place, &"HelpLabel")
+		_add_age(head, header)
 		_add_label(lines, who, &"ColumnLabel", color)
 		if not what.is_empty():
 			_add_label(lines, what, &"HelpLabel")
@@ -84,6 +89,14 @@ func add_save(place: String, header: Dictionary, problem: String, extra: String 
 	buttons.add_theme_constant_override("separation", 8)
 	right.add_child(buttons)
 	return buttons
+
+
+## Hinter „Platz 1“ steht das Zeitalter mit seinem Zeichen. Stände von früher kennen es nicht, dann bleibt die Stelle leer.
+func _add_age(head: HBoxContainer, header: Dictionary) -> void:
+	for age: Dictionary in GameData.load_json(GameData.AGES_PATH).values():
+		if header.get("age") is int and header["age"] == age["number"]:
+			head.add_child(WindowFrame.image(ItemSlot.icon_of(age), 26.0))
+			_add_label(head, age["name"], &"HelpLabel")
 
 
 ## kind: „BlueButton“ = was man hier meistens will, „“ = gewöhnlich, „QuietButton“ = Nebensache, „DangerButton“ = zerstört etwas.

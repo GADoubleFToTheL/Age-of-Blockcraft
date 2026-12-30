@@ -121,14 +121,17 @@ func test_the_whole_rack_fits_the_smallest_screen() -> void:
 		_village.add_stock(item_id, 1000)
 	var window: StockWindow = await _open(items, GameData.load_json(GameData.RECIPES_PATH))
 	assert_array(window._slots.keys()).has_size(items.size())
-	var titles: Array = window._rack.get_children().map(func(shelf: Node) -> String: return shelf.get_child(0).text)
-	assert_array(titles).is_equal(["Rohstoffe", "Rohstoffe", "Alltag", "Werkzeuge", "Waffen", "Rüstung", "Bauen"])
+	var titles: Array = window._rack.get_children().map(func(shelf: Node) -> String: return shelf.get_child(0).get_child(0).text)
+	assert_array(titles).is_equal(["Rohstoffe", "", "Alltag", "Werkzeuge", "Waffen", "Rüstung", "Bauen"])  # ohne Namen: zweiter Boden
 	var scroll := window._rack.get_parent() as ScrollContainer
 	assert_bool(scroll.get_v_scroll_bar().visible or scroll.get_h_scroll_bar().visible).is_false()
 	assert_float(window._frame.size.x).is_less_equal(882.0)  # sonst schöbe der Kasten „Nächster Schritt“ es zur Seite
 	assert_float(window._frame.size.y).is_less_equal(648.0 - 2.0 * WindowFrame.EDGE - WindowFrame.PICTURE_UP)
 	for shelf: Control in window._rack.get_children():
-		assert_float(shelf.size.y).is_equal(StockWindow.SHELF)
+		var title: Label = shelf.get_child(0).get_child(0)
+		var words: float = title.get_theme_font("font").get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, title.get_theme_font_size("font_size")).x
+		assert_float((shelf.get_child(0).get_child(1) as Control).global_position.x - title.global_position.x - words).is_greater_equal(10.0)
+		assert_float(shelf.size.y).is_equal(StockWindow.SHELF + (InventoryWindow.GAP if title.text.is_empty() else 0))
 		assert_bool(scroll.get_global_rect().encloses(shelf.get_global_rect())).is_true()
 	for last: int in [0, 2, 3, 4, 6]:  # jede Reihe reicht bis an denselben Rand
 		assert_float((window._rack.get_child(last) as Control).get_rect().end.x).is_equal(window._rack.size.x)

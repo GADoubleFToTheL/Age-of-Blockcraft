@@ -58,7 +58,7 @@ func show_state(costs: Dictionary, have: Callable, why: String) -> void:
 	reason.say(why)
 	reason.visible = not why.is_empty()
 	button.disabled = reason.visible
-	picture.modulate.a = PictureButton.PALE if button.disabled else 1.0
+	picture.modulate = PictureButton.PALE if button.disabled else Color.WHITE
 
 
 ## Vor dem Preis steht, wie lange es dauert und was man davon hat, jedes mit seinem Namen darüber und in festen Spalten: In zwei Karten untereinander

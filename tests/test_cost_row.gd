@@ -44,7 +44,7 @@ func test_a_tile_says_why_it_is_locked_and_what_is_done() -> void:
 	add_child(tile)
 	tile.disabled = true  # nur Rohstoffe fehlen: Der Rand bleibt blau, das Bild kräftig
 	assert_object(tile.get_theme_stylebox("disabled").texture).is_same(tile.get_theme_stylebox("normal").texture)
-	assert_float(tile._picture.modulate.a).is_equal(1.0)
+	assert_that(tile._picture.modulate).is_equal(Color.WHITE)
 
 
 func after_test() -> void:

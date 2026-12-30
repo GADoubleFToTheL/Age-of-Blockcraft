@@ -21,7 +21,7 @@ Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
   Wer vor dem Haus steht, geht beim Klick vor, Ziehen öffnet nie ein Fenster, und ein Klick daneben schließt es und gilt gleich.
   Solange es offen ist, ist das Bau-Brett weg.
   Die Gebäude stehen unten auf einem Brett mit vier Reitern: Wohnen und Lager, Werkstätten, Wissen und Magie, Wehr. Ein Reiter erscheint mit seinem
-  ersten baubaren Gebäude. Name und Preis stehen auf der Kachel, was fehlt, ist an drei Dingen zu sehen: blasses Bild, orange Zahl, Satz beim Daraufzeigen.
+  ersten baubaren Gebäude. Name und Preis stehen auf der Kachel, was fehlt, ist an drei Dingen zu sehen: dunkleres Bild, orange Zahl, Satz beim Daraufzeigen.
   Ganz unten im Fenster bricht man einen Bau ab (ein Klick, alles kommt zurück) oder reißt ein fertiges Haus ab: Nach einer Rückfrage kommt
   die Hälfte zurück, je Rohstoff abgerundet, auch bei einem beschädigten (`"demolish_share"` in `data/work.json`). Beides geht in den
   Dorf-Vorrat und zählt nicht als gesammelt, bringt also keine Forschungspunkte. Stehen bleiben das letzte fertige Lager, sonst wäre das
@@ -204,7 +204,7 @@ kein Mana. Der Magie-Baum bleibt Sache des Dorfes (Gebäude, Einheiten, Verzaube
 ### Verzauberungen
 
 Am **Runentisch** werden Werkzeuge, Waffen und Rüstungen verzaubert. Kosten: Mana + Kristall
-(+ höhere Stufen brauchen Forschung). Links wählt man den Gegenstand. Rechts liegt er in der Schale einer Steinplatte, daneben seine Plätze als Fassungen, frei oder mit Rune, und was er kann, jetzt und mit der nächsten Stufe („Schaden 6 → 7,2“).
+(+ höhere Stufen brauchen Forschung). Links wählt man den Gegenstand. Rechts liegt er in der Schale einer Steinplatte, daneben seine Plätze als Fassungen, frei oder mit Rune („1 Platz frei“), und was er kann, jetzt und mit der nächsten Stufe („Schaden 6 → 7,2“). Passen zwei Runen, aber nur eine hat noch Platz, steht „oder“ dazwischen.
 Darunter steht jede passende Verzauberung mit Bild, der Wirkung jeder Stufe („I +20 %“), dem Knopf „Verzaubern“ und links davon immer der Preis, auch solange die Forschung noch fehlt; was fehlt, steht neben dem Namen. Wer nichts Passendes dabei hat, sieht alle Verzauberungen zum Nachlesen.
 Jeder Gegenstand hat **Slots** (Bronze 1, Eisen 2, Stahl 3, …). Solange es für Waffen und Rüstungen nur je eine Verzauberung gibt, haben sie höchstens einen: Ein Platz, der
 nie voll wird, sieht aus wie ein Fehler. Kommen aus der Tabelle weitere dazu, wachsen die Plätze mit (`"enchant_slots"` in `data/items.json`, ein Test zählt nach).
@@ -260,12 +260,13 @@ In der Pulverzeit sind es **Rekruten** (zehn Plätze mehr, und jede Ausbildung d
 auch für alle, die schon da sind.
 
 Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
-stehen darunter, helle Linien zeigen den Weg. Ein blauer Rand heißt: Das geht jetzt. Grüner Rand mit Haken: erforscht. Blass: gesperrt. „Aufsteigen“
-ist ein goldenes Brett oben in der nächsten Spalte und zeigt seinen Preis immer; fehlt noch eine Forschung, hängt ein Schloss daran. In der Zeile unten
+stehen darunter, Linien zeigen den Weg: grün geschafft, hell geht jetzt, dunkelbraun gesperrt. Ein blauer Rand heißt: Das geht jetzt. Grüner Rand mit Haken:
+erforscht. Dunkler und mit Schloss: gesperrt. Gold liegt um das, was unten „Als Nächstes“ heißt. „Aufsteigen“ ist ein Brett oben in der nächsten Spalte und
+wird golden, sobald der Klick etwas tut; vorher nennt es die Forschung, die zuerst kommt („Erst Steinwerkzeug“), oder zeigt den Preis. In der Zeile unten
 steht, was eine Forschung bringt, was sie freischaltet („Neu: Schmiede, Speerträger …“, aus den Daten) und alles, was noch fehlt; zeigt die Maus auf nichts,
 steht dort das Nächste, was man erforschen kann. **Forschung, Magie, Klasse und Ziele** sind Reiter eines Fensters, die Tasten `R`, `M` und `K` führen direkt
 zu ihrer Seite, auch von einer anderen aus. **Ziele** ist ein Regal für alle Meilensteine: Was erreicht ist, steht in Farbe darauf, was fehlt wie aus Holz
-geschnitzt. Auf drei goldenen Tafeln stehen die nächsten Ziele mit Satz, Punkten und Stand („12/50“), unten, was im laufenden Zeitalter neu ist (`"news"` in
+geschnitzt. Auf drei goldenen Tafeln stehen die nächsten Ziele mit Satz, Punkten und Stand („12 von 50“), unten, was im laufenden Zeitalter neu ist (`"news"` in
 `ages.json`). Abzuholen ist dort nichts, die Punkte kommen von selbst.
 
 **Ein neues Zeitalter wird gefeiert:** Nach dem Klick auf „Aufsteigen“ geht das Fenster zu, und oben rollt für zehn Sekunden ein Banner auf: der Name
@@ -279,7 +280,7 @@ Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht nur „Gewonnen!�
 (Taste E) eines mit 3×3. Man legt Rohstoffe in einem Muster hinein und nimmt das Ergebnis heraus.
 - Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte. Ziehen mit
   gehaltener Taste geht auch: Losgelassen wird über dem Feld, in das der Stapel soll.
-- Das Raster ist eine Platte aus Bohlen mit ausgestochenen Mulden, unterwegs mit vieren. Das Ergebnis liegt auf einem blauen Tuch daneben, auf der Schiefertafel steht alles in Worten.
+- Das Raster ist eine Platte aus Bohlen mit ausgestochenen Mulden, unterwegs mit vieren: In den anderen fünf stecken Stopfen, und ein Schild mit dem Bild der Werkbank sagt, wo alle neun offen sind. Das Ergebnis liegt auf einem blauen Tuch daneben, auf der Schiefertafel steht alles in Worten.
   Darunter Rucksack, die eigene Figur mit ihrer Rüstung und die Schnellleiste.
 - Rechts im Fenster stehen alle Rezepte (`data/recipes.json`, eigene Rezepte) auf fünf Reitern: Alltag, Werkzeuge, Waffen, Rüstung, Bauen. Jedes hat Bild, Namen und Zutaten. Was gerade geht, steht vorn
   und hell, dann, wofür Zutaten fehlen, zuletzt das Gesperrte mit Schloss und dem Namen der Forschung oder des Gebäudes, das fehlt. Zeigen nennt auf der Tafel Namen, Zutaten und den Grund oder was fehlt, bei einer
@@ -960,7 +961,7 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
   für seine Aufgabe, nur der Stoff trägt die Volksfarbe. Eine Baustelle wächst Schicht für Schicht, Öfen rauchen und das Mühlrad dreht sich, solange gearbeitet wird.
 - Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Ergeben zwei Rezepte denselben Gegenstand, nennt jedes sein eigenes Bild (`"icon"` in `data/recipes.json`).
 - Klassenbaum: Jedes Kästchen hat ein eigenes Bild in `assets/abilities/` auf dem Feld seiner Klasse und sagt in einer Zeile, was es bringt. Kein Bild kommt in einem Baum zweimal vor. Die Seite „Magie“ zeigt unter den Forschungen alle Verzauberungen mit ihren Stufen. Verzauberungen sind Runensteine, Spielmodi und Schwierigkeitsgrade haben Querbilder (`"icon"` in ihren Dateien, Bilder in `assets/icons/`).
-- Fenster: Rundhölzer mit Seil, blaues Tuch mit dem Namen, helle Bretter zum Drücken, ein gemeinsames Aussehen in `assets/ui/theme.tres`. Gewählt ist blau mit hellem Rand, erledigt grün mit Haken, was fehlt orange mit Worten: nie die Farbe allein. Was ein offenes Fenster anschneiden würde, ist so lange ausgeblendet, was frei daneben steht, bleibt.
+- Fenster: Rundhölzer mit Seil um eine dunkle Bretterwand, blaues Tuch mit dem Namen, helle Bretter zum Drücken, ein gemeinsames Aussehen in `assets/ui/theme.tres`. Gewählt ist blau mit hellem Rand, erledigt grün mit Haken, was fehlt orange mit Worten: nie die Farbe allein. Was ein offenes Fenster anschneiden würde, ist so lange ausgeblendet, was frei daneben steht, bleibt.
 - Himmel, Licht und Dunst je Tageszeit in `data/daylight.json` (siehe 6g); Dunst schaltbar über `"fog"` bei `"graphics"` in `data/settings.json` (in der Karte ist er
   immer an: Er verdeckt, wo der Boden aufhört), glatte Kanten ebenso über `"smooth"`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).

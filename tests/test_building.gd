@@ -300,6 +300,7 @@ func test_the_shrine_window_counts_along() -> void:
 	village.stock = {"crystal": 1}
 	inventory.add("crystal", 2)
 	var window: ConvertWindow = auto_free(ConvertWindow.new())
+	window.theme = WindowFrame.look()
 	add_child(window)
 	window.setup(village, inventory, items)
 	for i: int in 2:  # ein zweiter Besuch hängt nichts doppelt hin
@@ -309,11 +310,18 @@ func test_the_shrine_window_counts_along() -> void:
 		return (window._into.find_children("*", "Label", true, false) + window._out.find_children("*", "Label", true, false)) \
 			.map(func(line: Label) -> String: return line.text)
 	assert_array(lines.call()).is_equal(["1 Kristall", "Du hast 3", "10 Mana", "Du hast 0"])
+	assert_array(window._sum.find_children("*", "Label", true, false).map(func(line: Label) -> String: return line.text)).is_equal(["Alle: 3", "30 Mana"])
+	village.stock["crystal"] = 9997  # auch dann passt es auf den Knopf, der so breit ist wie seine Schale
+	window._refresh()
+	assert_float(window._sum.get_combined_minimum_size().x).is_less_equal(ConvertWindow.SIDE - 16.0)
+	village.stock["crystal"] = 1
+	window._refresh()
 	window._all.pressed.emit()
 	await await_idle_frame()
 	assert_array(lines.call()).is_equal(["1 Kristall", "Du hast 0", "10 Mana", "Du hast 30"])
 	assert_bool(window._once.disabled and window._all.disabled).is_true()
-	assert_float(window._owned["crystal"].get_parent().get_child(0).modulate.a).is_equal_approx(PictureButton.PALE, 0.001)
+	assert_array([window._all.text, window._sum.visible]).is_equal(["Alle umwandeln", false])
+	assert_that(window._owned["crystal"].get_parent().get_child(0).modulate).is_equal(PictureButton.PALE)
 	for pair: Array in [[window._once, window._into], [window._all, window._out]]:
 		var button: Rect2 = pair[0].get_global_rect()
 		var side: Rect2 = pair[1].get_global_rect()

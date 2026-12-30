@@ -7,14 +7,15 @@ enum State { OPEN, LOCKED, DONE, READY }
 
 const INSET: float = 6.0
 const BADGE: float = 20.0  ## Haken oder Schloss in der Ecke
-const PALE: float = 0.6
-const BEHIND := Color(0.75, 0.75, 0.75)  ## so viel dunkler ist das Bild, wenn aus der Reihe eine andere gewählt ist
-const PAST: float = 0.8  ## Bild von etwas Erledigtem: Es tritt hinter das zurück, was jetzt geht
+const PALE := Color(0.73, 0.73, 0.73)  ## Bild von etwas Gesperrtem: volle Farbe, nur weniger Licht. Durchsichtig würde es auf dem dunklen Grund grau
+const PAST := Color(0.86, 0.86, 0.86)  ## Bild von etwas Erledigtem: Es tritt hinter das zurück, was jetzt geht
+const BEHIND := Color(0.93, 0.93, 0.93)  ## Bild, wenn aus der Reihe eine andere gewählt ist: Die Wahl zeigen schon Tuch und Rand
 
 var lines := VBoxContainer.new()  ## Name, Preis oder Satz; darunter passt noch mehr
 var title := Label.new()
 var cost: CostRow
 var note := Label.new()  ## Grund oder Zusatz statt des Preises
+var faded: Color = WindowFrame.QUIET  ## Farbe des Namens, solange es gesperrt ist (set_state)
 var _picture: TextureRect
 var _badge: TextureRect = WindowFrame.image(null, BADGE)
 var _ink: Color = WindowFrame.QUIET  ## Farbe des Satzes
@@ -90,9 +91,9 @@ func show_note(text: String, missing: bool = false) -> void:
 	cost.visible = false
 
 
-## Blasses Bild: Dafür fehlt noch etwas, auch wenn man die Farbe im Preis nicht sieht. Drücken lässt sie sich trotzdem.
+## Dunkleres Bild: Dafür fehlt noch etwas, auch wenn man die Farbe im Preis nicht sieht. Drücken lässt sie sich trotzdem.
 func show_lacking(on: bool) -> void:
-	_picture.modulate.a = PALE if on else 1.0
+	_picture.modulate = PALE if on else Color.WHITE
 
 
 ## Eine aus der Reihe ist gewählt: Sie liegt auf blauem Tuch, die anderen treten zurück. pointed: Die Maus zeigt gerade auf diese.
@@ -117,7 +118,7 @@ func badge_on_picture() -> void:
 	_badge.offset_bottom = _badge.offset_top + BADGE
 
 
-## Gesperrt, aber zum Anklicken: blass, flach und mit Schloss. Für eine liegende Kachel, die sich beim Klick oder Zeigen erklärt (Rezepte).
+## Gesperrt, aber zum Anklicken: dunkler, flach und mit Schloss. Für eine liegende Kachel, die sich beim Klick oder Zeigen erklärt (Rezepte).
 func show_locked(on: bool) -> void:
 	theme_type_variation = &"LockedTile" if on else &"TileButton"
 	show_badge("lock" if on else "")
@@ -126,7 +127,7 @@ func show_locked(on: bool) -> void:
 	title.add_theme_color_override("font_color", WindowFrame.QUIET if on else WindowFrame.TEXT)
 
 
-## LOCKED: blass, mit Schloss. DONE: grüner Rand, mit Haken, etwas zurückgenommen. Beide lassen sich nicht drücken. READY: blauer Rand, das geht
+## LOCKED: dunkler, mit Schloss. DONE: grüner Rand, mit Haken, etwas zurückgenommen. Beide lassen sich nicht drücken. READY: blauer Rand, das geht
 ## jetzt; fehlen nur Rohstoffe, setzt der Aufrufer disabled, und er bleibt blau. badge = false lässt das Zeichen weg, wenn schon über der ganzen
 ## Reihe eins steht.
 func set_state(state: State, badge: bool = true) -> void:
@@ -134,8 +135,8 @@ func set_state(state: State, badge: bool = true) -> void:
 	theme_type_variation = &"DoneTile" if state == State.DONE else &"ReadyTile" if state == State.READY else &"TileButton"
 	show_badge("check" if state == State.DONE else "lock" if state == State.LOCKED else "")
 	_badge.visible = badge
-	_picture.modulate.a = PALE if state == State.LOCKED else PAST if state == State.DONE else 1.0
-	ink(title, WindowFrame.QUIET if state == State.LOCKED else WindowFrame.TEXT)
+	_picture.modulate = PALE if state == State.LOCKED else PAST if state == State.DONE else Color.WHITE
+	ink(title, faded if state == State.LOCKED else WindowFrame.TEXT)
 
 
 ## Schriftfarbe eines Texts. Die Seiten fragen bei jeder Änderung im Dorf, und das Setzen ist teuer, auch wenn sie gleich bleibt.

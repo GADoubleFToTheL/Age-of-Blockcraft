@@ -638,8 +638,8 @@ msgstr "This will empty the slot."
 
 #. Satz
 #. scripts/ui/main_menu.gd: _show_delete
-msgid "Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen, das Spiel zeigt sie nur nicht mehr."
-msgstr "Just in case, the files stay in your saved games folder, but the game won’t show them anymore."
+msgid "Eine Sicherung bleibt im Spielstand-Ordner."
+msgstr "A backup stays in your saved games folder."
 
 #. Wort
 #. scripts/ui/main_menu.gd: _show_delete
@@ -777,12 +777,6 @@ msgstr "A slot only holds two games. Overwriting will remove this from your list
 msgid "Überschreiben"
 msgstr "Overwrite"
 
-#. Knopf
-#. scripts/ui/overwrite_window.gd: _build
-#. scripts/ui/pause_menu.gd: _show_saving
-msgid "{release_mouse}: weiterspielen"
-msgstr "{release_mouse}: keep playing"
-
 #. Wort
 #. scripts/ui/overwrite_window.gd: _build
 msgid "Ohne Speichern gehen"
@@ -812,6 +806,11 @@ msgstr "Save and Quit"
 #. scripts/ui/pause_menu.gd: _show_saving
 msgid "Welt %d"
 msgstr "World %d"
+
+#. Wort
+#. scripts/ui/pause_menu.gd: _show_saving
+msgid "{release_mouse}: weiterspielen"
+msgstr "{release_mouse}: keep playing"
 
 #. Satz
 #. scripts/ui/pause_menu.gd: _show_saving
@@ -1166,8 +1165,8 @@ msgstr "Close"
 
 #. Wort
 #. scripts/ui/window_frame.gd: ask
-msgid "{release_mouse}: zurück"
-msgstr "{release_mouse}: back"
+msgid "{release_mouse}"
+msgstr "{release_mouse}"
 
 #. Satz
 #. scripts/world/benchmark.gd: _ready
@@ -4040,6 +4039,7 @@ msgstr "{release_mouse}: close"
 
 #. Wort
 #. scripts/ui/goals_window.gd: _refresh
+#. scripts/ui/goals_window.gd: count_text
 msgid "%d von %d"
 msgstr "%d of %d"
 
@@ -4181,7 +4181,7 @@ msgid "1 Punkt"
 msgstr "1 point"
 
 #. Wort · kleines Schild zwischen zwei Kästchen: Nur eins von beiden geht
-#. scripts/ui/research_tree.gd: _build
+#. scripts/ui/research_tree.gd: or_sign
 msgid "oder"
 msgstr "or"
 
@@ -4194,6 +4194,11 @@ msgstr "not chosen"
 #. scripts/ui/research_tree.gd: _refresh_tile
 msgid "noch einmal klicken"
 msgstr "click again"
+
+#. Wort
+#. scripts/ui/research_tree.gd: _refresh_advance
+msgid "Erst %s"
+msgstr "%s first"
 
 #. Wort
 #. scripts/ui/research_tree.gd: _describe
@@ -6004,11 +6009,6 @@ msgstr "%s always uses %s. Pick another key."
 msgid "Umwandeln"
 msgstr "Convert"
 
-#. Knopf
-#. scripts/ui/convert_window.gd: setup
-msgid "Alle umwandeln"
-msgstr "Convert All"
-
 #. Satz
 #. scripts/ui/convert_window.gd: open
 #. scripts/ui/enchant_window.gd: _refresh
@@ -6020,6 +6020,16 @@ msgstr "{interact} or {release_mouse}: close"
 #. scripts/ui/convert_window.gd: _refresh
 msgid "Du hast %d"
 msgstr "You have %d"
+
+#. Wort
+#. scripts/ui/convert_window.gd: _refresh
+msgid "Alle umwandeln"
+msgstr "Convert All"
+
+#. Wort
+#. scripts/ui/convert_window.gd: _refresh
+msgid "Alle: %d"
+msgstr "All: %d"
 
 #. Wort
 #. scripts/ui/enchant_window.gd: _add_card
@@ -6041,6 +6051,16 @@ msgstr "You’re not carrying anything to enchant. Wood and stone gear can’t h
 #. scripts/ui/enchant_window.gd: _rebuild_item_list
 msgid "angezogen"
 msgstr "Equipped"
+
+#. Wort
+#. scripts/ui/enchant_window.gd: _show_places
+msgid "1 Platz frei"
+msgstr "1 slot free"
+
+#. Wort
+#. scripts/ui/enchant_window.gd: _show_places
+msgid "%d Plätze frei"
+msgstr "%d slots free"
 
 #. Satz
 #. scripts/ui/inventory_window.gd: oben
@@ -6093,6 +6113,11 @@ msgstr "First put everything into the grid where it’s shown faded"
 #. scripts/ui/inventory_window.gd: choose
 msgid "Kein Platz im Inventar für das, was noch im Raster liegt"
 msgstr "No room in your inventory for what’s still in the grid"
+
+#. Wort
+#. scripts/ui/inventory_window.gd: _build_bench
+msgid "alle 9 Mulden"
+msgstr "all 9 hollows"
 
 #. Satz
 #. scripts/ui/inventory_window.gd: _refresh

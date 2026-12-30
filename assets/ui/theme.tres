@@ -18,8 +18,10 @@
 [ext_resource type="Texture2D" path="res://assets/ui/field_done.png" id="field_done"]
 [ext_resource type="Texture2D" path="res://assets/ui/field_magic.png" id="field_magic"]
 [ext_resource type="Texture2D" path="res://assets/ui/frame.png" id="frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/frame_ground.png" id="frame_ground"]
 [ext_resource type="Texture2D" path="res://assets/ui/head.png" id="head"]
 [ext_resource type="Texture2D" path="res://assets/ui/groove.png" id="groove"]
+[ext_resource type="Texture2D" path="res://assets/ui/groove_gold.png" id="groove_gold"]
 [ext_resource type="Texture2D" path="res://assets/ui/fill.png" id="fill"]
 [ext_resource type="Texture2D" path="res://assets/ui/thumb.png" id="thumb"]
 [ext_resource type="Texture2D" path="res://assets/ui/thumb_wide.png" id="thumb_wide"]
@@ -32,6 +34,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/fill_life.png" id="fill_life"]
 [ext_resource type="Texture2D" path="res://assets/ui/fill_gold.png" id="fill_gold"]
 [ext_resource type="Texture2D" path="res://assets/ui/ribbon.png" id="ribbon"]
+[ext_resource type="Texture2D" path="res://assets/ui/ribbon_blue.png" id="ribbon_blue"]
 [ext_resource type="Texture2D" path="res://assets/ui/board_b.png" id="board_b"]
 [ext_resource type="Texture2D" path="res://assets/ui/board_b_hover.png" id="board_b_hover"]
 [ext_resource type="Texture2D" path="res://assets/ui/board_b_pressed.png" id="board_b_pressed"]
@@ -40,7 +43,9 @@
 [ext_resource type="Texture2D" path="res://assets/ui/board_c_pressed.png" id="board_c_pressed"]
 [ext_resource type="Texture2D" path="res://assets/ui/field_ready.png" id="field_ready"]
 [ext_resource type="Texture2D" path="res://assets/ui/field_column.png" id="field_column"]
+[ext_resource type="Texture2D" path="res://assets/ui/field_empty.png" id="field_empty"]
 [ext_resource type="Texture2D" path="res://assets/ui/board_goal.png" id="board_goal"]
+[ext_resource type="Texture2D" path="res://assets/ui/goal_edge.png" id="goal_edge"]
 
 [sub_resource type="StyleBox" id="board"]
 content_margin_left = 14.0
@@ -189,7 +194,7 @@ content_margin_bottom = 10.0
 script = ExtResource("sharp_box")
 texture = ExtResource("board_chosen")
 edge = Vector4(12, 10, 12, 14)
-tint = Color(1.15, 1.15, 1.15, 1)
+tint = Color(1.08, 1.08, 1.08, 1)
 
 [sub_resource type="StyleBox" id="board_main_pressed"]
 content_margin_left = 14.0
@@ -384,6 +389,15 @@ script = ExtResource("sharp_box")
 texture = ExtResource("field")
 edge = Vector4(8, 8, 8, 8)
 
+[sub_resource type="StyleBox" id="empty_card"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field_empty")
+edge = Vector4(8, 8, 8, 8)
+
 [sub_resource type="StyleBox" id="input"]
 content_margin_left = 12.0
 content_margin_top = 5.0
@@ -418,6 +432,7 @@ content_margin_right = 34.0
 content_margin_bottom = 34.0
 script = ExtResource("sharp_box")
 texture = ExtResource("frame")
+ground = ExtResource("frame_ground")
 edge = Vector4(36, 36, 36, 36)
 
 [sub_resource type="StyleBox" id="frame_cloth"]
@@ -427,6 +442,7 @@ content_margin_right = 34.0
 content_margin_bottom = 34.0
 script = ExtResource("sharp_box")
 texture = ExtResource("frame")
+ground = ExtResource("frame_ground")
 edge = Vector4(36, 36, 36, 36)
 
 [sub_resource type="StyleBox" id="head"]
@@ -500,6 +516,15 @@ content_margin_right = 5.0
 content_margin_bottom = 0.0
 script = ExtResource("sharp_box")
 texture = ExtResource("groove")
+edge = Vector4(5, 5, 5, 5)
+
+[sub_resource type="StyleBox" id="groove_gold"]
+content_margin_left = 5.0
+content_margin_top = 0.0
+content_margin_right = 5.0
+content_margin_bottom = 0.0
+script = ExtResource("sharp_box")
+texture = ExtResource("groove_gold")
 edge = Vector4(5, 5, 5, 5)
 
 [sub_resource type="StyleBoxFlat" id="thin"]
@@ -780,21 +805,14 @@ expand_margin_top = 3.0
 expand_margin_right = 3.0
 expand_margin_bottom = 3.0
 
-[sub_resource type="StyleBoxFlat" id="point_sign"]
-content_margin_left = 6.0
-content_margin_top = 1.0
-content_margin_right = 6.0
-content_margin_bottom = 1.0
-bg_color = Color(0.1843, 0.3412, 0.6353, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.7765, 0.8471, 0.9843, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[sub_resource type="StyleBox" id="point_sign"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+script = ExtResource("sharp_box")
+texture = ExtResource("ribbon_blue")
+edge = Vector4(20, 8, 20, 10)
 
 [sub_resource type="StyleBox" id="column_field"]
 content_margin_left = 9.0
@@ -823,6 +841,11 @@ script = ExtResource("sharp_box")
 texture = ExtResource("board_goal")
 edge = Vector4(12, 10, 12, 14)
 
+[sub_resource type="StyleBox" id="goal_edge"]
+script = ExtResource("sharp_box")
+texture = ExtResource("goal_edge")
+edge = Vector4(8, 8, 8, 8)
+
 [sub_resource type="StyleBox" id="goal_board_hover"]
 content_margin_left = 10.0
 content_margin_top = 6.0
@@ -849,9 +872,8 @@ content_margin_top = 6.0
 content_margin_right = 10.0
 content_margin_bottom = 7.0
 script = ExtResource("sharp_box")
-texture = ExtResource("board_goal")
+texture = ExtResource("board_disabled")
 edge = Vector4(12, 10, 12, 14)
-tint = Color(0.84, 0.82, 0.8, 1)
 
 [sub_resource type="StyleBox" id="ribbon"]
 content_margin_left = 18.0
@@ -894,9 +916,9 @@ Button/styles/focus = SubResource("focus")
 Button/styles/hover = SubResource("board_hover")
 Button/styles/normal = SubResource("board")
 Button/styles/pressed = SubResource("board_pressed")
-ChoiceButton/base_type = &"Button"
-ChoiceButton/colors/font_hover_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
-ChoiceButton/colors/font_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
+ChoiceButton/base_type = &"QuietButton"
+ChoiceButton/colors/font_hover_pressed_color = Color(1, 0.9804, 0.9412, 1)
+ChoiceButton/colors/font_pressed_color = Color(1, 0.9804, 0.9412, 1)
 ChoiceButton/styles/hover_pressed = SubResource("board_chosen")
 ChoiceButton/styles/pressed = SubResource("board_chosen")
 ChosenTile/base_type = &"TileButton"
@@ -910,6 +932,8 @@ CloseButton/styles/pressed = SubResource("close_hover")
 ColumnLabel/base_type = &"Label"
 ColumnLabel/font_sizes/font_size = 20
 ColumnLabel/fonts/font = SubResource("title")
+CountBar/base_type = &"GoldBar"
+CountBar/styles/background = SubResource("groove_gold")
 DangerButton/base_type = &"Button"
 DangerButton/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
 DangerButton/colors/font_focus_color = Color(0.9569, 0.9176, 0.8392, 1)
@@ -1002,11 +1026,11 @@ LockedTile/colors/font_hover_pressed_color = Color(0.7882, 0.7176, 0.6118, 1)
 LockedTile/colors/font_pressed_color = Color(0.7882, 0.7176, 0.6118, 1)
 LockedTile/styles/normal = SubResource("tile_disabled")
 MainButton/base_type = &"BigButton"
-MainButton/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
-MainButton/colors/font_focus_color = Color(0.9569, 0.9176, 0.8392, 1)
-MainButton/colors/font_hover_color = Color(0.9569, 0.9176, 0.8392, 1)
-MainButton/colors/font_hover_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
-MainButton/colors/font_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
+MainButton/colors/font_color = Color(1, 0.9804, 0.9412, 1)
+MainButton/colors/font_focus_color = Color(1, 0.9804, 0.9412, 1)
+MainButton/colors/font_hover_color = Color(1, 0.9804, 0.9412, 1)
+MainButton/colors/font_hover_pressed_color = Color(1, 0.9804, 0.9412, 1)
+MainButton/colors/font_pressed_color = Color(1, 0.9804, 0.9412, 1)
 MainButton/styles/hover = SubResource("board_main_hover")
 MainButton/styles/normal = SubResource("board_chosen")
 MainButton/styles/pressed = SubResource("board_main_pressed")
@@ -1098,13 +1122,17 @@ WindowHead/styles/panel = SubResource("head")
 ColumnField/base_type = &"PanelContainer"
 ColumnField/styles/panel = SubResource("column_field")
 GoalBoard/base_type = &"Button"
-GoalBoard/colors/font_disabled_color = Color(0.1647, 0.0941, 0.0471, 1)
+GoalBoard/colors/font_disabled_color = Color(0.8235, 0.7725, 0.698, 1)
 GoalBoard/styles/disabled = SubResource("goal_board_locked")
 GoalBoard/styles/hover = SubResource("goal_board_hover")
 GoalBoard/styles/normal = SubResource("goal_board")
 GoalBoard/styles/pressed = SubResource("goal_board_pressed")
 GoalCard/base_type = &"GoalPlace"
 GoalCard/styles/focus = SubResource("focus")
+EmptyCard/base_type = &"SaveCard"
+EmptyCard/styles/panel = SubResource("empty_card")
+GoalEdge/base_type = &"Panel"
+GoalEdge/styles/panel = SubResource("goal_edge")
 GoalPlace/base_type = &"Button"
 GoalPlace/styles/focus = SubResource("focus_tight")
 GoalPlace/styles/hover = SubResource("goal_place")
@@ -1117,7 +1145,8 @@ OpenTile/styles/disabled = SubResource("tile")
 RuneField/base_type = &"PanelContainer"
 RuneField/styles/panel = SubResource("rune_field")
 PointSign/base_type = &"Label"
-PointSign/font_sizes/font_size = 14
+PointSign/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
+PointSign/font_sizes/font_size = 13
 PointSign/fonts/font = ExtResource("bold")
 PointSign/styles/normal = SubResource("point_sign")
 ReadyTile/base_type = &"TileButton"

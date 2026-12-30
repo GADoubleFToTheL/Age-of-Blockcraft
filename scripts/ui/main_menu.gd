@@ -491,10 +491,14 @@ func _add_card(slot: int, width: float, wanted: String = "") -> void:
 	var other: Dictionary = SaveGame.read_header(slot, SaveGame.OTHER_GAME)
 	var loads: bool = problem.is_empty()
 	var row: HBoxContainer = card.add_save(GameData.say("Platz %d") % slot, header, problem, _incomplete(header, other))
+	var taken: bool = SaveGame.exists(slot)
+	if not taken:
+		card.theme_type_variation = &"EmptyCard"
 	if not wanted.is_empty():
-		if SaveGame.exists(slot):
+		if taken:
 			SaveCard.add_button(row, "Löschen", _show_delete.bind(slot), &"DangerButton")
-		SaveCard.add_button(row, "Neues Spiel", _show_modes.bind(slot), &"BlueButton" if wanted == "Neues Spiel" else &"")
+		# auf einem belegten Platz leise: Neben „Weiterspielen“ darf nichts heller sein
+		SaveCard.add_button(row, "Neues Spiel", _show_modes.bind(slot), &"BlueButton" if wanted == "Neues Spiel" else &"QuietButton" if taken else &"")
 		if loads:
 			SaveCard.add_button(row, "Weiterspielen" if which == SaveGame.LAST else "Vorigen Stand laden", _play.bind(slot, which, header),
 				&"BlueButton" if wanted == "Weiterspielen" else &"QuietButton")
@@ -526,7 +530,7 @@ func _show_delete(slot: int) -> void:
 	_open_page(GameData.say("Platz %d löschen?") % slot, _came_from)
 	_add_card(slot, QUESTION_WIDTH)
 	_add_line("Danach ist der Platz leer.").theme_type_variation = &"ColumnLabel"
-	_add_line("Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen, das Spiel zeigt sie nur nicht mehr.", WindowFrame.QUIET)
+	_add_line("Eine Sicherung bleibt im Spielstand-Ordner.", WindowFrame.QUIET)
 	_panel.ask("Ja, löschen", "Nein, behalten").pressed.connect(_delete.bind(slot, _headers(slot)))
 	_focus_first(_page)
 
@@ -552,17 +556,20 @@ func _show_credits() -> void:
 	text.text = RegEx.create_from_string("(?m)^=== (.+) ===$").sub(FileAccess.get_file_as_string(LICENSES[Options.language_of(_language)])
 		.replace("[", "[lb]"), "[b]$1[/b]", true) + "\n"  # die letzte Zeile bleibt über dem Verlauf
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # der ganze Text wäre sonst ein Schlüssel
-	text.custom_minimum_size = Vector2(910, 430)
+	text.custom_minimum_size = Vector2(886, 414)
 	text.add_theme_font_size_override("normal_font_size", 14)
 	text.add_theme_font_size_override("bold_font_size", 22)
 	text.add_theme_font_override("bold_font", get_theme_font("font", "TitleLabel"))
 	text.add_theme_color_override("default_color", WindowFrame.TEXT)
-	_page.add_child(text)
+	var field := PanelContainer.new()  # ein dunkles Feld: In die Bretterwand dahinter kann der Verlauf unten nicht auslaufen
+	field.theme_type_variation = &"SaveCard"
+	field.add_child(text)
+	_page.add_child(field)
 	var end := TextureRect.new()  # unten läuft der Text aus, statt mitten durch eine Zeile geschnitten zu sein
 	var fade := GradientTexture2D.new()
 	fade.gradient = Gradient.new()
 	fade.gradient.offsets = [0.0, 0.85]  # ganz unten ist nichts mehr zu sehen, auch kein Rest einer Zeile
-	fade.gradient.colors = [Color(WindowFrame.GROUND, 0.0), WindowFrame.GROUND]
+	fade.gradient.colors = [Color(WindowFrame.FIELD, 0.0), WindowFrame.FIELD]
 	fade.fill_to = Vector2(0.0, 1.0)
 	end.texture = fade
 	end.expand_mode = TextureRect.EXPAND_IGNORE_SIZE  # sonst ist er so hoch wie sein Bild, und das Ende liegt unter dem Rand

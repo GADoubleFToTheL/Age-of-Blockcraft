@@ -20,7 +20,8 @@ const BENCH := Vector2(464, 176)  ## die Platte. Sie ist ein Bild aus tools/male
 const HOLLOW := Vector2(13, 9)  ## … die erste Mulde …
 const HOLLOW_STEP: float = 52.0  ## … und von einer zur nächsten …
 const CLOTH := Rect2(177, 70, 72, 72)  ## … das Tuch für das Ergebnis …
-const SLATE := Rect2(278, 21, 162, 132)  ## … und die Schrift auf der Schiefertafel
+const SLATE := Rect2(278, 21, 162, 132)  ## … die Schrift auf der Schiefertafel …
+const SIGN := Rect2(140, 147, 111, 23)  ## … und die auf dem Schild, das nur auf der kleinen Platte hängt
 const NICHE := Vector2(154, 146)  ## Nische der Figur
 const TAB := Vector2(56, 58)  ## ein langes Wort bekommt mehr
 const PAGE := Vector2(336, 386)  ## Seite mit Rezepten …
@@ -46,6 +47,7 @@ var _title: Label
 var _bench: TextureRect
 var _grid_slots: Array[ItemSlot] = []
 var _result_slot: ItemSlot
+var _sign: Label  ## neben dem Bild der Werkbank: Dort sind alle Mulden offen
 var _mark: TextureRect  ## aufs leere Tuch gestickt: Hier liegt nachher, was du herstellst
 var _name: Label  ## von welchem Rezept die Rede ist
 var _needs: Label  ## seine Zutaten
@@ -240,6 +242,14 @@ func _build_bench(parent: Control) -> void:
 		_grid_slots.append(_add_slot(_bench, Inventory.GRID + i, 24))
 		_grid_slots[i].position = HOLLOW + HOLLOW_STEP * Vector2(i % Crafting.SIZE, i / Crafting.SIZE)
 		_grid_slots[i].size = ItemSlot.SLOT_SIZE
+	_sign = _add_line(_bench, &"QuietLabel")
+	_sign.autowrap_mode = TextServer.AUTOWRAP_OFF  # vor dem Text: Sonst bricht er ohne Breite nach jedem Buchstaben um, und das Schild bleibt so hoch
+	_sign.text = "alle 9 Mulden"
+	_sign.add_theme_color_override("font_color", WarningCloth.INK)
+	_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sign.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_sign.position = SIGN.position
+	_sign.size = SIGN.size
 	_mark = WindowFrame.image(load("res://assets/ui/cloth_mark.png"), 0.0)
 	_mark.position = CLOTH.position
 	_mark.size = CLOTH.size
@@ -420,6 +430,7 @@ func _refresh_grid() -> void:
 	for i: int in _grid_slots.size():
 		small = small and (_is_small_cell(i) or _inventory.grid[i].is_empty())
 	_bench.texture = load("res://assets/ui/bench_small.png" if small else "res://assets/ui/bench.png")
+	_sign.visible = small
 	for i: int in _grid_slots.size():
 		var row: Array = plan[i / Crafting.SIZE] if i / Crafting.SIZE < plan.size() else []
 		var wanted: String = row[i % Crafting.SIZE] if i % Crafting.SIZE < row.size() else ""
@@ -476,7 +487,8 @@ func _show_lock(recipe_id: String) -> void:
 		else _buildings[recipe["at"]] if recipe.has("at") else Crafting.bench(_buildings)
 	_tiles[recipe_id].show_note(String(lacking.get("name", "?")))
 	if _locks.has(recipe_id):
-		(_locks[recipe_id].get_child(0) as TextureRect).texture = ItemSlot.icon_of(lacking)
+		# nicht das eigene Bild der Forschung: „Fackel“ mit einer Fackel daneben läse sich, als koste sie eine
+		(_locks[recipe_id].get_child(0) as TextureRect).texture = ItemSlot.icon_of(lacking) if tech.is_empty() else load("res://assets/ui/points.png")
 		(_locks[recipe_id].get_child(1).get_child(0) as Label).text = "Gebäude" if tech.is_empty() else "Forschung"
 
 

@@ -64,7 +64,8 @@ func test_cross_and_back_close_like_esc() -> void:
 	assert_bool(_frame.back.visible).is_false()
 
 
-## „Zurück“ steht links, die sichere Antwort auf eine Frage rechts, auch wenn sich danach die Hilfe ändert. Der rote Knopf hält Abstand.
+## „Zurück“ steht links, die sichere Antwort auf eine Frage rechts, auch wenn sich danach die Hilfe ändert. Esc steht direkt bei ihr, der rote
+## Knopf hält Abstand.
 func test_back_is_left_and_the_safe_answer_right() -> void:
 	assert_float(_frame.back.global_position.x).is_less(_frame.foot.global_position.x)
 	var yes: Button = _frame.ask("Löschen", "Behalten")
@@ -73,6 +74,9 @@ func test_back_is_left_and_the_safe_answer_right() -> void:
 		await get_tree().process_frame
 	assert_float(_frame.back.global_position.x).is_greater(yes.global_position.x)
 	assert_float(_frame.back.global_position.x - yes.get_global_rect().end.x).is_greater_equal(WindowFrame.APART)
+	var key: KeyText = _frame.actions.get_child(-1)
+	assert_str(key.text).is_equal("Esc")
+	assert_float(_frame.back.global_position.x - key.get_global_rect().end.x).is_between(1.0, 16.0)
 
 
 ## Beim Öffnen ist nichts gewählt: Die Leertaste (Springen) löste es sonst aus.

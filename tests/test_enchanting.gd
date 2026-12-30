@@ -179,7 +179,8 @@ func test_window_shows_prices_and_reasons_on_cards() -> void:
 	assert_array(named.call()).is_equal(["Bronze-Spitzhacke"])
 	assert_array([_places(window._item_places[0]), _places(window._places)]).is_equal([[1, 0], [1, 0]])
 	var slab := func() -> Array: return window._values.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
-	assert_array(slab.call()).is_equal(["Abbau-Tempo", "200 %", "240 %", "Doppelter Ertrag", "0 %", "15 %"])
+	assert_array(slab.call()).is_equal(["Abbau-Tempo", "200 %", "240 %", "Doppelter Ertrag", "oder", "0 %", "15 %"])  # Bronze hat nur einen Platz
+	assert_str((window._places.get_child(0) as Label).text).is_equal("1 Platz frei")
 	var efficiency: ActionCard = window._cards["efficiency"]
 	var luck: ActionCard = window._cards["luck"]
 	assert_array([efficiency.title.text, efficiency.cost._numbers["mana"].text, efficiency.button.disabled]).is_equal(["Effizienz I", "10", false])
@@ -189,6 +190,7 @@ func test_window_shows_prices_and_reasons_on_cards() -> void:
 	assert_array([efficiency.title.text, efficiency.cost._numbers["mana"].text]).is_equal(["Effizienz II", "25"])
 	assert_array([_places(window._item_places[0]), _places(window._places)]).is_equal([[1, 1], [1, 1]])
 	assert_array(slab.call()).is_equal(["Abbau-Tempo", "240 %", "280 %", "Doppelter Ertrag", "0 %", ""])  # für Glück ist kein Platz mehr
+	assert_int(window._places.get_child_count()).is_equal(1)  # nur die Rune, kein Wort über freie Plätze
 	assert_array([luck.button.disabled, luck.cost.is_visible_in_tree(), luck.reason.text]).is_equal([true, true, "Keine freien Plätze (1 von 1 belegt)"])
 	_research.researched.erase("rune_lore_2")
 	window._refresh()
@@ -200,6 +202,11 @@ func test_window_shows_prices_and_reasons_on_cards() -> void:
 	assert_array([efficiency.title.text, efficiency.button.is_visible_in_tree(), efficiency.cost.is_visible_in_tree(), efficiency.reason.text]) \
 		.is_equal(["Effizienz III", false, false, "Höchste Stufe erreicht"])
 	assert_array(slab.call().slice(0, 3)).is_equal(["Abbau-Tempo", "320 %", ""])
+	_inventory.remove_from_slot(0, 1)
+	_inventory.add("iron_pickaxe", 1)
+	await await_idle_frame()
+	assert_str((window._places.get_child(0) as Label).text).is_equal("2 Plätze frei")
+	assert_array(slab.call()).not_contains(["oder"])  # hier passt beides
 	_inventory.remove_from_slot(0, 1)
 	_inventory.add("iron_sword", 1)
 	await await_idle_frame()

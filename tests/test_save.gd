@@ -446,6 +446,8 @@ func test_menu_offers_the_previous_save() -> void:
 	var buttons: Array = menu._page.find_children("*", "Button", true, false)
 	assert_array(buttons.map(func(button: Button) -> String: return button.text)).is_equal(["Löschen", "Neues Spiel", "Vorigen Stand laden",
 		"Löschen", "Neues Spiel", "Neues Spiel"])
+	assert_array(buttons.map(func(button: Button) -> StringName: return button.theme_type_variation)).is_equal([&"DangerButton", &"QuietButton", &"BlueButton",
+		&"DangerButton", &"QuietButton", &""])  # nur auf dem leeren Platz ist „Neues Spiel“ hell
 	# „Neues Spiel“ spricht von dem, was beim Klick auf dem Platz liegt, auch wenn er vorhin noch leer war (zweites Fenster).
 	SaveGame.write(3, header, {"wood": 3})
 	SaveGame._known.erase(3)
@@ -836,6 +838,9 @@ func test_play_time_and_slot_text() -> void:
 	parent.add_child(card)
 	card.add_save("Platz 1", header, "")
 	assert_array(_cards(parent)).is_equal(["Platz 1 | Normal · Gegner: Mittel | 42 min | 17.12.2026 14:03"])
+	for age: Variant in [3, "3"]:  # das zweite steht in keinem Stand, den das Spiel schreibt
+		card.add_save("Platz 2", header.merged({"age": age}), "")
+	assert_array(_cards(parent).slice(1)).is_equal(["Platz 2 | Eisenzeit | Normal · Gegner: Mittel | 42 min | 17.12.2026 14:03", "Platz 2 | Normal · Gegner: Mittel | 42 min | 17.12.2026 14:03"])
 	assert_str(MainMenu.save_text(header, MODES, {}, difficulties)).contains(" · Gegner: Mittel · ")  # Stand von früher
 	header["difficulty"] = "hard"
 	assert_str(MainMenu.save_text(header, MODES, {}, difficulties)).contains(" · Gegner: Schwer · ")

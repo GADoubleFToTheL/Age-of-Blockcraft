@@ -2,7 +2,7 @@ class_name ConvertWindow
 extends Control
 ## Umwandeln an einem Gebäude (Taste E, z. B. Kristallschrein): ein gemalter Stein mit zwei Schalen, links „1 Kristall“, rechts „10 Mana“, dazwischen
 ## läuft es durch eine Rinne hinüber. Unter jeder Schale steht, wie viel man davon hat (Dorf und Inventar zusammen), genau darunter liegen die Knöpfe
-## „Umwandeln“ und „Alle umwandeln“. Was umgewandelt wird, steht in buildings.json unter "convert"; siehe Building.convert_items.
+## „Umwandeln“ und „Alle: 12 → 120 Mana“. Was umgewandelt wird, steht in buildings.json unter "convert"; siehe Building.convert_items.
 ## shortcut: Der Stein zeigt die Farben des Kristallschreins. Wandelt einmal ein anderes Gebäude etwas um, braucht es sein eigenes Bild.
 
 const SLAB := Vector2(500, 196)  ## Wo auf dem Stein was liegt, steht in tools/malen/werkbank.py (MASSE)
@@ -20,6 +20,7 @@ var _out: HBoxContainer  ## … und was herauskommt
 var _owned: Dictionary[String, Label] = {}  ## Gegenstand-id -> „Du hast 12“
 var _once: Button
 var _all: Button
+var _sum: HBoxContainer  ## auf dem zweiten Knopf, solange es geht: was dabei herauskommt. Den Pfeil haben die Schriften nicht
 var _refresh_queued: bool = false
 
 
@@ -43,7 +44,17 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 		box.add_child(part)
 	_once = _add_button(row, "Umwandeln", 1)
 	_once.theme_type_variation = &"BlueButton"
-	_all = _add_button(row, "Alle umwandeln", -1)
+	_all = _add_button(row, "", -1)
+	_sum = HBoxContainer.new()
+	_sum.alignment = BoxContainer.ALIGNMENT_CENTER
+	_sum.add_theme_constant_override("separation", 5)
+	_sum.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_all.add_child(_sum)
+	_sum.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sum.offset_bottom = -4.0  # unten sieht man die Dicke des Bretts
+	for part: Control in [Label.new(), WindowFrame.image(load("res://assets/ui/arrow.png"), 18.0), Label.new()]:
+		_sum.add_child(part)
+	(_sum.get_child(1) as Control).modulate = _all.get_theme_color("font_color")  # der sandfarbene Pfeil verschwände auf dem hellen Brett
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
 
@@ -129,6 +140,21 @@ func _refresh() -> void:
 	for item_id: String in _owned:
 		_owned[item_id].text = GameData.say("Du hast %d") % have.call(item_id)
 		_owned[item_id].add_theme_color_override("font_color", WindowFrame.MISSING if missing.has(item_id) else WindowFrame.QUIET)
-		(_owned[item_id].get_parent().get_child(0) as Control).modulate.a = PictureButton.PALE if missing.has(item_id) else 1.0
+		(_owned[item_id].get_parent().get_child(0) as Control).modulate = PictureButton.PALE if missing.has(item_id) else Color.WHITE
 	_once.disabled = not missing.is_empty()
 	_all.disabled = _once.disabled
+	_all.text = "Alle umwandeln" if _all.disabled else ""
+	_sum.visible = not _all.disabled
+	if _all.disabled:
+		return
+	var recipe: Dictionary = _building.data["convert"]
+	var times: int = _building.convert_times(_village, _inventory)
+	var result: Dictionary = {}
+	for item_id: String in recipe["output"]:
+		result[item_id] = int(recipe["output"][item_id]) * times
+	(_sum.get_child(0) as Label).text = GameData.say("Alle: %d") % (int(recipe["input"].values()[0]) * times)
+	(_sum.get_child(2) as Label).text = BuildMode.cost_text(result, _items)
+	for text: Label in [_sum.get_child(0), _sum.get_child(2)]:  # wie die Schrift des Knopfs, die er selbst nicht mehr trägt
+		text.add_theme_font_override("font", _all.get_theme_font("font"))
+		text.add_theme_font_size_override("font_size", 16)
+		PictureButton.ink(text, _all.get_theme_color("font_color"))

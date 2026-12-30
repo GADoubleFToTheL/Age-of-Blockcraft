@@ -1,8 +1,8 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Jede Seite des Startbildschirms und jedes Fenster im Spiel, voll mit Inhalt, in den fünf üblichen Bildgrößen:
 	## RES=3840x2160 tools/schauen.sh fenster tools/schau/fenster.gd 900
-	## Umgebung: BLICKE="13 18" nur Bilder, deren Name so anfängt, OBERFLAECHE=1.1 Größe der Oberfläche (0.8 bis 1.1), BUEHNE=1 mit dem Dorf
-	## hinter dem Startbildschirm
+	## Umgebung: BLICKE="13 18" nur Bilder, deren Name so anfängt, BREITEN="1920 3440" nur diese Bildgrößen, OBERFLAECHE=1.1 Größe der
+	## Oberfläche (0.8 bis 1.1), BUEHNE=1 mit dem Dorf hinter dem Startbildschirm
 	## Die Welt dahinter wird nicht gezeichnet (ohne Grafikkarte dauert ein Bild in 4K sonst halbe Minuten).
 	const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3440, 1440), Vector2i(3840, 2160)]
 
@@ -13,7 +13,10 @@ class Driver extends "res://_schau/helfer.gd":
 		var wanted: Array = Array(OS.get_environment("BLICKE").split(" ", false))
 		if not wanted.is_empty() and not wanted.any(func(start: String) -> bool: return name.begins_with(start)):
 			return
+		var widths: PackedStringArray = OS.get_environment("BREITEN").split(" ", false)
 		for extent: Vector2i in SIZES:
+			if not widths.is_empty() and str(extent.x) not in widths:
+				continue
 			get_window().size = extent
 			await _shot("%s_%d" % [name, extent.x], 5)
 			for panel: PanelContainer in get_tree().root.find_children("*", "PanelContainer", true, false):
@@ -30,7 +33,7 @@ class Driver extends "res://_schau/helfer.gd":
 		get_viewport().disable_3d = true
 		if OS.get_environment("OBERFLAECHE") != "":
 			Options.set_value("display", "ui_scale", float(OS.get_environment("OBERFLAECHE")))
-		var header: Dictionary = {"mode": "normal", "block_names": [], "class": "builder", "level": 8, "play_time": 36000.0, "saved_at": "24.12.2026 14:03"}
+		var header: Dictionary = {"mode": "normal", "block_names": [], "class": "builder", "level": 8, "age": 4, "play_time": 36000.0, "saved_at": "24.12.2026 14:03"}
 		for game: int in [1, 2]:
 			SaveGame.write(1, header.merged({"game": game}), {"wood": 1})
 		await _f(20)
@@ -57,6 +60,7 @@ class Driver extends "res://_schau/helfer.gd":
 		var hud: Hud = player._hud
 		var windows: Dictionary = {"06_inventar": hud.inventory_window, "08_forschung": hud.research_tree, "09_magie": hud.magic_tree,
 			"10_klasse": hud.class_tree, "10_ziele": player._goals, "11_runentisch": hud.enchant_window, "12_lager": hud.stock_window, "15_menue": hud.pause_menu}
+		world._village.counts = {"block": 312, "enemy": 9}  # damit die Balken der Ziele etwas zeigen
 		for name: String in windows:
 			player._set_window(windows[name]); await _page(name)
 			if windows[name] == hud.class_tree:  # die Figur steht auf Stufe 1, da ist fast alles blass: dazu jede Klasse auf der höchsten Stufe
@@ -72,6 +76,10 @@ class Driver extends "res://_schau/helfer.gd":
 					tree.show_tabs(true); tree.open(); await _page("%s_%s" % [name, class_id])
 					tree.free()
 		await _settings("15")  # das Esc-Menü ist noch offen
+		var researched: Dictionary = world._village.research.researched
+		world._village.research.researched = researched.merged({"stone_tools": true, "fire": true, "baskets": true})  # jetzt geht „Aufsteigen“
+		player._set_window(hud.research_tree); await _page("08_aufsteigen")
+		world._village.research.researched = researched
 		get_tree().paused = false
 		hud.inventory_window.show_station("workbench"); player._set_window(hud.inventory_window); await _page("07_werkbank")
 		for id: String in world._buildings_data:

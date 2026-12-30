@@ -15,8 +15,9 @@ const FIELD := Rect2(186, 23, 328, 110)  ## … im dunklen Feld stehen sein Name
 const PLACE: float = 40.0
 const SMALL_PLACE: float = 24.0  ## auf der Kachel links
 const RUNE: float = 0.88  ## so viel von der Fassung füllt eine Rune
-const LINE: float = 28.0  ## Rune vor dem, was sie verbessert …
+const LINE: float = 26.0  ## Rune vor dem, was sie verbessert …
 const ARROW: float = 20.0  ## … und der Pfeil von jetzt zu danach
+const SEAM: int = 14  ## zwischen zwei Verbesserungen, dort sitzt „oder“
 const GLOW := Color("8ff0f2")  ## Schrift in der Farbe der Zeichen auf dem Stein: So gut wird das Stück
 const CARDS := Vector2(SLAB.x, 292)  ## zwei Karten; eine allein füllt den Platz auch, mit größerem Bild und den Stufen untereinander
 const PICTURE: float = 92.0
@@ -124,7 +125,7 @@ func _build_slab(parent: Control) -> void:
 	_values = GridContainer.new()
 	_values.columns = 5
 	_values.add_theme_constant_override("h_separation", 8)
-	_values.add_theme_constant_override("v_separation", 2)
+	_values.add_theme_constant_override("v_separation", SEAM)
 	about.add_child(_values)
 
 
@@ -258,23 +259,33 @@ func _refresh() -> void:
 
 
 ## Was das Stück jetzt kann und, solange noch eine Stufe daraufpasst, was daraus wird. Ob Rohstoffe oder Forschung reichen, sagt die Karte darunter.
+## Ist für zwei neue Runen nur ein Platz frei, steht „oder“ dazwischen.
 func _show_values(slot: Dictionary, fitting: Array) -> void:
 	for child: Node in _values.get_children():
 		child.free()
+	var free_places: int = 0 if slot.is_empty() else Enchanting.free_places(slot, _items)
+	var fresh: Array = fitting.filter(func(id: String) -> bool: return Enchanting.next_level(slot, id) == 1)  # braucht einen eigenen Platz
 	for id: String in fitting:
 		var next: int = Enchanting.next_level(slot, id)
-		var grows: bool = next <= _enchantments[id]["levels"].size() and (next > 1 or Enchanting.free_places(slot, _items) > 0)
+		var grows: bool = next <= _enchantments[id]["levels"].size() and (next > 1 or free_places > 0)
 		var words: Array[Label] = []
 		for text: String in [String(_enchantments[id].get("measure", "")), Enchanting.value_text(slot, id, next - 1, _items, _enchantments, _figure),
 				Enchanting.value_text(slot, id, next, _items, _enchantments, _figure) if grows else ""]:
 			words.append(Label.new())
 			words[-1].text = text
 		words[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		words[1].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		words[0].size_flags_vertical = Control.SIZE_FILL  # so hoch wie die Zeile, darüber beginnt die Fuge
+		words[0].vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		for number: Label in words.slice(1):
+			number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		words[2].add_theme_color_override("font_color", GLOW)
 		for part: Control in [WindowFrame.image(ItemSlot.icon_of(_enchantments[id]), LINE), words[0], words[1],
 				WindowFrame.image(load("res://assets/ui/arrow.png") if grows else null, ARROW), words[2]]:
 			_values.add_child(part)
+		if free_places in range(1, fresh.size()) and fresh.find(id) > 0:
+			var either: Label = ResearchTree.or_sign(words[0])
+			either.self_modulate = WindowFrame.GOLD
+			either.position.y = -(SEAM + ResearchTree.SIGN.y) / 2.0
 
 
 ## Der Preis steht immer da, auch wenn die Forschung noch fehlt. Ist die höchste Stufe erreicht, leuchtet die Rune weiter.
@@ -291,7 +302,7 @@ func _refresh_card(id: String, slot: Dictionary) -> void:
 	card.last.visible = not done
 	card.reason.ink = WindowFrame.DONE if done else WindowFrame.MISSING
 	if done:
-		card.picture.modulate.a = 1.0
+		card.picture.modulate = Color.WHITE
 	for i: int in steps.size():
 		var level: PictureButton = _levels[id].get_child(i)
 		level.set_state(PictureButton.State.DONE if i + 1 < next else PictureButton.State.OPEN if i + 1 == next else PictureButton.State.LOCKED)
@@ -323,12 +334,19 @@ func _rebuild_item_list(there: Dictionary[int, String]) -> void:
 		_item_places[index] = places
 
 
-## Je Platz eine Fassung, in einem belegten die Rune.
+## Je Platz eine Fassung, in einem belegten die Rune. Neben den großen steht auch, wie viele noch frei sind.
 func _show_places(row: HBoxContainer, slot: Dictionary, side: float) -> void:
 	for child: Node in row.get_children():
 		child.free()
 	var on_item: Dictionary = slot.get("enchantments", {})
 	var places: int = 0 if slot.is_empty() else int(_items[slot["item"]]["equipment"].get("enchant_slots", 0))
+	var left: int = places - on_item.size()
+	if side == PLACE and left > 0:
+		var words := Label.new()
+		words.text = "1 Platz frei" if left == 1 else GameData.say("%d Plätze frei") % left
+		words.theme_type_variation = &"QuietLabel"
+		words.add_theme_font_size_override("font_size", 14)
+		row.add_child(words)
 	for i: int in maxi(places, on_item.size()):
 		var id: String = on_item.keys()[i] if i < on_item.size() else ""
 		var place: TextureRect = WindowFrame.image(load("res://assets/ui/socket.png"), side)

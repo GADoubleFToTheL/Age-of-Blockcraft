@@ -110,7 +110,7 @@ func rebuild() -> void:
 	refresh()
 
 
-## Preise auf den Kacheln und der Kasten. Was fehlt, ist auf der Kachel orange und blasser, im Kasten steht es auch in Worten.
+## Preise auf den Kacheln und der Kasten. Was fehlt, ist auf der Kachel orange und das Bild dunkler, im Kasten steht es auch in Worten.
 func refresh() -> void:
 	if not visible or _village == null:
 		return

@@ -134,8 +134,10 @@ func test_missing_things_from_the_stock_must_be_fetched() -> void:
 	assert_str(window._problem.text).is_equal("Es fehlen: 3 stone – Vorrat erst am Lager holen")
 
 
+## Unterwegs stecken in fünf Mulden Stopfen, und ein Schild nennt die Werkbank.
 func test_small_grid_shows_four_cells_and_refuses_big_patterns() -> void:
 	assert_int(_window._grid_slots.filter(func(slot: ItemSlot) -> bool: return slot.visible).size()).is_equal(4)
+	assert_bool(_window._sign.visible).is_true()
 	_window.click_slot(1)
 	for cell: int in 3:
 		_window.click_slot(Inventory.GRID + cell, true)  # drei Stein nebeneinander: zu breit für unterwegs
@@ -145,6 +147,7 @@ func test_small_grid_shows_four_cells_and_refuses_big_patterns() -> void:
 	assert_dict(_inventory.hand).is_empty()
 	# Es liegt etwas außerhalb der vier Felder: das ganze Raster bleibt sichtbar.
 	assert_int(_window._grid_slots.filter(func(slot: ItemSlot) -> bool: return slot.visible).size()).is_equal(9)
+	assert_bool(_window._sign.visible).is_false()
 	_window.close()
 	_window.show_station("bench")
 	_window.open()
@@ -276,6 +279,7 @@ func test_every_recipe_is_in_sight_on_the_tab_of_its_group(language: String, _te
 				for part: Control in [tile.title, tile.cost, tile.note]:
 					assert_bool(not part.is_visible_in_tree() or tile.get_global_rect().grow(-PictureButton.INSET).encloses(part.get_global_rect())).override_failure_message(
 						"„%s“: %s stößt an den Rand seiner Kachel" % [tile.title.text, part.get_global_rect()]).is_true()
+	assert_that(window._sign.get_rect()).is_equal(InventoryWindow.SIGN)  # ein zu langer Text machte es größer
 	var about: Control = window._name.get_parent()
 	for station: String in ["", "workbench", "smithy"]:
 		window._station = station
@@ -290,12 +294,11 @@ func test_every_recipe_is_in_sight_on_the_tab_of_its_group(language: String, _te
 ## ist die Stickerei nur zu sehen, solange dort nichts liegt.
 func test_a_wide_row_shows_what_is_missing_with_its_picture() -> void:
 	var window: InventoryWindow = await _open_real("", ["bronze_tools"])
-	var techs: Dictionary = window._research.get_techs()
 	var shown := func(id: String) -> Array:
 		var lock: Control = window._locks[id]
 		var tile: PictureButton = window._tiles[id]
 		return [lock.is_visible_in_tree(), tile.cost.is_visible_in_tree(), (lock.get_child(0) as TextureRect).texture, (lock.get_child(1).get_child(0) as Label).text, tile.note.text]
-	assert_array(shown.call("torch")).is_equal([true, false, ItemSlot.icon_of(techs["fire"]), "Forschung", "Feuer"])
+	assert_array(shown.call("torch")).is_equal([true, false, load("res://assets/ui/points.png"), "Forschung", "Feuer"])
 	await _turn_to(window, "Rüstung")
 	assert_array(shown.call("bronze_armor")).is_equal([true, false, ItemSlot.icon_of(window._buildings["smithy"]), "Gebäude", "Schmiede"])
 	window._research.researched["fire"] = true
@@ -317,8 +320,8 @@ func test_what_can_be_made_comes_first() -> void:
 	assert_array(order.call()).is_equal(["planks", "stick", "torch", "lantern"])
 	_inventory.add("planks", 1)
 	assert_array(order.call()).is_equal(["planks", "stick", "torch", "lantern"])
-	assert_float(window._tiles["stick"]._picture.modulate.a).is_equal(1.0)
-	assert_float(window._tiles["planks"]._picture.modulate.a).is_equal_approx(PictureButton.PALE, 0.01)
+	assert_that(window._tiles["stick"]._picture.modulate).is_equal(Color.WHITE)
+	assert_that(window._tiles["planks"]._picture.modulate).is_equal(PictureButton.PALE)
 	assert_that(window._tiles["planks"].cost._numbers["wood"].get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
 	await _turn_to(window, "Alltag")
 	assert_array(order.call()).is_equal(["stick", "planks", "torch", "lantern"])
@@ -429,7 +432,7 @@ func test_choosing_a_recipe_clears_the_grid() -> void:
 
 func test_pointing_at_a_recipe_explains_it() -> void:
 	var window: InventoryWindow = await _open_real("workbench", ["stone_tools"])
-	assert_float(window._tiles["iron_axe"]._picture.modulate.a).is_equal_approx(PictureButton.PALE, 0.01)  # geht hier nicht
+	assert_that(window._tiles["iron_axe"]._picture.modulate).is_equal(PictureButton.PALE)  # geht hier nicht
 	window._tiles["iron_axe"].mouse_entered.emit()
 	assert_array([window._name.text, window._needs.text, window._problem.text]).is_equal(
 		["Eisenaxt", "2 Eisen, 2 Stöcke", "Braucht die Forschung „Eisenwerkzeug“ (R)"])
@@ -634,11 +637,11 @@ func test_the_build_board_fits_the_screen(language: String, _test_parameters := 
 	assert_array(board._about_cost._numbers.values().map(func(number: Label) -> String: return number.text)).is_equal(["30", "20", "2/5"])
 	assert_str(missing.text).is_equal("Es fehlen: 3 Bronze")
 	assert_that(smithy.cost._numbers["bronze"].get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
-	assert_float(smithy._picture.modulate.a).is_equal_approx(PictureButton.PALE, 0.01)  # man sieht es auch ohne die Farbe
+	assert_that(smithy._picture.modulate).is_equal(PictureButton.PALE)  # man sieht es auch ohne die Farbe
 	assert_that(smithy.cost._numbers["wood"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
 	village.add_stock("bronze", 3)
 	assert_bool(missing.visible).is_false()
-	assert_float(smithy._picture.modulate.a).is_equal(1.0)
+	assert_that(smithy._picture.modulate).is_equal(Color.WHITE)
 	assert_that(smithy.cost._numbers["bronze"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
 	inventory.remove_item("wood", 1)
 	assert_str(missing.text).is_equal("Es fehlt: 1 Holz")
