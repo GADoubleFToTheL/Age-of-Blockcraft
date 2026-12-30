@@ -4220,6 +4220,11 @@ msgstr "You have points to spend: Click a blue tile to learn it."
 msgid "Jede neue Stufe bringt dir einen Klassenpunkt."
 msgstr "Every new level gives you a class point."
 
+#. Satz
+#. scripts/ui/research_tree.gd: _describe
+msgid "Alle Punkte sind verteilt. Willst du etwas anderes lernen, verteil sie neu."
+msgstr "All your points are spent. To learn something else, reset your upgrades."
+
 #. Wort
 #. scripts/ui/research_tree.gd: _describe
 msgid "erforscht"
@@ -4232,8 +4237,8 @@ msgstr "learned"
 
 #. Satz
 #. scripts/ui/research_tree.gd: _describe
-msgid "Noch einmal klicken: %s gilt für immer, %s fällt weg."
-msgstr "Click again to choose %s for good. You’ll give up %s."
+msgid "Noch einmal klicken: „%s“ gilt für immer, „%s“ fällt weg."
+msgstr "Click again to choose “%s” for good. You’ll give up “%s”."
 
 #. Wort
 #. scripts/ui/research_tree.gd: _describe

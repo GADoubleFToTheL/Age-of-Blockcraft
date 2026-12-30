@@ -524,7 +524,10 @@ func test_class_window_learns_and_resets() -> void:
 		assert_dict(tree._advances).is_empty()
 		for id: String in tree._tiles:
 			hero.research(id, _village, _inventory)
+		tree._point_at("")
 		tree._refresh()
+		assert_str(_said(tree)).ends_with(", Stufe 8 | Alle Punkte sind verteilt. Willst du etwas anderes lernen, verteil sie neu. | höchste Stufe erreicht")
+		_check_line_below(tree)
 		assert_array(tree._energies.keys()).is_equal([hero.ability_on(1), hero.ability_on(2), hero.ability_on(3)])
 		for id: String in tree._energies:  # manche Verbesserung senkt die Energie, die auf der Kachel steht
 			assert_str(tree._energies[id].text).is_equal(str(roundi(hero.ability(id)["energy"])))
@@ -568,7 +571,7 @@ func test_tabs_choose_the_page() -> void:
 ## „Eins von beiden“: Der erste Klick fragt nach, ein Doppelklick zählt nur als einer, der nächste gilt für immer. Zeigt die Maus woandershin,
 ## ist die Frage vergessen. Das Schild auf der Fuge verdeckt nichts.
 func test_a_choice_asks_before_it_is_final() -> void:
-	const QUESTION: String = "Noch einmal klicken: Vorarbeiter gilt für immer, Schreiber fällt weg."
+	const QUESTION: String = "Noch einmal klicken: „Vorarbeiter“ gilt für immer, „Schreiber“ fällt weg."
 	var research: Research = _village.research
 	var tree: ResearchTree = await _open()
 	var upper: PictureButton = tree._tiles["scribes"]
@@ -595,6 +598,7 @@ func test_a_choice_asks_before_it_is_final() -> void:
 		await click.call()
 		assert_dict(research.researched).is_empty()
 		assert_str(tree._explain.state.text).is_equal(QUESTION)
+		_check_line_below(tree)
 		assert_that(tree._explain.state.get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
 		assert_str(lower.note.text).is_equal("noch einmal klicken")
 		assert_bool(lower.note.visible and not lower.disabled).is_true()
@@ -621,3 +625,25 @@ func test_a_choice_asks_before_it_is_final() -> void:
 	assert_that(board.self_modulate).is_equal(WindowFrame.QUIET)
 	tree._point_at("scribes")
 	assert_str(_said(tree)).ends_with(" | Du hast „Vorarbeiter“ gewählt").not_contains("Nur eins von beiden")
+
+
+## Ist in einem Zeitalter alles erforscht, führt die Zeile unten zum Aufstieg, auch wenn dafür noch etwas fehlt, und im letzten steht dort „Alles
+## erforscht“. Die andere Seite einer Wahl ist nie das Nächste: Sie geht nicht mehr.
+func test_the_row_below_leads_on_when_everything_is_researched() -> void:
+	for side: int in 2:
+		before_test()
+		var research: Research = _village.research
+		var tree: ResearchTree = await _open()
+		for age: int in [1, 2, 3, 4, 5]:
+			research.age = age
+			for id: String in tree._techs:
+				var sides: Array = tree._techs.keys().filter(func(other: String) -> bool: return other == id or other in research.rivals(id))
+				if int(tree._techs[id]["age"]) == age and (sides.size() == 1 or sides[side] == id):
+					research.researched[id] = true
+			research.changed.emit()
+			await get_tree().process_frame
+			if age < 5:
+				assert_str(_said(tree)).starts_with("Aufsteigen: %s | " % research.age_name(age + 1)).contains(" | Es fehlen: ")
+				assert_object(tree._frame.first).is_same(tree._advances[age + 1])
+			else:
+				assert_str(_said(tree)).is_equal("Alles erforscht |  | ")

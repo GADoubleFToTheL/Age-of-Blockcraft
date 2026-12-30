@@ -489,7 +489,7 @@ func _refresh_columns() -> void:
 ## Ist in diesem Zeitalter alles erforscht? Die andere Seite einer Wahl zählt nicht mit, sie geht ja nicht mehr.
 func _is_done(age: int) -> bool:
 	return _techs.keys().all(func(id: String) -> bool:
-		return int(_techs[id].get("age", 1)) != age or _research.researched.has(id) or _research.rivals(id).any(func(rival: String) -> bool: return _research.researched.has(rival)))
+		return int(_techs[id].get("age", 1)) != age or _research.researched.has(id) or _is_lost(id))
 
 
 ## Drei Zustände (PictureButton.set_state): fertig, gesperrt, und was jetzt geht. Das bleibt auch blau, wenn nur am Preis etwas fehlt, die Zahl
@@ -499,7 +499,6 @@ func _refresh_tile(id: String) -> void:
 	var tech: Dictionary = _techs[id]
 	var done: bool = _research.researched.has(id)
 	var closed: bool = _is_closed(id)
-	var lost: bool = closed and _research.rivals(id).any(func(rival: String) -> bool: return _research.researched.has(rival))
 	var now: bool = _hero == null or _hero.points >= 1.0
 	tile.set_state(PictureButton.State.DONE if done else PictureButton.State.LOCKED if closed else PictureButton.State.READY if now else PictureButton.State.OPEN,
 		done or int(tech.get("age", 1)) <= _research.age)
@@ -515,7 +514,7 @@ func _refresh_tile(id: String) -> void:
 		if done:  # bezahlt ist bezahlt
 			tile.cost.visible = false
 			tile.note.visible = false
-		elif lost:
+		elif _is_lost(id):
 			tile.show_note("nicht gewählt")
 			tile.note.modulate.a = 1.0  # der Grund, kein blasser Preis
 		elif _asked == id and not tile.disabled:
@@ -535,7 +534,12 @@ func _refresh_tile(id: String) -> void:
 ## Hilft auch kein Sammeln? Dann fehlt das Zeitalter oder eine Voraussetzung, oder die andere Seite der Wahl gilt schon.
 func _is_closed(id: String) -> bool:
 	var has := func(other: String) -> bool: return _research.researched.has(other)
-	return not has.call(id) and (int(_techs[id].get("age", 1)) > _research.age or not _requires(_techs[id]).all(has) or _research.rivals(id).any(has))
+	return not has.call(id) and (int(_techs[id].get("age", 1)) > _research.age or not _requires(_techs[id]).all(has) or _is_lost(id))
+
+
+## Gilt schon die andere Seite der Wahl? Dann geht es nie mehr.
+func _is_lost(id: String) -> bool:
+	return _research.rivals(id).any(func(rival: String) -> bool: return _research.researched.has(rival))
 
 
 ## Fehlt eine Forschung, hängt ein Schloss daran: Mit Sammeln allein geht es dann nicht weiter. Welche, steht beim Zeigen in der Zeile unten.
@@ -617,19 +621,20 @@ func _point_at(id: String) -> void:
 
 
 ## Was man als Nächstes erforschen kann: erst, was schon bezahlt werden kann, sonst was am wenigsten Punkte kostet. Ist beim Zeitalter alles
-## Nötige erforscht und das Material da, ist es „Aufsteigen“. Geht noch gar nichts, dann das Erste, was noch fehlt; "" = alles erforscht.
+## Nötige erforscht, ist es „Aufsteigen“, sobald das Material da ist oder sonst nichts mehr offen. Geht noch gar nichts, dann das Erste, was
+## noch fehlt; "" = alles erforscht.
 func _next_up() -> String:
 	if _is_way_open() and _research.advance_problem(_village, _inventory).is_empty():
 		return ADVANCE
 	var best: String = ""
 	var least: float = INF
 	for id: String in _techs:
-		if not _research.researched.has(id):
+		if not _research.researched.has(id) and not _is_lost(id):
 			var far: float = 1e6 if _is_closed(id) else 0.0 if _research.research_problem(id, _village, _inventory).is_empty() else 1e3
 			if far + float(_techs[id].get("points", 0)) < least:
 				best = id
 				least = far + float(_techs[id].get("points", 0))
-	return best
+	return ADVANCE if _is_way_open() and (best.is_empty() or _is_closed(best)) else best
 
 
 ## Zeile unten: Bild, Name, was es bringt und was noch im Weg steht. Zeigt die Maus auf nichts, steht da das Nächste, was man erforschen kann,
@@ -662,13 +667,15 @@ func _describe() -> void:
 		problem = _research.research_problem(at, _village, _inventory)
 	elif _hero != null:
 		named = "%s, %s" % [_hero.info("name", "?"), _hero.age_name(_hero.age)]
-		text = GameData.say("Du hast Punkte frei: Klick auf ein blaues Kästchen, um es zu lernen." if _hero.points >= 1.0 else "Jede neue Stufe bringt dir einen Klassenpunkt.")
+		text = GameData.say("Du hast Punkte frei: Klick auf ein blaues Kästchen, um es zu lernen." if _hero.points >= 1.0
+			else "Jede neue Stufe bringt dir einen Klassenpunkt." if _hero.level_share() < 1.0
+			else "Alle Punkte sind verteilt. Willst du etwas anderes lernen, verteil sie neu.")
 	var color: Color = WindowFrame.MISSING
 	if _research.researched.has(at):
 		problem = GameData.say("erforscht" if _hero == null else "gelernt")
 		color = WindowFrame.DONE
 	elif not _asked.is_empty() and problem.is_empty():
-		problem = GameData.say("Noch einmal klicken: %s gilt für immer, %s fällt weg.") % [_techs[_asked]["name"], _techs[_research.rivals(_asked)[0]]["name"]]
+		problem = GameData.say("Noch einmal klicken: „%s“ gilt für immer, „%s“ fällt weg.") % [_techs[_asked]["name"], _techs[_research.rivals(_asked)[0]]["name"]]
 	elif at.is_empty():
 		problem = "" if _hero == null else _hero.advance_problem(_village, _inventory)
 		color = WindowFrame.QUIET
