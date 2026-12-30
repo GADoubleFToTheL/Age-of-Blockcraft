@@ -3,7 +3,7 @@ class Driver extends "res://_schau/film.gd":
 	func run() -> void:
 		await los("Normal", "Krieger"); await dunkel()
 		AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), true)
-		held(6, ["whirl", "strong_arms", "horn_call", "rock", "quick_blade"]); await hin(-20.0, 43.5)
+		held(6, ["whirl", "strong_arms", "horn_call", "rock", "quick_blade"]); leiste("iron_sword"); await hin(-20.0, 43.5)
 		dorf_bauen(DORF.filter(func(d: Array) -> bool: return d[0] != "barracks" and not (d[0] == "hut" and d[1] > -20))); v.research.age = 5; v.research.changed.emit(); await _settled(60.0)
 		faelle(Vector2i(-28, 42), Vector2i(-6, 62)); var tor: Building = stelle("great_portal", -16, 54, 0, 1.0, 3); print("* Portal ", tor.origin)
 		var m: float = tor.origin.x + 3.5; var z: float = tor.origin.z

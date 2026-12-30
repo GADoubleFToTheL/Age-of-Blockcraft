@@ -4,7 +4,7 @@ class Driver extends "res://_schau/film.gd":
 		await los("Normal", "Krieger"); await dunkel(); seed(5)
 		AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), true)
 		held(5, ["whirl", "strong_arms", "horn_call", "rock"]); await hin(-22.5, 47.5); dorf_bauen(DORF.filter(func(d: Array) -> bool: return d[0] != "barracks")); await _settled(60.0); faelle(Vector2i(-32, 44), Vector2i(-12, 66))
-		p.inventory.add("iron_sword", 1); p.inventory.add("plate_armor", 1)
+		leiste("iron_sword"); p.inventory.add("plate_armor", 1)
 		for k: int in p.inventory.size():
 			if p.inventory.get_slot(k).get("item", "") == "plate_armor": p.inventory.swap_armor(k); break
 		p.inventory.select(0)

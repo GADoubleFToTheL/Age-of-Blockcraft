@@ -122,6 +122,12 @@ func dorf_bauen(liste: Array = DORF) -> void:
 	for e: Array in liste: stelle(e[0], e[1], e[2], e[3])
 	print("* Dorf: ", v.buildings.map(func(b: Building) -> String: return "%s %s" % [b.building_id, b.origin]))
 
+## Volle Schnellleiste wie mitten in einer Partie; dieser Gegenstand liegt in der Hand
+func leiste(hand: String) -> void:
+	for zeile: Array in [["iron_sword", 1], ["bow", 1], ["arrow", 48], ["iron_pickaxe", 1], ["iron_axe", 1], ["iron_shovel", 1], ["torch", 22], ["stone", 64], ["wood", 40]]: p.inventory.add(zeile[0], zeile[1])
+	for i: int in p.inventory.hotbar_size:
+		if p.inventory.get_slot(i).get("item", "") == hand: p.inventory.select(i)
+
 # ---- Sanft zielen und laufen ----
 ## Ein Stück weiter zu diesem Punkt schauen, wie eine ruhige Hand an der Maus: Anteil je Bild, höchstens so viele Grad
 func sieh(punkt: Vector3, anteil: float = 0.14, hoechstens: float = 7.0) -> void:

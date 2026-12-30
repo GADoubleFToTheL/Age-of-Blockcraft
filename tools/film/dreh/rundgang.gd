@@ -3,7 +3,7 @@ class Driver extends "res://_schau/film.gd":
 	func run() -> void:
 		await los("Normal", "Krieger"); await dunkel()
 		AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), true)
-		held(5, ["whirl", "strong_arms", "horn_call", "rock"]); await hin(-23.0, 47.5); dorf_bauen(DORF.filter(func(d: Array) -> bool: return d[0] != "barracks")); await _settled(60.0)
+		held(5, ["whirl", "strong_arms", "horn_call", "rock"]); leiste("iron_sword"); await hin(-23.0, 47.5); dorf_bauen(DORF.filter(func(d: Array) -> bool: return d[0] != "barracks")); await _settled(60.0)
 		faelle(Vector2i(-41, 47), Vector2i(-6, 53)); var oben: int = grund(-23.0, 50.0).y + 3
 		for x: int in range(-40, -5):  # die Mauer, wie man sie im Spiel aus Stein setzt: überall gleich hoch, bis auf den Boden
 			for y: int in range(int(grund(x + 0.5, 50.5).y), oben + 1): wa.set_block(Vector3i(x, y, 50), "stone")

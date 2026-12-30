@@ -3,7 +3,7 @@ class Driver extends "res://_schau/film.gd":
 	func run() -> void:
 		await los("Normal", "Krieger"); await dunkel()
 		AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), true)
-		held(5, ["whirl", "strong_arms", "horn_call", "rock"]); await hin(-22.5, 38.5); dorf_bauen(); await _settled(60.0)
+		held(5, ["whirl", "strong_arms", "horn_call", "rock"]); leiste("torch"); await hin(-22.5, 38.5); dorf_bauen(); await _settled(60.0)
 		for ort: Array in [[-27, 33], [-24, 36], [-19, 30], [-16, 37], [-21, 41], [-27, 39], [-15, 30], [-26, 27], [-18, 44], [-22, 32], [-24, 41], [-17, 40]]: leute("gatherer", ort[0], ort[1])
 		for i: int in 3: leute("knight", -21.5 + i * 1.8, 25.5)
 		for ort: Array in [[-20, 36], [-24, 34], [-16, 35], [-23, 41], [-18, 42], [-20, 28]]:
