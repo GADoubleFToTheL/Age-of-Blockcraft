@@ -43,7 +43,6 @@ func _ready() -> void:
 	Options.start(get_tree())
 	get_tree().auto_accept_quit = false  # siehe _notification
 	get_window().min_size = SMALLEST_WINDOW
-	get_viewport().size_changed.connect(_fit_stages)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # aus dem Spiel kommend ist die Maus noch gefangen
 	Sounds.start_music()
 	Sounds.surround("")
@@ -61,6 +60,7 @@ func _ready() -> void:
 	_home.hide()
 	add_child(_home)
 	_panel = WindowFrame.open_in(self, "")
+	_panel.keeps_choice = true
 	_page.add_theme_constant_override("separation", 10)
 	_panel.body.add_child(_page)
 	_status = Label.new()
@@ -94,7 +94,8 @@ func _read_data() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	_keys = not event is InputEventMouse
+	if not event is InputEventAction:  # die kommt vom Kreuz oder von „Zurück“ (WindowFrame), nicht von einer Taste
+		_keys = not event is InputEventMouse
 	if event is InputEventMouseButton and event.is_pressed() and (_unseen > 0 or Time.get_ticks_msec() < _open_from):
 		get_viewport().set_input_as_handled()
 
@@ -106,10 +107,10 @@ func _process(_delta: float) -> void:
 		_open_from = Time.get_ticks_msec() + FRESH
 
 
-## Eine neue Seite ist da: Ab ihrem ersten Knopf gehen Pfeiltasten und Enter.
+## Eine neue Seite ist da: Ab ihrem ersten Knopf gehen Pfeiltasten und Enter. Hat sie keinen, ist „Zurück“ gewählt.
 func _focus_first(page: Node) -> void:
 	_unseen = 2
-	(page.find_children("*", "Button", true, false)[0] as Button).grab_focus(not _keys)
+	((page.find_children("*", "Button", true, false) + [_panel.back])[0] as Button).grab_focus(not _keys)
 
 
 ## Esc führt dorthin, wohin auch „Zurück“ führt. Die Einstellungen schließen sich selbst. Lange Texte rollen mit Pfeilen, Bild auf und ab,
@@ -262,7 +263,7 @@ func _show_home() -> void:
 	_add_home_button(column, "Spielstände", _show_slots)
 	_add_home_button(column, "Einstellungen", func() -> void:
 		SettingsWindow.open_over(self, _home)
-		_focus_first(get_child(-1)))
+		_focus_first((get_child(-1) as SettingsWindow)._frame.head))
 	_add_home_button(column, "Mitwirkende und Lizenzen", _show_credits)
 	_add_home_button(column, "Beenden", func() -> void: Program.quit(get_tree()))
 	(column.find_children("*", "Button", true, false)[0] as Button).theme_type_variation = &"MainButton"
@@ -425,13 +426,9 @@ func _open_page(title_text: String, back: Callable) -> void:
 	_clear(_page)
 	_say("")
 	_panel.show_title(title_text)
+	_panel.show_help("{release_mouse}: zurück")
+	_panel.cross.focus_mode = Control.FOCUS_ALL
 	_panel.show()
-
-
-## Schließt sie ab: der Knopf „Zurück“, und der erste Knopf der Seite ist gewählt.
-func _finish_page() -> void:
-	_add_wide_button(_page, "Zurück", _back)
-	_focus_first(_page)
 
 
 func _show_slots(hint: String = "") -> void:
@@ -453,7 +450,7 @@ func _show_slots(hint: String = "") -> void:
 				_add_button(row, "Neues Spiel", _show_modes.bind(slot))
 				if SaveGame.exists(slot):
 					_add_button(row, "Löschen", _show_delete.bind(slot))
-	_finish_page()
+	_focus_first(_page)
 
 
 ## Was auf einem Platz liegt, je Zeile: [Text, welcher Stand (-1 = nur eine Meldung), lädt er?].
@@ -534,6 +531,7 @@ static func _headers(slot: int) -> Array:
 
 func _show_credits() -> void:
 	_open_page("Mitwirkende und Lizenzen", _show_home)
+	_panel.cross.focus_mode = Control.FOCUS_NONE  # sonst führt „hoch“ von „Zurück“ dorthin, statt den Text zu rollen
 	var text := RichTextLabel.new()
 	text.threaded = true  # es sind über 2000 Zeilen
 	text.bbcode_enabled = true  # nur für die Überschriften; eckige Klammern im Wortlaut der Lizenzen bleiben Klammern
@@ -546,7 +544,7 @@ func _show_credits() -> void:
 	text.add_theme_font_override("bold_font", get_theme_font("font", "TitleLabel"))
 	text.add_theme_color_override("default_color", WindowFrame.TEXT)
 	_page.add_child(text)
-	_finish_page()
+	_focus_first(_page)
 
 
 ## Die Zeile ganz unten; leer nimmt sie keinen Platz weg.
@@ -563,7 +561,7 @@ func _show_modes(slot: int) -> void:
 		_add_choice(String(_modes[mode_id].get("name", mode_id)), String(_modes[mode_id].get("description", "")),
 			_show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_classes.bind(slot, mode_id, false))
 	_add_number()
-	_finish_page()
+	_focus_first(_page)
 
 
 ## Aus „Welt 0483921“ wird „483921“: höchstens sechs Ziffern, vorn keine Null (eine Welt null gibt es nicht).
@@ -623,7 +621,7 @@ func _show_difficulties(slot: int, mode_id: String) -> void:
 	_add_line("Er ändert nur den Gegner, nicht dein eigenes Dorf. Umstellen kannst du ihn auch später im Menü (Esc).")
 	for id: String in _difficulties:
 		_add_choice(String(_difficulties[id].get("name", id)), GameMode.difficulty_text(mode_id, id), _show_classes.bind(slot, mode_id, false, id))
-	_finish_page()
+	_focus_first(_page)
 
 
 ## Eine Wahl: links der Knopf, rechts die Beschreibung.
@@ -658,55 +656,18 @@ func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: S
 	for class_id: String in _classes:
 		var card := VBoxContainer.new()
 		row.add_child(card)
-		card.add_child(_figure_view(_classes[class_id]))
+		var figure := FigureView.new(String(_classes[class_id].get("model", "")), String(_classes[class_id].get("weapon", "")), _cloth)
+		figure.custom_minimum_size = CARD_SIZE
+		card.add_child(figure)
 		_add_button(card, String(_classes[class_id].get("name", class_id)), _start.bind(slot, mode_id, load_save, class_id, difficulty_id))
 		_add_text(card, String(_classes[class_id].get("description", "")))
 		if bool(_classes[class_id].get("combat", false)) and not _has_enemy(_modes[mode_id]):
 			_add_text(card, "Ohne Gegner bringt diese Klasse wenig.").add_theme_color_override("font_color", WindowFrame.MISSING)
-	_finish_page()
-	_fit_stages()
-
-
-## Die Bühnen der Klassen so fein wie der Bildschirm, sonst sind ihre Bilder auf einem großen unscharf.
-func _fit_stages() -> void:
-	for stage: SubViewport in _page.find_children("*", "SubViewport", true, false):
-		stage.size = Vector2(CARD_SIZE) * get_viewport().get_stretch_transform().get_scale()
+	_focus_first(_page)
 
 
 static func _has_enemy(mode: Dictionary) -> bool:
 	return bool(mode.get("enemy", true))
-
-
-## Die Figur einer Klasse auf einer eigenen kleinen Bühne, von vorn und in Bewegung.
-func _figure_view(entry: Dictionary) -> TextureRect:
-	var stage := SubViewport.new()
-	stage.own_world_3d = true
-	stage.transparent_bg = true
-	stage.msaa_3d = Viewport.MSAA_4X
-	var figure: Figure = Figure.create(String(entry.get("model", "")), Player.BODY_HEIGHT, _cloth)
-	if figure != null:
-		figure.rotation_degrees.y = 20.0
-		stage.add_child(figure)
-		figure.hold(String(entry.get("weapon", "")), true)
-		figure.play(Figure.animation_for(false, false, false, figure.is_armed()))
-	var camera := Camera3D.new()
-	camera.fov = 40.0
-	camera.position = Vector3(0.0, 1.23, -3.3)  # Platz für Hut und Helmbusch
-	camera.rotation_degrees = Vector3(-3.0, 180.0, 0.0)  # die Figur schaut nach -Z
-	camera.environment = Environment.new()
-	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	camera.environment.ambient_light_color = Color.WHITE
-	camera.environment.ambient_light_energy = 0.5
-	stage.add_child(camera)
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-35.0, 150.0, 0.0)
-	stage.add_child(light)
-	var view := TextureRect.new()
-	view.custom_minimum_size = CARD_SIZE
-	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	view.texture = stage.get_texture()
-	view.add_child(stage)
-	return view
 
 
 func _add_text(card: Control, content: String) -> Label:

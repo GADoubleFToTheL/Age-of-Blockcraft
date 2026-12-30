@@ -279,27 +279,27 @@ texture = ExtResource("field_magic")
 edge = Vector4(8, 8, 8, 8)
 
 [sub_resource type="StyleBox" id="frame"]
-content_margin_left = 26.0
-content_margin_top = 26.0
-content_margin_right = 26.0
-content_margin_bottom = 24.0
+content_margin_left = 34.0
+content_margin_top = 34.0
+content_margin_right = 34.0
+content_margin_bottom = 34.0
 script = ExtResource("sharp_box")
 texture = ExtResource("frame")
 edge = Vector4(36, 36, 36, 36)
 
 [sub_resource type="StyleBox" id="frame_cloth"]
-content_margin_left = 26.0
+content_margin_left = 34.0
 content_margin_top = 56.0
-content_margin_right = 26.0
-content_margin_bottom = 24.0
+content_margin_right = 34.0
+content_margin_bottom = 34.0
 script = ExtResource("sharp_box")
 texture = ExtResource("frame")
 edge = Vector4(36, 36, 36, 36)
 
 [sub_resource type="StyleBox" id="head"]
-content_margin_left = 12.0
+content_margin_left = 20.0
 content_margin_top = 0.0
-content_margin_right = 12.0
+content_margin_right = 17.0
 content_margin_bottom = 5.0
 script = ExtResource("sharp_box")
 texture = ExtResource("head")
@@ -462,6 +462,17 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 
+[sub_resource type="StyleBoxFlat" id="close_hover"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.2824, 0.4627, 0.8039, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [sub_resource type="StyleBoxFlat" id="list_chosen"]
 bg_color = Color(0.149, 0.2902, 0.549, 1)
 border_width_left = 2
@@ -605,9 +616,20 @@ ChoiceButton/colors/font_hover_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
 ChoiceButton/colors/font_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
 ChoiceButton/styles/hover_pressed = SubResource("board_chosen")
 ChoiceButton/styles/pressed = SubResource("board_chosen")
+CloseButton/base_type = &"Button"
+CloseButton/styles/focus = SubResource("focus_tight")
+CloseButton/styles/hover = SubResource("close_hover")
+CloseButton/styles/normal = SubResource("no_focus")
+CloseButton/styles/pressed = SubResource("close_hover")
 ColumnLabel/base_type = &"Label"
 ColumnLabel/font_sizes/font_size = 20
 ColumnLabel/fonts/font = SubResource("title")
+DangerButton/base_type = &"TileButton"
+DangerButton/colors/font_color = Color(1, 0.5608, 0.4706, 1)
+DangerButton/colors/font_focus_color = Color(1, 0.5608, 0.4706, 1)
+DangerButton/colors/font_hover_color = Color(1, 0.5608, 0.4706, 1)
+DangerButton/colors/font_hover_pressed_color = Color(1, 0.5608, 0.4706, 1)
+DangerButton/colors/font_pressed_color = Color(1, 0.5608, 0.4706, 1)
 DoneTile/base_type = &"TileButton"
 DoneTile/colors/font_disabled_color = Color(0.9569, 0.9176, 0.8392, 1)
 DoneTile/styles/disabled = SubResource("tile_done")
@@ -683,6 +705,13 @@ LineEdit/colors/font_selected_color = Color(0.9569, 0.9176, 0.8392, 1)
 LineEdit/colors/selection_color = Color(0.149, 0.2902, 0.549, 1)
 LineEdit/styles/focus = SubResource("focus")
 LineEdit/styles/normal = SubResource("input")
+LockedTile/base_type = &"TileButton"
+LockedTile/colors/font_color = Color(0.7882, 0.7176, 0.6118, 1)
+LockedTile/colors/font_focus_color = Color(0.7882, 0.7176, 0.6118, 1)
+LockedTile/colors/font_hover_color = Color(0.7882, 0.7176, 0.6118, 1)
+LockedTile/colors/font_hover_pressed_color = Color(0.7882, 0.7176, 0.6118, 1)
+LockedTile/colors/font_pressed_color = Color(0.7882, 0.7176, 0.6118, 1)
+LockedTile/styles/normal = SubResource("tile_disabled")
 MainButton/base_type = &"BigButton"
 MainButton/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
 MainButton/colors/font_focus_color = Color(0.9569, 0.9176, 0.8392, 1)
@@ -719,6 +748,7 @@ TabButton/colors/font_focus_color = Color(0.9569, 0.9176, 0.8392, 1)
 TabButton/colors/font_hover_color = Color(0.9569, 0.9176, 0.8392, 1)
 TabButton/colors/font_hover_pressed_color = Color(0.1647, 0.0941, 0.0471, 1)
 TabButton/colors/font_pressed_color = Color(0.1647, 0.0941, 0.0471, 1)
+TabButton/styles/focus = SubResource("focus_tight")
 TabButton/styles/hover = SubResource("tab_hover")
 TabButton/styles/hover_pressed = SubResource("tab_chosen")
 TabButton/styles/normal = SubResource("tab")
@@ -734,6 +764,7 @@ TileButton/colors/font_hover_color = Color(0.9569, 0.9176, 0.8392, 1)
 TileButton/colors/font_hover_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
 TileButton/colors/font_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
 TileButton/styles/disabled = SubResource("tile_disabled")
+TileButton/styles/focus = SubResource("focus_tight")
 TileButton/styles/hover = SubResource("tile_hover")
 TileButton/styles/hover_pressed = SubResource("tile_chosen")
 TileButton/styles/normal = SubResource("tile")

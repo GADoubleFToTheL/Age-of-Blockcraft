@@ -19,7 +19,7 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     "banner": (560, 200), "ornament": (520, 28),
     "panel": (64, 64, 18, 18, 18, 18), "tie": (24, 64), "band": (180, 36, 76, 10, 76, 10), "key": (28, 26, 8, 7, 8, 10),  # ab hier: was beim Spielen auf dem Bild liegt
     "warning": (112, 44, 36, 14, 36, 12), "warning_gold": (112, 44, 36, 14, 36, 12), "fill_life": (48, 16, 5, 5, 5, 5), "fill_gold": (48, 16, 5, 5, 5, 5),
-    "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12),
+    "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12), "close": (28, 28),
 }
 TAFEL, FELD, RAND, SCHRIFT, BLAU, TINTE = (ink(c) for c in ("#2b1f17", "#1c140e", "#8f6a49", "#f4ead6", "#2f57a2", "#1b100b"))
 RUND, BRETT, KNIFF, SEILRAND = ink("#7f5434"), ink("#c99d66"), ink("#0f1730"), ink("#2a180d")  # KNIFF: Umriss von Tuch
@@ -448,8 +448,23 @@ def needle(b):
     d = vieleck(b, [(2.2, 2.0), (13.8, 2.0), (8.0, 10.4)], 0.6); b.auf(d - 0.9, ink("#2b1708")); b.auf(d, ink("#e0a02c")); fase(b, d, 1.6, 2.4, -1.8)
 
 
+def stoeckchen(b, winkel, lang, dick, farbe, seed):
+    """Ein geschälter Zweig quer über das Blatt, Mitte im Mittelpunkt, 0 Grad = nach rechts. Rundum wie rundholz(), nur schräg."""
+    r = np.random.default_rng(seed); w = np.radians(winkel); c, s = np.cos(w), -np.sin(w); x, y = b.X - b.b / 2, b.Y - b.h / 2; u, v = x * c + y * s, y * c - x * s; q = np.linspace(-lang / 2, lang / 2, 6)
+    v = v - np.interp(u, q, r.normal(size=6) * 0.16); rand = dick / 2 + np.interp(u, q, r.normal(size=6) * 0.14); t = v / rand; d = np.maximum(np.abs(v) - rand, np.abs(u + 0.25 * t) - lang / 2 + 0.5 * np.abs(t) ** 3)
+    b.auf(np.hypot(np.maximum(np.abs(x * c + (y - 1.6) * s) - lang / 2 + 2, 0), (y - 1.6) * c - (x - 0.6) * s) - 2.4, TINTE, 0.5, 9); b.auf(d - 0.95, TINTE); licht = (-s * SUN[0] + c * SUN[1]) * t; b.auf(d, S(farbe, np.where(licht > 0.35, 1.9, np.where(licht < -0.45, -2.2, 0.0)) + 0.5 * SUN[0] * u * c / lang * -2)); b.d = d
+    for k in (-1, 1): b.strich(b.b / 2 + c * k * lang * 0.30 - s * 0.25 * k, b.h / 2 + s * k * lang * 0.30 + c * 0.25 * k, lang * 0.24, 0.55, winkel + r.normal() * 3, -1.6)
+    for k in (-1, 1): b.auf(np.maximum(d, np.abs(u * k - lang / 2 + 0.4) - 0.55), S(farbe, 2.6 if k * c * SUN[0] + k * s * SUN[1] > 0 else -0.6), nur=True)
+
+
+def close(b):
+    """Kreuz zum Schließen: zwei Zweige über Kreuz, in der Mitte mit Seil gebunden wie die Ecken des Rahmens."""
+    holz = ink("#ead0a2"); stoeckchen(b, -45, 22.5, 4.4, tone(holz, -0.02), 91); stoeckchen(b, 45, 23.0, 4.6, holz, 92)
+    windung(b, 10.2, 14.6, 17.8, 13.4, 3.1, 0.3, 2.0, 1.8); windung(b, 13.4, 10.0, 14.6, 18.0, 3.3, -0.3, 2.0, 1.8)
+
+
 MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, field, field_hover, field_chosen, field_done, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
-                                    panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle)}
+                                    panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close)}
 
 
 def kontrast(name, bild):
