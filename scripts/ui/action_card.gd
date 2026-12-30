@@ -46,6 +46,7 @@ func _init(shown: Texture2D, side: float, title_text: String, about_text: String
 	button.custom_minimum_size = BUTTON
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	price.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	price.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for part: Control in [cost, reason]:
 		price.add_child(part)
 	for part: Control in [price, button]:
@@ -53,8 +54,9 @@ func _init(shown: Texture2D, side: float, title_text: String, about_text: String
 
 
 ## why: leer = es geht. have wie bei CostRow.
-func show_state(price: Dictionary, have: Callable, why: String) -> void:
-	cost.show_cost(price, have)
+func show_state(costs: Dictionary, have: Callable, why: String) -> void:
+	cost.show_cost(costs, have)
 	reason.text = why.replace(" (", "\u00a0(")  # die Klammer bleibt beim Wort davor, sonst steht „(M)“ allein in der zweiten Zeile
-	button.disabled = not why.is_empty()
+	reason.visible = not why.is_empty()
+	button.disabled = reason.visible
 	picture.modulate.a = PictureButton.PALE if button.disabled else 1.0

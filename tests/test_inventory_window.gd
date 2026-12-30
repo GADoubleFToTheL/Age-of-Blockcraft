@@ -272,7 +272,8 @@ func test_every_recipe_is_in_sight_on_the_tab_of_its_group(language: String, _te
 			assert_bool(tile.is_visible_in_tree()).override_failure_message(id).is_equal(recipes[id]["group"] == group)
 			if tile.is_visible_in_tree():
 				assert_bool(window._frame.body.get_global_rect().encloses(tile.get_global_rect())).override_failure_message("Rezept %s liegt außerhalb" % id).is_true()
-				assert_bool(tile.get_global_rect().encloses(tile.title.get_global_rect())).override_failure_message("„%s“ ragt aus seiner Kachel" % tile.title.text).is_true()
+				assert_bool(tile.get_global_rect().grow(-PictureButton.INSET).encloses(tile.title.get_global_rect())).override_failure_message(
+					"„%s“ stößt an den Rand seiner Kachel" % tile.title.text).is_true()
 	var about: Control = window._name.get_parent()
 	for station: String in ["", "workbench", "smithy"]:
 		window._station = station

@@ -2536,8 +2536,8 @@ msgstr "Make {count} planks"
 
 #. Satz · höchstens 167 Zeichen
 #. data/guide.json: steps.3.text
-msgid "Drück [{inventory}]. Klick auf dein Holz, dann auf ein Feld oben links, dann hinter dem Pfeil auf das Ergebnis, bis es {count} sind."
-msgstr "Press [{inventory}]. Click your wood, then a slot at the top left. Click the result next to the arrow until you have {count}."
+msgid "Drück [{inventory}]. Klick auf dein Holz, dann oben links in eine Mulde, dann auf die Bretter auf dem Tuch, bis es {count} sind."
+msgstr "Press [{inventory}]. Click your wood, then a hollow at the top left, then the planks on the cloth until you have {count}."
 
 #. Name · höchstens 25 Zeichen
 #. data/guide.json: steps.4.name
@@ -2556,8 +2556,8 @@ msgstr "Make a wooden pickaxe"
 
 #. Satz · höchstens 167 Zeichen
 #. data/guide.json: steps.5.text
-msgid "Zurück mit [{map_view}], geh zur Werkbank und drück [{interact}]. Ein Klick auf ein Rezept zeigt sein Muster. Mach erst Stöcke."
-msgstr "Close the map with [{map_view}], walk to the workbench, and press [{interact}]. Click a recipe to see its pattern. Make sticks first."
+msgid "Zurück mit [{map_view}], geh zur Werkbank und drück [{interact}]. Ein Klick auf ein Rezept zeigt sein Muster. Mach erst Stöcke, dann unter Werkzeuge die Spitzhacke."
+msgstr "Close the map with [{map_view}], walk to the workbench, and press [{interact}]. Click a recipe to see its pattern. Make sticks first, then the pickaxe under Tools."
 
 #. Satz
 #. data/guide.json: steps.5.status

@@ -168,7 +168,8 @@ func show_station(building_id: String) -> void:
 
 func open() -> void:
 	var station: Dictionary = _buildings.get(_station, {})
-	_frame.show_title("Inventar" if _station.is_empty() else String(station.get("name", "?")), ItemSlot.icon_of(station))
+	_frame.show_title("Inventar" if _station.is_empty() else String(station.get("name", "?")),
+		ItemSlot.icon_of(_items.get("backpack", {}) if _station.is_empty() else station))
 	_frame.show_help(GameData.say(HELP) % ("inventory" if _station.is_empty() else "interact"))
 	_chosen = ""
 	_pointed = ""
@@ -290,7 +291,8 @@ func _add_recipe(page: GridContainer, recipe_id: String, of: int) -> void:
 	var rows: int = ceili(of / float(page.columns))
 	var tile_size := Vector2((PAGE.x - (page.columns - 1) * GAP) / page.columns, floorf((PAGE.y - (rows - 1) * GAP) / rows))
 	var large: bool = page.columns == 1
-	var tile := PictureButton.new(_picture_of(recipe_id), _title_of(recipe_id), tile_size, tile_size.y - 22.0, true, 22.0 if large else 16.0)
+	var side: float = tile_size.y - 25.0 if large else minf(tile_size.y - 28.0, 42.0)  # größer stieße „Bronze-Spitzhacke“ rechts an den Rand
+	var tile := PictureButton.new(_picture_of(recipe_id), _title_of(recipe_id), tile_size, side, true, 22.0 if large else 16.0)
 	if large:
 		tile.title.theme_type_variation = &"ColumnLabel"
 	tile.toggle_mode = true
