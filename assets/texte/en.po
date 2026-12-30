@@ -5637,7 +5637,7 @@ msgstr "Plate Armor"
 #. data/recipes.json: torch.group
 #. data/recipes.json: lantern.group
 msgid "Alltag"
-msgstr "Everyday"
+msgstr "Basics"
 
 #. Titel
 #. data/recipes.json: wood_pickaxe.group
