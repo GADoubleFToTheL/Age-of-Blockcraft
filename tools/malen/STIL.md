@@ -47,8 +47,8 @@ an ihrer Bleirute. Vorschlag für den Shader: `tools/bau/welt/neu/glass.gdshader
 
 **Festgetretene Erde** (`trodden`, Farbe `#a48562`, Kontrast 0,016): glatt gelaufen und heller als frische Erde, dazu flache Mulden von Schritten, blanke Kiesel, kaum
 Stroh. Keine Krumen, daran erkennt man den Weg. Der Rand entsteht im Shader (`wear` in `blocks.gdshader`): von großen Flecken ausgefranst, helle Halme stehen darüber,
-gleich dahinter ist die Erde dunkler, davor liegt das Gras gelb. Nie rund und nie mit weichem Verlauf, sonst sieht es aus wie aufgesprüht. Sand behält sein Bild und wird nur dunkler.
-Nachts nimmt ihr der Shader in der Karte das Rot, sonst liegt im Fackelschein lachsroter Boden statt goldenem.
+gleich dahinter ist die Erde dunkler, davor liegt das Gras gelb. Nie rund und nie mit weichem Verlauf, sonst sieht es aus wie aufgesprüht. Nur Sand macht es anders: Er behält sein Bild, wird glatter und dunkler und läuft weich aus. Eine Kante liest
+man dort als Riss im Boden. Nachts nimmt der Shader der Erde das Rot (`EARTH_AT_NIGHT`): Sonst liegt sie im Fackelschein lachsrot statt golden und im Mondlicht lila.
 
 **Geländekanten** (`turf_sides`, `moss_sides`, `snow_sides`): Der Bewuchs hängt über die Kante und deckt gut die halbe Seite, seine Spitzen reichen 0,55 bis 0,90 Block herunter. Darunter bleibt
 ein schmaler Streifen Erde oder Fels im weichen Schatten. Eine Erdwand mit dünnem grünem Saum liest jeder als den Grasblock eines anderen Spiels, und ferne Hänge wären braune Terrassen.

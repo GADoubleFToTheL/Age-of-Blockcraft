@@ -20,6 +20,9 @@ uniform sampler2D roofs : filter_nearest, repeat_disable; // je Blocksäule Bode
 uniform sampler2D trees : filter_nearest, repeat_disable; // je 8×8-Feld Mitte des Stamms (rot und grün), Spitze (blau) und halbe Breite (alpha) seines Baums, siehe BlockLibrary.tree_image
 uniform vec2 roofs_corner; // Blocksäule des ersten Bildpunkts
 global uniform float map_lamp; // so viel heller als nachts steht die Karte in der Dämmerung
+const vec3 EARTH_AT_NIGHT = vec3(0.65, 1.08, 0.75); // sonst läge sie lachsrot im Schein der Fackeln statt golden …
+#else
+const vec3 EARTH_AT_NIGHT = vec3(0.82, 1.04, 0.87); // … und lila im Mondlicht
 #endif
 
 varying flat int first;
@@ -91,23 +94,29 @@ void fragment() {
 	vec2 dx = dFdx(UV), dy = dFdy(UV);
 	int below = side.y > 0.5 ? worn[first] : 0;
 	float wear = below == 0 ? 0.0 : textureLod(tracks, (place.xz - tracks_corner) / vec2(textureSize(tracks, 0)), 0.0).r;
+	vec3 trodden = vec3(1.0); // zählt erst nach dem Grau der Nacht
 	if (wear > 0.0) {
 		float spot = textureLod(patches, place.xz * 0.21, 0.0).r;
-		wear += (spot - 0.5) * 0.9 * smoothstep(0.0, 0.3, wear); // ausgefranst …
-		wear -= dot(picture - textureLod(pictures, at, 8.0).rgb, vec3(2.5)); // … und helle Halme stehen über den Rand
-		float soft = clamp(0.5 * max(length(dx), length(dy)), 0.03, 0.4);
-		float bare = smoothstep(0.5 - soft, 0.5 + soft, wear);
-		vec3 earth_at = vec3(UV, float(below + version % variants[below]));
-		vec3 earth = textureGrad(pictures, earth_at, dx, dy).rgb * COLOR.rgb * tint * (below == first ? 0.80 : 1.0); // Sand bleibt Sand, nur dunkler
-		earth *= mix(0.78, 1.0, smoothstep(0.5, 0.72, wear)) * (0.88 + 0.24 * spot); // am Rand steht das Gras höher als die Erde
-#ifdef MAP
-		if (below != first) earth.r *= 1.0 - 0.4 * smoothstep(0.1, 0.45, night_grey); // sonst liegt nachts im Fackelschein lachsroter Boden statt goldenem
-#endif
-		if (below != first) paint *= mix(vec3(1.0), vec3(1.10, 0.92, 0.76), smoothstep(0.10, 0.45, wear)); // vorher legen sich die Halme und werden gelb
-		paint = mix(paint, earth, bare);
-		relief = mix(relief, textureGrad(reliefs, earth_at, dx, dy), bare);
+		wear += (spot - 0.5) * 0.9 * smoothstep(0.0, 0.3, wear); // ausgefranst
+		if (below == first) { // Sand bleibt Sand, nur glatter und dunkler. Eine Kante sähe darin aus wie ein Riss
+			float pressed = smoothstep(0.1, 0.8, wear);
+			paint = mix(paint, textureLod(pictures, at, 8.0).rgb * COLOR.rgb * tint, 0.7 * pressed);
+			relief.rg = mix(relief.rg, vec2(0.5), 0.7 * pressed);
+			trodden -= 0.24 * pressed;
+		} else {
+			wear -= dot(picture - textureLod(pictures, at, 8.0).rgb, vec3(2.5)); // helle Halme stehen über den Rand
+			float soft = clamp(0.5 * max(length(dx), length(dy)), 0.03, 0.4);
+			float bare = smoothstep(0.5 - soft, 0.5 + soft, wear);
+			vec3 earth_at = vec3(UV, float(below + version % variants[below]));
+			vec3 earth = textureGrad(pictures, earth_at, dx, dy).rgb * COLOR.rgb * tint;
+			earth *= mix(0.78, 1.0, smoothstep(0.5, 0.72, wear)) * (0.88 + 0.24 * spot); // am Rand steht das Gras höher als die Erde
+			paint *= mix(vec3(1.0), vec3(1.10, 0.92, 0.76), smoothstep(0.10, 0.45, wear)); // vorher legen sich die Halme und werden gelb
+			paint = mix(paint, earth, bare);
+			relief = mix(relief, textureGrad(reliefs, earth_at, dx, dy), bare);
+			trodden = mix(trodden, EARTH_AT_NIGHT, bare * smoothstep(0.1, 0.45, night_grey));
+		}
 	}
-	ALBEDO = block_by_night(paint);
+	ALBEDO = block_by_night(paint) * trodden;
 	// Jede Seite hat ihre feste Helligkeit, aber nur im Umgebungslicht: Sonne und Lampen zeichnen ihre Kanten selbst
 	AO = (abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0) * skylight(place + side * 0.5);
 	NORMAL_MAP = vec3(relief.rg, 1.0);
