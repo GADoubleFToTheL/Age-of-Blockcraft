@@ -8,6 +8,8 @@ render_mode cull_disabled, world_vertex_coords, specular_disabled, depth_draw_al
 
 uniform sampler2D painting : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform bool hidden = false; // siehe BlockLibrary.set_map_view
+uniform sampler2D tracks : filter_nearest, repeat_disable, hint_default_black; // je Blocksäule, wie ausgetreten sie ist, siehe WornGround
+uniform vec2 tracks_corner; // Blocksäule des ersten Bildpunkts
 
 varying vec3 place;
 
@@ -20,6 +22,7 @@ void vertex() {
 	at *= 0.88 + 0.24 * fract(luck * 7.31);
 	vec2 wind = vec2(sin(TIME * 1.7 + cell.x * 0.7 + cell.z * 0.4), cos(TIME * 1.3 + cell.z * 0.8 - cell.x * 0.3)) * 0.07;
 	at.xz += wind * at.y * at.y;
+	at.y *= 1.0 - 0.55 * smoothstep(0.3, 0.8, textureLod(tracks, (cell.xz + 0.5 - tracks_corner) / vec2(textureSize(tracks, 0)), 0.0).r); // niedergetreten
 	at *= 1.0 - smoothstep(48.0, 60.0, distance(CAMERA_POSITION_WORLD, cell));
 	if (hidden) at = vec3(0.0);
 	place = cell + vec3(0.5, 0.0, 0.5) + at;

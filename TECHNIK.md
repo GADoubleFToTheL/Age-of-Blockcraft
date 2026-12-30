@@ -149,6 +149,12 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   es nachts heller als am Tag. Was ein Drehbuch mit `_tool` an `WorldAccess` vorbei gräbt, sieht `SkyMap` nicht: Dort bleibt es hell.
   Das Gelände wirft seine Schatten von beiden Seiten (`cast_shadow` in `world.gd`), sonst scheint die tiefe Abendsonne durch Stollenwände, die man nur von hinten sieht.
   Reicht ihr Strahl im Fels bis an den Rand der gezeichneten Welt, verdeckt sie dort nichts mehr. `Daylight._apply` blendet sie für die Figur dann ganz aus (`in_rock`).
+- **Ausgetretener Boden:** `WornGround` (`worn_ground.gd`) führt ein Bild mit einem Punkt je Blocksäule: wie ausgetreten es dort ist. `BlockLibrary.show_worn` gibt
+  es den Shadern von Blöcken und Pflanzen. Das ist nur Farbe, kein Block ändert sich. Welches Bild eine Oberseite dort zeigt, nennt `"worn"` in
+  `data/blocks.json`; ohne läuft sich dort nichts ab (Gebautes, Fels, Schnee). Die Ringe um die Häuser ergeben sich aus `all_buildings` (auch beim Gegner und in
+  Lagern), im Spielstand stehen nur die Pfade (`"paths"`: je Säule x, z und 0 bis 255). Ein gefallenes Haus lässt seinen Ring als Pfad zurück, und der wächst
+  zu. Das Bild folgt der Kamera in Schritten von 32 Säulen und geht nur bei Änderung an die Grafikkarte, höchstens einmal je Sekunde. Den Rand fransen erst
+  die Shader aus. Auf der Bühne macht das `_wear_ground` in `menu_stage.gd`.
 - **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
   gefahrlos laufen kann, während Ziele sterben. Alle Lebensbalken sind ein und dasselbe Netz mit eigenen Werten je Balken
   (`assets/ui/health_bar.gdshader`), damit viele zusammen kaum etwas kosten. Wer Gegner ist, sagt `Village.is_foe`.
@@ -374,7 +380,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Umgebungslicht ist eine feste Farbe, nicht der Himmel: Sonst ist Stein im Schatten hellblau. Was nur ohne Sonne dunkler sein soll, gehört im Shader in
   `AO` (so die festen Seitenhelligkeiten der Blöcke). Das trifft allein das Umgebungslicht, Sonne und Lampen zeichnen ihre Kanten selbst.
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Jedes Bild hat eine gerade Zahl
-  von Fassungen oder genau eine, zusammen höchstens 256 (`variants[256]` in `assets/blocks/blocks.gdshader`), belegt sind 151.
+  von Fassungen oder genau eine, zusammen höchstens 256 (`variants[256]` in `assets/blocks/blocks.gdshader`), belegt sind 157.
   `water.png` und `glass.png` zählen nicht mit: Sie sind durchsichtig,
   haben kein Relief und gehören zu eigenen Shadern (`tools/malen/STIL.md`, „Wasser“ und „Glas“).
   Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.

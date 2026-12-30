@@ -88,7 +88,7 @@ func _ready() -> void:
 	_steps = [_pause, _build_blocks, _build_ground]
 	_steps.append_array((_data["buildings"] as Array).map(func(entry: Dictionary) -> Callable: return _add_house.bind(entry)))
 	_steps.append_array((_data["people"] as Array).map(func(entry: Dictionary) -> Callable: return _add_person.bind(entry)))
-	_steps.append_array([_light, _appear, _report])
+	_steps.append_array([_wear_ground, _light, _appear, _report])
 
 
 func _exit_tree() -> void:
@@ -172,6 +172,19 @@ func _add_house(entry: Dictionary) -> bool:
 			var smoke: Node3D = Building.SMOKE.instantiate()
 			smoke.position = Vector3(data["smoke"][0], data["smoke"][1], data["smoke"][2])
 			house.add_child(smoke)
+	return true
+
+
+## Um jedes Haus ist der Boden ausgetreten wie im Spiel.
+func _wear_ground() -> bool:
+	var corner: Vector2i = Vector2i.ONE * -32
+	var image := Image.create_empty(64, 64, false, Image.FORMAT_R8)
+	for entry: Dictionary in _data["buildings"]:
+		var ring: Dictionary = WornGround.ring(_spot(entry["at"]), Building.size_of(_buildings[entry["id"]]), deg_to_rad(entry["turn"]))
+		for column: Vector2i in ring:
+			var at: Vector2i = column - corner
+			image.set_pixelv(at, Color(maxf(image.get_pixelv(at).r, ring[column]), 0.0, 0.0))
+	BlockLibrary.show_worn(ImageTexture.create_from_image(image), corner)
 	return true
 
 

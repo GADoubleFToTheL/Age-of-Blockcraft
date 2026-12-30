@@ -355,7 +355,7 @@ def forest_floor_side(v): return moss_sides()[v]
 
 # --- Festgetretene Erde -------------------------------------------------------------------------------------------------
 
-TRODDEN = "#ae8b64"
+TRODDEN = "#a48562"
 
 
 @lru_cache
@@ -375,9 +375,9 @@ def trodden_sheets():
         for x, y, q, own, size, crosses in scatter([(2, 0.034), (5, 0.021), (6, 0.013)], 233, v, gap=1.6, rim=1, reach=1.5, wide=2):
             r = rng(own); at, a, b = s.window(x, y, q * 1.6 + 0.03); d = turned(lump(q * 1.1, q * 0.85, own, 0.12, 4), r.uniform(0, 180))(a, b); gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); dark = np.clip(-sun, 0, 1); body = cover(d, 1.5)
             s.lay(at, cover(d - 0.30 * q * dark, 5) * 0.30, under); s.lay(at, body, tone(PEBBLE, 0.02 + 0.02 * r.normal()) if own % 3 == 0 else tones[2] + [0.018, 0, 0.002]); s.lab[at] += (body * cover(-d - q * 0.45 * step(dark, 0.05, 0.9), 2))[..., None] * [-0.034, 0.001, -0.004]; s.lay(at, body, height=0.52 + 0.14 * step(-d, 0, q * 0.8))
-        for x, y, q, own, *_ in scatter([(2, 0.055)], 234, v, gap=1.6, rim=9, reach=1.4, wide=2):  # Stroh
+        for x, y, q, own, *_ in scatter([(1, 0.055)], 234, v, gap=1.6, rim=9, reach=1.4, wide=2):  # Stroh
             r = rng(own); L = q * r.uniform(1.4, 2.2); way = r.uniform(0, 180); at, a, b = s.window(x, y, L * 0.6 + 0.015); f = turned(spindle(L, 0.010, bend=r.normal() * 0.06, belly=0.5, root=0.8, tip=3.0), way, -L / 2 * np.cos(np.radians(way)), L / 2 * np.sin(np.radians(way)))
-            s.lay(at, cover(f(a - 0.004, b - 0.006), 3) * 0.35, under); s.lay(at, cover(f(a, b)), STRAW[3], height=0.60)
+            s.lay(at, cover(f(a - 0.004, b - 0.006), 3) * 0.35, under); s.lay(at, cover(f(a, b)), 0.6 * STRAW[2] + 0.4 * ink(TRODDEN) + [0.03, 0, 0], height=0.60)
         sheets.append(s)
     return calm(flatten(sheets, rows=True), 0.016)
 

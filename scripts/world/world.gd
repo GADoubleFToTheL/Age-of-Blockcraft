@@ -30,6 +30,7 @@ var _buildings_data: Dictionary
 var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
 var _record: Dictionary  ## woraus diese Welt entsteht (LandGenerator.configure), steht als "world" in den Kopfdaten; {} = die Welt von früher
 var _forest: Forest
+var _worn: WornGround
 var _finds: Finds  ## null in der Welt von früher
 var _lights: Lights
 var _daylight: Daylight
@@ -168,6 +169,10 @@ func _ready() -> void:
 		_world_access, settings.get("map_camera", {}),
 		GameData.load_game(GameData.ENCHANTMENTS_PATH))
 	_player.get_node("BuildMode").building_placed.connect(_on_building_placed)
+	_worn = WornGround.new()
+	_worn.name = "WornGround"
+	add_child(_worn)
+	_worn.setup(_world_access, func() -> Array[Node]: return _units_root.get_children() + [_player as Node], _village.all_buildings, saved.get("paths", PackedInt32Array()))
 	_forest = Forest.new()
 	_forest.name = "Forest"
 	add_child(_forest)
@@ -618,7 +623,7 @@ func _write_save(cause: String) -> bool:
 	if _reported == "won":
 		header["won"] = true  # fürs Ladebild
 	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
-		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "finds": {} if _finds == null else _finds.state, "lights": _lights.torches,
+		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "finds": {} if _finds == null else _finds.state, "lights": _lights.torches, "paths": _worn.save_state(),
 		"by_hand": _world_access.by_hand,
 		"ai": {} if _ai == null else _ai.save_state(),
 		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _shown, "easiest": _easiest},

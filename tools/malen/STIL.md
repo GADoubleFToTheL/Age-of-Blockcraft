@@ -45,6 +45,11 @@ und die obere Strohlage laufen darüber hinweg. Balken liegen mittig auf der Kan
 **Glas** (`glass.png`, 256 Punkte, durchsichtig, eine Fassung, kein Relief): vier Rauten in Blei, rundum ein schmaler Holzrahmen. Rahmen und Blei decken ganz, jede Scheibe ist ein wenig anders gefärbt und bricht die zwei Lichtstreifen
 an ihrer Bleirute. Vorschlag für den Shader: `tools/bau/welt/neu/glass.gdshader`.
 
+**Festgetretene Erde** (`trodden`, Farbe `#a48562`, Kontrast 0,016): glatt gelaufen und heller als frische Erde, dazu flache Mulden von Schritten, blanke Kiesel, kaum
+Stroh. Keine Krumen, daran erkennt man den Weg. Der Rand entsteht im Shader (`wear` in `blocks.gdshader`): von großen Flecken ausgefranst, helle Halme stehen darüber,
+gleich dahinter ist die Erde dunkler, davor liegt das Gras gelb. Nie rund und nie mit weichem Verlauf, sonst sieht es aus wie aufgesprüht. Sand behält sein Bild und wird nur dunkler.
+Nachts nimmt ihr der Shader in der Karte das Rot, sonst liegt im Fackelschein lachsroter Boden statt goldenem.
+
 **Geländekanten** (`turf_sides`, `moss_sides`, `snow_sides`): Der Bewuchs hängt über die Kante und deckt gut die halbe Seite, seine Spitzen reichen 0,55 bis 0,90 Block herunter. Darunter bleibt
 ein schmaler Streifen Erde oder Fels im weichen Schatten. Eine Erdwand mit dünnem grünem Saum liest jeder als den Grasblock eines anderen Spiels, und ferne Hänge wären braune Terrassen.
 - **Länge in großen Wellen,** zwei bis vier Lappen je Block, ungleich breit und tief, auf den Blockrändern eigene (`LOBES`, `PADS`, `DRIFTS`). Gleich lange Halme sehen aus wie ein Baströckchen, viele schmale Zungen wie ein Spitzendeckchen.
@@ -64,7 +69,7 @@ Am Rand ist das Bild genauso hell, dicht und scharf wie in der Mitte. Keine Rand
 Über den Rand ragen mittelgroße Formen, große nur von Hand gesetzt (`BROAD`): Kleine an den Ecken zählt man in jeder Reihe mit. Formen genau umfahren (`reach`).
 Von weitem zählt das Auge alles, was als Ganzes heller, dunkler oder bunter ist als der Rest. Solche Ausreißer stauchen (`calm`, `tanh` in `grass_sheets`).
 Wiederholung (`messen.py`: rechts, unten, schräg) bei Böden und Wänden unter 0,3, 0,3 und 0,65, im Foto unter 0,45. Rinde, Grasseite und Erze haben eine feste Ordnung und liegen höher.
-Ränder unter 2,0, bei Bild und Relief (Test `block_pictures`). Zusammen höchstens 256 Fassungen (belegt 151), sonst `variants[256]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
+Ränder unter 2,0, bei Bild und Relief (Test `block_pictures`). Zusammen höchstens 256 Fassungen (belegt 157), sonst `variants[256]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
 
 **Wasser** (`water.png`, 512 Punkte, läuft in alle Richtungen um) ist kein Bild, sondern Maß für einen Shader: Rot und Grün Neigung runder Wellen, Blau das Netz aus Lichtlinien,
 das die Sonne auf den Grund wirft, Alpha weiche Flecken für den Schaum am Ufer. Von oben klar und türkis, flach gesehen spiegelt es den Himmel. Beim Einlesen muss `process/fix_alpha_border` aus sein,

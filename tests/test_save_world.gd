@@ -51,7 +51,7 @@ func _place(world: Node, village: Village, id: String, origin: Vector3i, finish:
 
 func _snapshot(world: Node) -> Dictionary:
 	return {"villages": world._villages.map(world._village_state), "player": world._player.save_state(),
-		"ai": world._ai.save_state(), "forest": world._forest.save_state(), "guide_done": world._guide.done}
+		"ai": world._ai.save_state(), "forest": world._forest.save_state(), "paths": world._worn.save_state(), "guide_done": world._guide.done}
 
 
 func test_world_comes_back_as_it_was() -> void:
@@ -81,6 +81,7 @@ func test_world_comes_back_as_it_was() -> void:
 	(village.units[1] as Villager).carried = {"stone": 4}
 	(village.units[1] as Villager).group = 2
 	world._player.inventory.add("wood", 9)
+	world._worn._trails[Vector2i(-3, 7)] = 0.6  # ein Trampelpfad
 	world._player.global_position = Vector3(12.5, 23.0, 14.5)
 	world._play_time = 321.0
 	world._guide.done = true
