@@ -1,7 +1,9 @@
-"""Malt, was im Inventar-Fenster von Hand gebaut aussieht: die Platte zum Herstellen (bench mit neun Mulden, bench_small für unterwegs mit vieren)
-und die Nische hinter der Figur (niche). Ein Bild je Teil, nichts wird gestreckt; dreifach fein wie alles aus oberflaeche.py.
+"""Malt, was in den Fenstern von Hand gebaut aussieht: die Platte zum Herstellen (bench mit neun Mulden, bench_small für unterwegs mit vieren), die Nische
+hinter der Figur (niche), die Steinplatte des Runentischs (rune_slab) und die Fassung für eine Rune (socket). Ein Bild je Teil, nichts wird gestreckt;
+dreifach fein wie alles aus oberflaeche.py.
 
-werkbank.py [ordner/] [name …]   ohne Namen alle, ohne Ordner nach assets/ui/. Wo was liegt, steht in MASSE, dieselben Zahlen stehen in inventory_window.gd.
+werkbank.py [ordner/] [name …]   ohne Namen alle, ohne Ordner nach assets/ui/. Wo was liegt, steht in MASSE, dieselben Zahlen stehen in inventory_window.gd
+und enchant_window.gd.
 """
 import functools, os, sys
 import numpy as np
@@ -10,9 +12,11 @@ from hausblatt import S, ink, rauschen
 from malkasten import oklab, step, tone
 from oberflaeche import BLAU, K, KNIFF, SCHRIFT, SUN, TINTE, Blatt, fase, vieleck
 
-o.TEILE |= {"bench": (464, 176), "bench_small": (464, 176), "niche": (154, 146)}
-MASSE = {"mulde": (37, 33), "schritt": 52, "tuch": (213, 106), "tafel": (263, 10, 452, 162)}  # Mitte der ersten Mulde, von Mulde zu Mulde, Mitte des Tuchs, Schiefertafel links oben bis rechts unten
+o.TEILE |= {"bench": (464, 176), "bench_small": (464, 176), "niche": (154, 146), "rune_slab": (544, 164), "socket": (60, 60)}
+MASSE = {"schale": (84, 79), "feld": (170, 15, 529, 141),  # Runentisch: Mitte der Schale, dunkles Feld links oben bis rechts unten
+         "mulde": (37, 33), "schritt": 52, "tuch": (213, 106), "tafel": (263, 10, 452, 162)}  # Mitte der ersten Mulde, von Mulde zu Mulde, Mitte des Tuchs, Schiefertafel links oben bis rechts unten
 HOLZ, KANTE, EISEN, SPAN, SCHIEFER, LEISTE = (ink(c) for c in ("#a1744a", "#5d3a22", "#6d7787", "#e6c48e", "#2a303a", "#b98d5a"))
+STEIN, RUNE, BRONZE = (ink(c) for c in ("#86817f", "#3fdbe6", "#b97b38"))
 
 
 def lies(stoff, u, v):
@@ -139,11 +143,64 @@ def niche(b):
     q = np.hypot((x - sx) / rx, (y - sy) / ry); w_ = np.arctan2((y - sy) / ry, (x - sx) / rx); b.ton((q < 1) & (np.abs((q + 0.02 * np.sin(3 * w_ + 1)) * 4.4 % 1 - 0.5) < 0.09) & (q > 0.12), -1.5); b.ton((q < 1) & (q > 0.93), 1.4); b.auf(oval(sy + 0.8, 0.62), S(TINTE, 0.5), 0.42, 26, nur=True)  # Jahresringe, Schatten der Füße
 
 
-o.MALER |= {f.__name__: f for f in (bench, bench_small, niche)}
+def rinne(b, x0, y0, x1, y1, dick=1.5, licht=1.0):
+    """In den Stein geschlagen und mit Licht gefüllt, wie auf dem Runentisch draußen: dunkle Kerbe, unten rechts eine helle Lippe, darin Türkis."""
+    lang, w_ = np.hypot(x1 - x0, y1 - y0), -np.degrees(np.arctan2(y1 - y0, x1 - x0)); x, y = (x0 + x1) / 2, (y0 + y1) / 2; art = dict(belly=0.5, root=0.75, tip=3.0)
+    b.strich(x + 0.7, y + 0.8, lang + dick * 1.2, dick * 2.1, w_, 2.2, **art); b.strich(x, y, lang + dick * 1.4, dick * 2.1, w_, S(STEIN, -5.5), 0.95, **art)
+    b.strich(x, y, lang + dick * 0.5, dick * 1.15, w_, S(RUNE, -1.2 + licht), 1.0, **art); b.strich(x - 0.1, y - 0.15, lang * 0.8, dick * 0.5, w_, S(RUNE, 2.4 + licht), 0.9, **art)
+
+
+ZEICHEN = (  # eigene Zeichen, aus geraden Schlägen: je Zeichen Striche (quer, hoch) von -1 bis 1
+    ((0, -1, 0, 1), (0, -1, 0.8, -0.3)), ((-0.7, 1, 0, -1), (0, -1, 0.7, 1), (-0.35, 0.2, 0.35, 0.2)), ((-0.6, -1, -0.6, 1), (-0.6, 0, 0.6, -1), (-0.6, 0, 0.6, 1)), ((0, -1, 0.75, 0), (0.75, 0, 0, 1), (0, 1, -0.75, 0), (-0.75, 0, 0, -1)),
+    ((0, 1, 0, -1), (-0.7, -0.2, 0, -1), (0.7, -0.2, 0, -1)), ((-0.6, -1, 0.6, 0), (0.6, 0, -0.6, 1)), ((-0.6, -1, -0.6, 1), (0.6, -1, 0.6, 1), (-0.6, -0.3, 0.6, 0.3)), ((0, -1, 0, 1), (-0.7, 0.4, 0.7, -0.4)), ((-0.7, 0.9, 0, 0), (0.7, 0.9, 0, 0), (0, 0, 0, -1)))
+
+
+def rune_slab(b):
+    """Die Platte des Runentischs: grauer Stein mit gebrochenem Rand, links die Schale für das gewählte Stück in einem Ring aus Zeichen, rechts ein glattes dunkles Feld für die Schrift."""
+    r = np.random.default_rng(83); X, Y = b.X, b.Y; oben, unten = 155.5, 163.0
+    um = [(5.5, 2.2), (62, 1.0), (118, 2.4), (127, 5.2), (139, 1.6), (246, 1.1), (330, 2.2), (402, 1.0), (411, 3.8), (424, 1.4), (533, 1.3), (541.5, 7.4), (542.8, 52), (540.4, 60), (542.9, 71), (542.4, 146), (536, oben), (470, oben - 0.6), (458, oben - 3.4), (446, oben - 0.4), (300, oben), (196, oben - 0.8), (187, oben - 3.6), (171, oben - 0.2), (12, oben), (1.6, 147), (1.0, 96), (3.6, 88), (1.2, 78), (1.4, 9.5)]
+    vorn = vieleck(b, [(1.6, 140), (542.4, 140), (541.8, unten - 5), (536, unten - 0.2), (300, unten), (188, unten - 0.6), (12, unten - 0.3), (2.2, unten - 6)], 0.5); b.auf(vorn - 0.95, TINTE); b.auf(vorn, tone(STEIN, -0.17, 1.6, -60)); b.ton((vorn < 0) * step(Y, unten - 1.0, unten - 4.0), 0.9)
+    d = vieleck(b, um, 0.4); b.auf(d - 0.9, TINTE); b.auf(d, STEIN); m = np.clip(0.5 - d * K, 0, 1); b.d = d
+    p = np.array([(x, y) for x in np.linspace(8, 536, 13) for y in (4, 78, 151)]) + r.normal(size=(39, 2)) * (12, 9); weit = np.stack([np.hypot((X - x) * 0.8, Y - y) for x, y in p]); nr = weit.argmin(0); q = np.sort(weit, 0)[:2]; rand = (q[1] - q[0]) / 2; lage = np.clip(r.normal(size=39), -1.5, 1.5); ruhe = 0.35 + 0.65 * step(-d, 30, 8)  # Bruchflächen, zur Mitte hin fast glatt
+    b.ton(m * ruhe, 0.75 * lage[nr]); b.ton(m * ruhe * np.clip(0.5 - (rand - 0.35) * K / 3, 0, 1), -1.0); b.ton(m * ruhe * np.clip(0.5 - (np.abs(rand - 1.1) - 0.4) * K / 3, 0, 1), 0.9)
+    b.ton(m * (0.5 - (X / b.b * 0.6 + Y / b.h * 0.4)), 1.6); fase(b, d, 3.0, 2.3, -2.4)
+    for x, y, lang, dick, w_, bend in ((133, 11, 22, 1.2, -118, 0.10), (142, 23, 13, 0.9, -62, -0.08), (408, 8, 13, 1.1, -96, 0.1), (536, 63, 14, 1.0, 176, 0.1), (182, 150, 13, 1.1, 84, -0.1), (8, 90, 13, 1.1, 8, 0.12), (454, 149, 11, 1.0, 98, 0.1)): b.riss(x, y, lang, dick, w_, STEIN, bend=bend, belly=0.3, root=0.6, tip=1.6)
+    cx, cy = MASSE["schale"]; u, v = X - cx, Y - cy; weg, w_ = np.hypot(u, v), np.arctan2(v, u); licht = (u * SUN[0] + v * SUN[1]) / (weg + 1e-6)
+    for q_, dick in ((71.5, 1.1), (47.6, 0.9)):  # zwei gerissene Kreise, dazwischen die Zeichen
+        k = weg - q_ - 0.25 * np.sin(3 * w_ + q_) - 0.15 * np.sin(7 * w_); b.ton(np.clip(0.5 - (np.abs(k + licht * 0.9) - dick * 0.8) * K / 1.5, 0, 1), 1.7); b.auf(np.abs(k) - dick, S(STEIN, -5.0), 1, 1.5, nur=True)
+    ring = np.clip(0.5 - (np.abs(weg - 59.6) - 11.0) * K / 6, 0, 1); b.ton(ring, -0.9)
+    schein = np.zeros_like(X); orte = [(i * 2 * np.pi / 14 - 1.126 + r.normal() * 0.03, ZEICHEN[(i * 4) % 9]) for i in range(14)]
+    for a, _ in orte: schein = np.maximum(schein, np.exp(-(np.hypot(u - np.cos(a) * 59.6, v - np.sin(a) * 59.6) / 8.5) ** 2))
+    b.lab += (S(RUNE, -1.0) - b.lab) * (schein * ring * 0.34)[..., None]
+    for a, zeichen in orte:
+        c, s = np.cos(a), np.sin(a); ort = lambda q_, h: (cx + c * (59.6 - h * 5.4) - s * q_ * 5.0, cy + s * (59.6 - h * 5.4) + c * q_ * 5.0)
+        for x0, y0, x1, y1 in zeichen: rinne(b, *ort(x0, y0), *ort(x1, y1), 1.25)
+    # Schale: ausgehöhlt wie die Mulden der Werkbank, nur flacher; aus ihrer Mitte kommt etwas Licht
+    rund = 44.2 + 0.35 * np.sin(2 * w_ + 1) + 0.25 * np.sin(5 * w_); e = weg - rund; saum = np.clip(0.5 - (np.abs(e - 0.4) - 0.9) * K / 1.5, 0, 1); b.ton(saum * np.clip(-licht, 0, 1), 3.4); b.ton(saum * np.clip(licht, 0, 1), -1.8); b.auf(e + 0.4, S(STEIN, -7.0), 1, 1.5, nur=True); n = rauschen(*X.shape, 4, 14, 5) - 0.5
+    boden = np.interp(np.clip(-licht * (weg / rund), -1, 1) + n * 0.25, [-1.0, -0.62, -0.54, -0.05, 0.04, 0.48, 0.56, 0.84, 0.92], [-7.4, -7.0, -6.3, -6.1, -5.5, -5.2, -4.5, -4.2, -3.2]); b.auf(e + 1.3, S(STEIN, boden), 1, 1.5, nur=True); b.lab += (S(RUNE, -3.2) - b.lab) * (np.exp(-(weg / 27) ** 2) * 0.42)[..., None]
+    # Feld für die Schrift: glatt geschliffen und dunkel, der Rand gemeißelt
+    x0, y0, x1, y1 = MASSE["feld"]; ecken = [(x0 + 7, y0), (x1 - 9, y0 + 0.4), (x1, y0 + 8), (x1 - 0.3, y1 - 9), (x1 - 8, y1), (x0 + 9, y1 - 0.3), (x0, y1 - 8), (x0 + 0.4, y0 + 9)]; f = vieleck(b, ecken, 0.6); gy, gx = np.gradient(f); l = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); kante = np.clip(0.5 - (np.abs(f - 0.9) - 1.3) * K, 0, 1); b.ton(kante, np.where(l < 0, -l * 2.6, -l * 2.2)); b.auf(f, SCHIEFER, 1, 1); b.d = f
+    for k in range(8): b.strich(r.uniform(x0 + 30, x1 - 30), r.uniform(y0 + 12, y1 - 12), r.uniform(70, 150), r.uniform(8, 18), r.normal() * 7 + 6, (0.5, -0.45, 0.35)[k % 3], 0.8, bend=r.normal() * 0.03, belly=0.5, root=0.3, tip=1.6)
+    b.ton((f < 0) * np.clip(0.5 - (np.minimum(X - x0, Y - y0) - 3.4) * K / 14, 0, 1), -1.7); b.ton((f < 0) * np.clip(0.5 - (np.abs(f + 1.0) - 0.45) * K / 2, 0, 1) * (l < -0.2), 1.6)
+    b.d = d; rinne(b, 157.5, cy, 169, cy, 1.3); [rinne(b, *a, 1.2) for a in ((153.6, cy, 157.4, cy - 4.4), (157.4, cy - 4.4, 161.2, cy), (161.2, cy, 157.4, cy + 4.4), (157.4, cy + 4.4, 153.6, cy))]
+
+
+def socket(b):
+    """Fassung für eine Rune: ein Ring aus Bronze mit vier Krallen, darin ein dunkles Loch. Leer sieht man die gerissene Raute, voll liegt der Runenstein darin."""
+    X, Y = b.X - 30, b.Y - 30; weg, w_ = np.hypot(X, Y), np.arctan2(Y, X); licht = (X * SUN[0] + Y * SUN[1]) / (weg + 1e-6); welle_ = 0.22 * np.sin(3 * w_ + 1) + 0.16 * np.sin(8 * w_)
+    kralle = np.min([np.maximum(np.abs(X * np.cos(a) + Y * np.sin(a) - 24.6) - 4.2, np.abs(-X * np.sin(a) + Y * np.cos(a)) - 3.6 + 0.22 * (24.6 - X * np.cos(a) - Y * np.sin(a))) for a in np.radians((45, 135, 225, 315))], 0)
+    ring = np.abs(weg - 24.4 - welle_) - 2.6; b.auf(np.minimum(ring, kralle) - 1.0, TINTE); b.auf(weg - 23.4, ink("#12151c")); b.auf(ring, S(BRONZE, np.interp(licht * np.sign(weg - 24.4) * np.clip(np.abs(weg - 24.4) / 1.6, 0, 1), [-1, -0.45, -0.3, 0.3, 0.5, 1], [-3.4, -2.6, -0.6, 0.0, 2.2, 3.4])))
+    b.auf(kralle - 0.7, S(BRONZE, -5.0), nur=True); b.auf(kralle, S(BRONZE, 0.8)); gy, gx = np.gradient(kralle); l = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); b.ton(np.clip(0.5 + np.minimum(-kralle, 0.9 + kralle) * K, 0, 1), l * 2.6)
+    loch = weg - 21.6; b.auf(loch, S(SCHIEFER, np.interp(-licht * weg / 21.6, [-1, -0.5, -0.4, 0.4, 0.5, 1], [-3.6, -3.2, -2.5, -2.2, -1.6, -1.1]))); b.d = loch
+    for x0, y0, x1, y1 in ((0, -10, 8, 0), (8, 0, 0, 10), (0, 10, -8, 0), (-8, 0, 0, -10)):
+        lang, g = np.hypot(x1 - x0, y1 - y0), -np.degrees(np.arctan2(y1 - y0, x1 - x0)); b.strich(30 + (x0 + x1) / 2 + 0.6, 30 + (y0 + y1) / 2 + 0.7, lang, 1.7, g, 4.2, root=0.7, tip=3.0); b.strich(30 + (x0 + x1) / 2, 30 + (y0 + y1) / 2, lang, 1.5, g, S(SCHIEFER, -4.5), root=0.7, tip=3.0)
+
+
+o.MALER |= {f.__name__: f for f in (bench, bench_small, niche, rune_slab, socket)}
 
 
 def malen(ordner, namen=()):
-    for name in namen or ("bench", "bench_small", "niche"):
+    for name in namen or ("bench", "bench_small", "niche", "rune_slab", "socket"):
         b = Blatt(name); o.MALER[name](b); b.bild().save(os.path.join(ordner, name + ".png"), optimize=True); print(name)
 
 

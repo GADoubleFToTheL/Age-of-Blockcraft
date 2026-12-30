@@ -20,7 +20,6 @@ const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 130)  ## So 
 const PORTRAIT: float = 64.0
 const FEW: int = 2  ## bis zu so viele Einheiten bekommen eine Karte statt einer Kachel …
 const LARGE: float = 132.0  ## … mit so großem Bild
-const TRAIN := Vector2(168, 40)
 const SWITCH := Vector2(240, 44)
 ## "opens" -> wofür es die Hände der Figur braucht: Aus der Karte geht es nicht.
 const ON_SITE: Dictionary = {"stock": "Rohstoffe herausnehmen", "crafting": "Herstellen", "enchanting": "Verzaubern", "convert": "Umwandeln"}
@@ -48,52 +47,9 @@ var _yes: Button
 var _asking: bool = false  ## „Wirklich abreißen?“ steht da
 var _shown: Array = []  ## Gebäude-Art und ihr "opens" (leer: Baustelle), wofür gerade Kacheln stehen
 var _tiles: Dictionary[String, PictureButton] = {}  ## Einheiten-id -> Kachel
-var _card_of: Dictionary[String, Card] = {}  ## Einheiten-id -> Karte
+var _card_of: Dictionary[String, ActionCard] = {}  ## Einheiten-id -> Karte
 var _pointed: String = ""  ## Einheit, auf deren Kachel die Maus zeigt
 var _refresh_queued: bool = false
-
-
-## Eine Einheit mit großem Bild und eigenem Knopf.
-class Card extends PanelContainer:
-	var picture: TextureRect
-	var cost := CostRow.new(24.0, 17, true)
-	var reason := Label.new()  ## warum es gerade nicht geht
-	var button := Button.new()
-
-	func _init(unit: Dictionary) -> void:
-		theme_type_variation = &"Slot"
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 16)
-		add_child(row)
-		picture = WindowFrame.image(ItemSlot.icon_of(unit), LARGE)
-		row.add_child(picture)
-		var lines := VBoxContainer.new()
-		lines.alignment = BoxContainer.ALIGNMENT_CENTER
-		lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(lines)
-		row.add_child(Control.new())  # leer: Vom Knopf bis zum Rand bleibt derselbe Abstand wie beim Bild
-		var title := Label.new()
-		title.theme_type_variation = &"ColumnLabel"
-		title.text = String(unit.get("name", "?"))
-		var use := Label.new()
-		use.text = String(unit.get("description", ""))
-		var price := HBoxContainer.new()
-		reason.add_theme_color_override("font_color", WindowFrame.MISSING)
-		for part: Control in [title, use, price]:
-			lines.add_child(part)
-		for text: Label in [use, reason]:
-			text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		price.add_theme_constant_override("separation", 12)
-		price.custom_minimum_size.y = 46.0  # zwei Zeilen Grund: Das Fenster springt nicht, wenn er kommt oder geht
-		price.add_child(cost)
-		reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		reason.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		price.add_child(reason)
-		button.text = "Ausbilden"
-		button.theme_type_variation = &"MainButton"
-		button.custom_minimum_size = TRAIN
-		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		price.add_child(button)
 
 
 func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dictionary) -> void:
@@ -210,9 +166,11 @@ func _rebuild(trains: bool) -> void:
 	for unit_id: String in ids:
 		var button: Button
 		if _cards.visible:
-			_card_of[unit_id] = Card.new(_units[unit_id])
-			_cards.add_child(_card_of[unit_id])
-			button = _card_of[unit_id].button
+			var unit: Dictionary = _units[unit_id]
+			var card := ActionCard.new(ItemSlot.icon_of(unit), LARGE, String(unit.get("name", unit_id)), String(unit.get("description", "")), "Ausbilden")
+			_cards.add_child(card)
+			_card_of[unit_id] = card
+			button = card.button
 		else:
 			var tile := PictureButton.new(ItemSlot.icon_of(_units[unit_id]), String(_units[unit_id].get("name", unit_id)), TILE, PORTRAIT)
 			tile.explain(func(on: bool) -> void: _point_at(unit_id if on else ""))
@@ -320,11 +278,8 @@ func _refresh() -> void:
 
 func _refresh_cards() -> void:
 	for unit_id: String in _card_of:
-		var card: Card = _card_of[unit_id]
-		card.reason.text = _building.train_problem(unit_id, _units, _items, _inventory)
-		card.button.disabled = not card.reason.text.is_empty()
-		card.picture.modulate.a = PictureButton.PALE if card.button.disabled else 1.0
-		card.cost.show_cost(_units[unit_id].get("cost", {}), CostRow.stock_of(_village, _inventory))
+		_card_of[unit_id].show_state(_units[unit_id].get("cost", {}), CostRow.stock_of(_village, _inventory),
+			_building.train_problem(unit_id, _units, _items, _inventory))
 
 
 ## Fehlt ein Zeitalter oder eine Forschung, trägt die Kachel den Grund statt des Preises. Ist kein Platz mehr, gilt das für alle und steht

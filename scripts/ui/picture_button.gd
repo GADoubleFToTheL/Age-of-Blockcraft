@@ -9,6 +9,7 @@ const INSET: float = 6.0
 const BADGE: float = 20.0  ## Haken oder Schloss in der Ecke
 const PALE: float = 0.6
 
+var lines := VBoxContainer.new()  ## Name, Preis oder Satz; darunter passt noch mehr
 var title := Label.new()
 var cost: CostRow
 var note := Label.new()  ## Grund oder Zusatz statt des Preises
@@ -31,7 +32,6 @@ func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: 
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(INSET))
 	_picture = WindowFrame.image(picture, picture_size)
 	box.add_child(_picture)
-	var lines := VBoxContainer.new()
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
 	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE

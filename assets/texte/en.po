@@ -3846,16 +3846,6 @@ msgid "Herstellen"
 msgstr "Craft"
 
 #. Wort
-#. scripts/ui/train_window.gd: oben
-msgid "Verzaubern"
-msgstr "Enchant"
-
-#. Knopf
-#. scripts/ui/train_window.gd: _init
-msgid "Ausbilden"
-msgstr "Train"
-
-#. Wort
 #. scripts/ui/train_window.gd: setup
 msgid "Ja, abreißen"
 msgstr "Yes, Demolish"
@@ -3879,6 +3869,11 @@ msgstr " · 1 more waiting"
 #. scripts/ui/train_window.gd: queue_text
 msgid " · %d weitere warten"
 msgstr " · %d more waiting"
+
+#. Wort
+#. scripts/ui/train_window.gd: _rebuild
+msgid "Ausbilden"
+msgstr "Train"
 
 #. Wort
 #. scripts/ui/train_window.gd: _on_demolish
@@ -3924,11 +3919,6 @@ msgstr "nothing"
 #. scripts/ui/train_window.gd: _refresh
 msgid "{release_mouse}: zurück zur Karte"
 msgstr "{release_mouse}: back to the map"
-
-#. Satz
-#. scripts/ui/train_window.gd: _refresh
-msgid "{interact} oder {release_mouse}: schließen"
-msgstr "{interact} or {release_mouse}: close"
 
 #. Satz
 #. scripts/ui/train_window.gd: _refresh
@@ -5500,11 +5490,6 @@ msgstr "The mouse wheel won’t work here. Pick a key you can hold down."
 msgid "%s liegt fest auf %s. Nimm eine andere Taste."
 msgstr "%s always uses %s. Pick another key."
 
-#. Satz
-#. scripts/ui/convert_window.gd: setup
-msgid "Vorhanden (Dorf und Inventar):"
-msgstr "You have (village and inventory):"
-
 #. Knopf
 #. scripts/ui/convert_window.gd: setup
 #. scripts/ui/train_window.gd: oben
@@ -5518,33 +5503,46 @@ msgstr "Convert All"
 
 #. Satz
 #. scripts/ui/convert_window.gd: open
-msgid "{interact} oder Esc: schließen"
-msgstr "{interact} or Esc: close"
-
-#. Satz
-#. scripts/ui/enchant_window.gd: open
-msgid "Links Gegenstand wählen, rechts verzaubern · {interact} oder Esc: schließen"
-msgstr "Pick an item on the left, enchant it on the right · {interact} or Esc: close"
+#. scripts/ui/enchant_window.gd: _refresh
+#. scripts/ui/train_window.gd: _refresh
+msgid "{interact} oder {release_mouse}: schließen"
+msgstr "{interact} or {release_mouse}: close"
 
 #. Wort
+#. scripts/ui/convert_window.gd: _refresh
+msgid "Du hast %d"
+msgstr "You have %d"
+
+#. Wort
+#. scripts/ui/enchant_window.gd: setup
+msgid "Du hast"
+msgstr "You have"
+
+#. Wort
+#. scripts/ui/enchant_window.gd: _add_card
+#. scripts/ui/train_window.gd: oben
+msgid "Verzaubern"
+msgstr "Enchant"
+
+#. Satz
 #. scripts/ui/enchant_window.gd: _refresh
+msgid "Links Gegenstand wählen, rechts verzaubern · {interact} oder {release_mouse}: schließen"
+msgstr "Pick an item on the left, enchant it on the right · {interact} or {release_mouse}: close"
+
+#. Satz
+#. scripts/ui/enchant_window.gd: _refresh
+msgid "Nichts dabei, was sich verzaubern lässt. Holz und Stein haben keinen Platz dafür, ab Bronze geht es."
+msgstr "You’re not carrying anything to enchant. Wood and stone gear can’t hold enchantments, but bronze and better can."
+
+#. Wort
+#. scripts/ui/enchant_window.gd: _rebuild_item_list
 msgid "angezogen"
 msgstr "Equipped"
 
 #. Wort
-#. scripts/ui/enchant_window.gd: _refresh
-msgid "angezogen · %s"
-msgstr "Equipped · %s"
-
-#. Satz
-#. scripts/ui/enchant_window.gd: _detail_text
-msgid "Nichts dabei, was sich verzaubern lässt. Holz und Stein haben keinen Platz dafür, ab Bronze geht es."
-msgstr "You’re not carrying anything to enchant. Wood and stone gear can’t hold enchantments, but bronze and better can."
-
-#. Satz
-#. scripts/ui/enchant_window.gd: _detail_text
-msgid "%s · Plätze: %d von %d belegt"
-msgstr "%s · Slots: %d of %d used"
+#. scripts/ui/enchant_window.gd: _show_places
+msgid "frei"
+msgstr "free"
 
 #. Satz
 #. scripts/ui/inventory_window.gd: oben
@@ -5640,8 +5638,8 @@ msgstr "Stockpile"
 
 #. Satz
 #. scripts/ui/stock_window.gd: open
-msgid "Linksklick: Stapel nehmen · Rechtsklick: ein Stück · {interact} oder Esc: schließen"
-msgstr "Left-click: take a stack · Right-click: take one · {interact} or Esc: close"
+msgid "{inventory_select}: Stapel nehmen · {inventory_one}: ein Stück · {interact} oder {release_mouse}: schließen"
+msgstr "{inventory_select}: take a stack · {inventory_one}: take one · {interact} or {release_mouse}: close"
 
 #. Satz
 #. scripts/ui/stock_window.gd: _describe
@@ -5652,3 +5650,8 @@ msgstr "%s: %d in the village, %d on you"
 #. scripts/ui/stock_window.gd: _describe
 msgid "Der Vorrat ist leer."
 msgstr "The stockpile is empty."
+
+#. Satz
+#. scripts/ui/stock_window.gd: _describe
+msgid "Zum Herstellen muss es in deinem Inventar liegen: Hol es dir hier."
+msgstr "To craft with it, you need it in your inventory: take it here."
