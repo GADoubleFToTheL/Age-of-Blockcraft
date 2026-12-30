@@ -18,7 +18,7 @@ GRUND = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__))
 HALS = 1.2  # so hoch sitzt der Kopf über dem Gelenk des Rumpfs
 
 BORSTEN = ["#1b1113", "#38251f", "#5b4033", "#83624a", "#b89471"]
-KEILER = ["#241b1c", "#4d3f39", "#806d5d", "#b8a283", "#eddfc0"]  # Fell der Eberleute: heller und grauer als jeder Bart, sonst liest es sich als Bart
+KEILER = ["#1f1513", "#3f2b22", "#684b39", "#937153", "#dcc49c"]  # Fell der Eberleute: mittleres Braun mit hellen Spitzen, weniger rot als jeder Bart. Zu hell wäre es Schafwolle und überstrahlte das Rot
 HAUER = werk(["#6d4f3a", "#b0946f", "#e2cda2", "#f8ecca", "#fffdf0"], gloss=0.22, tight=14, grain=flecken(0.12, 0.03), grain_by=0.14, edge=0.4)
 FEDERFORM = ((0.0, 0.20), (0.10, 0.52), (0.42, 1.0), (0.78, 0.94), (0.92, 0.62), (1.0, 0.12))
 FEDERHELL = ["#5a4132", "#a18463", "#dcc29a", "#f6e6c4", "#fffaea"]
@@ -89,15 +89,23 @@ def fellstola(g, weg, seed=3, ringe=26, hell=0.34):
     franse = np.where(np.arange(n) % 2, 0.15, 0.0) * np.random.default_rng(seed).uniform(0.4, 1.5, n) * q[:, 3]; halb, dick = q[:, 3] + franse / 2, q[:, 4]; bei = lambda t, a: np.interp(t, np.linspace(0, 1, n), a)
     duenn = lambda t, w: 0.30 + 0.70 * np.clip((w + bei(t, halb + franse / 2)) / (1.5 * bei(t, halb)), 0, 1)  # am Hals dick, am Saum dünn und eng am Körper: überall gleich dick wäre es eine Wurst
     def flach(p): x, t, w = p[..., 0], p[..., 1], p[..., 2]; d = bei(t, dick); return b(np.stack([(x + d) * duenn(t, w) - d, t, w], -1))
-    g.huelle([(i / (n - 1), dick[i], halb[i], 0.95 * dick[i], 0, -franse[i] / 2) for i in range(n)], ecke=2, biegen=flach, unten=True)
-    lage = merken(lambda p: np.stack(b.zurueck(p), -1).astype(F))
-    def koerper(p): x, t, w = lage(p).T; d, o = bei(t, dick), bei(t, halb); return ((np.sqrt((((x + d) / duenn(t, w) - d) / d) ** 2 + ((w + bei(t, franse) / 2) / o) ** 2) - 1) * np.minimum(d, o) * 0.75 * duenn(t, w)).astype(F)
+    r = g.huelle([(i / (n - 1), dick[i], halb[i], 0.95 * dick[i], 0, -franse[i] / 2) for i in range(n)], ecke=2, biegen=flach, unten=True, dichte=1.3)
+    r.hoch = np.median(np.sqrt(((r.V[1:] - r.V[:-1]) ** 2).sum(-1)), 1); r.breit[0] *= 0.25  # Bildpunkte nach der wahren Länge des gebogenen Wegs, dafür wenige auf der Seite zum Körper: Mit der halben Schärfe wurde aus Fell Rinde
+    schritt = np.sqrt((np.diff(b.p, axis=0) ** 2).sum(1)); ort = lambda t: [a[i] * (1 - f) + a[i + 1] * f for i in [np.minimum(t.astype(int), n - 2)] for f in [(t - i)[:, None]] for a in (b.p, b.A[:, :, 0], b.A[:, :, 2])]
+    def genau(p):  # Umkehrung von b. Bahn.zurueck nimmt die Drehung des nächsten Stücks: Am Saum läge das Fell damit bis zu 10 cm neben seiner Hülle und würde körnig
+        t = b.zurueck(p)[1] * (n - 1)
+        for _ in range(8): m, x, z = ort(t); t = np.clip(t + 0.6 * ((p - m) * np.cross(z, x)).sum(-1) / schritt[np.minimum(t.astype(int), n - 2)], 0, n - 1)
+        m, x, z = ort(t); return np.stack([((p - m) * x).sum(-1) / (x * x).sum(-1), t / (n - 1), ((p - m) * z).sum(-1) / (z * z).sum(-1)], -1).astype(F)
+    lage = merken(genau)
+    def koerper(p):  # Ellipse quer zum Weg, als echter Abstand: Zum Saum hin zu flach gerechnet, wüchsen die Zotten weit über die Hülle hinaus
+        x, t, w = lage(p).T; d, o, e = bei(t, dick), bei(t, halb), duenn(t, w); x, w = ((x + d) / e - d) / d, (w + bei(t, franse) / 2) / o
+        a = np.sqrt(x * x + w * w); return (a * (a - 1) / np.maximum(np.sqrt((x / (d * e)) ** 2 + (w / o) ** 2), 1e-3) * 0.8).astype(F)
     k = type("Fell", (), {"rund": staticmethod(lambda p: ((lage(p)[:, 1] - 0.5) * lang, lage(p)[:, 2])), "halb": lang / 2, "von": -0.45, "bis": 0.45})
-    haar_ = pelz(k.halb, 0.165, 0.050, seed - 1, 2.1, 0.80, 0.80)  # große klare Büschel wie beim Haar: kleine, wirre liest man aus der Nähe als Rinde
+    grob, fein, strich = bueschel(k.halb, 0.15, 0.13, 2.2, seed - 1, 1.25, 0.7, 0.45), bueschel(k.halb, 0.036, 0.09, 3.4, seed + 2, 1.2, 1.0, 0.5), gekaemmt(k.halb, 0.05, seed)
     def zotten(s, y):  # die Zotten fallen vom Hals zum Saum, auf der Brust dazu nach unten
-        t = s / lang + 0.5; o = bei(t, halb); s = s + np.interp(t, [0, 0.22, 0.40, 0.60, 0.78, 1], [0.9, 0.7, 0, 0, -0.7, -0.9]) * (o - y); h, u = haar_(s, y)
-        return h, 0.95 * u - 0.10 + 0.6 * hell * np.maximum(stufe(-y / o, 0.15, 0.95), stufe(np.abs(t - 0.5), 0.40, 0.49))
-    g.form(*zotteln(koerper, auf(k, zotten), 0.022, KEILER, 0.90, edge=0.16, dirt=0.22))
+        t = s / lang + 0.5; o = bei(t, halb); s = s + np.interp(t, [0, 0.22, 0.40, 0.60, 0.78, 1], [0.9, 0.7, 0, 0, -0.7, -0.9]) * (o - y); (h, u), (m, v), (l, x) = grob(s, y), fein(s, y), strich(s, y)
+        return h * 0.60 + m * 0.28 + l * 0.12, 0.52 * u + 0.40 * v + 0.12 * x - 0.30 + 0.7 * hell * np.maximum(stufe(-y / o, 0.15, 0.95), stufe(np.abs(t - 0.5), 0.40, 0.49))
+    g.form(*zotteln(koerper, auf(k, zotten), 0.022, KEILER, 0.80, edge=0.16, dirt=0.22))
 
 
 def halslatz(g, unten=0.80):
