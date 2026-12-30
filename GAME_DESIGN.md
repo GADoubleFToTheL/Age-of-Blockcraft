@@ -452,6 +452,8 @@ Teilen.
 Beim neuen Spiel wählt man als Letztes eine Klasse. Sie gilt für die ganze Partie. Unter den Figuren stehen die drei
 Fähigkeiten der Klasse mit Bild, auf die man gerade zeigt. Alte Spielstände fragen beim Weiterspielen einmal nach und
 beginnen bei Stufe 1.
+Jede Figur steht auf einer kleinen Bühne, in eigener Haltung und im Licht ihrer Farbe: Feuer über der Hand des Magiers, der Kranz der Heilerin, Schwert, Spitzhacke,
+gespannter Bogen. Es bewegt sich nur die gewählte und die unter der Maus (`"stage"` in `data/classes.json`).
 
 | Klasse | Grundwerte | Q (von Anfang an) | C (ab Stufe 1) | T (ab Stufe 4) |
 |---|---|---|---|---|
