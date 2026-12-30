@@ -138,9 +138,10 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("schlacht"):  # Freund und Feind nah und fern, jeder zweite verletzt, dahinter ein heiles und ein beschädigtes Haus des Gegners: Tag, Nacht, Karte
 			var units: Array = []; var kinds: Array[String] = ["swordsman", "archer", "clubman", "spearman"]
 			for y: int in 2: _w._world_access.remove(Vector3i(_at.floor()) + Vector3i(0, y, -2))  # steht nach „abbau“ noch im Weg
+			_p.inventory.load_state({}); _p.inventory._slots[0] = {"item": "iron_sword", "count": 1}; _p.inventory.select(0)
 			for i: int in 6:
-				units.append(_foe(kinds[i % 4], [0.9, -0.5, 2.6, -1.6, 0.6, 3.6][i], [1.9, 3.4, 5.0, 7.0, 9.5, 12.5][i], PI))
-				var own: Villager = _put(_w, _w._village, kinds[i % 4], _at + Vector3([-1.5, 2.2, -3.0, 0.6, -3.4, 2.2][i], 0.05, -[2.6, 4.0, 4.6, 6.0, 8.5, 11.0][i])); own.set_physics_process(false); own.rotation.y = 0.3; units.append(own)
+				units.append(_foe(kinds[i % 4], [-0.9, 0.5, -2.6, 1.6, -0.6, -3.6][i], [1.9, 3.4, 5.0, 7.0, 9.5, 12.5][i], PI))
+				var own: Villager = _put(_w, _w._village, kinds[i % 4], _at + Vector3([1.5, -2.2, 3.0, -0.6, 3.4, -2.2][i], 0.05, -[2.6, 4.0, 4.6, 6.0, 8.5, 11.0][i])); own.set_physics_process(false); own.rotation.y = -0.3; units.append(own)
 			var houses: Array = [_house("hut", Vector3(-7.5, 0.0, -11.0), false, _w._ai.village), _house("hut", Vector3(8.5, 0.0, -11.0), false, _w._ai.village)]
 			houses[1].take_damage(houses[1].max_health * 0.5); _p._put_at(_at + Vector3(0.0, 0.05, 0.0))
 			for i: int in units.size():
