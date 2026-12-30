@@ -264,8 +264,9 @@ GEBÄUDE UND SOLDATEN ALS BILDER (neu)
   daneben seine Plätze: ein leerer Ring ist frei. Auf dem Stein steht, was er
   kann und was die nächste Stufe daraus macht (Schaden 6 -> 7,2). Der Preis steht
   immer neben dem blauen Knopf, der verzaubert.
-- Kristallschrein: Bilder zeigen, was hineinkommt und was herauskommt, darunter
-  steht, wie viel du davon hast.
+- Kristallschrein: Im Stein liegt links der Kristall, sein Licht läuft nach
+  rechts und wird zu Mana. Darunter steht, wie viel du davon hast, und gleich
+  darunter liegen die beiden Knöpfe.
 
 FORSCHUNGSPUNKTE SIND KNAPP (neu)
 ---------------------------------

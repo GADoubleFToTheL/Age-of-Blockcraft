@@ -48,7 +48,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, recipes: D
 	scroll.follow_focus = true
 	_frame.body.add_child(scroll)
 	_wood = SharpBox.new()
-	_wood.texture = load("res://assets/ui/shelf.png")
+	_wood.texture = load("res://assets/ui/rack.png")
 	_wood.edge = Vector4(16, 20, 16, 32)
 	_wood.content_margin_left = POST
 	_wood.content_margin_right = POST

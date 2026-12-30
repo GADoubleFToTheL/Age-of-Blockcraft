@@ -464,7 +464,8 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 | Schiefertafel | `#2a303a`, Leiste `#b98d5a` | hier steht alles in Worten: Name, Zutaten, Grund. Wischspuren ganz leise, die Schrift hat Vorrang |
 | Nische (`niche`) | Bretter `#3a2a20` | dunkel, damit die Figur davor leuchtet. Sie steht auf einer Baumscheibe |
 | Runenplatte (`rune_slab`) | Stein `#86817f`, Zeichen `#3fdbe6` | graue Platte mit abgeschlagenem Rand, warm genug, dass sie neben dem Holz nicht lila wirkt. Schale im Ring aus vierzehn eigenen Zeichen, sie leuchten nur schwach; eines weist zum Feld mit dem Namen |
-| Regalfach (`shelf`) | Rückwand `#1f1810`, Brett `#754a2c`, Kante `#c08f58` | ein Fach je Art, zwischen zwei Pfosten. Die Dinge stehen auf der hellen Vorderkante, die Zahl steht darunter auf dem Brett, mit zwei Nägeln fest. Oben links ihr Name, klein und leise |
+| Stein des Kristallschreins (`shrine_slab`) | Stein `#86817f`, links `#3fdbe6`, rechts `#a06cf5` | dieselbe Platte wie am Runentisch, mit zwei Schalen im Kerbenring. Das Licht läuft durch eine breite Rinne von der einen in die andere und wird dabei violett: ein Pfeil, den es dort wirklich gibt. Unter jeder Schale ein dunkles Schriftfeld, darunter ihr Knopf, genauso breit |
+| Regalfach (`rack`) | Rückwand `#1f1810`, Brett `#754a2c`, Kante `#c08f58` | ein Fach je Art, zwischen zwei Pfosten. Die Dinge stehen auf der hellen Vorderkante, die Zahl steht darunter auf dem Brett, mit zwei Nägeln fest. Oben links ihr Name, klein und leise |
 | Fassung (`socket`) | Bronze `#b97b38` | Ring mit vier Krallen, leer ein dunkles Loch mit Raute, voll sitzt ein Runenstein darin. So zählt man freie Plätze ohne Zahl |
 
 - **Zahl unter dem Bild**, wo man nur entnimmt (Vorrat): Dort steht auch „1“ und „0“. Auf dem Bild nur in den Feldern, die man trägt.

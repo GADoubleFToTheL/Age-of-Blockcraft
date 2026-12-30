@@ -63,7 +63,8 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
   `cracks.png`, `notch.png` und `crumbs.png` daneben (so bricht ein Block auf) aus `risse.py`, `swing.png` (Bogen an der Klinge) aus `hieb.py`.
 - `assets/icons/`: Gebäude, Einheiten und Klassen, mit `aufnahme.py` aus den eigenen Modellen aufgenommen. Spielmodi und Schwierigkeitsgrade (`modes/`, `difficulties/`): `karten.py`, aus diesen Aufnahmen, den eigenen Block-Bildern und gemaltem Himmel.
 - Rahmen, Knöpfe, Felder und Zeichen der Fenster in `assets/ui/`: `oberflaeche.py`, mit Holz, Seil und Tuch aus `hausblatt.py`. Die Platte zum Herstellen mit der Stickerei auf dem Tuch, die Nische der Figur, die Runenplatte,
-  die Fassung für Runen und das Regal im Lager (`bench`, `bench_small`, `cloth_mark`, `niche`, `rune_slab`, `socket`, `shelf`): `werkbank.py`. Die Zeichen auf der Runenplatte sind frei erfunden.
+  die Fassung für Runen, das Regal im Lager und der Stein des Kristallschreins (`bench`, `bench_small`, `cloth_mark`, `niche`, `rune_slab`, `socket`, `rack`, `shrine_slab`): `werkbank.py`.
+  Die Zeichen auf der Runenplatte sind frei erfunden.
 
 ## Schriften (SIL Open Font License 1.1)
 
