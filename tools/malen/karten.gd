@@ -18,7 +18,7 @@ class Driver extends "res://_schau/film.gd":
 		GameSession.nation = "boar"; var data: Dictionary = GameData.load_game(GameData.AI_PATH)
 		foe = w._new_village(GameData.load_game(GameData.SETTINGS_PATH), GameData.load_game(GameData.ITEMS_PATH))
 		Effects._node = null  # keine Brösel und Blätter in der Luft, wo gerade umgebaut wurde
-		foe.is_foe = true; foe.name = data["name"]; foe.unit_limit = 99; foe.cloth = Color.html(data["cloth"]); foe.tint = Color.html(data["color"]); foe.nation = data
+		foe.is_foe = true; foe.name = data["name"]; foe.unit_limit = 99; foe.cloth = Color.html(data["cloth"]); foe.nation = data
 	func ort(d: float, s: float) -> Vector2:
 		var a: float = deg_to_rad(az); return von + Vector2(sin(a), -cos(a)) * d + Vector2(cos(a), sin(a)) * s
 	func fuss(at: Vector2) -> Vector3: return Vector3(at.x, wa.ground_y(floori(at.x), floori(at.y), 60, 120), at.y)

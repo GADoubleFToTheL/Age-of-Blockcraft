@@ -12,8 +12,7 @@ var tree_radius: int = Villager.TREE_SEARCH_RADIUS  ## so weit vom nächsten Lag
 var night_reach: float = 1.0  ## Anteil dieser Weite, den freie Leute gerade gehen: am Tag 1, nachts weniger (setzt World)
 var research: Research  ## null in Tests ohne Forschung
 var name: String = ""
-var tint: Color = Color.WHITE  ## Schimmer: der Lebensbalken eines Gegners und die schlichten Formen ohne Modell (Weiß = unverändert)
-var cloth: Color = Color.WHITE  ## Volksfarbe: Fahnen, Planen und Vorhänge seiner Häuser, Kleidung seiner Leute
+var cloth: Color = Color.WHITE  ## Volksfarbe: Fahnen, Planen und Vorhänge seiner Häuser, Kleidung seiner Leute, dazu schlichte Formen ohne Modell
 var nation: Dictionary = {}  ## sein Volk aus ai.json: was seine Leute ("people") und Häuser ("houses") am Umriss zeigt. Leer = wie alle
 var icon: Texture2D  ## sein Fahnenzeichen für die Anzeige, null = keins
 var is_foe: bool = false  ## Gegner der Figur: Über seinen Leuten steht immer ein rotes Dreieck, und ihre Lebensbalken sind rot mit hellem Rand

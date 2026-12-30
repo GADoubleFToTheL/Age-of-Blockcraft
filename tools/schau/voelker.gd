@@ -18,7 +18,7 @@ class Driver extends "res://_schau/helfer.gd":
 	func _nation(id: String) -> Village:
 		GameSession.nation = id; var data: Dictionary = GameData.load_game(GameData.AI_PATH)
 		var village: Village = _w._new_village(GameData.load_game(GameData.SETTINGS_PATH), GameData.load_game(GameData.ITEMS_PATH))
-		village.is_foe = true; village.name = data["name"]; village.unit_limit = 99; village.cloth = Color.html(data["cloth"]); village.tint = Color.html(data["color"])
+		village.is_foe = true; village.name = data["name"]; village.unit_limit = 99; village.cloth = Color.html(data["cloth"])
 		if OS.get_environment("OHNE") == "": village.nation = data; village.icon = ItemSlot.icon_of(data)
 		return village
 	func _pic(name: String, from: Vector3, to: Vector3, fov: float) -> void:

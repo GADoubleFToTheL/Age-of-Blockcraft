@@ -96,7 +96,7 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	var box := BoxMesh.new()
 	box.size = Vector3(size_of(building_data))
 	_material = StandardMaterial3D.new()
-	_material.albedo_color = Color.html(String(building_data.get("color", "#ffffff"))) * (Color.WHITE if village == null else village.tint)
+	_material.albedo_color = Color.html(String(building_data.get("color", "#ffffff"))) * (Color.WHITE if village == null else village.cloth)
 	box.material = _material
 	($Mesh as MeshInstance3D).mesh = box
 	var parts: Variant = building_data.get("model")

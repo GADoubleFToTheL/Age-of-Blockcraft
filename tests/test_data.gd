@@ -578,7 +578,7 @@ func test_every_enchantment_place_can_be_filled() -> void:
 			.is_less_equal(fitting)
 
 
-## Jedes Volk hat Namen, Farben, Begrüßung und einen Plan, der aufgeht. Geprüft wird, was im Spiel ankommt: sein Eintrag über dem Gemeinsamen.
+## Jedes Volk hat Namen, Farbe, Begrüßung und einen Plan, der aufgeht. Geprüft wird, was im Spiel ankommt: sein Eintrag über dem Gemeinsamen.
 func test_ai_data() -> void:
 	var cloths: Dictionary[Color, String] = {Color.html(GameData.load_json(GameData.PLAYER_PATH)["cloth"]): "der Spieler",
 		Color.html(GameData.load_json(GameData.WORLD_PATH)["guard"]["cloth"]): "die Räuber"}
@@ -587,8 +587,6 @@ func test_ai_data() -> void:
 		var ai: Dictionary = GameData.load_game(GameData.AI_PATH)
 		_check_ai(ai)
 		assert_str(ai["hello"]).override_failure_message("'%s': die Begrüßung nennt den Namen nicht" % id).contains(ai["name"])
-		assert_float(Color.html(ai["color"]).get_luminance()).override_failure_message("'%s': Im Balken sähe man nicht, wie viel Leben noch da ist" % id) \
-			.is_between(0.35, 0.85)  # sein Grund ist fast schwarz, sein Rand fast weiß
 		var mine: Color = Color.html(ai["cloth"])
 		assert_bool(mine.h < 0.17 and mine.s > 0.6 and mine.v > 0.7).override_failure_message("'%s': Feinde tragen eine leuchtend warme Farbe, Blau sind wir" % id).is_true()
 		for other: Color in cloths:  # auf einen Blick muss man sehen, wer da kommt. Fremde Völker dürfen sich näher sein: In einem Spiel gibt es immer nur eins
@@ -625,8 +623,7 @@ func _check_ai(ai: Dictionary) -> void:
 	var start: Dictionary = buildings.get(String(ai.get("start_building", "")), {})
 	assert_bool(bool(start.get("dropoff", false))).is_true()  # ohne Lager könnten die Dorfbewohner nichts abliefern
 	assert_array(start.get("spawns", [])).is_not_empty()  # ohne Dorfbewohner arbeitet niemand
-	for key: String in ["color", "cloth"]:
-		assert_bool(Color.html_is_valid(ai[key])).is_true()
+	assert_bool(Color.html_is_valid(ai["cloth"])).is_true()
 	assert_str(ai["name"]).is_not_empty()
 	assert_float(float(ai.get("distance", 0.0))).is_greater(float(settings["village_view_distance"]))  # nicht im eigenen Dorf
 	assert_int(int(settings["village_view_distance"])).is_between(32, int(settings["graphics"]["view_distance"]))

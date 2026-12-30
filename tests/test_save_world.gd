@@ -174,8 +174,8 @@ func test_the_world_from_a_number_comes_back() -> void:
 	var falcon: Dictionary = GameData.load_json(GameData.AI_PATH)["nations"]["falcon"]
 	assert_str(loaded._hello).is_equal(falcon["hello"])  # gespeichert wurde in den ersten anderthalb Minuten, da stand es noch aus
 	var enemy: Village = loaded._village.enemies[0]
-	assert_array([enemy.name, enemy.cloth, enemy.tint, loaded._ai._plan.size(), loaded._ai._attack["guard"]]) \
-		.is_equal(["Falkenleute", Color.html(falcon["cloth"]), Color.html(falcon["color"]), falcon["plan"].size(), falcon["attack"]["guard"]])
+	assert_array([enemy.name, enemy.cloth, loaded._ai._plan.size(), loaded._ai._attack["guard"]]) \
+		.is_equal(["Falkenleute", Color.html(falcon["cloth"]), falcon["plan"].size(), falcon["attack"]["guard"]])
 	GameSession.world_seed = 0
 	var again: LandGenerator = loaded._world_access.generator
 	assert_int(again.world_seed).is_equal(7)

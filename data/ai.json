@@ -19,7 +19,6 @@
 	"nations": {
 		"boar": {
 			"name": "Eberleute",
-			"color": "#ff5c33",
 			"cloth": "#d8392c",
 			"hello": "Deine Nachbarn sind die Eberleute. Sie kommen früh und kämpfen von nah: Stell ihnen eigene Keulenkämpfer in den Weg, später Türme und Schützen.",
 			"icon": "icons/nations/boar",
@@ -110,7 +109,6 @@
 		},
 		"falcon": {
 			"name": "Falkenleute",
-			"color": "#ffc21a",
 			"cloth": "#e8b01e",
 			"hello": "Deine Nachbarn sind die Falkenleute. Sie schießen von weitem und bauen Türme: Rüstung und schnelle Leute helfen.",
 			"icon": "icons/nations/falcon",
@@ -198,7 +196,6 @@
 		},
 		"charcoal": {
 			"name": "Köhlerleute",
-			"color": "#ff8a3c",
 			"cloth": "#e8741e",
 			"hello": "Deine Nachbarn sind die Köhlerleute. Sie bleiben lange ruhig, haben aber als Erste Schusswaffen: Greif früh an oder rüste dich.",
 			"icon": "icons/nations/charcoal",
