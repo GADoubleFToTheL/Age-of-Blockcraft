@@ -712,3 +712,91 @@ Fall (Leben der Figur)	Krieger 120	Heiler 130	Baumeister 100	Magier 80	Schütze 
 Abgewehrt: vorher 92 von 93, danach 91 von 92. Beide Ausnahmen beim Schützen allein: Das Messprogramm fand zwei Minuten lang keine freie Schussbahn. Lager sonst 98 bis 100 %
   Der Krieger im letzten Fall hat eine Bronzerüstung (144 Leben). Das Messprogramm geht nie zurück und isst nichts, ein Mensch kommt besser davon
 Nicht gemessen: Fähigkeiten über Stufe 5, Angriffe nach dem Mittelalter mit Rittern
+
+# Der lange Verlauf bis Minute 150 (Fahrplan 7.5 bis 7.11, Inhalte Schritt 12, 26.12.2026)
+## dorf.gd STUFE=Mittel RAID=tot LEICHT=1 HZ=30, je Volk ein Lauf: VOLK=boar ZAHL=1, VOLK=falcon ZAHL=3, VOLK=charcoal ZAHL=2. Minute 0 bis 74 mit SPEICHERN=74, der Rest mit LADEN
+## Gewünscht: Zeitalter 15 / 22–28 / 36–43 / 58–68 (Köhlerleute 15 / 22–28 / 33–42 / 47–60), Großes Portal ab Minute 118 bis 130, ab etwa Minute 90 eine neue Waffe im Angriff
+Eberleute, Zeitalter 2 bis 5:	15,0 25,7 36,2 61,1. Angriffe 20:4 25:5 29:6 34:10 39:12 46:14 52:16 58:15 67:18 72:16, der erste Ritter in Minute 52
+Falkenleute:	15,0 28,0 37,3 66,5. Angriffe 26:5 31:5 36:9 41:11 46:13 51:15 58:14 63:8 74:17, Bogen ab 41, Armbrust ab 51
+Köhlerleute:	15,0 25,6 33,0 47,0. Angriffe 30:4 36:6 41:6 47:6 58:8 64:16 71:16, das erste Maschinengewehr in Minute 58, Pistolen ab 64
+Eberleute ab Minute 75:	77:16 82:11 88:15 95:20 102:20 109:20 114:14 118:13 132:22 138:22 147:21, Raketen ab 95. Portal im Bau 120, läuft 121
+Falkenleute ab Minute 75:	80:20 90:22 97:22 105:22 110:13 115:8 123:22 132:22 141:22, Maschinengewehre ab 90. Portal im Bau 115, läuft 116
+Köhlerleute ab Minute 75:	80:18 88:14 99:20 108:18 114:6 130:23 141:19, Raketen ab 88. Portal im Bau 115, läuft 117
+Davor, Stand vom 25.12.:	bis Minute 150 bei keinem ein Raketenschütze oder Maschinengewehr, und kein Großes Portal: Zwölf Sammler fanden in einer Viertelstunde drei bis fünf Kristalle
+  (graben.gd-Probe in drei Welten; mit eigenem Stollen für jeden 58 bis 89), und das Eisen reichte nicht (der Markt gab nur Holz)
+Davor, neue Waffen vor dem Portal im Plan:	Eberleute bis Minute 150 kein Portal. „Erster offener Schritt“ war sechsmal das Portal, aber jeder gefallene Raketenschütze stand im Plan davor und nahm
+  das Eisen wieder weg. Seitdem stehen neue Waffen hinter dem Portal
+Köhlerleute gleich mit zwei Raketenschützen:	80:18 88:13 99:21 108:18 114:6 127:20 138:18 149:15, Portal im Bau 119, es läuft 121. Für ein Dorf wie in Minute 60 zu stark (unten), darum jetzt erst einer
+## dieselben Werte mit STUFE=Leicht und STUFE=Schwer, DAUER=65. Gewünscht: auf „Leicht“ nie ein einzelner Mann und höchstens halb so viele wie auf „Mittel“, auf „Schwer“ rund anderthalbmal so viele
+Leicht, Eberleute:	Zeitalter 30,0 63,6. Angriffe 30:2 37:3 43:4 51:5 58:5 64:5
+Leicht, Falkenleute:	30,0. Angriffe 39:3 46:3 54:3 61:3 (davor, mit voller Wache, je ein Mann)
+Leicht, Köhlerleute:	30,0 36,9. Angriffe 45:2 53:4 61:4
+Schwer, Eberleute:	Zeitalter 12,0 20,6 29,6 50,1. Angriffe 15:6 22:9 28:12 35:15 41:18 48:20 54:24 61:26
+Schwer, Falkenleute:	12,0 23,5 31,2 53,1. Angriffe 20:8 27:10 34:14 41:17 49:20 60:23
+Schwer, Köhlerleute:	12,0 18,4 26,4 37,6. Angriffe 22:6 31:11 39:11 48:16 60:22, ab dem vierten mit zwei, dann drei Maschinengewehren und drei, dann acht Pistolen
+## dorf.gd SPIELER=1 FUNDE=5 WAHL=overseers,warlords EILIG=1, Welt 1: ein gespieltes Dorf. Gewünscht: spätestens alle zehn Minuten etwas Neues
+Zeitalter 2 bis 5 nach 11,9 23,5 33,0 74,9 min. Neues in Minute 3 6 8 8 9 10 12 16 17 18 24 29 30 33 40 47 57 66 75 79 83 84 94 102 112, die größte Lücke sind 10,1 min. Dazu fünf Funde
+  In Minute 114 baut der Gegner sein Großes Portal, in Minute 117 läuft es, und das Dorf zieht mit allen 18 Soldaten los (dort endet der Lauf)
+  Minute 60: 14 Sammler, 14 Soldaten, je zwei von sieben Sorten. Minute 90: 16, Minute 115: 17 und ein Geschützturm
+## dasselbe mit ANGRIFFE=1, DAUER=47: Der Gegner (Eberleute, „Mittel“) greift dieses Dorf wirklich an, ohne Figur. Gewünscht: Es hält bis Minute 45 in vier von fünf Welten,
+## ohne Soldaten und Türme fällt sein Lager vor Minute 40
+Welt 1, 4, 5, 6, 7:	hält in allen fünf. Angriffe um Minute 20 (4), 25 (5 bis 6), 30 (6 bis 8), 35 (10), 40 (11 bis 12), 45 bis 47 (11 bis 14), jeder nach rund einer Minute abgewehrt, das Lager
+  immer bei 100 %. Verloren gingen insgesamt ein Wachturm (Welt 7, Minute 39) und drei Sammler (Welt 4, der letzte Angriff)
+ohne Soldaten und Türme (OHNE=1), Welt 1, zwei Läufe:	verfehlt, das Dorf steht nach 32 und 47 Minuten noch. Vier Keulenkämpfer brauchen rund 240 s für ein Lager (3200 Leben). In Minute 30 waren im einen Lauf
+  von zwölf Sammlern einer und von sechs Lagern vier übrig, im anderen nach dem zweiten Angriff fünf von dreizehn und fünf von sechs. Verloren ist erst, wer das letzte Lager verliert (liegt als Idee im Fahrplan)
+## angriff.gd KLASSE=Krieger: Trupps ab Minute 85 gegen Dörfer mit zwei Wachtürmen und Burg. E = 9 Keulen, 4 Speere, 1 Ritter, 2 Raketen; F = 6 Bogen, 3 Armbrust, 4 Keulen, 5 Schleudern, 2 MG;
+## K = 8 Pistolen, 4 Keulen, 2 Speere, 2 MG, 2 Raketen; K1 = K mit nur einer Rakete. Gewünscht: Wer sein Dorf ausbaut, hält stand, ein kleines verliert
+sechs Soldaten (3 Schwert, 3 Bogen), Krieger Stufe 8:	E 3 von 3, Lager 92 bis 100 %, alle sechs fallen; F 3 von 3, Lager 100 %, alle sechs fallen; K 0 von 3
+  dieselben Trupps ohne die neuen Waffen: Eberleute 3 von 3, fünf, fünf und drei der sechs leben noch; Köhlerleute 3 von 3, Lager 100 %, keiner lebt
+vierzehn (je 2 Keule, Speer, Schleuder, Schwert, Bogen, Ritter, Armbrust), Stufe 7, Eisenrüstung:	E 3 von 3; F 3 von 3; K 1 von 3; K1 4 von 4, Lager 100, 100, 100, 24 %
+sechzehn (dazu 2 Pistolen), Stufe 8, Plattenrüstung:	K 4 von 4, Lager 89, 88, 19, 95 %; K1 4 von 4, Lager 49, 100, 100, 100 %
+acht (3 Schwert, 3 Armbrust, 2 MG) und ein Geschützturm:	K 3 von 3, Lager 86, 100, 77 %
+zehn moderne und ein Geschützturm, ohne Figur:	E 8 und 9 der zehn leben noch; K 2 und 1; K ohne Raketen 7 und 7; F 3 und 4 (je zwei Läufe)
+sechs Soldaten, ohne Figur:	E ohne Raketen 2 von 2, mit Raketen fällt das Lager in einem von zwei Läufen
+Ringmauer mit Tor (RING=17), vier Schützen oben, drei Schwerter:	ohne Figur und mit einem Wachturm fällt das Lager gegen E nach 37 und 39 s, mit Figur und zwei Wachtürmen 3 von 3. Das Tor
+  schlagen sie jedes Mal ein, hängen blieb niemand
+## angriff.gd, dieselben Trupps gegen ein Dorf ohne Soldaten und ohne Figur, einmal wie bisher (Türme sehen nicht durch Laub), einmal mit der Änderung vom 26.12.2026
+eine Burg gegen 6 Keulen, 2 Speere:	bisher in 6 von 7 Kämpfen nach 120 s noch ein Mann übrig, unter einem Laubblock an der Mauer und unverletzt; jetzt 3 von 3 abgewehrt nach 41 bis 43 s
+zwei Wachtürme und eine Burg gegen 9 Keulen, 4 Speere, 1 Ritter:	bisher fallen alle drei, 4 und 5 von 14 übrig, Lager 76 bis 88 %; jetzt ebenso, 4 und 4 übrig, Lager 82 und 85 %. Alle Kämpfe weiter oben sind noch ohne diese Änderung gemessen
+## Kristall im eigenen Dorf (Eisenzeit, alle entscheiden selbst, 15 Minuten, Wunsch-Vorrat 5). Gewünscht: einer sucht, die anderen Vorräte wachsen weiter
+zwölf Sammler, Welt 1:	15 Kristalle, es suchte einer, zeitweise zwei. Holz 200 auf 311, Stein 250 auf 1145, Eisen 15 auf 41, Bronze 20 auf 42
+sechs Sammler, Welt 2:	17 Kristalle, es suchte einer, ab Minute 14 keiner mehr. Holz 200 auf 216, Stein 250 auf 957, Eisen 15 auf 40, Bronze 20 auf 28
+## Absturz im langen Lauf („corrupted double-linked list“, vorher dreimal in rund 70 Läufen)
+Unter dem Aufpasser tools/messen/absturz.sh (gdb), der bei einem Absturz jeden Aufrufweg mitschreibt, rund 50 lange Läufe über 45 bis 150 Spielminuten:	kein einziger Absturz
+  Gefunden ist die Ursache damit nicht. Wahrscheinlich verschwand sie mit einer der Änderungen seit dem 25.12., sicher ist das nicht. Beim nächsten Mal gleich mit dem Aufpasser messen
+
+# Nachmessung am 30.12.2026: Jeder gräbt in frischem Boden, Markt und zweiter Rennofen kommen gleich nach „Burgenbau“
+## dorf.gd wie oben, Minute 0 bis 130. Gewünscht: Trupps wie oben ± 15 %, Portal bis Minute 125, im eigenen Dorf wieder Erz nach Minute 50
+Neue Gruben, alter Plan:	Eberleute 20:4 25:5 29:8 34:10 39:12 43:11 48:8 55:14 59:10 64:7 68:5 73:5 78:7 82:6 88:9 97:13 106:15 111:9 116:6 120:5, bis Minute 130 kein Portal: Das Erz lag auf Halde, ein Ofen schmolz es
+  nicht schnell genug, und den Markt bauten sie nie. Köhlerleute und Falkenleute kaum verändert
+Neue Gruben, neuer Plan, Eberleute:	Zeitalter 15,0 22,5 36,0 62,7. Angriffe 20:4 25:5 29:5 34:10 39:10 43:12 49:14 54:18 59:15 63:7 72:21 77:12 83:12 91:19 100:23 108:21 113:10 128:25, die ersten zwei Ritter in Minute 54, Raketen ab 91
+Köhlerleute, erste Fassung:	15,0 22,3 33,0 47,0. Angriffe 30:4 36:6 41:6 47:6 53:16 60:18 71:19 81:20 88:16 99:22 108:21 125:23, acht Pistolen und zwei Maschinengewehre schon in Minute 53, Raketen ab 88
+Köhlerleute, endgültiger Plan (neue Waffen in Stufen, keine Ritter):	15,0 22,1 33,0 47,0. Angriffe 30:4 36:6 41:6 47:6 53:10 59:14 65:14 71:14 76:14 82:15 89:16 94:16 101:17 107:17 116:17 123:23,
+  vier Pistolen ab 53, acht ab 59, eine Rakete ab 82, das erste Maschinengewehr ab 89, in Minute 123 fünf davon und vier Raketen. Portal im Bau und in Betrieb zwischen Minute 109 und 114
+Falkenleute:	15,0 20,5 36,0 60,7. Angriffe 26:5 31:7 36:9 41:11 47:13 52:15 57:17 64:19 74:20 80:21 90:23 100:25 109:25 114:9 125:25, Bogen ab 31, Armbrust ab 52, Maschinengewehre ab 90
+Eisenerz heim je 25 Minuten ab Minute 25:	Eberleute 279 241 331 301, Köhlerleute 266 334 315 355, Falkenleute 303 282 292 299. Auf Halde liegen danach höchstens 15. Portal im Bau und in Betrieb zwischen Minute 110 und 120 bei allen dreien
+## Warum die Köhlerleute in Stufen stärker werden: dorf.gd SPIELER=1 ANGRIFFE=1, Welt 2, ohne Figur, und angriff.gd mit zwei Wachtürmen und Burg
+Plan mit Maschinengewehren schon ab Zeitalter 5:	Minute 53 kommen 16 mit 8 Pistolen und 3 Maschinengewehren, das Lager fällt in Minute 57,6 (vierzehn eigene Soldaten, zwei Türme, Burg)
+Maschinengewehre ab Minute 70:	52,9:10 58,9:14 64,9:14 abgewehrt, 71,3:16 mit den ersten zwei Maschinengewehren: Das Lager fällt in Minute 75,9
+Gegen vierzehn (je 2 Keule, Speer, Schleuder, Schwert, Bogen, Ritter, Armbrust), ohne Figur:	4 Pistolen, 6 Keulen, 3 Speere 3 von 3 (12 bis 13 leben); 8 Pistolen, 6 Keulen, 3 Speere 3 von 3 (8 bis 12);
+  dazu zwei Ritter 3 von 3 (1, 12, 9), vier Ritter 2 von 3. Mit Krieger Stufe 7 in Eisen halten sie auch gegen vier Ritter 3 von 3
+Gegen sechzehn (dazu 2 Pistolen), Krieger Stufe 7 bis 8:	8 Pistolen, 4 Keulen, 2 Speere, 1 Rakete mit einem Maschinengewehr 3 von 3 ohne Figur (4, 8, 6 leben); mit zweien 3 von 3 (1, 12, 1);
+  mit zweien und zwei Rittern 1 von 3; mit zweien und vier Rittern 1 von 3; mit zweien und zwei Raketen 2 von 3 (0, 1, 1 leben)
+Der volle Trupp nach Minute 120 (8 Pistolen, 5 Maschinengewehre, 4 Raketen, 4 Keulen, 2 Speere), Krieger Stufe 8, Plattenrüstung:	gegen zwölf moderne (je 2 Schwert, Ritter, Bogen, Armbrust,
+  Pistole, Maschinengewehr) mit Geschützturm 3 von 3, gegen zwölf mit 4 Maschinengewehren ohne Geschützturm 2 von 2, gegen zwölf einfache (Keule bis Bogen) mit Geschützturm 0 von 2,
+  gegen sechzehn gemischte 0 von 3, gegen vierundzwanzig gemischte 1 von 2. Es zählt, womit deine Leute kämpfen, nicht wie viele es sind
+  dazu vier Ritter, gegen zwölf moderne mit Geschützturm:	0 von 3, das Lager fällt nach 31 bis 39 s. Darum bilden die Köhlerleute keine Ritter mehr aus
+## dorf.gd SPIELER=1 ANGRIFFE=1, DAUER=74: ein Dorf ohne Figur unter echten Angriffen bis Minute 74. Gewünscht: Es steht noch
+Eberleute, Welt 1:	20:4 25:5 30:5 35:9 39:12 45:12 50:16 56:18 72:20. Der Angriff mit den ersten drei Rittern (56) kostet Burg, Türme und alle Soldaten, das Lager bleibt bei 100 %. Eigene Zeitalter 2 bis 4 nach 10,8 19,9 33,0
+Falkenleute, Welt 3:	26:5 31:7 37:9 42:11 47:13 52:15 58:17 65:19, alle abgewehrt, kaum Verluste. Eigene Zeitalter 2 bis 5 nach 9,6 16,7 29,1 50,7
+Köhlerleute, Welt 2, endgültiger Plan:	30:4 36:6 42:6 48:6 53:10 59:14 67:14, alle abgewehrt, das Lager bleibt bei 100 %. Der erste mit acht Pistolen (59) lässt von vierzehn Soldaten einen übrig.
+  Den nächsten in Minute 73 (wieder 14 mit acht Pistolen) viermal gespielt: zweimal nach rund einer Minute abgewehrt, einmal sind danach alle Soldaten tot und noch vier Sammler
+  und drei von sieben Lagern übrig, einmal fällt das letzte Lager in Minute 78. Ohne Figur steht das Dorf dort auf der Kippe. Mit Krieger Stufe 7 hielt es denselben Trupp samt vier Rittern 3 von 3
+## STUFE=Leicht und STUFE=Schwer mit den neuen Plänen und Gruben, DAUER=65. Gewünscht wie oben: „Leicht“ höchstens halb so viele wie „Mittel“ und nie ein einzelner, „Schwer“ rund anderthalbmal so viele
+Leicht, Eberleute:	Zeitalter 30,0 35,6. Angriffe 30:2 37:3 43:4 50:5 56:6 63:7
+Leicht, Falkenleute:	30,0 34,8. Angriffe 39:3 46:4 53:5 61:6
+Schwer, Eberleute:	Zeitalter 12,0 18,5 29,4 46,7. Angriffe 15:6 22:9 28:12 35:15 41:18 48:21 55:24 62:27, das ist im Mittel 1,7-mal so viel wie auf „Mittel“
+Schwer, Köhlerleute bis Minute 50:	Zeitalter 2, 4, 5 in 12,0 26,9 37,6. Angriffe 23:5 31:11 39:11 47:11
+## Zur Vorsicht bei allen Probekämpfen mit angriff.gd: Es stellt den Trupp geschlossen in 38 Blöcken Entfernung hin. Im Spiel läuft er 160 Blöcke weit und kommt nach und nach an (Pistole 4,8,
+## Keule und Speer 4,0, Rakete 3,6, Maschinengewehr 3,0 Blöcke je Sekunde). Die Probekämpfe sind also die härtere Aufstellung. Aus 120 Blöcken verlieren zwölf einfache Soldaten mit Geschützturm
+## gegen den vollen Köhler-Trupp drei von sechs Kämpfen statt zwei von zwei
