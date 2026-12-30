@@ -7,8 +7,8 @@ const BUTTON: Array[String] = ["normal", "hover", "pressed", "disabled"]
 const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"Button": ["normal", "hover", "pressed", "disabled", "focus"], "ChoiceButton": ["pressed", "hover_pressed"],
 	"TileButton": ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"], "KeyButton": ["normal", "hover", "pressed", "hover_pressed", "disabled"],
-	"DoneTile": ["disabled"], "ReadyTile": ["normal", "hover", "pressed", "disabled"], "OpenTile": ["disabled"], "GoalBoard": ["normal", "hover", "pressed", "disabled"], "LockedTile": ["normal"],
-	"ColumnField": ["panel"], "PointSign": ["normal"], "CloseButton": ["normal", "hover", "pressed", "focus"],
+	"DoneTile": ["disabled"], "ReadyTile": ["normal", "hover", "pressed", "disabled"], "OpenTile": ["disabled"], "GoalBoard": ["normal", "hover", "pressed", "disabled"], "GoalPlace": ["normal", "hover", "pressed", "focus"], "LockedTile": ["normal"],
+	"ColumnField": ["panel"], "NeededRing": ["panel"], "PointSign": ["normal"], "CloseButton": ["normal", "hover", "pressed", "focus"],
 	"TabButton": ["normal", "hover", "pressed", "hover_pressed", "focus"],
 	"HSlider": ["slider", "grabber_area", "grabber_area_highlight"], "ProgressBar": ["background", "fill"], "ThinBar": ["background", "fill"],
 	"VScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"], "HScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"],

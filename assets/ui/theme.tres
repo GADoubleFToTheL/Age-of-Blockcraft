@@ -701,6 +701,25 @@ texture = ExtResource("field_ready")
 edge = Vector4(8, 8, 8, 8)
 tint = Color(0.8, 0.8, 0.8, 1)
 
+[sub_resource type="StyleBoxEmpty" id="goal_place"]
+
+[sub_resource type="StyleBoxFlat" id="needed_ring"]
+bg_color = Color(0, 0, 0, 0)
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.8431, 0.4157, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+
 [sub_resource type="StyleBoxFlat" id="point_sign"]
 content_margin_left = 6.0
 content_margin_top = 1.0
@@ -1003,6 +1022,13 @@ GoalBoard/styles/disabled = SubResource("goal_board_locked")
 GoalBoard/styles/hover = SubResource("goal_board_hover")
 GoalBoard/styles/normal = SubResource("goal_board")
 GoalBoard/styles/pressed = SubResource("goal_board_pressed")
+GoalPlace/base_type = &"Button"
+GoalPlace/styles/focus = SubResource("focus_tight")
+GoalPlace/styles/hover = SubResource("goal_place")
+GoalPlace/styles/normal = SubResource("goal_place")
+GoalPlace/styles/pressed = SubResource("goal_place")
+NeededRing/base_type = &"PanelContainer"
+NeededRing/styles/panel = SubResource("needed_ring")
 OpenTile/base_type = &"TileButton"
 OpenTile/styles/disabled = SubResource("tile")
 PointSign/base_type = &"Label"

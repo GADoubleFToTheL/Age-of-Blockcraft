@@ -3971,19 +3971,40 @@ msgid "Ein neues Zeitalter"
 msgstr "A New Age"
 
 #. Wort
-#. scripts/ui/goals_window.gd: open
+#. scripts/ui/goals_window.gd: setup
 msgid "{release_mouse}: schließen"
 msgstr "{release_mouse}: close"
 
-#. Satz
+#. Wort
 #. scripts/ui/goals_window.gd: _refresh
-msgid "%d von %d erreicht"
-msgstr "%d of %d reached"
+msgid "%d von %d"
+msgstr "%d of %d"
 
 #. Satz
-#. scripts/ui/goals_window.gd: _show_news
+#. scripts/ui/goals_window.gd: _refresh
+msgid "%d von %d geschafft"
+msgstr "%d of %d complete"
+
+#. Wort
+#. scripts/ui/goals_window.gd: _describe
+msgid "bringt %d Forschungspunkte"
+msgstr "earns %d research points"
+
+#. Wort
+#. scripts/ui/goals_window.gd: _describe
+#. scripts/ui/goals_window.gd: show_goal
+msgid "geschafft"
+msgstr "complete"
+
+#. Satz
+#. scripts/ui/goals_window.gd: _describe
 msgid "%s – das ist neu:"
 msgstr "New in the %s:"
+
+#. Satz
+#. scripts/ui/goals_window.gd: _describe
+msgid "Golden umrandet ist, was du als Nächstes schaffen kannst. Zeig auf ein Bild, dann liest du hier, was zu tun ist."
+msgstr "What you can do next is framed in gold. Point at any picture to read what to do."
 
 #. Wort
 #. scripts/ui/research_tree.gd: oben

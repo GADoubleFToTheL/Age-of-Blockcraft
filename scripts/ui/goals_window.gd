@@ -1,27 +1,33 @@
 class_name GoalsWindow
 extends Control
-## Seite „Ziele“, der vierte Reiter neben Forschung, Magie und Klasse: oben, was im laufenden Zeitalter neu ist ("news" in data/ages.json),
-## darunter je Gruppe eine Spalte mit den Zielen aus data/milestones.json, was sie bringen und wie weit man ist. Hier ist nichts abzuholen,
-## die Punkte kommen von selbst (Research.notice). Eine eigene Taste hat die Seite nicht: Nur Esc schließt sie.
+## Seite „Ziele“, der vierte Reiter neben Forschung, Magie und Klasse: je Gruppe ein Regal mit den Zielen aus data/milestones.json. Auf der
+## goldenen Tafel oben steht das nächste, mit Satz, Punkten und Stand, auf den Brettern darunter alle anderen: Erreichtes in voller Farbe mit
+## Haken, was noch fehlt, wie aus dunklem Holz geschnitzt. Die Zeile unten erklärt, worauf man zeigt; sonst steht dort, was im laufenden Zeitalter neu ist ("news"
+## in data/ages.json). Hier ist nichts abzuholen, die Punkte kommen von selbst (Research.notice). Eine eigene Taste hat die Seite nicht: Nur
+## Esc schließt sie.
 
 signal page_chosen(id: String)  ## Klick auf einen anderen Reiter (ResearchTree.PAGES)
 
-const COLUMN: float = 328.0
-const FIELD: int = 11  ## so weit reicht das dunkle Feld einer Spalte links und rechts über sie hinaus
-const GAP: int = 27  ## zwischen den Spalten: So stehen die Felder genau da, wo sie auf den anderen drei Seiten stehen
-const ROW: float = 37.0  ## je Ziel: Zehn passen unter die Zeilen zum Zeitalter
-const LOOSE_ROW: float = 43.0  ## … und so hoch in der Steinzeit, die keine hat
-const BOX := Vector2(24, 24)  ## Kästchen für den Haken
+const CARD := Rect2(10, 32, 322, 108)  ## die goldene Tafel im Feld einer Spalte (assets/ui/goal_card.png)
+const PLACE := Rect2(10, 144, 107, 100)  ## der erste Platz auf dem Regal; drei stehen nebeneinander, drei Bretter passen untereinander
+const BOARD := Rect2(7, 194, 328, 20)  ## das erste Brett
+const SHELF: Texture2D = preload("res://assets/ui/shelf.png")
 
 var _village: Village
 var _goals: Dictionary = {}  ## milestones.json ohne das, was es in dieser Welt nicht gibt
+var _groups: Dictionary[String, Array] = {}  ## Gruppe -> ihre Ziele
+var _needs: Dictionary[String, int]  ## Ziel -> ab diesem Zeitalter ist es zu schaffen
+var _pictures: Dictionary[String, AtlasTexture] = {}  ## Ziel -> sein Bild ohne leeren Rand: Sonst schwebte es über dem Brett
 var _frame: WindowFrame
-var _total: Label  ## „9 von 25 erreicht“
-var _news: VBoxContainer
-var _news_age: int = 0  ## dieses Zeitalter steht oben da
-var _checks: Dictionary[String, TextureRect] = {}  ## Haken im Kästchen; zu sehen, wenn das Ziel erreicht ist
-var _counts: Dictionary[String, Label] = {}  ## Stand eines gezählten Ziels, z. B. „12/50“
-var _points: Dictionary[String, Label] = {}
+var _total: Label  ## „9 von 25 geschafft“
+var _bar: ProgressBar
+var _canvas: Control  ## zeichnet Felder und Bretter
+var _reached: Dictionary[String, Label] = {}  ## Gruppe -> „3 von 9“
+var _cards: Dictionary[String, Place] = {}  ## Gruppe -> ihre goldene Tafel
+var _places: Dictionary[String, Place] = {}  ## Ziel -> sein Platz auf dem Regal; frei, solange es auf der Tafel steht
+var _explain: ExplainRow
+var _carved := ShaderMaterial.new()  ## so sieht aus, was noch fehlt
+var _pointed: String = ""  ## Ziel unter der Maus
 
 
 ## goals: milestones.json mit den Punkten dieses Spielmodus (GameData.load_game).
@@ -33,42 +39,41 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 	_frame = WindowFrame.open_in(self, ResearchTree.PAGES["goals"])
 	_frame.custom_minimum_size = ResearchTree.WINDOW
 	ResearchTree.tabs(_frame, "goals", has_class, page_chosen.emit)
-	_total = _add_text(_frame.head, &"")
-	_news = VBoxContainer.new()
-	_news.add_theme_constant_override("separation", 0)
-	_frame.body.add_child(_news)
-	_frame.body.add_theme_constant_override("separation", 5)  # sonst passen zehn Ziele mit den Zeilen zum Zeitalter nicht darunter
-	var groups: HBoxContainer = _add_row(_frame.body)
-	groups.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	groups.add_theme_constant_override("separation", GAP - 2 * FIELD)
-	var columns: Dictionary[String, VBoxContainer] = {}
+	_bar = Place.new_bar()
+	_bar.custom_minimum_size.x = 200.0
+	_frame.head.add_child(_bar)
+	_total = Label.new()
+	_frame.head.add_child(_total)
+	_canvas = Control.new()
+	_canvas.custom_minimum_size = ResearchTree.AREA
+	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.draw.connect(_draw_shelves)
+	_frame.body.add_child(_canvas)
+	_explain = ExplainRow.new()
+	_explain.keys.say("{release_mouse}: schließen")
+	_frame.body.add_child(_explain)
+	_needs = ages_needed(goals)
+	_carved.shader = load("res://assets/ui/carved.gdshader")
 	for id: String in goals:
 		if goals[id].get("enemy", false) and village.enemies.is_empty():
 			continue  # in der friedlichen Welt ist niemand zu besiegen
 		if goals[id]["trigger"]["type"] == "find" and GameSession.world_seed == 0:
 			continue  # in der Welt von früher gibt es nichts zu entdecken
 		_goals[id] = goals[id]
-		var group: String = goals[id].get("group", "")
-		if not columns.has(group):
-			columns[group] = VBoxContainer.new()
-			columns[group].custom_minimum_size.x = COLUMN
-			columns[group].size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			columns[group].add_theme_constant_override("separation", 0)
-			var field := PanelContainer.new()
-			field.theme_type_variation = &"Slot"
-			field.custom_minimum_size.x = COLUMN + 2 * FIELD
-			groups.add_child(field)
-			field.add_child(columns[group])
-			_add_text(columns[group], &"ColumnLabel").text = group
-		_add_goal(columns[group], id)
+		_groups.get_or_add(goals[id].get("group", ""), []).append(id)
+		_pictures[id] = AtlasTexture.new()
+		_pictures[id].atlas = ItemSlot.icon_of(goals[id])
+		_pictures[id].region = _pictures[id].atlas.get_image().get_used_rect()
+	for group: String in _groups:
+		_add_shelf(group)
+	_frame.first = _cards.values()[0]
 	village.changed.connect(_refresh)
 	village.research.changed.connect(_refresh)
 
 
 func open() -> void:
 	visible = true
-	_frame.show_help("{release_mouse}: schließen")
-	_frame.foot.custom_minimum_size.y = 44.0  # sonst springt das Fenster beim Wechsel der Reiter
+	_pointed = ""
 	_refresh()
 
 
@@ -76,101 +81,254 @@ func close() -> void:
 	visible = false
 
 
-## Kästchen, Name, Stand und Punkte, darunter leise, was zu tun ist.
-func _add_goal(column: VBoxContainer, id: String) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	column.add_child(row)
-	var box := Panel.new()
-	box.theme_type_variation = &"Slot"
-	box.custom_minimum_size = BOX
-	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(box)
-	_checks[id] = WindowFrame.image(load("res://assets/ui/check.png"), 0.0)
-	_checks[id].visible = false
-	box.add_child(_checks[id])
-	_checks[id].set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2)
-	var lines := VBoxContainer.new()
-	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lines.alignment = BoxContainer.ALIGNMENT_CENTER
-	lines.add_theme_constant_override("separation", -4)
-	row.add_child(lines)
-	var first := HBoxContainer.new()
-	lines.add_child(first)
-	var title: Label = _add_text(first, &"")
-	title.text = _goals[id]["name"]
-	title.add_theme_font_size_override("font_size", 16)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_counts[id] = _add_text(first, &"HelpLabel")
-	first.add_child(WindowFrame.image(load("res://assets/ui/points.png"), 16.0))
-	_points[id] = _add_text(first, &"")
-	_points[id].text = "+%d" % ceili(float(_goals[id]["points"]))  # aufgerundet wie bei der Gutschrift (Research.notice)
-	_points[id].add_theme_font_size_override("font_size", 16)
-	_points[id].custom_minimum_size.x = 34.0  # sonst stehen die Bilder davor nicht untereinander
-	_points[id].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_add_text(lines, &"HelpLabel").text = _goals[id]["description"]
+## Ab welchem Zeitalter jedes Ziel zu schaffen ist. Das folgt aus den anderen Daten: woher ein Rohstoff kommt und was ein Gebäude braucht.
+static func ages_needed(goals: Dictionary) -> Dictionary[String, int]:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	var age_of := func(tech: String) -> int: return int(techs.get(tech, {}).get("age", 1))
+	var items: Dictionary = {}  # Gegenstand -> frühestes Zeitalter
+	var comes := func(item: String, age: int) -> void: items[item] = mini(age, items.get(item, age))
+	for block: Dictionary in GameData.load_json(GameData.BLOCKS_PATH).values():
+		if block.get("drop") != null:  # Laub und Blumen lassen nichts fallen
+			comes.call(block["drop"]["item"], int(block.get("age", 1)))
+	for building: Dictionary in buildings.values():
+		for made: String in building.get("recipe", {}).get("output", {}).keys() + building.get("convert", {}).get("output", {}).keys():
+			comes.call(made, int(building.get("age", 1)))
+	for recipe: Dictionary in recipes.values():
+		comes.call(recipe["result"]["item"], age_of.call(recipe.get("requires_tech", "")))
+	var result: Dictionary[String, int] = {}
+	for goal: String in goals:
+		var trigger: Dictionary = goals[goal]["trigger"]
+		var id: String = trigger.get("id", "")
+		result[goal] = 1
+		match trigger["type"]:
+			"item", "craft":
+				result[goal] = items.get(id, 1)
+			"building":
+				result[goal] = int(buildings.get(id, {}).get("age", 1))
+			"portal":
+				result[goal] = buildings.values().filter(func(building: Dictionary) -> bool: return building.has("portal"))[0]["age"]
+			"age":
+				result[goal] = GameData.load_json(GameData.AGES_PATH).keys().find(id)  # aus dem davor steigt man auf
+			"enchant":
+				result[goal] = GameData.load_json(GameData.ENCHANTMENTS_PATH).values().filter(func(one: Dictionary) -> bool:
+					return one["levels"].size() >= int(trigger.get("count", 1))).map(func(one: Dictionary) -> int:
+						return age_of.call(one["levels"][int(trigger.get("count", 1)) - 1]["requires_tech"])).min()
+	return result
+
+
+## Überschrift, Tafel und je Ziel ein Platz.
+func _add_shelf(group: String) -> void:
+	var left := Vector2(ResearchTree.column_rect(_reached.size(), _groups.size()).position.x, 0.0)
+	var heading := Label.new()
+	heading.text = group
+	heading.theme_type_variation = &"ColumnLabel"
+	heading.position = left + Vector2(16, 2)
+	_canvas.add_child(heading)
+	var done := Label.new()
+	done.add_theme_font_size_override("font_size", 15)
+	done.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	done.position = left + Vector2(CARD.end.x - 4.0, 7)
+	_canvas.add_child(done)
+	_reached[group] = done
+	_cards[group] = _add_place(CARD.size, true)
+	_cards[group].position = left + CARD.position
+	for id: String in _groups[group]:
+		_places[id] = _add_place(PLACE.size, false)
+
+
+func _add_place(place_size: Vector2, golden: bool) -> Place:
+	var place := Place.new(place_size, golden)
+	for entered: Signal in [place.mouse_entered, place.focus_entered]:
+		entered.connect(func() -> void: _point_at(place.id))
+	place.mouse_exited.connect(_point_at.bind(""))
+	place.focus_exited.connect(func() -> void:
+		if not place.is_hovered():
+			_point_at(""))
+	_canvas.add_child(place)
+	return place
+
+
+func _is_reached(id: String) -> bool:
+	return _village.research.reached.has(id)
+
+
+## Was auf die goldene Tafel kommt: das erste offene, das schon zu schaffen ist, sonst das erste offene. Ist alles erreicht, bleibt das letzte.
+func _next_of(ids: Array) -> String:
+	var missing: Array = ids.filter(func(id: String) -> bool: return not _is_reached(id))
+	var now: Array = missing.filter(func(id: String) -> bool: return _needs[id] <= _village.research.age)
+	return (now + missing + [ids.back()])[0]
 
 
 func _refresh() -> void:
 	if not visible:
 		return
-	var reached: int = 0
-	for id: String in _goals:
-		var done: bool = _village.research.reached.has(id)
-		reached += int(done)
-		_counts[id].text = "" if done else _count_text(_goals[id]["trigger"])
-		if done and not _checks[id].visible:  # einmal erreicht bleibt erreicht
-			_checks[id].visible = true
-			(_checks[id].get_parent() as Panel).add_theme_stylebox_override("panel", get_theme_stylebox("disabled", "DoneTile"))
-			_points[id].add_theme_color_override("font_color", WindowFrame.DONE)
-	_total.text = GameData.say("%d von %d erreicht") % [reached, _goals.size()]
-	if _news_age != _village.research.age:
-		_news_age = _village.research.age
-		_show_news()
+	var all: int = 0
+	for group: String in _groups:
+		var ids: Array = _groups[group]
+		var done: int = ids.filter(_is_reached).size()
+		all += done
+		_reached[group].text = GameData.say("%d von %d") % [done, ids.size()]
+		_reached[group].add_theme_color_override("font_color", WindowFrame.DONE if done == ids.size() else WindowFrame.QUIET)
+		var next: String = _next_of(ids)
+		_show(_cards[group], next)
+		var at: int = 0
+		for id: String in ids:
+			_places[id].visible = id != next
+			if id != next:
+				_places[id].position = _cards[group].position + PLACE.position - CARD.position + PLACE.size * Vector2(at % 3, at / 3)
+				_show(_places[id], id)
+				at += 1
+	_total.text = GameData.say("%d von %d geschafft") % [all, _goals.size()]
+	_bar.max_value = _goals.size()
+	_bar.value = all
+	_describe()
 
 
-## Wie weit ein gezähltes Ziel ist, z. B. „12/50“; "" bei allen, die man mit einem Mal schafft.
-func _count_text(trigger: Dictionary) -> String:
+func _show(place: Place, id: String) -> void:
+	place.show_goal(id, _goals[id], _pictures[id], _is_reached(id), _count(_goals[id]["trigger"]))
+
+
+## Wie weit ein gezähltes Ziel ist; -1 bei allen, die man mit einem Mal schafft.
+func _count(trigger: Dictionary) -> int:
 	var type: String = trigger["type"]
 	if not type in ["people", "block", "enemy"] or not trigger.has("count"):
-		return ""
-	var there: int = _village.head_count() if type == "people" else int(_village.counts.get(type, 0))
-	return "%d/%d" % [mini(there, int(trigger["count"])), int(trigger["count"])]
+		return -1
+	return mini(_village.head_count() if type == "people" else int(_village.counts.get(type, 0)), int(trigger["count"]))
 
 
-## Dieselben Zeilen wie auf dem Banner zum neuen Zeitalter, hier nebeneinander. Die Steinzeit hat keine.
-func _show_news() -> void:
-	for child: Node in _news.get_children():
-		child.free()
-	var age: Dictionary = _village.research.age_data(_news_age)
-	_news.visible = age.has("news")
-	for check: TextureRect in _checks.values():
-		(check.get_parent().get_parent() as HBoxContainer).custom_minimum_size.y = ROW if _news.visible else LOOSE_ROW
-	if not _news.visible:
-		return
-	var head: Label = _add_text(_news, &"QuietLabel")
-	head.text = GameData.say("%s – das ist neu:") % age["name"]
-	head.add_theme_color_override("font_color", WindowFrame.GOLD)
-	var row: HBoxContainer = _add_row(_news)
-	for entry: Dictionary in age["news"]:
-		var line: HBoxContainer = AgeBanner.news_line(entry)
-		line.custom_minimum_size.x = COLUMN
-		row.add_child(line)
-		var text: Label = line.get_child(1)
-		text.add_theme_font_size_override("font_size", 14)
-		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+func _point_at(id: String) -> void:
+	_pointed = id
+	_refresh()
 
 
-func _add_row(parent: Control) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", GAP)
-	parent.add_child(row)
-	return row
+## Zeile unten. Zeigt man auf nichts, steht dort dasselbe wie auf dem Banner zum neuen Zeitalter; die Steinzeit hat nichts Neues.
+func _describe() -> void:
+	for id: String in _places:
+		_places[id].picture.material = null if _is_reached(id) or id == _pointed else _carved
+	var age: Dictionary = _village.research.age_data(_village.research.age)
+	if not _pointed.is_empty():
+		var goal: Dictionary = _goals[_pointed]
+		var gain: String = GameData.say("bringt %d Forschungspunkte") % Place.points_of(goal)
+		if _count(goal["trigger"]) >= 0:
+			gain = "%d/%d · %s" % [_count(goal["trigger"]), int(goal["trigger"]["count"]), gain]
+		_explain.say(ItemSlot.icon_of(goal), goal["name"], goal["description"], GameData.say("geschafft") if _is_reached(_pointed) else gain,
+			WindowFrame.DONE if _is_reached(_pointed) else WindowFrame.GOLD)
+	elif age.has("news"):
+		_explain.say(ItemSlot.icon_of(age), GameData.say("%s – das ist neu:") % age["name"],
+			" ".join(age["news"].map(func(entry: Dictionary) -> String: return entry["text"])))
+	else:
+		_explain.say(load("res://assets/ui/points.png"), "Jedes Ziel bringt Forschungspunkte",
+			"Golden umrandet ist, was du als Nächstes schaffen kannst. Zeig auf ein Bild, dann liest du hier, was zu tun ist.")
 
 
-func _add_text(parent: Control, type: StringName) -> Label:
-	var label := Label.new()
-	label.theme_type_variation = type
-	parent.add_child(label)
-	return label
+func _draw_shelves() -> void:
+	for column: int in _groups.size():
+		var field: Rect2 = ResearchTree.column_rect(column, _groups.size())
+		_canvas.draw_style_box(get_theme_stylebox("panel", "ColumnField"), Rect2(field.position, Vector2(field.size.x, _canvas.size.y)))
+		for row: int in ceili((_groups.values()[column].size() - 1) / 3.0):  # eins steht auf der Tafel
+			var board := Rect2(field.position + BOARD.position + Vector2(0.0, row * PLACE.size.y), BOARD.size * Vector2(-1 if row % 2 == 1 else 1, 1))  # jedes zweite gespiegelt
+			_canvas.draw_texture_rect(SHELF, board, false)
+
+
+## Ein Ziel zum Zeigen: auf dem Regal Bild und Name, auf der goldenen Tafel auch Satz, Punkte und Stand. Ein Knopf ist es nur, damit die
+## Pfeiltasten hinkommen; zu drücken gibt es nichts.
+class Place extends Button:
+	var id: String = ""  ## dieses Ziel steht gerade da
+	var picture := TextureRect.new()
+	var check: TextureRect = WindowFrame.image(load("res://assets/ui/check.png"), 20.0)
+	var title := Label.new()
+	var sentence: Label  ## ab hier nur auf der Tafel
+	var points: Label
+	var bar: ProgressBar
+	var count: Label
+	var _foot: Vector2  ## hier steht das Bild: Mitte und Unterkante
+	var _side: float  ## so groß ist es höchstens
+
+
+	func _init(place_size: Vector2, golden: bool) -> void:
+		theme_type_variation = &"GoalPlace"
+		mouse_default_cursor_shape = Control.CURSOR_ARROW
+		size = place_size
+		_foot = Vector2(53, 90) if golden else Vector2(place_size.x / 2.0, 54)
+		_side = 74.0 if golden else 50.0
+		if golden:
+			var ground: TextureRect = WindowFrame.image(load("res://assets/ui/goal_card.png"), 0.0)
+			add_child(ground)
+			ground.size = place_size
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(picture)
+		add_child(check)
+		check.position = _foot + (Vector2(24, -20) if golden else Vector2(10, -17))
+		if not golden:
+			_add_line(title, &"TileLabel", Rect2(1, 64, place_size.x - 2, 36))
+			title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			return
+		_add_line(title, &"ColumnLabel", Rect2(108, 5, 206, 29))
+		title.add_theme_font_size_override("font_size", 19)
+		sentence = Label.new()
+		_add_line(sentence, &"HelpLabel", Rect2(108, 34, 206, 40))
+		sentence.add_theme_font_size_override("font_size", 15)
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.position = Vector2(106, 76)
+		row.size = Vector2(202, 26)
+		add_child(row)
+		row.add_child(WindowFrame.image(load("res://assets/ui/points.png"), 22.0))
+		points = Label.new()
+		points.add_theme_font_size_override("font_size", 18)
+		points.add_theme_color_override("font_color", WindowFrame.GOLD)
+		points.custom_minimum_size.x = 40.0
+		row.add_child(points)
+		bar = new_bar()
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(bar)
+		count = Label.new()
+		count.add_theme_font_size_override("font_size", 15)
+		row.add_child(count)
+
+
+	func _add_line(line: Label, type: StringName, place: Rect2) -> void:
+		line.theme_type_variation = type
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.add_theme_constant_override("line_spacing", -2)
+		line.position = place.position
+		line.size = place.size
+		add_child(line)
+
+
+	## how_far: Stand eines gezählten Ziels, sonst -1.
+	func show_goal(goal_id: String, goal: Dictionary, cut: Texture2D, reached: bool, how_far: int) -> void:
+		id = goal_id
+		title.text = goal["name"]
+		check.visible = reached
+		picture.texture = cut
+		picture.size = cut.get_size() * _side / maxf(cut.get_width(), cut.get_height())
+		picture.position = _foot - Vector2(picture.size.x / 2.0, picture.size.y)
+		if sentence == null:
+			title.add_theme_color_override("font_color", WindowFrame.TEXT if reached else WindowFrame.QUIET)
+			return
+		sentence.text = goal["description"]
+		points.text = "+%d" % points_of(goal)
+		bar.visible = how_far >= 0 and not reached
+		bar.max_value = float(goal["trigger"].get("count", 1))
+		bar.value = how_far
+		count.text = GameData.say("geschafft") if reached else "" if how_far < 0 else "%d/%d" % [how_far, int(goal["trigger"]["count"])]
+		count.add_theme_color_override("font_color", WindowFrame.DONE if reached else WindowFrame.TEXT)
+
+
+	## Aufgerundet wie bei der Gutschrift (Research.notice).
+	static func points_of(goal: Dictionary) -> int:
+		return ceili(float(goal["points"]))
+
+
+	static func new_bar() -> ProgressBar:
+		var result := ProgressBar.new()
+		result.theme_type_variation = &"GoldBar"
+		result.show_percentage = false
+		result.custom_minimum_size.y = 12.0
+		result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		result.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		return result

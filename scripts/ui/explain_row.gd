@@ -40,6 +40,7 @@ func _init() -> void:
 	keys.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(keys)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_theme_constant_override("line_spacing", -2)
 	lines.add_child(text)
 	for line: Label in [state, text]:
 		line.add_theme_font_size_override("font_size", 15)

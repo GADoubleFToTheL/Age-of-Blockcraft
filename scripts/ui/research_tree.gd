@@ -236,6 +236,12 @@ static func node_rect(cell: Vector3i, columns: int, tile: Vector2 = TILE) -> Rec
 	return Rect2(left + cell.x * step, HEADER + cell.y * (tile.y + GAP.y), step - GAP.x, tile.y)
 
 
+## Das Feld einer Spalte bis hinunter zur ersten Kachel.
+static func column_rect(column: int, columns: int, tile: Vector2 = TILES["class_tree"]) -> Rect2:
+	var top: Rect2 = node_rect(Vector3i(column, 0, 0), columns, tile)
+	return Rect2(top.position.x - BEFORE, 0.0, top.size.x + BEFORE + MARGIN, top.end.y)
+
+
 ## Linien von den Voraussetzungen, je [Voraussetzung, Forschung, Punkte]: zur Kachel direkt darunter ein kurzer Steg, in derselben Spalte weiter
 ## unten eine Klammer links an den Kacheln entlang, aus der Spalte davor durch den Zwischenraum, jede Voraussetzung in eigener Spur. Wo kein Weg
 ## frei ist, nennt sie nur die Zeile unten.
@@ -638,8 +644,8 @@ func _describe() -> void:
 func _draw_tree() -> void:
 	var field: StyleBox = get_theme_stylebox("panel", "ColumnField")
 	for column: int in _ages.size():
-		var top: Rect2 = node_rect(Vector3i(column, 0, 0), _ages.size(), _tile)
-		_canvas.draw_style_box(field, Rect2(top.position.x - BEFORE, 0.0, top.size.x + BEFORE + MARGIN, _canvas.size.y))
+		var place: Rect2 = column_rect(column, _ages.size(), _tile)
+		_canvas.draw_style_box(field, Rect2(place.position, Vector2(place.size.x, _canvas.size.y)))
 	var is_shown := func(from: String, way: Array) -> bool: return not _pointed.is_empty() and _pointed in [from, way[0]]
 	var shown: bool = _ways.keys().any(func(from: String) -> bool: return _ways[from].any(func(way: Array) -> bool: return is_shown.call(from, way)))
 	for gold: bool in [false, true]:
@@ -652,7 +658,7 @@ func _draw_tree() -> void:
 	var needed: Array = [] if _pointed in ["", RESPEC] else _research.next_age().get("required_techs", []) if _pointed == ADVANCE else _requires(_techs[_pointed])
 	for id: String in needed:
 		if _tiles.has(id):
-			_canvas.draw_rect(_tiles[id].get_rect().grow(2.0), WindowFrame.GOLD, false, 3.0)
+			_canvas.draw_style_box(get_theme_stylebox("panel", "NeededRing"), _tiles[id].get_rect())
 
 
 func _add_text(parent: Control, font_size: int = 0, kind: StringName = &"", text: String = "") -> Label:
