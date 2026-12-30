@@ -5,7 +5,7 @@ extends PanelContainer
 ## open_in(self, "Titel") baut ihn auf. Der Inhalt kommt in body, die Fußzeile über show_help, weitere Knöpfe dort in actions, Reiter über
 ## show_tabs, Leben oder Punkte rechts in head. Kreuz und „Zurück“ tun, was Esc tut: Das Fenster muss nur auf „release_mouse“ hören.
 
-const GROUND := Color("#2b1f17")  ## die Fläche im Rahmen (assets/ui/frame.png)
+const FIELD := Color("#1c140e")  ## Grund eines dunklen Felds (assets/ui/field.png)
 const TEXT := Color("f4ead6")
 const QUIET := Color("c9b79c")  ## Erklärung; nie auf dem Tuch
 const MISSING := Color("ffb060")  ## fehlt oder Warnung, immer mit Worten; nie auf dem Tuch oder einem hellen Brett

@@ -552,17 +552,20 @@ func _show_credits() -> void:
 	text.text = RegEx.create_from_string("(?m)^=== (.+) ===$").sub(FileAccess.get_file_as_string(LICENSES[Options.language_of(_language)])
 		.replace("[", "[lb]"), "[b]$1[/b]", true) + "\n"  # die letzte Zeile bleibt über dem Verlauf
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # der ganze Text wäre sonst ein Schlüssel
-	text.custom_minimum_size = Vector2(910, 430)
+	text.custom_minimum_size = Vector2(886, 414)
 	text.add_theme_font_size_override("normal_font_size", 14)
 	text.add_theme_font_size_override("bold_font_size", 22)
 	text.add_theme_font_override("bold_font", get_theme_font("font", "TitleLabel"))
 	text.add_theme_color_override("default_color", WindowFrame.TEXT)
-	_page.add_child(text)
+	var field := PanelContainer.new()  # ein dunkles Feld: In die Bretterwand dahinter kann der Verlauf unten nicht auslaufen
+	field.theme_type_variation = &"SaveCard"
+	field.add_child(text)
+	_page.add_child(field)
 	var end := TextureRect.new()  # unten läuft der Text aus, statt mitten durch eine Zeile geschnitten zu sein
 	var fade := GradientTexture2D.new()
 	fade.gradient = Gradient.new()
 	fade.gradient.offsets = [0.0, 0.85]  # ganz unten ist nichts mehr zu sehen, auch kein Rest einer Zeile
-	fade.gradient.colors = [Color(WindowFrame.GROUND, 0.0), WindowFrame.GROUND]
+	fade.gradient.colors = [Color(WindowFrame.FIELD, 0.0), WindowFrame.FIELD]
 	fade.fill_to = Vector2(0.0, 1.0)
 	end.texture = fade
 	end.expand_mode = TextureRect.EXPAND_IGNORE_SIZE  # sonst ist er so hoch wie sein Bild, und das Ende liegt unter dem Rand

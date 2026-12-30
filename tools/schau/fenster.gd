@@ -1,8 +1,8 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Jede Seite des Startbildschirms und jedes Fenster im Spiel, voll mit Inhalt, in den fünf üblichen Bildgrößen:
 	## RES=3840x2160 tools/schauen.sh fenster tools/schau/fenster.gd 900
-	## Umgebung: BLICKE="13 18" nur Bilder, deren Name so anfängt, OBERFLAECHE=1.1 Größe der Oberfläche (0.8 bis 1.1), BUEHNE=1 mit dem Dorf
-	## hinter dem Startbildschirm
+	## Umgebung: BLICKE="13 18" nur Bilder, deren Name so anfängt, BREITEN="1920 3440" nur diese Bildgrößen, OBERFLAECHE=1.1 Größe der
+	## Oberfläche (0.8 bis 1.1), BUEHNE=1 mit dem Dorf hinter dem Startbildschirm
 	## Die Welt dahinter wird nicht gezeichnet (ohne Grafikkarte dauert ein Bild in 4K sonst halbe Minuten).
 	const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3440, 1440), Vector2i(3840, 2160)]
 
@@ -13,7 +13,10 @@ class Driver extends "res://_schau/helfer.gd":
 		var wanted: Array = Array(OS.get_environment("BLICKE").split(" ", false))
 		if not wanted.is_empty() and not wanted.any(func(start: String) -> bool: return name.begins_with(start)):
 			return
+		var widths: PackedStringArray = OS.get_environment("BREITEN").split(" ", false)
 		for extent: Vector2i in SIZES:
+			if not widths.is_empty() and str(extent.x) not in widths:
+				continue
 			get_window().size = extent
 			await _shot("%s_%d" % [name, extent.x], 5)
 			for panel: PanelContainer in get_tree().root.find_children("*", "PanelContainer", true, false):

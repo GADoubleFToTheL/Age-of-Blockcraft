@@ -12,7 +12,7 @@ from malkasten import from_oklab, polygon, rgb, spindle, step, to_linear, tone, 
 
 K = 6  # so fein wird gemalt, je Punkt der Grundgröße; gespeichert wird halb so fein, also dreifach
 TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht gestreckt wird (alles in Punkten der Grundgröße)
-    "frame": (96, 96, 36, 36, 36, 36), "head": (96, 44, 28, 6, 28, 10),
+    "frame": (96, 96, 36, 36, 36, 36), "frame_ground": (576, 336), "head": (96, 44, 28, 6, 28, 10),
     **{n: (48, 44, 12, 10, 12, 14) for n in ("board", "board_hover", "board_pressed", "board_disabled", "board_chosen", "board_quiet", "board_danger", *(f"board_{a}{z}" for a in "bc" for z in ("", "_hover", "_pressed")))},
     **{n: (48, 48, 8, 8, 8, 8) for n in ("field", "field_hover", "field_chosen", "field_done", "field_disabled", "field_magic")},
     **{n: (48, 48, 8, 8, 8, 8) for n in ("field_ready", "field_column")}, "board_goal": (48, 44, 12, 10, 12, 14),
@@ -149,9 +149,30 @@ def rolle(b, oben, mitte):
 
 # --- Fenster ------------------------------------------------------------------------------------------------------------
 
+def wander(r, n, wellen, kraft):
+    """Linie, die am Ende dort ankommt, wo sie anfing: So passt unten an oben."""
+    s = np.arange(n) / n * 2 * np.pi; return (sum(r.normal() / k ** 0.7 * np.sin(k * s + r.uniform(0, 6.28)) for k in range(1, wellen + 1)) * kraft / 1.6)[:, None]
+
+
+def frame_ground(b):
+    """Die Wand hinter jedem Fenster: zwölf breite dunkle Bretter, zwischen hell und dunkel liegen keine 5 % Helligkeit. Sie ist größer als das größte Fenster, darum sieht
+    man keine Wiederholung, und halb so fein wie der Rest (SharpBox.COARSE): Ein Punkt hier sind zwei im Fenster. Zum Rand hin dunkler macht sie erst frame."""
+    r = np.random.default_rng(11); n = len(b.X); zeile = np.arange(n)[:, None]; b.auf(b.d, tone(TAFEL, 0.014)); stufe = np.zeros_like(b.X)
+    breit = r.permutation(np.linspace(82, 110, 12)); x = np.r_[0, np.cumsum(breit * b.b / breit.sum())]; kante = [wander(r, n, 7, 0.2) for _ in breit]; ton = r.permutation(np.linspace(-0.13, 0.13, 12))
+    for k in range(12):
+        bei = np.s_[:, int(x[k] * K):int(x[k + 1] * K)]; w = x[k + 1] - x[k]; t = b.X[bei] - x[k]
+        mark = w * r.uniform(-0.3, 1.3) + wander(r, n, 3, 3.0); tief = np.hypot(r.uniform(8, 30) + wander(r, n, 2, 11.0), 7)  # Maserung = Jahresringe um das Mark; tief: so weit liegt es hinter dem Schnitt
+        ringe = np.cumsum(r.uniform(2.5, 6.5, 40)); q = np.hypot(t - mark, tief); nr = np.minimum(np.searchsorted(ringe, q), 39); weg = ringe[nr] - q
+        druck = np.hstack([np.clip(0.5 + wander(r, n, 7, 0.5), 0, 1) for _ in ringe])[zeile, nr] * r.uniform(0.45, 1, 40)[nr]  # jede Linie wird unterwegs stärker und schwächer wie ein Pinselstrich
+        f = ton[k] + 0.1 * np.sin(q / 10.5 + k) - 0.62 * druck * np.exp(-(weg / (0.35 + 0.85 * druck)) ** 2) + 0.2 * druck * np.exp(-((weg - 1.6) / 0.8) ** 2)
+        links, rechts = t - kante[k], w + kante[(k + 1) % 12] - t; f += 0.4 * np.clip(0.55 + wander(r, n, 9, 0.6), 0.1, 1) * np.exp(-((links - 0.75) / 0.4) ** 2) - 0.34 * np.exp(-np.maximum(rechts, 0) / 1.4)
+        fuge = np.clip(1.1 - 2 * np.minimum(links, rechts), 0, 1); stufe[bei] = f * (1 - fuge) - 1.15 * fuge
+    b.lab *= 1 + 0.187 * stufe[..., None]
+
+
 def frame(b):
-    x, y = b.X, b.Y; innen = np.maximum(np.maximum(12 - x, x - 84), np.maximum(12 - y, y - 84)); b.auf(innen, TAFEL)
-    schatten = np.clip(1 - np.minimum((x - 17.5) / 5.5, (y - 17.5) / 7.0), 0, 1); licht = np.clip(1 - np.minimum(78.5 - x, 78.5 - y) / 3.0, 0, 1); b.ton(np.maximum(schatten ** 1.6, licht ** 2 * 0.6) * (innen < 0), -1.6)
+    """Vier Rundhölzer mit Seil. Innen ist das Bild durchsichtig, dort liegt frame_ground darunter; hier kommt nur der Schatten der Hölzer dazu und dass es zum Rand hin dunkler wird."""
+    x, y = b.X, b.Y; innen = np.maximum(np.maximum(12 - x, x - 84), np.maximum(12 - y, y - 84))
     for mitte, seed, ab, um in ((10.5, 1, 300, 0.30), (85.5, 2, 900, 0.62)): rundholz(b, 1, mitte, 7, tone(RUND, (0.0, 0.008)[seed - 1]), seed, ab, um=um)
     for m in (10.5, 85.5): b.auf(np.maximum(np.abs(x - 48) - 100, np.abs(y - m - 2.2) - 7.0), TINTE, 0.5 * (np.abs(np.abs(x - 48) - 37.5) < 7.2), 9, nur=True)  # Schatten der liegenden Hölzer auf den stehenden
     for mitte, seed, ab, um in ((10.5, 3, 1500, 0.40), (85.5, 4, 700, 0.75)): rundholz(b, 0, mitte, 7, tone(RUND, (0.012, -0.008)[seed - 3]), seed, ab, um=um)
@@ -160,6 +181,9 @@ def frame(b):
         for k in (-1, 1, 0):
             a, l = 4.5 * k + r.normal() * 0.2, 9.5 - 1.4 * abs(k) + r.normal() * 0.25; w = r.normal() * 0.05; cx, cy = mx + a * 0.707, my + a * 0.707 * s; dx, dy = l * np.cos(np.pi / 4 + w), l * np.sin(np.pi / 4 + w) * s
             windung(b, cx - dx, cy + dy, cx + dx, cy - dy, bauch=0.5 * k)
+    b.strecken(); b.achsen = ()  # was jetzt kommt, darf auch im gestreckten Teil verlaufen: So reicht der dunkle Rand in jedem Fenster gleich weit hinein
+    schatten = np.clip(1 - np.minimum((x - 17.5) / 5.5, (y - 17.5) / 7.0), 0, 1) ** 1.6; licht = np.clip(1 - np.minimum(78.5 - x, 78.5 - y) / 3.0, 0, 1) ** 2 * 0.6; fern = lambda s: 1 - np.clip(1 - (12 - np.abs(s - 48)) / 9, 0, 1) ** 2
+    m = np.maximum.reduce([0.52 * schatten, 0.52 * licht, 0.17 * (1 - fern(x) * fern(y))]) * (1 - b.a) * (innen < 0); b.a += m; b.lab += (ink("#0c0704") - b.lab) * (m / np.maximum(b.a, 1e-6))[..., None]
 
 
 def zotteln(b, x, y, winkel, lang, breit, faecher, zahl=5, dick=1.1):
@@ -518,14 +542,14 @@ def ribbon(b):
     fase(b, d, 0.8, 1.7, -1.7)
 
 
-MALER = {f.__name__: f for f in (frame, head, board, board_goal, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_ready, field_column, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
+MALER = {f.__name__: f for f in (frame, frame_ground, head, board, board_goal, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_ready, field_column, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
                                     panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close, nobody, ribbon)}
 MALER |= {f"board_{a}{f.__name__[5:]}": functools.partial(f, art=k) for k, a in enumerate("bc", 1) for f in (board, board_hover, board_pressed)}
 
 
 def kontrast(name, bild):
     """Schwächster Kontrast zwischen der Mitte eines Bedienteils und der Schrift, die das Spiel daraufsetzt."""
-    l, o, r, u = TEILE[name][2:] or (44, 20, 44, 34); schrift = {"board_disabled": "#d2c5b2", "field_disabled": "#c9b79c"}.get(name, "#2a180c" if name in ("key", "warning_gold", "ribbon", "board_goal") or name.startswith("board") and name[6:] in ("", "hover", "pressed", "b", "b_hover", "b_pressed", "c", "c_hover", "c_pressed") else "#f4ead6")
+    l, o, r, u = TEILE[name][2:] or (44, 20, 44, 34); schrift = {"board_disabled": "#d2c5b2", "field_disabled": "#c9b79c", "frame_ground": "#c9b79c"}.get(name, "#2a180c" if name in ("key", "warning_gold", "ribbon", "board_goal") or name.startswith("board") and name[6:] in ("", "hover", "pressed", "b", "b_hover", "b_pressed", "c", "c_hover", "c_pressed") else "#f4ead6")
     hell = lambda c: to_linear(c) @ (0.2126, 0.7152, 0.0722) + 0.05; a, b = hell(np.array(rgb(schrift))), hell(np.asarray(bild)[o * 3:-u * 3, l * 3:-r * 3, :3] / 255); return float((np.maximum(a, b) / np.minimum(a, b)).min())
 
 

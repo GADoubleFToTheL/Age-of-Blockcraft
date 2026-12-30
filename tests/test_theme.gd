@@ -95,9 +95,12 @@ func _box(type: String) -> SharpBox:
 	return _look.get_stylebox("panel", type) as SharpBox
 
 
-## Kontrast nach WCAG zwischen Schrift und Bildmitte. Was durchscheint, liegt dabei auf Weiß wie vor einer Wolke.
+## Kontrast nach WCAG zwischen Schrift und Bildmitte, so hell, wie das Theme sie tönt. Was durchscheint, liegt dabei auf der Wand des Fensters,
+## sonst auf Weiß wie vor einer Wolke.
 func _check(text: Color, ground: SharpBox, what: String) -> void:
 	var image: Image = ground.texture.get_image()
+	var wall: Image = null if ground.ground == null else ground.ground.get_image()
+	var under: Color = Color.WHITE if wall == null else wall.get_pixelv(wall.get_size() / 2)
 	var lights: Array[float] = [text.srgb_to_linear().get_luminance() + 0.05,
-		Color.WHITE.blend(image.get_pixelv(image.get_size() / 2)).srgb_to_linear().get_luminance() + 0.05]
+		under.blend(image.get_pixelv(image.get_size() / 2) * ground.tint).srgb_to_linear().get_luminance() + 0.05]
 	assert_float(lights.max() / lights.min()).override_failure_message("%s: Kontrast nur %.1f" % [what, lights.max() / lights.min()]).is_greater_equal(4.5)

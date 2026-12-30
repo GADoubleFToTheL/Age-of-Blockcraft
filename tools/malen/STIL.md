@@ -444,6 +444,7 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 | Brett (Knopf) | `#c99d66`, Kante `#7f4f2d` | Fase mit scharf geknickten, ungleich gekappten Ecken, zwei Risse von den Enden her, unten sieht man die Dicke |
 | Tuch (Fensterkopf, gewählt, Banner) | `#2f57a2`, Saum `#f4ead6` | heller Saum, Falten nur an den Enden, vom breiten Fuß am Saum zur Spitze |
 | Feld, Rinne | `#1c140e`, Rand `#8f6a49` | vertieft: Schatten fällt von links oben hinein, rechts unten eine helle Lippe |
+| Wand (`frame_ground`, der Grund aller Fenster) | `#241a13` bis `#32251c` | zwölf breite, stehende Bretter mit langer, ruhiger Maserung: Quer liegende hätten ihre Fugen mitten in den Textzeilen. Zu den Rändern hin macht sie der Rahmen (`frame`) dunkler. Das Bild (1152 × 672 Punkte) ist größer als jedes Fenster, also wiederholt sich nichts, und halb so fein wie der Rest: Es ist nur Grund |
 | Umrisse | Holz `#1b100b`, Tuch `#0f1730`, Seil `#2a180d` | ein Punkt breit, nie Schwarz |
 
 - **Dreifach gemalt:** Ein Punkt der Grundgröße 1280 × 720 sind drei Bildpunkte. Was schmaler ist als ein Punkt, sieht man nur auf großen Bildschirmen, also darf nichts Wichtiges darin stecken.
