@@ -154,7 +154,7 @@ func test_menu_asks_for_difficulty_and_class() -> void:
 	assert_array(_texts(menu)).contains(["Magier, Stufe 3", "Normal · Gegner: Mittel · 1 min", "heute"])
 	(_button(menu, "Weiterspielen")).pressed.emit()
 	assert_int(menu.find_children("*", "SubViewport", true, false).size()).is_equal(menu._classes.size())
-	assert_int(_texts(menu).filter(func(text: String) -> bool: return text.begins_with("Ohne Gegner")).size()).is_equal(3)  # friedliche Welt
+	assert_int(_texts(menu).filter(func(text: String) -> bool: return text == "Diese Klasse ist vor allem zum Kämpfen da.").size()).is_equal(3)  # friedliche Welt
 	assert_bool(_button(menu, "Als Heiler weiterspielen") != null).is_true()  # die erste, die auch dort etwas bringt
 	_button(menu, "Zurück").pressed.emit()
 	assert_bool(_button(menu, "Weiterspielen") != null).is_true()
@@ -169,7 +169,7 @@ func test_menu_asks_for_difficulty_and_class() -> void:
 	assert_bool(_texts(menu).any(func(text: String) -> bool: return text.contains("ersten 22 Minuten") and text.contains("nach 12 Minuten"))).is_true()  # „Schwer“ im Modus „Lang“
 	_choose(menu, "Schwer")
 	assert_bool(_button(menu, "Heiler") != null).is_true()
-	assert_int(_texts(menu).filter(func(text: String) -> bool: return text.begins_with("Ohne Gegner")).size()).is_equal(0)
+	assert_int(_texts(menu).filter(func(text: String) -> bool: return text == "Diese Klasse ist vor allem zum Kämpfen da.").size()).is_equal(0)
 	_button(menu, "Zurück").pressed.emit()
 	assert_bool(_button(menu, "Heiler") == null and _button(menu, "Leicht") != null).is_true()
 	_button(menu, "Zurück").pressed.emit()
