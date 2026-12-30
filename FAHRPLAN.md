@@ -227,6 +227,8 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   - Eisenschwert, Eisenrüstung, Armbrust und Plattenrüstung haben einen Platz für Verzauberungen statt zwei. Es gibt für Waffen und Rüstung nur je eine, der zweite Platz ließ sich nie füllen. Zurückdrehen: `"enchant_slots"` in `data/items.json`, sinnvoll erst mit mehr Verzauberungen (siehe „Ideen“).
   - Jedes deiner Lager hält den Boden um sich geladen, nicht nur das erste. Vorher standen die Leute in einem fernen Lager still, sobald du weggingst. Ein fernes Lager kostet dafür rund 20 bis 35 MB Speicher und knapp zwei Sekunden beim Laden. Zurückdrehen: `_hold_ground` in `scripts/world/world.gd` nur noch für das Hauptlager aufrufen.
   - Folgen zwei nahe Explosionen innerhalb einer halben Sekunde aufeinander, leuchtet nur die erste, die zweite raucht bloß. Mehr als drei grelle Blitze in der Sekunde können empfindliche Menschen krank machen. Zurückdrehen: `glows` in `blast` in `scripts/world/effects.gd` immer `true`.
+- **Jede Verbesserung hat ihr eigenes Bild** (30.12.2026, zu 4.9): Im Klassenbaum zeigt es, was sie bringt, und nicht noch einmal die Fähigkeit. Zurückdrehen: `"icon"` bei der Verbesserung in `data/classes.json` löschen.
+- **Bilder für Spielmodus und Schwierigkeitsgrad aus dem eigenen Spiel** (30.12.2026, zu 4.9): Sie zeigen unsere Blöcke, Häuser und Leute. Ändern die sich stark, `python3 tools/malen/karten.py` neu starten. Zurückdrehen: `"icon"` in `data/modes.json` und `data/difficulties.json` löschen.
 - **Altes Portal** (25.12.2026, zu 7.9): Es ist nur eine Ruine, reparieren kann man es nicht. Das Lager steht unter dem Ring, denn mit mehr Platz als 7 × 7 Blöcken läge es öfter in fremder Landschaft. Der Ring steht andersherum als beim Großen Portal, damit der Rauch durch die Lücke steigt und nicht das große Horn verdeckt. Zurückdrehen: `"relic"` unter `"finds"` in `data/world.json`, für die Drehung Commit `df6c59d` zurücknehmen.
 - **Die Rauchsäule ist anderthalbmal so hoch** (26.12.2026, zu 7.9, Fund der Prüfung): Vom Lager aus sah man sie nur an drei von sechs Stellen, Bäume und Hügel verdeckten sie. Jetzt sind es fünf. Zurückdrehen: `lifetime` (vorher 13), `amount` (64) und `visibility_aabb` in `scenes/buildings/smoke_column.tscn`.
 - **Mehr Bronze in den ersten zwei Kisten** (26.12.2026, zu 7.7, Fund der Prüfung): Vor der Eisenzeit fehlte sechs bis elf Minuten lang nur noch Bronze. Mit 16 statt 10 sind es in der Messung vier. Zurückdrehen: `"loot"` bei `camp` und `robbers` in `data/world.json`.
@@ -387,6 +389,10 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - [x] **4.8 Scharfe Bilder, erkennbares Eisenerz** (klein) – fertig am 24.12.2026, erledigt mit 4.0
   Ergebnis: Jedes Bild ist 256 Bildpunkte breit (ein Test wacht darüber), Eisenerz ist rostbraun mit dunklen Stahlflächen.
   Zum Ausprobieren: Im Inventar (I) die Erze nebeneinander ansehen.
+- [~] **4.9 Großer Bild-Durchgang** (groß, in Teilen, dein Wunsch vom 24.12.2026: Bilder „wie von einem langjährigen Game Designer“) – in Arbeit seit dem 30.12.2026
+  Anlass: Drei Kritiker haben Bilder aus dem Spiel mit den Augen eines Käufers angesehen und nur eine 4 bis 4,5 von 10 gegeben, den besten Bildern eine 7. Häuser, Nachtlicht, Gesichter und Himmel gefielen. Schwach waren Bäume, Boden und Ufer, die Anzeige beim Spielen, Treffer im Kampf und die Fenster.
+  Teile: Zeichen für Klassen, Verzauberungen, Spielmodi und Stufen (fertig am 30.12.2026), Anzeige beim Spielen, Bäume und Wildwuchs, Boden mit Wasser und Wolken, Treffer und eigene Hand, alle Fenster, eigene Zeichen der drei Gegner-Völker.
+  Fertig, wenn: Jeder Teil ist mit Vorher und Nachher nebeneinander unabhängig angesehen und bekommt mindestens eine 7. Alte Spielstände laden weiter, das Spiel wird nicht spürbar langsamer.
 
 ## Etappe 5 – Oberfläche aus einem Guss
 
