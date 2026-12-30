@@ -415,7 +415,7 @@ func _on_building_finished(building: Building) -> void:
 	building.waiting = (building.data.get("spawns", []) as Array).size()
 	_move_in(building)
 	if village == _village and building.waiting > 0:
-		_tell(GameData.say("%s für die neuen Leute ({map_view}, dann Leiste unten)" if village.can_grow() and not _player.is_map_view()
+		_tell(GameData.say("%s für die neuen Leute ({map_view}, unter „Wohnen und Lager“)" if village.can_grow() and not _player.is_map_view()
 			else "%s für die neuen Leute") % village.room_problem())
 	village.changed.emit()  # eine Hütte schafft Platz
 

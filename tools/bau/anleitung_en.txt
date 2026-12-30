@@ -113,7 +113,8 @@ YOUR PEOPLE work on their own.
   stockpile lacks most. If a building is still too expensive, leave it selected
   at the bottom of the map. They'll gather what it needs first.
 - They cut trees up to 48 blocks from any storehouse. They dig for stone and ore
-  up to 24 blocks from your first storehouse. At night, they go half as far.
+  right next to your storehouses. What lies in the open, they gather up to 24
+  blocks from your first one. At night, they go half as far.
 - If an enemy comes closer than 10 blocks, gatherers run to the nearest
   storehouse.
 - Finished pits fill in again unless you ordered them or put a torch inside.
@@ -188,7 +189,7 @@ Gunpowder Age   "Recruits": 10 more places, training takes half as long
 
 MAGIC: Research "Iron Tools", and your people will gather crystal. Research
 "Rune Lore" (M) and build a crystal shrine and a rune table. The shrine turns
-crystal into mana. At the table, you enchant tools, weapons, and armor made of
+crystal into mana. At the table, you enchant bows and anything else made of
 bronze or better.
 Quick Work   tools      20, 40, 60% faster gathering
 Rich Yield   tools      15, 30, 45% chance of a double yield
@@ -326,8 +327,10 @@ Bandit Camp          11         3, with clubs           16 bronze, 6 iron
 Miners' Camp         28         none                    12 iron, 4 crystal
 Bandit Gang          52         7, some with bows       20 iron, 20 gunpowder
 Ancient Portal       78         5, knights, crossbows   12 crystal, 60 mana
-A guarded chest opens only after all the bandits are defeated. Bring soldiers.
-Bandits never come to your village.
+The Bandit Gang also gives 30 research points, the Ancient Portal 100. The
+minutes are for "Normal". In "Quick", everything comes in half the time, in
+"Long" in one and a half times. A guarded chest opens only after all the bandits
+are defeated. Bring soldiers. Bandits never come to your village.
 
 THE GREAT PORTAL costs 800 stone, 60 iron, and 200 mana. In the Gunpowder Age,
 research "Rune Mastery" and "Portal Lore" for it (M). Build it no more than 60

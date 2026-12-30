@@ -1219,7 +1219,7 @@ func test_people_wait_for_a_hut() -> void:
 			_place(world, village, "storehouse", Vector3i(10 + 150 * i, 20, 10 * k), true)
 		assert_int(village.units.size()).is_equal(4)
 		assert_int(village.waiting_units()).is_equal(2)
-		assert_str(hint.text).is_equal("Kein Platz (4 von 4) – bau eine Hütte für die neuen Leute (Tab, dann Leiste unten)" if i == 0 else "")
+		assert_str(hint.text).is_equal("Kein Platz (4 von 4) – bau eine Hütte für die neuen Leute (Tab, unter „Wohnen und Lager“)" if i == 0 else "")
 	assert_str(world._player._hud._village_panel._people.text).is_equal("4/4")
 	assert_str(world._player._hud._village_panel._waiting.text).is_equal("2 warten auf eine Hütte")
 	assert_bool(await world.save_game()).is_true()

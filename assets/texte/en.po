@@ -1433,8 +1433,8 @@ msgstr "It’s getting dark. Research “Fire” to make torches. At night, peop
 
 #. Satz
 #. scripts/world/world.gd: _on_building_finished
-msgid "%s für die neuen Leute ({map_view}, dann Leiste unten)"
-msgstr "%s for the new people ({map_view}, then the bar at the bottom)"
+msgid "%s für die neuen Leute ({map_view}, unter „Wohnen und Lager“)"
+msgstr "%s for the new people ({map_view}, under “Homes & Storage”)"
 
 #. Satz
 #. scripts/world/world.gd: _on_building_finished
@@ -5805,8 +5805,8 @@ msgstr "Straw"
 
 #. Satz
 #. data/items.json: straw.source
-msgid "Stroh kommt von hohem Gras, Farn und Schilf"
-msgstr "cut tall grass, ferns, or reeds for straw"
+msgid "Stroh geben Gräser, Farn und Büsche"
+msgstr "grasses, ferns, and bushes give straw"
 
 #. Name
 #. data/items.json: lantern.counted.1

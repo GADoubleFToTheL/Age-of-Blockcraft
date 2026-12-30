@@ -445,7 +445,7 @@ func test_pointing_at_a_recipe_explains_it() -> void:
 	window._tiles["torch"].mouse_exited.emit()
 	assert_str(window._name.text).is_equal("Bretter ×3")
 	window.choose("thatch")
-	assert_str(window._problem.text).is_equal("Es fehlen: 4 Stroh – Stroh kommt von hohem Gras, Farn und Schilf")
+	assert_str(window._problem.text).is_equal("Es fehlen: 4 Stroh – Stroh geben Gräser, Farn und Büsche")
 
 
 ## Ein Klick auf das blasse Ergebnis bleibt nicht ohne ein Wort: Ist alles da, muss es nur noch ins Raster. Fehlt etwas, steht das schon da.
