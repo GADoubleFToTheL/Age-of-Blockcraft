@@ -49,13 +49,14 @@ an ihrer Bleirute. Vorschlag für den Shader: `tools/bau/welt/neu/glass.gdshader
 Stroh. Keine Krumen, daran erkennt man den Weg. Der Rand entsteht im Shader (`wear` in `blocks.gdshader`): von großen Flecken ausgefranst, helle Halme stehen darüber,
 gleich dahinter ist die Erde dunkler, davor liegt das Gras gelb. Nie rund und nie mit weichem Verlauf, sonst sieht es aus wie aufgesprüht. Nur Sand macht es anders:
 Er behält sein Bild, wird glatter und dunkler und läuft weich aus. Eine Kante liest man dort als Riss im Boden. Nachts nimmt der Shader der Erde das Rot (`EARTH_AT_NIGHT`):
-Sonst liegt sie im Fackelschein lachsrot statt golden und im Mondlicht lila.
+Sonst liegt sie im Fackelschein lachsrot statt golden und im Mondlicht lila. In der Karte gilt das unter Lampen nur halb, sonst hebt sie sich vom Gras nicht mehr ab.
 
 **Geländekanten** (`turf_sides`, `moss_sides`, `snow_sides`): Der Bewuchs hängt über die Kante und deckt gut die halbe Seite, seine Spitzen reichen 0,55 bis 0,90 Block herunter. Darunter bleibt
 ein schmaler Streifen Erde oder Fels im weichen Schatten. Eine Erdwand mit dünnem grünem Saum liest jeder als den Grasblock eines anderen Spiels, und ferne Hänge wären braune Terrassen.
 - **Länge in großen Wellen,** zwei bis vier Lappen je Block, ungleich breit und tief, auf den Blockrändern eigene (`LOBES`, `PADS`, `DRIFTS`). Gleich lange Halme sehen aus wie ein Baströckchen, viele schmale Zungen wie ein Spitzendeckchen.
 - **Gras:** hinten ein dunkler Vorhang, der jede Lücke schließt, davor die Lappen aus schmalen Halmen, oben kurze Halme im Licht. Schatten nur 6 bis 10 Grad kühler als das Gras, sonst wird es smaragdgrün.
-- **Moos:** eine Decke aus großen runden Polstern, die kleinen dazwischen. Nur kleine sehen aus wie Kieselsteine. **Schnee:** eine Wechte in weiten Bögen mit zwei blassen Schichtlinien.
+- **Moos:** eine Decke aus großen runden Polstern, die kleinen dazwischen. Nur kleine sehen aus wie Kieselsteine. **Schnee:** eine Wechte in weiten Bögen, oben rund und hell, der Bauch
+  blau, dazwischen zwei weiche Schichtlinien. Fast alle Schneewände liegen im Schatten: Nur einfarbig weiß gemalt, steht dort eine graue Fläche.
 - Der Schatten auf der Erde ist weich und kommt aus dem Umriss des Bewuchses. Ein harter zweiter Zackenrand flimmert von weitem.
 
 **Stufen in der Karte:** Von oben sieht man von jeder zweiten Stufe keine Wand. Darum fängt dort jede Oberkante Licht (0,2 Block breit, auf Gras kräftig, auf Sand, Schnee und Erde halb

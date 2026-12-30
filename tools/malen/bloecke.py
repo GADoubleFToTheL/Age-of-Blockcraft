@@ -516,17 +516,19 @@ def snow_coat(s, d, shine):
 
 @lru_cache
 def snow_sides():
-    """Wechte: eine dicke Schneedecke, die in weiten Bögen über die Felskante quillt."""
+    """Wechte: eine dicke Schneedecke, die in weiten Bögen über die Felskante quillt. Oben rundet sie sich ins Licht, unten hängt der Bauch im Schatten: Im Schatten des Hangs trüge sie sonst keine Form."""
     out = []
     for v in range(2):
-        lobes = DRIFTS[0] + DRIFTS[1][v]; pair = [copy.deepcopy(s) for s in stone_sheets()[2 * v:2 * v + 2]]; masks = []
+        lobes = DRIFTS[0] + DRIFTS[1][v]; pair = [copy.deepcopy(s) for s in stone_sheets()[2 * v:2 * v + 2]]; near = []
         for k, s in enumerate(pair):
             x = X + k + s.wx; line = drape(x, lobes, 0.50, 0.045); d = (Y + s.wy - line) / np.hypot(1, np.gradient(line, 1 / N, axis=1)); shine = np.zeros((N, N))
             for middle, half, deep in lobes: shine = np.maximum(shine, (deep > 0.65) * cover(turned(lump(half * 0.42, 0.075, int(1000 * middle), 0.12, 3), 6)((x - middle + 1.05) % 2 - 1, Y - deep + 0.20), 22))
-            masks.append(snow_coat(s, d, shine))
-            for far, strong in ((0.17, 0.22), (0.31, 0.14)): e = d + far + 0.05 * (s.pen - 0.5) + 0.03 * np.sin(2 * np.pi * (x + 3 * far)); s.lab += (masks[-1] * step(e, -0.004, 0.004) * (1 - step(e, 0.0, 0.075)) * strong)[..., None] * SHADE  # der Schnee liegt in Schichten, wie der Wind sie gebracht hat
+            s.height = np.minimum(s.height, 0.25 + 3 * np.maximum(d, 0)); near.append(d < 0.3)  # unter dem Überhang liegt der Fels tiefer: Sonst blitzen seine Kanten am Saum auf
+            body = snow_coat(s, d, shine)
+            for far, strong in ((0.17, 0.55), (0.31, 0.42)): e = d + far + 0.018 * (s.pen - 0.5) + 0.04 * np.sin(2 * np.pi * (x + 3 * far)); s.lab += (body * step(e, -0.004, 0.004) * (1 - step(e, 0.0, 0.130)) * strong)[..., None] * SHADE  # der Schnee liegt in Schichten, wie der Wind sie gebracht hat
+            s.lab += (body * (1 - step(Y + 0.5 * s.wy, 0.03, 0.17)))[..., None] * BRIGHT * 0.9 + (body * step(d, -0.48, 0.0))[..., None] * SHADE * 0.85
         beside = lambda a: np.pad(np.concatenate([a[1 - k][:, -RIM:], a[k], a[1 - k][:, :RIM]], 1), ((RIM, RIM), (0, 0)))
-        for k, s in enumerate(pair): s.frame = np.where(beside(masks) > 0.01, beside([p.height for p in pair]), s.frame); bumps = s.bumps(0.26); bumps[:4] = bumps[4]; out.append((s.image, bumps))
+        for k, s in enumerate(pair): s.frame = np.where(beside(near), beside([p.height for p in pair]), s.frame); bumps = s.bumps(0.26); bumps[:4] = bumps[4]; out.append((s.image, bumps))
     return out
 
 

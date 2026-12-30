@@ -71,7 +71,7 @@ void fragment() {
 	froth = max(froth, (1.0 - smoothstep(0.6 * seam, seam + pixel, shore)) * min(1.0, sqrt(seam / pixel)) * 0.85);
 	float roll = fract(TIME * 0.08 + 0.25 * sin(place.x * 0.31) + 0.25 * sin(place.z * 0.37)); // kleine Wellen laufen ans Land und verebben dort
 	float away = -6.0 * sin(asin(1.0 - 2.0 * open) / 3.0); // rund so viele Blöcke bis zum Land: rechnet die Unschärfe der Bildstufe zurück
-	froth = max(froth, (1.0 - smoothstep(0.03, 0.13 + pixel, abs(away - mix(2.3, 0.2, roll)))) * roll * (1.0 - roll) * 4.0 * smoothstep(0.15, 0.45, flakes) * min(1.0, 0.3 / pixel) * 0.65);
+	froth = max(froth, (1.0 - smoothstep(0.03, 0.13 + pixel, abs(away - mix(1.9, 0.2, roll)))) * smoothstep(0.1, 0.5, roll) * (1.0 - roll) * 2.0 * smoothstep(0.15, 0.45, flakes) * min(1.0, 0.3 / pixel) * 0.65);
 	paint = mix(paint, foam, froth);
 	cover = max(cover, froth);
 
