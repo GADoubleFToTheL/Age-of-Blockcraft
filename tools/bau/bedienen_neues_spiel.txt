@@ -3,15 +3,15 @@ start
 steht Startbildschirm
 steht Das Dorf ist nach
 bild 1_start
-klick 216 198
+klick 276 198
 warte 2
-klick 375 293
+klick 434 289
 warte 2
 bild 2_stufen
-klick 375 460
+klick 962 294
 warte 3
 bild 3_klassen
-klick 1040 406
+klick 1052 322
 steht Welt bereit: Platz 1, neues Spiel
 bild 4_ladebild
 steht Ladebild zu
@@ -32,13 +32,13 @@ taste Escape
 steht Fenster: PauseMenu
 warte 2
 bild 8_menue
-klick 640 461
+klick 640 454
 ende
 start
 steht Startbildschirm
 steht Das Dorf ist nach
 bild 9_belegt
-klick 216 198
+klick 276 198
 steht Welt bereit: Platz 1, gespeichert
 steht Ladebild zu
 warte 12
@@ -46,5 +46,5 @@ bild 10_geladen
 taste Escape
 steht Fenster: PauseMenu
 warte 2
-klick 640 461
+klick 640 454
 ende
