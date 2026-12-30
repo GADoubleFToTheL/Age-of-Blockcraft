@@ -317,8 +317,8 @@ func test_what_can_be_made_comes_first() -> void:
 	assert_array(order.call()).is_equal(["planks", "stick", "torch", "lantern"])
 	_inventory.add("planks", 1)
 	assert_array(order.call()).is_equal(["planks", "stick", "torch", "lantern"])
-	assert_float(window._tiles["stick"]._picture.modulate.a).is_equal(1.0)
-	assert_float(window._tiles["planks"]._picture.modulate.a).is_equal_approx(PictureButton.PALE, 0.01)
+	assert_that(window._tiles["stick"]._picture.modulate).is_equal(Color.WHITE)
+	assert_that(window._tiles["planks"]._picture.modulate).is_equal(PictureButton.PALE)
 	assert_that(window._tiles["planks"].cost._numbers["wood"].get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
 	await _turn_to(window, "Alltag")
 	assert_array(order.call()).is_equal(["stick", "planks", "torch", "lantern"])
@@ -429,7 +429,7 @@ func test_choosing_a_recipe_clears_the_grid() -> void:
 
 func test_pointing_at_a_recipe_explains_it() -> void:
 	var window: InventoryWindow = await _open_real("workbench", ["stone_tools"])
-	assert_float(window._tiles["iron_axe"]._picture.modulate.a).is_equal_approx(PictureButton.PALE, 0.01)  # geht hier nicht
+	assert_that(window._tiles["iron_axe"]._picture.modulate).is_equal(PictureButton.PALE)  # geht hier nicht
 	window._tiles["iron_axe"].mouse_entered.emit()
 	assert_array([window._name.text, window._needs.text, window._problem.text]).is_equal(
 		["Eisenaxt", "2 Eisen, 2 Stöcke", "Braucht die Forschung „Eisenwerkzeug“ (R)"])
@@ -634,11 +634,11 @@ func test_the_build_board_fits_the_screen(language: String, _test_parameters := 
 	assert_array(board._about_cost._numbers.values().map(func(number: Label) -> String: return number.text)).is_equal(["30", "20", "2/5"])
 	assert_str(missing.text).is_equal("Es fehlen: 3 Bronze")
 	assert_that(smithy.cost._numbers["bronze"].get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
-	assert_float(smithy._picture.modulate.a).is_equal_approx(PictureButton.PALE, 0.01)  # man sieht es auch ohne die Farbe
+	assert_that(smithy._picture.modulate).is_equal(PictureButton.PALE)  # man sieht es auch ohne die Farbe
 	assert_that(smithy.cost._numbers["wood"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
 	village.add_stock("bronze", 3)
 	assert_bool(missing.visible).is_false()
-	assert_float(smithy._picture.modulate.a).is_equal(1.0)
+	assert_that(smithy._picture.modulate).is_equal(Color.WHITE)
 	assert_that(smithy.cost._numbers["bronze"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
 	inventory.remove_item("wood", 1)
 	assert_str(missing.text).is_equal("Es fehlt: 1 Holz")

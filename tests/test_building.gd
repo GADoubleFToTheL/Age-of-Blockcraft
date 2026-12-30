@@ -313,7 +313,7 @@ func test_the_shrine_window_counts_along() -> void:
 	await await_idle_frame()
 	assert_array(lines.call()).is_equal(["1 Kristall", "Du hast 0", "10 Mana", "Du hast 30"])
 	assert_bool(window._once.disabled and window._all.disabled).is_true()
-	assert_float(window._owned["crystal"].get_parent().get_child(0).modulate.a).is_equal_approx(PictureButton.PALE, 0.001)
+	assert_that(window._owned["crystal"].get_parent().get_child(0).modulate).is_equal(PictureButton.PALE)
 	for pair: Array in [[window._once, window._into], [window._all, window._out]]:
 		var button: Rect2 = pair[0].get_global_rect()
 		var side: Rect2 = pair[1].get_global_rect()

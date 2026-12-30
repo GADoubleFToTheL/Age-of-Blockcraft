@@ -444,12 +444,12 @@ func test_magic_page_shows_what_enchantments_bring() -> void:
 			assert_bool(stone[3][level][1].texture != null).is_equal(step["requires_tech"] == "rune_lore")
 			assert_that(stone[3][level][3].get_theme_color("font_color")).is_equal(WindowFrame.DONE if step["requires_tech"] == "rune_lore" else WindowFrame.QUIET)
 		assert_bool(stone[1].visible).is_false()
-		assert_float(stone[0].self_modulate.a).is_equal(1.0)
+		assert_that(stone[0].self_modulate).is_equal(Color.WHITE)
 	_village.research.researched.clear()
 	tree._refresh()
 	for stone: Array in tree._stones:  # ohne eine Stufe: der Stein gedämpft und ein einziges Schloss
 		assert_bool(stone[1].visible).is_true()
-		assert_float(stone[0].self_modulate.a).is_equal_approx(PictureButton.PALE, 0.001)
+		assert_that(stone[0].self_modulate).is_equal(PictureButton.PALE)
 		assert_bool(stone[3].any(func(level: Array) -> bool: return level[1].texture != null)).is_false()
 
 

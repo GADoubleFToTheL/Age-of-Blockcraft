@@ -129,6 +129,6 @@ func _refresh() -> void:
 	for item_id: String in _owned:
 		_owned[item_id].text = GameData.say("Du hast %d") % have.call(item_id)
 		_owned[item_id].add_theme_color_override("font_color", WindowFrame.MISSING if missing.has(item_id) else WindowFrame.QUIET)
-		(_owned[item_id].get_parent().get_child(0) as Control).modulate.a = PictureButton.PALE if missing.has(item_id) else 1.0
+		(_owned[item_id].get_parent().get_child(0) as Control).modulate = PictureButton.PALE if missing.has(item_id) else Color.WHITE
 	_once.disabled = not missing.is_empty()
 	_all.disabled = _once.disabled

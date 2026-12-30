@@ -23,7 +23,6 @@ const HEADER: float = 32.0
 const BEFORE: float = 14.0  ## so weit reicht das Feld einer Spalte links über ihre Kacheln hinaus, dort laufen die Klammern …
 const MARGIN: float = 6.0  ## … so weit rechts …
 const BELOW: float = 12.0  ## … und auf der Seite „Magie“ unter die letzte
-const FADED: float = 0.75  ## Schrift auf gesperrten Kacheln: noch 4,5 : 1
 const LINE := Color("c3b7a2")  ## heller Sand, dreimal so hell wie der Rand einer Spalte
 const EDGE := Color("120b07")  ## ihr dunkler Rand
 const LINE_WIDTH: float = 4.0
@@ -505,18 +504,18 @@ func _refresh_tile(id: String) -> void:
 	if not now and not done and not closed:
 		tile.theme_type_variation = &"OpenTile"
 	tile.disabled = not _research.research_problem(id, _village, _inventory).is_empty()
-	tile.cost.modulate.a = FADED if closed else 1.0
-	tile.note.modulate.a = tile.cost.modulate.a
+	tile.cost.modulate = PictureButton.PALE if closed else Color.WHITE
+	tile.note.modulate = tile.cost.modulate
 	if _abouts.has(id):
 		PictureButton.ink(_abouts[id], WindowFrame.QUIET if closed else WindowFrame.TEXT)
-		_abouts[id].get_child(0).modulate.a = PictureButton.PALE if closed else 1.0
+		_abouts[id].get_child(0).modulate = tile.cost.modulate
 	if _hero == null:
 		if done:  # bezahlt ist bezahlt
 			tile.cost.visible = false
 			tile.note.visible = false
 		elif _is_lost(id):
 			tile.show_note("nicht gewählt")
-			tile.note.modulate.a = 1.0  # der Grund, kein blasser Preis
+			tile.note.modulate = Color.WHITE  # der Grund, kein gedämpfter Preis
 		elif _asked == id and not tile.disabled:
 			tile.show_note("noch einmal klicken", true)
 		else:
@@ -559,7 +558,7 @@ func _is_way_open() -> bool:
 func _refresh_stones() -> void:
 	for stone: Array in _stones:
 		var known: Array = stone[3].filter(func(level: Array) -> bool: return _research.researched.has(level[0]))
-		stone[0].self_modulate.a = PictureButton.PALE if known.is_empty() else 1.0
+		stone[0].self_modulate = PictureButton.PALE if known.is_empty() else Color.WHITE
 		stone[1].visible = known.is_empty()
 		PictureButton.ink(stone[2], WindowFrame.QUIET if known.is_empty() else WindowFrame.TEXT)
 		for level: Array in stone[3]:

@@ -452,7 +452,7 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 - **Zustände auch ohne Farbe:** Maus darüber = heller Rand ringsum. Gedrückt = zwei Punkte tiefer, oben ein dunkler Spalt, kaum noch Kante. Gesperrt = flach, ohne helle Kante. Gewählt = Tuch
   mit hellem Saum. Verzaubert = doppelter Rand.
 - **Drei Zustände einer Kachel, überall dieselben:** *Geht jetzt* = blauer Rand, drei Punkte breit mit heller Kante, alles in voller Kraft (`field_ready`). *Fertig* = dunkler Grund, grüner Rand,
-  Haken, das Bild auf 80 % (`field_done`). *Gesperrt* = Bild 60 %, Schrift leise, ein einziges Schloss; hängt es schon über der Spalte, trägt die Kachel keins. Fehlen nur Rohstoffe, bleibt der Rand
+  Haken, das Bild auf 86 % (`field_done`). *Gesperrt* = Bild in voller Farbe bei 73 % Helligkeit, Rand und Schrift leise, ein einziges Schloss; hängt es schon über der Spalte, trägt die Kachel keins. Fehlen nur Rohstoffe, bleibt der Rand
   blau, und die Zahl im Preis ist orange. Grüne Flächen gibt es nicht: Gegen Ende ist das meiste fertig, dann leuchtete das Falsche.
 - **Zeichen** kommen aus dem Studio der Gegenstände (`STIL_BILDER.md`), aber mit doppelt so dickem Umriss: Man sieht sie in 14 bis 36 Punkten. Leute (`people`) sind
   keine neu erfundenen Köpfe, sondern zwei aus den eigenen Bildern der Einheiten ausgeschnitten: vorn ein ganzes, freundliches Gesicht, dahinter im Schatten eine blaue Mütze.
@@ -464,11 +464,11 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 - **Große Knöpfe übereinander** (Startseite, Menü) sind reihum drei verschieden gesägte Bretter (`SAEGE`), sonst sitzt jede Kerbe an derselben Stelle. Was hinausführt oder Nebensache ist (Mitwirkende, Beenden), steht nach
   einer Lücke, dunkel und kleiner.
 - **Kacheln** (`PictureButton`) stehen da, wo viel zur Wahl steht, **Karten** (`ActionCard`: großes Bild, Satz, Preis, heller Knopf) da, wo es höchstens zwei Dinge gibt. Nie eine kleine Kachel in einem großen, leeren Fenster.
-  Reihenfolge überall: was geht, dann wofür etwas fehlt, zuletzt das Gesperrte. Gesperrt = blasses Bild, Schloss **auf** dem Bild und ein Wort warum. Je Karte ist ein Knopf hell, sonst keiner. Zwischen Name und sichtbarem Rand bleibt Luft.
+  Reihenfolge überall: was geht, dann wofür etwas fehlt, zuletzt das Gesperrte. Gesperrt = etwas dunkleres Bild, Schloss **auf** dem Bild und ein Wort warum. Je Karte ist ein Knopf hell, sonst keiner. Zwischen Name und sichtbarem Rand bleibt Luft.
 - **Karte** (Spielstände): links das Bild, 64 Punkte, daneben leise der Platz, groß wer es ist, leise der Rest. Rechts die Knöpfe, alle gleich breit, der wichtigste blau und bei jeder Karte an derselben Stelle ganz rechts. Nur „Löschen“ ist schmaler, rot und steht für sich.
   Ein leerer Platz zeigt eine ins Feld geschnitzte Figur (`nobody`), damit alle Karten denselben Aufbau haben.
 - **Bildkachel** (Modus, Schwierigkeitsgrad, Klasse): oben das Bild von Rand zu Rand, darunter der Name (17) und leise (14) ein oder zwei kurze Zeilen, alle Kacheln einer Reihe gleich lang. Der ganze Satz
-  steht in einem Feld unter der Reihe und gehört zur gewählten. **Gewählt** heißt: Die ganze Kachel ist blaues Tuch, die Bilder der anderen sind ein Viertel dunkler, bis die Maus auf sie zeigt. Ein Klick wählt nur,
+  steht in einem Feld unter der Reihe und gehört zur gewählten. **Gewählt** heißt: Die ganze Kachel ist blaues Tuch mit hellem Saum. Die Bilder der anderen sind nur 7 % dunkler, bis die Maus auf sie zeigt: Man soll sich in jedes verlieben können. Ein Klick wählt nur,
   weiter geht es mit dem blauen Knopf unten rechts, der die Wahl beim Namen nennt. Bei der Klasse stehen dort auch ihre Fähigkeiten: Bild (44), Name, leise der kurze Satz.
 - **Fähnchen** (`ribbon`, „Empfohlen“): schmales Tuch auf der oberen Kante der Kachel, beide Enden eingeschnitten, vom Bild verdeckt es nichts. Golden, denn Blau heißt „gewählt“. Höchstens eines je Reihe.
 - **Liegende Kachel** (Forschung, Magie, Klasse): links das Bild, so hoch wie die Kachel ohne Rand, daneben der Name und darunter Preis oder leise ein Satz. Je weniger Spalten, desto größer das Bild.
@@ -502,7 +502,8 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 | Fassung (`socket`) | Bronze `#b97b38` | Ring mit vier Krallen, leer ein dunkles Loch mit Raute, voll sitzt ein Runenstein darin. So zählt man freie Plätze ohne Zahl |
 
 - **Zahl unter dem Bild**, wo man nur entnimmt (Vorrat): Dort steht auch „1“ und „0“. Auf dem Bild nur in den Feldern, die man trägt.
-- **Blass** heißt überall 60 % Deckung, auf dem blauen Tuch 55 %. Weniger, und dunkle Dinge (Feuerstein, Kohle) verschwinden.
+- **Dunkler, nie durchsichtig:** Was gesperrt ist oder noch fehlt, verliert Licht, aber keine Farbe (`PictureButton.PALE`, 73 %). Halb durchsichtig mischt sich der dunkle Grund hinein, und jedes Bild wird graubraun.
+  Nur was gar nicht da ist, ist **blass** (60 % Deckung, auf dem blauen Tuch 55 %): ein Rezept, das zum Vormachen im Raster liegt, und Ausgegangenes im Regal.
 
 **Beim Spielen auf dem Bild** liegt der kleine Bruder dieser Fenster: dieselben Stoffe, aber dünner und leiser, am Rand, damit die Welt der Star bleibt. Nichts steht nackt auf der Welt.
 
@@ -518,4 +519,4 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
   Ausbilden und Vorrat, der Kasten „Nächster Schritt“. Meldungen und goldene Tücher warten, bis es zu ist.
 - **Maße in Punkten (1280 × 720):** Rand zum Bildschirm 12, alles im Raster von 4. Schrift: Titel 20 bis 23, Zahlen und Meldungen 17, Balken und Namen 14, klein 13, kleiner nichts.
 - **Eins leuchtet je Gruppe:** im Gürtel das gewählte Fach (größer, Tuch mit Naht), auf dem Kompass der Keil aus Messing, unter dem Kompass das Tuch. Leuchtet alles, leuchtet nichts.
-- **Nichts nur durch Farbe:** Leben hat ein Herz, Energie einen Blitz, Fehlendes ein blasses Bild und einen Satz, ein besiegter Anführer den Haken.
+- **Nichts nur durch Farbe:** Leben hat ein Herz, Energie einen Blitz, Fehlendes ein dunkleres Bild und einen Satz, ein besiegter Anführer den Haken.

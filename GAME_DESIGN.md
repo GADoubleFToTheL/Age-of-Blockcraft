@@ -21,7 +21,7 @@ Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
   Wer vor dem Haus steht, geht beim Klick vor, Ziehen öffnet nie ein Fenster, und ein Klick daneben schließt es und gilt gleich.
   Solange es offen ist, ist das Bau-Brett weg.
   Die Gebäude stehen unten auf einem Brett mit vier Reitern: Wohnen und Lager, Werkstätten, Wissen und Magie, Wehr. Ein Reiter erscheint mit seinem
-  ersten baubaren Gebäude. Name und Preis stehen auf der Kachel, was fehlt, ist an drei Dingen zu sehen: blasses Bild, orange Zahl, Satz beim Daraufzeigen.
+  ersten baubaren Gebäude. Name und Preis stehen auf der Kachel, was fehlt, ist an drei Dingen zu sehen: dunkleres Bild, orange Zahl, Satz beim Daraufzeigen.
   Ganz unten im Fenster bricht man einen Bau ab (ein Klick, alles kommt zurück) oder reißt ein fertiges Haus ab: Nach einer Rückfrage kommt
   die Hälfte zurück, je Rohstoff abgerundet, auch bei einem beschädigten (`"demolish_share"` in `data/work.json`). Beides geht in den
   Dorf-Vorrat und zählt nicht als gesammelt, bringt also keine Forschungspunkte. Stehen bleiben das letzte fertige Lager, sonst wäre das

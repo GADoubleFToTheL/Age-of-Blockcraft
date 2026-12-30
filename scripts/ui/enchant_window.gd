@@ -291,7 +291,7 @@ func _refresh_card(id: String, slot: Dictionary) -> void:
 	card.last.visible = not done
 	card.reason.ink = WindowFrame.DONE if done else WindowFrame.MISSING
 	if done:
-		card.picture.modulate.a = 1.0
+		card.picture.modulate = Color.WHITE
 	for i: int in steps.size():
 		var level: PictureButton = _levels[id].get_child(i)
 		level.set_state(PictureButton.State.DONE if i + 1 < next else PictureButton.State.OPEN if i + 1 == next else PictureButton.State.LOCKED)
