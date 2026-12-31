@@ -479,19 +479,22 @@ func test_magic_page_shows_what_enchantments_bring() -> void:
 	for i: int in enchantments.size():
 		assert_array(texts).contains([enchantments[i]["name"], enchantments[i]["description"]])
 		var stone: Array = tree._stones[i]
-		assert_int(stone[2].size()).is_equal(enchantments[i]["levels"].size())
-		for level: int in stone[2].size():
+		assert_int(stone[3].size()).is_equal(enchantments[i]["levels"].size())
+		for level: int in stone[3].size():
 			var step: Dictionary = enchantments[i]["levels"][level]
 			assert_array(texts).contains([Enchanting.effect_text(step), tree._techs[step["requires_tech"]]["name"]])
-			assert_bool(stone[2][level][1].visible).is_equal(step["requires_tech"] == "rune_lore")
-			assert_that(stone[2][level][3].get_theme_color("font_color")).is_equal(WindowFrame.DONE if step["requires_tech"] == "rune_lore" else WindowFrame.QUIET)
+			assert_bool(stone[3][level][1].visible).is_equal(step["requires_tech"] == "rune_lore")
+			assert_that(stone[3][level][3].get_theme_color("font_color")).is_equal(WindowFrame.DONE if step["requires_tech"] == "rune_lore" else WindowFrame.QUIET)
 		assert_bool(stone[1].visible).is_false()
+		assert_that(stone[0].self_modulate).is_equal(Color.WHITE)
+		assert_that(stone[2].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
 	_village.research.researched.clear()
 	tree._refresh()
-	for stone: Array in tree._stones:  # ohne eine Stufe: ein einziges Schloss, die Rune leuchtet trotzdem
+	for stone: Array in tree._stones:  # ohne eine Stufe: ein einziges Schloss, sie tritt zurück
 		assert_bool(stone[1].visible).is_true()
-		assert_that(stone[0].modulate * stone[0].self_modulate).is_equal(Color.WHITE)
-		assert_bool(stone[2].any(func(level: Array) -> bool: return level[1].visible)).is_false()
+		assert_that(stone[0].self_modulate).is_equal(PictureButton.PALE)
+		assert_that(stone[2].get_theme_color("font_color")).is_equal(WindowFrame.QUIET)
+		assert_bool(stone[3].any(func(level: Array) -> bool: return level[1].visible)).is_false()
 
 
 ## Vier Magie-Forschungen stehen nebeneinander, jede mit einem Satz, was sie bringt; zwei eines Zeitalters teilen sich Feld, Überschrift und

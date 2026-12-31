@@ -6078,6 +6078,11 @@ msgstr "{inventory_select} stack · {inventory_one} one piece or half · {%s} or
 msgid "Rezept anklicken: zeigt, wie es gelegt wird"
 msgstr "Click a recipe to see how to make it"
 
+#. Satz
+#. scripts/ui/inventory_window.gd: oben
+msgid "Alle neun Mulden hast du an der Werkbank"
+msgstr "The workbench gives you all nine hollows"
+
 #. Titel
 #. scripts/ui/inventory_window.gd: setup
 #. scripts/ui/inventory_window.gd: open
@@ -6119,11 +6124,6 @@ msgstr "First put everything into the grid where it’s shown faded"
 #. scripts/ui/inventory_window.gd: choose
 msgid "Kein Platz im Inventar für das, was noch im Raster liegt"
 msgstr "No room in your inventory for what’s still in the grid"
-
-#. Wort
-#. scripts/ui/inventory_window.gd: _build_bench
-msgid "alle 9 Mulden"
-msgstr "all 9 hollows"
 
 #. Satz
 #. scripts/ui/inventory_window.gd: _refresh

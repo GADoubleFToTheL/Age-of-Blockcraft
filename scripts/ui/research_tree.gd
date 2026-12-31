@@ -64,7 +64,7 @@ var _buys: Dictionary[String, Label] = {}  ## nur auf der Seite „Klasse“: Fe
 var _advances: Dictionary[int, PictureButton] = {}  ## Zeitalter -> „Aufsteigen“ in seiner Spalte; zu sehen ist nur das nächste
 var _ready_signs: Dictionary[int, Label] = {}  ## Zeitalter -> das Schild „bereit“ über seiner Spalte, dort, wo sonst das Schloss hängt
 var _abouts: Dictionary[String, Label] = {}  ## nur auf der Seite „Magie“: Forschung -> der Satz auf ihrer Kachel, was sie bringt
-var _stones: Array[Array] = []  ## nur dort: je Verzauberung [Runenstein, Schloss darauf, Stufen], je Stufe [nötige Forschung, Haken, Nummer, Wirkung]
+var _stones: Array[Array] = []  ## nur dort: je Verzauberung [Runenstein, Schloss darauf, Name, Stufen], je Stufe [nötige Forschung, Haken, Nummer, Wirkung]
 var _next_mark: Panel  ## goldener Beschlag auf der Kachel, die unten „Als Nächstes“ heißt
 var _explain: ExplainRow
 var _respec: PictureButton
@@ -527,6 +527,8 @@ func _refresh_tile(id: String) -> void:
 	tile.disabled = not _research.research_problem(id, _village, _inventory).is_empty()
 	tile.cost.modulate = PictureButton.PALE if closed else Color.WHITE
 	tile.note.modulate = tile.cost.modulate
+	if _abouts.has(id):
+		_abouts[id].get_child(0).modulate = tile.cost.modulate  # die kleinen Runensteine
 	if _hero == null:
 		if done:  # bezahlt ist bezahlt
 			tile.cost.visible = false
@@ -584,12 +586,14 @@ func _is_way_open() -> bool:
 	return _next > 0 and _needed_to_advance().is_empty()
 
 
-## Eine Verzauberung, die noch keine Stufe hat, trägt ein einziges Schloss, wie am Runentisch. Ihre Rune leuchtet trotzdem: Hier soll man Magie sehen.
+## Eine Verzauberung, die noch keine Stufe hat, trägt ein einziges Schloss, wie am Runentisch, und tritt zurück wie eine gesperrte Forschung.
 func _refresh_stones() -> void:
 	for stone: Array in _stones:
-		var known: Array = stone[2].filter(func(level: Array) -> bool: return _research.researched.has(level[0]))
+		var known: Array = stone[3].filter(func(level: Array) -> bool: return _research.researched.has(level[0]))
 		stone[1].visible = known.is_empty()
-		for level: Array in stone[2]:
+		stone[0].self_modulate = PictureButton.PALE if known.is_empty() else Color.WHITE  # das Schloss darauf bleibt hell
+		PictureButton.ink(stone[2], WindowFrame.QUIET if known.is_empty() else WindowFrame.TEXT)
+		for level: Array in stone[3]:
 			level[1].visible = level in known
 			for text: Label in level.slice(2):
 				PictureButton.ink(text, WindowFrame.DONE if level in known else WindowFrame.QUIET)
@@ -806,7 +810,7 @@ func _add_enchantments(enchantments: Dictionary) -> void:
 		names.alignment = BoxContainer.ALIGNMENT_CENTER
 		names.add_theme_constant_override("separation", 0)
 		top.add_child(names)
-		_add_text(names, 19, &"ColumnLabel", enchantment["name"])
+		var title: Label = _add_text(names, 19, &"ColumnLabel", enchantment["name"])
 		_add_text(names, 14, &"QuietLabel", GameData.say("passt auf: %s") % ", ".join(
 			enchantment["applies_to"].map(func(kind: String) -> String: return GameData.say(Equipment.SLOT_NAMES[kind]))))
 		var about: Label = _add_text(lines_box, 14, &"QuietLabel", enchantment["description"])
@@ -825,7 +829,7 @@ func _add_enchantments(enchantments: Dictionary) -> void:
 			line.add_child(mark)
 			_add_text(line, 14, &"QuietLabel", _techs.get(step["requires_tech"], {}).get("name", ""))
 			levels.append([step["requires_tech"], mark, number, effect])
-		_stones.append([stone, lock, levels])
+		_stones.append([stone, lock, title, levels])
 
 
 ## Eine Kachel, die wie ein Brett aussieht.

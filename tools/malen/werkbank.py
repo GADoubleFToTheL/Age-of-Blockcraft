@@ -16,7 +16,7 @@ from oberflaeche import BLAU, K, KNIFF, SCHRIFT, SUN, TINTE, Blatt, fase, vielec
 
 o.TEILE |= {"bench": (464, 176), "bench_small": (464, 176), "niche": (154, 146), "rune_slab": (544, 164), "socket": (60, 60), "stage": (268, 242), "stage_light": (268, 242), "goal_card": (322, 108), "shelf": (328, 20)}
 MASSE = {"schale": (84, 79), "feld": (170, 15, 529, 141),  # Runentisch: Mitte der Schale, dunkles Feld links oben bis rechts unten
-         "mulde": (37, 33), "schritt": 52, "tuch": (213, 106), "tafel": (263, 10, 452, 162), "schild": (108, 147, 256, 170.5), "nische": (8, 8, 98, 100), "scheibe": (53, 87)}  # Mitte der ersten Mulde, von Mulde zu Mulde, Mitte des Tuchs, Schiefertafel und Schild links oben bis rechts unten
+         "mulde": (37, 33), "schritt": 52, "tuch": (213, 106), "tafel": (263, 10, 452, 162), "nische": (8, 8, 98, 100), "scheibe": (53, 87)}  # Mitte der ersten Mulde, von Mulde zu Mulde, Mitte des Tuchs, Schiefertafel links oben bis rechts unten
 HOLZ, KANTE, EISEN, SPAN, SCHIEFER, LEISTE = (ink(c) for c in ("#a1744a", "#5d3a22", "#6d7787", "#e6c48e", "#2a303a", "#b98d5a"))
 STEIN, RUNE, MANA, BRONZE = (ink(c) for c in ("#86817f", "#3fdbe6", "#a06cf5", "#b97b38"))
 
@@ -123,14 +123,6 @@ def hammer():
     return w.bild(faehigkeiten.hammer(), "faehigkeit", None, 444, 2, 0.022, 0.0, 0.96, dict(yaw=0, pitch=0, roll=78))
 
 
-def schild(b, x0, y0, x1, y1):
-    """Ein Brettchen, unten quer über den Eckstopfen genagelt: links steht die Werkbank darauf, rechts bleibt Platz für die Schrift. Dort sind alle neun Mulden offen."""
-    pts = [(x0 + 1.4, y0 + 1.6), (x0 + 60, y0 + 0.9), (x1 - 1.0, y0), (x1, y0 + 2.0), (x1 - 0.7, y1 - 1.4), (x1 - 2.4, y1), (x0 + 70, y1 + 0.7), (x0 + 1.0, y1 + 1.2), (x0, y1 - 0.8), (x0 + 0.6, y0 + 4)]; bei = b.bei(x0 - 5, y0 - 5, x1 + 7, y1 + 8); X, Y = b.X[bei], b.Y[bei]
-    b.auf(vieleck_in(b, bei, pts, 0.6, 1.4, 2.2), TINTE, 0.55, 9, bei); d = vieleck_in(b, bei, pts, 0.6); b.auf(d - 0.95, TINTE, 1, 1, bei); b.auf(d, tone(LEISTE, 0.01), 1, 1, bei); stoff = o.bahn("stange"); b.lab[bei] += lies(stoff, X * K / 1.6 + 700, np.clip((Y - y0) / (y1 - y0), 0, 1) * (stoff.shape[0] - 2)) * 0.7 * np.clip(0.5 - d * K, 0, 1)[..., None]
-    gy, gx = np.gradient(d); b.ton(np.clip(0.5 + np.minimum(-d, 1.2 + d) * K, 0, 1), (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9) * 2.0, bei); r = np.random.default_rng(3); nagel(b, x1 - 4.4, (y0 + y1) / 2, r)
-    legen(b, Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/icons/buildings/workbench.png")), x0 + 17, y1 - 20.5, 31)
-
-
 def platte(b, zahl):
     """Drei Bohlen, vorn sieht man ihre Dicke. zahl: so viele Mulden je Seite sind offen, in den anderen steckt ein Stopfen."""
     vorn = vieleck_in(b, np.s_[:, :], [(1.6, 150), (462.4, 150), (462.8, 172.6), (460.6, 174.8), (3.4, 174.8), (1.2, 172.6)]); b.auf(vorn - 0.95, TINTE); b.auf(vorn, KANTE); b.ton(np.clip(1 - (b.Y - 168.6) / 2.2, 0, 1) * (vorn < 0) * (b.Y > 168.0), -2.4)
@@ -142,7 +134,7 @@ def platte(b, zahl):
 
 
 def bench(b): platte(b, 3)
-def bench_small(b): platte(b, 2); schild(b, *MASSE["schild"])
+def bench_small(b): platte(b, 2)
 
 
 def cloth_mark(b):
