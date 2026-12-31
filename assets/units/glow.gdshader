@@ -16,6 +16,6 @@ void vertex() {
 void fragment() {
 	float edge = 1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
 	ALBEDO = glow.rgb;
-	ALPHA = glow.a * mix(0.12, 1.0, edge * edge);
+	ALPHA = glow.a * mix(0.04, 1.0, pow(edge, 4.0));  // sonst färbt er dicht vor den Augen auch schräge Flächen
 	FOG = haze(place - CAMERA_POSITION_WORLD);
 }
