@@ -5,7 +5,7 @@ render_mode unshaded;
 // Er ist selbst das Licht: Nachtgrau und das Dunkel unter der Erde gelten für ihn nicht.
 #include "res://assets/sky/haze.gdshaderinc"
 
-uniform vec4 paint : source_color = vec4(1.0); // a = so stark an den Kanten
+uniform vec4 glow : source_color = vec4(1.0); // a = so stark an den Kanten
 
 varying vec3 place;
 
@@ -15,7 +15,7 @@ void vertex() {
 
 void fragment() {
 	float edge = 1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-	ALBEDO = paint.rgb;
-	ALPHA = paint.a * mix(0.12, 1.0, edge * edge);
+	ALBEDO = glow.rgb;
+	ALPHA = glow.a * mix(0.12, 1.0, edge * edge);
 	FOG = haze(place - CAMERA_POSITION_WORLD);
 }

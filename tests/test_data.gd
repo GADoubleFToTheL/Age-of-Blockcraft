@@ -159,21 +159,45 @@ func test_input_actions_exist() -> void:
 ## Beim Spielen prüft Godot das nicht, erst beim Einlesen lehnt es den Shader ab.
 func test_global_shader_values_have_the_type_from_the_project() -> void:
 	var line := RegEx.create_from_string("(?m)^\\s*global\\s+uniform\\s+(\\w+)\\s+(\\w+)")
-	var folders: Array[String] = ["res://assets"]
 	var found: int = 0
+	for file: String in _shaders():
+		for value: RegExMatch in line.search_all(FileAccess.get_file_as_string(file)):
+			var type: String = ProjectSettings.get_setting("shader_globals/" + value.get_string(2), {}).get("type", "fehlt")
+			assert_str("vec4" if type == "color" else type).override_failure_message("%s: '%s' ist dort %s, in project.godot %s („color“ gilt als vec4)" \
+				% [file, value.get_string(2), value.get_string(1), type]).is_equal(value.get_string(1))
+			found += 1
+	assert_int(found).is_greater(10)
+
+
+## Heißt ein Wert des Shaders wie eine Variable in einer eingebundenen Datei, verwechselt Godot die beiden. Das meldet weder das Einlesen noch ein
+## Lauf ohne Bild: Erst die Grafikkarte lehnt ihn ab, und was er zeichnen soll, fehlt einfach. Bilder (sampler2D) dürfen gleich heißen.
+func test_shader_values_share_no_name_with_an_included_variable() -> void:
+	var own := RegEx.create_from_string("(?m)^\\s*(?:instance\\s+)?uniform\\s+(?!sampler)\\w+\\s+(\\w+)")
+	var variable := RegEx.create_from_string("\\b(?:float|int|bool|vec[234]|mat[34])\\s+(\\w+)\\s*[=;,)]")
+	var include := RegEx.create_from_string("(?m)^#include \"(.+)\"")
+	var found: int = 0
+	for file: String in _shaders():
+		var text: String = FileAccess.get_file_as_string(file)
+		var taken: Array = []
+		for part: RegExMatch in include.search_all(text):
+			taken.append_array(variable.search_all(FileAccess.get_file_as_string(part.get_string(1))).map(func(name: RegExMatch) -> String: return name.get_string(1)))
+			found += 1
+		for value: RegExMatch in own.search_all(text):
+			assert_bool(value.get_string(1) in taken).override_failure_message("%s: '%s' heißt auch in einer eingebundenen Datei eine Variable" % [file, value.get_string(1)]).is_false()
+	assert_int(found).is_greater(10)
+
+
+func _shaders() -> Array[String]:
+	var folders: Array[String] = ["res://assets"]
+	var files: Array[String] = []
 	while not folders.is_empty():
 		var folder: String = folders.pop_back()
 		for inner: String in DirAccess.get_directories_at(folder):
 			folders.append(folder.path_join(inner))
 		for file: String in DirAccess.get_files_at(folder):
-			if not file.get_extension() in ["gdshader", "gdshaderinc"]:
-				continue
-			for value: RegExMatch in line.search_all(FileAccess.get_file_as_string(folder.path_join(file))):
-				var type: String = ProjectSettings.get_setting("shader_globals/" + value.get_string(2), {}).get("type", "fehlt")
-				assert_str("vec4" if type == "color" else type).override_failure_message("%s: '%s' ist dort %s, in project.godot %s („color“ gilt als vec4)" \
-					% [file, value.get_string(2), value.get_string(1), type]).is_equal(value.get_string(1))
-				found += 1
-	assert_int(found).is_greater(10)
+			if file.get_extension() in ["gdshader", "gdshaderinc"]:
+				files.append(folder.path_join(file))
+	return files
 
 
 func test_job_blocks_are_known_and_unique() -> void:

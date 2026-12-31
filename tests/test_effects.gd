@@ -204,7 +204,7 @@ func test_the_glow_of_an_ability_fades() -> void:
 	assert_object(shine.shader).is_same(Figure.GLOW)
 	assert_bool(_meshes(figure).all(func(mesh: MeshInstance3D) -> bool: return mesh.material_overlay == shine)).is_true()
 	figure._fade.custom_step(0.55)  # 0,3 s ganz da, dann 0,5 s lang schwächer
-	assert_float((shine.get_shader_parameter("paint") as Color).a).is_equal_approx(0.95 / 2.0, 0.02)
+	assert_float((shine.get_shader_parameter("glow") as Color).a).is_equal_approx(0.95 / 2.0, 0.02)
 	figure._fade.custom_step(0.3)
 	assert_bool(_meshes(figure).all(func(mesh: MeshInstance3D) -> bool: return mesh.material_overlay == null)).is_true()
 

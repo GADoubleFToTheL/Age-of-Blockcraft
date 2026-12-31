@@ -343,7 +343,7 @@ static func _flare() -> StandardMaterial3D:
 static func shine(color: Color) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = GLOW
-	material.set_shader_parameter("paint", Color(color, 0.95))
+	material.set_shader_parameter("glow", Color(color, 0.95))
 	return material
 
 
@@ -355,7 +355,7 @@ func glow(color: Color, seconds: float) -> void:
 	_cover()
 	_fade = create_tween()
 	_fade.tween_interval(maxf(0.0, seconds - 0.5))
-	_fade.tween_property(_glow, "shader_parameter/paint:a", 0.0, minf(seconds, 0.5))
+	_fade.tween_property(_glow, "shader_parameter/glow:a", 0.0, minf(seconds, 0.5))
 	_fade.tween_callback(func() -> void:
 		_glow = null
 		_cover())

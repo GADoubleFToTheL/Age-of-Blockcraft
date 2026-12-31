@@ -145,6 +145,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `FOG = haze(Ort - CAMERA_POSITION_WORLD);`. Der Ort ist der in der Welt, nicht der im Modell. Gehört es zum Boden, dazu `ALBEDO *= map_ground;`: Wasser wird
   damit nachts in der Karte tiefblau, was in der Karte auf dem Boden steht wie die Kronen, nimmt `blue_of` und `light()` aus `assets/blocks/map.gdshaderinc`, sonst steht es dort grau im Blau.
   Was bis über den Horizont aufragen kann, lässt `vertex()` ganz im Dunst wegfallen wie in `blocks.gdshader`, sonst schneidet es Kanten in die Wolken.
+  Kein eigener Wert (`uniform`) darf heißen wie eine Variable in einer eingebundenen Datei: Godot verwechselt die beiden, und erst die Grafikkarte lehnt den
+  Shader ab. Einlesen und Läufe ohne Bild bleiben grün, darum prüft es `test_shader_values_share_no_name_with_an_included_variable`.
   Eine Ausnahme ist die Lichtsäule des Großen Portals (`assets/effects/beam.gdshader`): Sie ist selbst das Licht, darum kein `by_night` und kein `skylight`,
   und sie zeigt den Weg dorthin, auch weiter als die Sicht reicht, darum kein Dunst. Nur ihr Fuß verblasst ab `haze_range`, dort ist kein Boden mehr zu sehen.
   Leute (`figure.gdshader`) nehmen von `by_night` nur rund ein Drittel, sonst stünden sie nachts da wie aus Stein und die Volksfarbe wäre weg.
