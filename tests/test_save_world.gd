@@ -777,7 +777,8 @@ func test_a_click_on_the_map_opens_every_building() -> void:
 	world.free()
 
 
-## Ein Doppelklick auf das Haus öffnet nur das Fenster: Der zweite Klick bildet nicht aus, was jetzt unter der Maus liegt.
+## Ein Doppelklick auf das Haus öffnet nur das Fenster: Der zweite Klick bildet nicht aus, was jetzt unter der Maus liegt, und schaltet
+## das Große Portal nicht ein (das ließe sich nicht mehr zurücknehmen).
 func test_a_double_click_on_the_map_only_opens_the_window() -> void:
 	var world: Node = await _open_map()
 	var player: Player = world._player
@@ -793,6 +794,15 @@ func test_a_double_click_on_the_map_only_opens_the_window() -> void:
 	for queue: Array in [[], ["clubman"]]:  # danach zählt auch ein Doppelklick: So bildet man schnell mehrere aus
 		await _click(tile, Vector2.ZERO, MOUSE_BUTTON_LEFT, true)
 		assert_array(barracks.train_queue).is_equal(queue)
+	player._close_window()
+	await _click(_roof_on_map(player._map_view, _place(world, world._village, "great_portal", barracks.origin + Vector3i(-9, 0, 0), true)))
+	for frame: int in 3:
+		await get_tree().process_frame
+	assert_object(player._window).is_same(window)
+	var switch: Vector2 = window._switch.get_global_rect().get_center()
+	for runs: bool in [false, true]:
+		await _click(switch, Vector2.ZERO, MOUSE_BUTTON_LEFT, true)
+		assert_bool(Portal.running(world._village) != null).is_equal(runs)
 	world.free()
 
 
