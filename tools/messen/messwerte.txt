@@ -833,3 +833,7 @@ Unter sich:	acht gegen acht 100 % (13,6 s) / 14 % (0,7 s), acht am Haus 18 % (1,
 ## kampf.gd, KLASSE=warrior SAAT=1 und 2, je drei Kämpfe, vorher / nachher: alle gewonnen, eigene Leute übrig im Schnitt. Das Auseinandergehen macht also keine Seite stärker
 Mittel:	Minute 34 5,5 / 5,9 von 7, Minute 44 4,7 / 4,5 von 7, Minute 45 5,0 / 5,0 von 5, Minute 59 6,3 / 6,2 von 7
 Schwer:	Minute 28 5,8 / 5,5 von 8, Minute 36 6,4 / 6,5 von 9
+## profil.gd ohne -d, je 2400 Spielschritte, beide Fassungen gleichzeitig auf einem vollen Rechner: Rechenzeit je Spielschritt in ms (bei 60 Schritten je Sekunde ist Platz für 16,7).
+## Es gilt nur das Verhältnis der beiden Werte eines Paars. Gewünscht: nicht mehr als in der ausgelieferten Fassung vom 25.12. (8ead168)
+Nur das Dorf des Gegners (Minute 74, 31 Leute):	8ead168 / 4c63f81 3,36 / 4,27 (27 % mehr), 8ead168 / nachher 2,93 / 3,33 (14 % mehr)
+Beide Dörfer (Minute 68, 69 Leute):	4c63f81 / nachher 7,30 / 6,22 (15 % weniger). 8ead168 kann diesen Stand nicht laden

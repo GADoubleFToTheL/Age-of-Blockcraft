@@ -40,7 +40,7 @@ const FLINCH_DEGREES: float = 12.0  ## … und so weit
 const STRIKE: String = "attack-melee-right"
 const OVERHEAD: float = 0.25  ## bei dieser Sekunde von STRIKE saust die Klinge gerade von oben herunter, nach vier Bildern ist sie am Gegner
 const FOLLOW: float = 0.17  ## … und so lange schwingt der Arm danach noch aus
-const SWING: float = 0.25  ## im Gehen und beim Zaubern: So lange kommt der Arm von oben herunter, während die Beine weitermachen
+const SWING: float = 0.3  ## im Gehen und beim Zaubern: So lange kommt der Arm von oben herunter, während die Beine weitermachen
 const TRAIL: float = deg_to_rad(75.0)  ## so weit zieht die Klinge dabei einen hellen Bogen nach
 
 static var white: StandardMaterial3D = _flare()  ## liegt beim Aufblitzen über der Gestalt, eins für alle

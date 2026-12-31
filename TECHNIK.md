@@ -166,6 +166,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Einstieg unter freiem Himmel, und wird tiefer unten schwächer (`deep`), sonst wäre es dort heller als am Eingang. In der Karte hängt sie drei Blöcke
   über der Figur (`map_energy`, `map_range`). Was man in der Hand hält, liegt auf einer eigenen Ebene (`HAND_LAYER`) und bekommt weniger davon, sonst wäre
   es nachts heller als am Tag. Was ein Drehbuch mit `_tool` an `WorldAccess` vorbei gräbt, sieht `SkyMap` nicht: Dort bleibt es hell.
+  Jede Änderung am Boden rechnet eine Kachel neu (gut eine Millisekunde), aber nur im Bild, 128 Blöcke um die Kamera: Sonst bezahlte man für jeden Spatenstich im Dorf des Gegners.
   Das Gelände wirft seine Schatten von beiden Seiten (`cast_shadow` in `world.gd`), sonst scheint die tiefe Abendsonne durch Stollenwände, die man nur von hinten sieht.
   Zwei Werte gehören zusammen: die Weichzeichnung (`soft_shadow_filter_quality` 3 in `project.godot`, darunter liegt ein Punktmuster auf Gesichtern) und der Abstand
   (`shadow_bias` 0.05 in `world.tscn`; mehr, und der Schatten einer Hutkrempe beginnt erst auf der Nase, weniger, und Hänge bekommen bei tiefer Sonne Streifen).
@@ -567,6 +568,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Die Hand der Ich-Sicht ist der rechte Arm der eigenen Figur, eigens dicht gemalt (`assets/units/arms/<Modell>.glb`, `Figure.copy_hand`), die Haltung je Art steht als `GRIPS` in `player.gd`. Ein Schwert ruht dazu tiefer und weiter rechts (`SWORD_MOVE`, `SWORD_TURN`), sonst steht die Klinge vor dem Ziel. Eine neue
   Klasse hat ihre Hand von selbst: Gibt es für ihr Modell keinen eigenen Arm, nimmt das Spiel den der Figur. Beim Gehen, Springen und Landen bewegt sich nur `Sway`, nie die Kamera.
 - Sprung, Fall und die Kampfhaltung zwischen zwei Schlägen (`"guard"`) sind Haltungen aus `Figure.POSES`, keine Bewegungen aus dem Modell. Ein neues Modell braucht dafür dieselben sechs Glieder.
+- Wer im Gehen zuschlägt oder zaubert, dessen Beine gehen weiter, und nur der rechte Arm kommt von oben herunter (`Figure.swing`, bei der eigenen Figur zu jedem `Player.swing`).
 - Kanten glättet SMAA (`"smooth"` bei `"graphics"` in `data/settings.json`): ein Filter über das fertige Bild der Welt, Schrift und Fenster bleiben
   unberührt. Kein MSAA in der Welt, es zeichnet helle Linien an Blockkanten (gemessen: rund 200 zu helle Bildpunkte je Bild, bei SMAA keiner).
 - `PATCH=<ordner>` bei `schauen.sh` probiert andere Bilder oder Daten aus, ohne das Projekt zu ändern.
@@ -661,7 +663,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   steckt (z. B. im Laub über dem Lagerdach).
 - Den Signalen `died` und `destroyed` keine Parameter hinzufügen: Viele Stellen binden eigene Werte daran.
 - **Wonach freie Leute graben,** entscheidet `WorkPlanner.pick_item` nach `data/work.json`: gesucht wird, wovon im Verhältnis zum Wunsch am wenigsten da ist,
-  Verarbeitetes eingerechnet (`"made_into"`, `with_products`). Liegt nichts offen da, gräbt `Villager` eine Treppe (`_start_quarry`). Sie beginnt auf dem
+  Verarbeitetes eingerechnet (`"made_into"`, `with_products`). Was offen da liegt, merkt sich `WorkPlanner.remember` nach Spalte und nach Blockname. Als jeder noch alles
+  durchging, kostete das in einem großen Dorf ein Siebtel der Rechenzeit. Liegt nichts offen da, gräbt `Villager` eine Treppe (`_start_quarry`). Sie beginnt auf dem
   nächsten freien Platz rund um ein Lager (`WorkPlanner.stair_place`, Raster `STAIR_GAP` = 5 × 5), jeder gräbt seine eigene, und `Village.stairs` merkt sich, was vergeben ist
   oder nicht taugt. Taugen heißt auch: Ringsum müssen drei Viertel des Gesteins noch stehen (`FRESH`, `_fits_quarry`). **Darauf nicht verzichten:** Neben alten Treppen ist das
   Erz aus den Wänden schon geholt. Als die Plätze enger lagen, stimmte der Ertrag an Stein, aber ab Minute 75 kam nur noch halb so viel Eisen heim. Steht das Gesuchte unter
@@ -707,6 +710,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `heimweg.gd` | Kommen die Leute ins Lager, wenn die Figur sieben Minuten davorsteht? Vorrat nach 375 Sekunden, längster Heimweg, wie lange jemand in ihr steht. | wie `sturm.gd` |
 | `einfuehrung.gd` | Kommt ein Neuling, der nur den Kasten „Nächster Schritt“ liest, vor Minute 15 zu Lager, erster Forschung und Kaserne? Er denkt je Schritt 20 Sekunden nach, drückt die Tasten aus dem Text und klickt mit der Maus. | wie `sturm.gd` |
 | `fackeln.gd` | Wie viel länger rechnet ein Nachtbild mit 40 Fackeln im Blick? Dreißigmal abwechselnd ohne und mit. | keines, dafür `RES=960x540` |
+| `profil.gd` | Welche Funktion kostet in einem gewachsenen Dorf wie viel? Lädt den Spielstand `STAND`, die Tabelle macht `python3 tools/messen/profil.py <lauf.log> [alt.log]`. | `--headless --fixed-fps 60 --disable-render-loop -d` |
 | `gedraenge.gd` | Wie oft und wie lange stecken zwei Leute ineinander, zu fünft und zu zehnt um die Figur, acht gegen acht, vor einem Haus, beim Marschieren? | `--headless --fixed-fps 60 --disable-render-loop` |
 | `ruckeln.gd` | Gleitet alles bei 144 Bildern je Sekunde? Schritte der Kamera beim Gehen, Blick nach der Maus, Drehung der Leute, Versetzen, Ausweichsprung. | `--rendering-method dummy --fixed-fps 144 --disable-render-loop` |
 

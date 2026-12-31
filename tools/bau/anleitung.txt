@@ -35,14 +35,14 @@ INHALT
   So siehst du es: Starte ein neues Spiel, sieh an den oberen Rand, drücke Tab.
 - Bäume haben weiches Laub und je Landschaft eine eigene Form. Dazu kommen
   Büsche, Findlinge, Ufer an den Seen und in deinem Dorf ausgetretene Wege.
-  So siehst du es: Lauf in einem neuen Spiel in den nächsten Wald.
+  So siehst du es: Lauf durch den Wald zu einem See und um dein erstes Lager.
 - Nebenan wohnt eines von drei Völkern, jedes sieht anders aus (Abschnitt 9).
   So siehst du es: Nimm als Zahl der Welt 1, 2 oder 3 und geh im Spiel dem
   Zeichen im Kompass nach, 160 Blöcke weit.
 - Deine eigene Hand ist neu gemalt, mit Fingern, Nähten und Falten.
   So siehst du es: Wähle in der Schnellleiste ein leeres Feld.
-- Abends gehen schon die Laternen an, nachts leuchten die Fenster von Steinhaus
-  und Schreibstube. Deine Leute behalten im Dunkeln ihre Farbe.
+- Abends gehen die Laternen an, nachts leuchten die Fenster der Schreibstube
+  und des Steinhauses (ab Eisenzeit). Deine Leute behalten nachts ihre Farbe.
   So siehst du es: Zehn Minuten nach dem Start ist Abend, nach zwölf ist Nacht.
 - Jeder Treffer leuchtet dort auf, wo er sitzt. Über Gegnern schwebt ein rotes
   Dreieck, einen Balken haben nur noch Verletzte.
@@ -358,10 +358,10 @@ Räuberlager          11         3, mit Keulen         16 Bronze, 6 Eisen
 Lager der Bergleute  28         keine                 12 Eisen, 4 Kristall
 Räuberbande          52         7, auch mit Bogen     20 Eisen, 20 Schießpulver
 Altes Portal         78         5, Ritter, Armbrust   12 Kristall, 60 Mana
-Die Räuberbande bringt dazu 30, das Alte Portal 100 Forschungspunkte. Die
-Minuten gelten für "Normal": Bei "Schnell" kommt alles nach der halben Zeit, bei
-"Lang" nach der anderthalbfachen. Eine bewachte Kiste geht erst auf, wenn alle
-Räuber besiegt sind. Nimm Soldaten mit. In dein Dorf kommen Räuber nie.
+Die Räuberbande bringt dazu 30, das Alte Portal 100 Forschungspunkte. Minuten
+und Punkte gelten für "Normal". Bei "Schnell" kommt alles nach der halben Zeit,
+bei "Lang" nach der anderthalbfachen. Eine bewachte Kiste geht erst auf, wenn
+alle Räuber besiegt sind. Nimm Soldaten mit. In dein Dorf kommen Räuber nie.
 
 DAS GROSSE PORTAL kostet 800 Stein, 60 Eisen und 200 Mana. Erforsche dafür in
 der Pulverzeit "Runenmeisterschaft" und "Portalkunde" (M). Baue es höchstens 60
