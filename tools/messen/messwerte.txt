@@ -801,6 +801,7 @@ Schwer, Köhlerleute bis Minute 50:	Zeitalter 2, 4, 5 in 12,0 26,9 37,6. Angriff
 ## Gruben schließen sich wieder: dorf.gd, alle fünf Minuten gezählt im Umkreis von 33 Blöcken um das Lager. Ein Loch ist eine Säule, die zwei Blöcke tiefer liegt als beide Nachbarn.
 ## Gewünscht: viel weniger Löcher als vorher (eigenes Dorf in Welt 2, Minute 68: 379), genauso viel Eisenerz
 Eigenes Dorf, Welt 2 (SPIELER=1), Minute 40 bis 65:	Löcher 15 36 21 16 5 10, offene Gruben 30 30 31 29 24 28. Eisenerz heim je 25 Minuten 53 231, bis Minute 65 noch 115 (drei Läufe davor: 37 bis 85, 245 bis 260, 125)
+Dasselbe Dorf am 31.12.2026 (es kommt nur noch zurück, was die Sammler selbst gegraben haben), Minute 5 bis 45:	Löcher 4 3 20 16 28 51 23 29 36, davor 4 2 21 14 28 51 34 15 36. Eingemauert ist zu keiner dieser Zeiten jemand.
 Eberleute, Welt 1, Minute 55 bis 95:	Löcher 28 22 43 22 23 16 19 30 8, offene Gruben 40 37 46 48 59 60 58 58 59. Eisenerz heim 45 317 290 (davor ab Minute 25: 279 241).
   Zeitalter 15,0 19,9 36,0 62,1. Angriffe 20:4 25:5 29:5 34:8 38:12 43:12 48:16 53:18 58:17 63:6 72:22 76:14. Der Lauf endete in Minute 95 am Zeitlimit
 ## tempo.gd TEIL=bild, Welt 21, 1280×720, Rechner ohne Grafikkarte: vor und nach dem großen Bild-Durchgang (4.9). Je Ort: Rechenzeit aller Kerne für ein Bild in ms (die Arbeit
