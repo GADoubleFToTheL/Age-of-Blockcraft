@@ -138,6 +138,7 @@ static func rehearse(units: Dictionary) -> void:
 	_node.get_viewport().get_camera_3d().add_child(figure)
 	figure.position = Vector3(0.0, -1.0, -3.0)
 	figure.strike(Vector3.ZERO)
+	(figure.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).material_overlay = Figure.shine(Color.WHITE)  # ein Teil zeigt, wie eine Fähigkeit leuchtet
 	figure.slash()
 	SwingArc.trail(figure, [Transform3D.IDENTITY, Transform3D(Basis(Vector3.LEFT, 1.0), Vector3.ZERO)], true)  # der eigene in der Ich-Sicht ist anders gebaut
 	figure.fade(0.5)

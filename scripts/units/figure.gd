@@ -9,6 +9,7 @@ const FOE_DIR: String = MODEL_DIR + "foes/"  ## dieselben Köpfe noch einmal mit
 const ARM_DIR: String = MODEL_DIR + "arms/"  ## derselbe rechte Arm noch einmal, nur für die Ich-Sicht: viel dichter gemalt, die Finger einzeln
 const MODEL_HEIGHT: float = 2.7  ## so hoch ist jedes Modell von der Sohle bis zum Scheitel; Hut, Helm oder Krone ragen darüber hinaus
 const SHADER: Shader = preload("res://assets/units/figure.gdshader")
+const GLOW: Shader = preload("res://assets/units/glow.gdshader")
 const SHADE: Texture2D = preload("res://assets/effects/shade.tres")  ## runder Fleck unter den Füßen …
 const SHADE_SIZE := Vector3(1.1, 0.7, 1.1)  ## … so groß, am Rand ganz weich. Er reicht kaum unter die Füße: Wer springt, hat keinen …
 const SHADE_DARK: float = 0.45  ## … und in der Mitte so dunkel
@@ -56,7 +57,7 @@ var _weapon_model: String = ""
 var _muzzle: Vector3  ## Mündung der Schusswaffe in ihren Maßen
 var _aims: bool = false  ## die Hand hält eine Schusswaffe
 var _fade: Tween  ## lässt den Schein (glow) wieder verschwinden
-var _glow: Material  ## der Schein einer Fähigkeit, null = keiner
+var _glow: ShaderMaterial  ## der Schein einer Fähigkeit, null = keiner
 var _shade := Decal.new()  ## dunkelt den Boden auch dort ab, wo keine Sonne hinkommt: Sonst wirkt die Gestalt aufgeklebt
 var _rest: Transform3D  ## so steht das Modell, wenn es nicht zuckt
 var _away: Vector3  ## um diese Achse kippt es vom Angreifer weg
@@ -329,30 +330,32 @@ func fade(part: float) -> void:
 
 ## Aufblitzen heißt: Die eigenen Farben werden heller, statt dass etwas darüber liegt. Gesicht und Rüstung bleiben zu erkennen.
 static func _flare() -> StandardMaterial3D:
-	var material: StandardMaterial3D = _shine(Color.WHITE)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.blend_mode = BaseMaterial3D.BLEND_MODE_MUL
 	material.albedo_color = Color(1.45, 1.38, 1.25)  # gut doppelt so viel Licht, etwas wärmer
 	material.disable_fog = true  # sonst vervielfacht er in der Ferne mit der Farbe des Dunstes
 	return material
 
 
-static func _shine(color: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(color, 0.55)
+## Der Schein einer Fähigkeit in dieser Farbe: Die Kanten leuchten, Gesicht, Rüstung und Volksfarbe bleiben zu erkennen.
+static func shine(color: Color) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = GLOW
+	material.set_shader_parameter("paint", Color(color, 0.95))
 	return material
 
 
-## Farbiger Schein über der ganzen Gestalt, z. B. grün bei Heilung oder blau, solange sie friert.
+## Farbiger Schein an der ganzen Gestalt, z. B. grün bei Heilung oder blau, solange sie friert.
 func glow(color: Color, seconds: float) -> void:
 	if _fade != null:
 		_fade.kill()
-	_glow = _shine(color)
+	_glow = shine(color)
 	_cover()
 	_fade = create_tween()
 	_fade.tween_interval(maxf(0.0, seconds - 0.5))
-	_fade.tween_property(_glow, "albedo_color:a", 0.0, minf(seconds, 0.5))
+	_fade.tween_property(_glow, "shader_parameter/paint:a", 0.0, minf(seconds, 0.5))
 	_fade.tween_callback(func() -> void:
 		_glow = null
 		_cover())

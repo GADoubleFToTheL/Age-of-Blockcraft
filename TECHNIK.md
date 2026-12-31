@@ -624,6 +624,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Der Schatten unter den Füßen ist ein `Decal` (`Figure._shade`). Er liegt nur auf dem Gelände (`Figure.GROUND_LAYER`, in `world.tscn` beim `VoxelTerrain`), nicht auf Schuhen und Häusern,
   und verschwindet ab 40 Blöcken. Decals und Lampen teilen sich 512 Plätze je Bild.
 - Ein Treffer hellt auf, indem er die Farben der Gestalt malnimmt (`Figure.white`, `BLEND_MODE_MUL`). Farbe dazuzugeben legt einen weißen Schleier über das Gesicht.
+- Wem eine Fähigkeit hilft oder schadet, der leuchtet in ihrer Farbe (`Figure.glow`, `assets/units/glow.gdshader`), und zwar an den Kanten. Eine gleichmäßige Farbe darüber lässt nachts nur einen Umriss übrig.
 - Der Bogen an der Klinge (`SwingArc`) ist ein Netz aus den letzten Lagen der Waffe und hängt an ihr. Es gibt je Waffe nur einen, und er kommt höchstens so oft wie das Aufblitzen.
 - Mehr als drei Blitze in der Sekunde über einem Viertel des Bildes machen manche Menschen krank (WCAG 2.3.1). Darum blitzt eine Figur
   höchstens alle 0,35 s (`Figure.FLASH_PAUSE`). Näher als vier Blöcke vor den Augen (`Effects.EYES`) zählen alle Getroffenen zusammen: höchstens drei je
