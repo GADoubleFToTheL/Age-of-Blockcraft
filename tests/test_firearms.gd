@@ -22,6 +22,9 @@ class CellWorld extends WorldAccess:
 	func is_solid(pos: Vector3i) -> bool:
 		return solid.has(pos)
 
+	func is_water(pos: Vector3i) -> bool:
+		return block_at(pos) == "water"
+
 	func is_loaded(_pos: Vector3i, _radius: int = 2) -> bool:
 		return true
 

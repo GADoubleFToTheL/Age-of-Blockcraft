@@ -26,6 +26,7 @@ const DAZZLING: float = 10.0  ## näher als so viele Umkreise füllt eine Explos
 const SINKING: float = 0.7  ## so viele Sekunden versinkt ein Haus in seinem Staub
 const WOOD: Dictionary = {"color": "#b3865a", "sound": "wood", "texture": "planks"}  ## frisches Holz: So sehen Späne aus, die Kerbe im Stamm und die Splitter eines Hauses …
 const DUST := Color("#b9aa92")  ## … und das ist sein Staub
+const SPRAY: Dictionary = {"color": "#d3e9ec"}  ## Tropfen aus einem See
 const SPARKS: int = 5  ## so viele glühende Streifen fliegen von einem Getroffenen …
 const EMBERS: int = 4  ## … und so viele runde Funken …
 const CHEST: float = 1.15  ## … aus dieser Höhe über seinen Füßen; trifft die Figur, dorthin, wohin sie zielt
@@ -316,11 +317,12 @@ static func blast(at: Vector3, radius: float, color: Color) -> void:
 	_node._hurl(at, radius)
 
 
-## Was der Krater hergab, fliegt im Bogen heraus und bleibt ringsum liegen.
+## Was der Krater hergab, fliegt im Bogen heraus und bleibt ringsum liegen. In einem See ist das nur Wasser: Sein Grund bleibt heil.
 func _hurl(at: Vector3, radius: float) -> void:
+	var wet: bool = _world.is_water(Vector3i((at + Vector3.UP * 0.1).floor()))
 	var torn: Array[Array] = _broken.filter(func(entry: Array) -> bool: return at.distance_to(entry[0]) <= radius)
-	for i: int in 0 if torn.is_empty() else 24:
-		var entry: Array = torn.pick_random()
+	for i: int in 24 if wet or not torn.is_empty() else 0:
+		var entry: Array = [at + _any(radius * 0.4), SPRAY] if wet else torn.pick_random()
 		var start := Vector3(entry[0].x, at.y, entry[0].z)
 		var up: float = randf_range(5.0, 10.0)
 		var out: Vector3 = (start - at) * randf_range(1.0, 2.5)

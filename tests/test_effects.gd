@@ -504,11 +504,13 @@ func test_explosions_do_not_flicker() -> void:
 class Watched extends Effects:
 	var glow: Array[float] = []
 	var slims: Array[float] = []
+	var colors: Array[Color] = []
 
 	func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0, more: float = 0.0,
 			slim: float = 0.0) -> void:
 		glow.append(color.a)
 		slims.append(slim)
+		colors.append(color)
 		super(kind, at, speed, size, life, last, color, delay, more, slim)
 
 
@@ -559,6 +561,21 @@ func test_a_crater_throws_out_its_blocks() -> void:
 	Effects.burst(Vector3i(1, -1, 0), STONE)
 	Effects.blast(Vector3.ZERO, 3.0, Color.ORANGE)
 	assert_int(_effects._next[Effects.CHIP]).is_equal(16 + 16 + 24)
+
+
+## Aus einem See spritzt Wasser, keine Erde: Auch was der Krater unter dem heilen Grund wegriss, bleibt unten.
+func test_a_blast_in_a_lake_throws_water() -> void:
+	_camera(Vector3(0, 2, 8))
+	var effects: Watched = auto_free(Watched.new())
+	add_child(effects)
+	effects.set_process(false)
+	effects.setup(_world)
+	_world.solid = {Vector3i(0, 0, 0): "water"}
+	Effects.burst(Vector3i(0, -2, 0), {"color": "#ff0000"})
+	Effects.blast(Vector3(0.5, 0.0, 0.5), 3.0, Color.ORANGE)
+	assert_int(effects._next[Effects.CHIP]).is_equal(16 + 24)
+	for color: Color in effects.colors.slice(-24):
+		assert_float(color.b).override_failure_message(str(color)).is_greater(color.r)
 
 
 func _shot(from: Vector3, to: Vector3, more: Dictionary = {}) -> Arrow:
