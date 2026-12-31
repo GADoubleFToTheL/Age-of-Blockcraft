@@ -44,9 +44,10 @@ def _schlank(R, spiel=0.022):
 class Rohr:
     """Hülle aus Ringen von unten nach oben. Zwei gleiche Ringe hintereinander = harte Kante. ecke = Flächen je Ecke. lage = (Drehung 3x3, Ort).
     dichte: Bildpunkte im Vergleich zum Rest (Verstecktes klein). rund: Deckel gehen weich in die Seiten über. nur = Liste von Formen, die allein diese Hülle sieht (Schild am Arm).
-    biegen: verschiebt die Punkte (n, 3), bevor das Stück an seinen Ort kommt (geschwungene Krempe, Feder). grat: auch in der Mitte jeder Seite ein Punkt, den biegen herausziehen kann."""
+    biegen: verschiebt die Punkte (n, 3), bevor das Stück an seinen Ort kommt (geschwungene Krempe, Feder). grat: auch in der Mitte jeder Seite ein Punkt, den biegen herausziehen kann.
+    allein: kein Schatten von den übrigen Formen. Für ein Stück, das ohne Kante in ein anderes Glied übergehen soll, denn dort fehlt dieser Schatten."""
 
-    def __init__(self, ringe, ecke=1, oben=True, unten=True, lage=None, dichte=1.0, nur=None, rund=True, biegen=None, grat=False):
+    def __init__(self, ringe, ecke=1, oben=True, unten=True, lage=None, dichte=1.0, nur=None, rund=True, biegen=None, grat=False, allein=False):
         R = _voll(ringe); R = R if biegen else _schlank(R); t = np.linspace(0, np.pi / 2, ecke + 1); s, c = (np.sin(t), np.cos(t)) if ecke else (1 + 0 * t, 1 + 0 * t)
         e, o = 1 + 0 * t, np.zeros(int(grat)); i = 1 + o  # links hinten beginnen: links, vorn, rechts, hinten; dazwischen die Mitten der Seiten
         nx = np.concatenate([[-1], -i, -c, o, s, i, c, o, -s]); nz = np.concatenate([[0 if ecke else -1], o, s, i, c, o, -s, -i, -c])
@@ -68,7 +69,7 @@ class Rohr:
             auf = np.array([0, 1.0 if e else -1.0, 0]); n = self.N[e] + auf * 1.2; weich = rund and self.hoch[e] < 0.10
             self.kappe[e] = n / np.sqrt((n * n).sum(-1, keepdims=True)) if weich else np.broadcast_to(auf, n.shape)
             if an and weich: self.N[e] = self.kappe[e]
-        self.deckel = [k for k, an in ((-1, oben), (0, unten)) if an]; self.dichte, self.nur, self.enden = dichte, nur, {}
+        self.deckel = [k for k, an in ((-1, oben), (0, unten)) if an]; self.dichte, self.nur, self.enden, self.allein = dichte, nur, {}, allein
         if biegen:
             def neigen(n, orte):  # Richtungen mitbiegen: zwei Tangenten verschieben und neu kreuzen
                 a = np.cross(n, np.where(np.abs(n[..., :1]) < 0.8, [1.0, 0, 0], [0, 1.0, 0])); a /= np.sqrt((a * a).sum(-1, keepdims=True)); b = np.cross(n, a)
@@ -386,7 +387,7 @@ class Glied:
         for y in range(0, h, g):
             for x in range(0, w, g):
                 f = np.s_[y:y + g, x:x + g]
-                a, b, c = _malen(P[f].reshape(-1, 3).astype(F), _unit(N[f].reshape(-1, 3).astype(F)), teile, self.stoffe, sehen, range(len(teile)), self.ort[1], self.schattig, P[f].shape[:2], fein, **self.blick)
+                a, b, c = _malen(P[f].reshape(-1, 3).astype(F), _unit(N[f].reshape(-1, 3).astype(F)), teile, self.stoffe, sehen, sehen if rohr.allein else range(len(teile)), self.ort[1], self.schattig, P[f].shape[:2], fein, **self.blick)
                 lab[f], tief[f], volk[f] = a.reshape(lab[f].shape), b.reshape(tief[f].shape), c.reshape(volk[f].shape)
         return lab, tief, volk
 
@@ -489,7 +490,13 @@ def speichern_figur(ziel, name, blatt_, netz):
     j["nodes"][0]["name"] = name
     for k in j["nodes"]:
         if "mesh" in k: k["mesh"] = len(j["meshes"]); j["meshes"].append({"name": k["name"], "primitives": [_netz(j, daten, netz[k["name"]], 1 / k.get("scale", [1])[0])]})
-    _glb(os.path.join(ziel, name + ".glb"), j, bytes(daten)); _bild(ziel, name, blatt_)
+    _glb(os.path.join(ziel, name + ".glb"), j, bytes(daten)); _bild(ziel, name, blatt_); kopf_ganz(ziel, name, name + "_head")
+
+
+def kopf_ganz(ziel, name, netz):
+    """Einlese-Vorgabe für Godot: Dieses Netz wird in der Ferne nicht vereinfacht. In der Karte sieht man fast nur den Kopf, und mit halb so vielen Dreiecken knickten Stahlkreuz und Grat im Tuch."""
+    p = os.path.join(ziel, name + ".glb.import"); s = open(p).read() if os.path.exists(p) else '[remap]\n\nimporter="scene"\n\n[params]\n\n_subresources={}\n'
+    if "_subresources={}" in s: open(p, "w").write(s.replace("_subresources={}", '_subresources={"meshes": {"%s": {"generate/lods": 2}}}' % netz))
 
 
 def speichern_ding(ziel, name, blatt_, flaechen):
