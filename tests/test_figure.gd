@@ -52,6 +52,23 @@ func test_a_soft_shade_lies_under_everybody() -> void:
 	assert_bool(figure._shade.visible).is_false()
 
 
+## Wer fällt, dem liegt die Waffe neben der Hand im Gras: Sie steckt nicht im Boden und steht nicht hochkant.
+func test_the_weapon_of_the_fallen_lies_flat() -> void:
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	var fallen: Dictionary[String, Figure] = {}
+	for id: String in units:
+		if units[id].has("weapon"):
+			fallen[id] = auto_free(Figure.create(units[id]["model"], 1.7, Color.WHITE))
+			add_child(fallen[id])
+			fallen[id].hold(units[id]["weapon"], units[id].has("ranged"))
+			fallen[id].collapse("die")
+	await get_tree().create_timer(2.0).timeout
+	for id: String in fallen:
+		var box: AABB = fallen[id]._weapon.global_transform * Models.bounds_of(fallen[id]._weapon)
+		assert_float(box.position.y).override_failure_message("%s: Waffe steckt %.2f tief im Boden" % [id, -box.position.y]).is_greater(-0.25)
+		assert_float(box.end.y).override_failure_message("%s: Waffe ragt %.2f hoch" % [id, box.end.y]).is_less(0.35)
+
+
 func test_folk_colour_is_shared_but_never_mixed_up() -> void:
 	var cloth := func(color: Color) -> ShaderMaterial:
 		var figure: Figure = auto_free(Figure.create("gatherer", 1.7, color))

@@ -41,7 +41,7 @@ class Driver extends "res://_schau/film.gd":
 					if wa.block_at(Vector3i(x, h, z)) != "": wa.remove(Vector3i(x, h, z))
 				for h: int in range(y - 3, y): if not wa.is_solid(Vector3i(x, h, z)): wa.set_block(Vector3i(x, h, z), "dirt")
 				if wa.block_at(Vector3i(x, y, z)) != "grass": wa.set_block(Vector3i(x, y, z), "grass")
-	func mauer(von_: Vector2i, bis: Vector2i, y: int, hoch: int, block: String) -> void:
+	func wand(von_: Vector2i, bis: Vector2i, y: int, hoch: int, block: String) -> void:
 		for x: int in range(von_.x, bis.x + 1):
 			for z: int in range(von_.y, bis.y + 1):
 				for h: int in hoch: wa.set_block(Vector3i(x, y + h, z), block)
@@ -96,7 +96,7 @@ class Driver extends "res://_schau/film.gd":
 	func tor_bauen() -> void:
 		await platz_da(-90.5, 20.5, 28.0); var y: int = int(fuss(ort(5.0, 0.9)).y) - 1; var tor: Vector2 = ort(12.5, -3.9); var x: int = floori(tor.x) - 2; var z: int = floori(tor.y)
 		ebne(Vector2i(x - 12, z - 9), Vector2i(x + 10, floori(von.y) + 2), y)
-		mauer(Vector2i(x + 4, z), Vector2i(x + 5, z), y + 1, 4, "rubble"); mauer(Vector2i(x + 5, z - 8), Vector2i(x + 5, z - 1), y + 1, 4, "rubble"); haus_hin("gate", v, x, y + 1, z)
+		wand(Vector2i(x + 4, z), Vector2i(x + 5, z), y + 1, 4, "rubble"); wand(Vector2i(x + 5, z - 8), Vector2i(x + 5, z - 1), y + 1, 4, "rubble"); haus_hin("gate", v, x, y + 1, z)
 		faelle(Vector2i(-132, 4), Vector2i(-92, 46)); az = 26.0  # im Westen frei: Die Abendsonne soll das Tor treffen
 		pfad(ort(12.0, -3.9), ort(6.0, 0.5)); pfad(ort(6.0, 0.5), ort(0.0, 2.2))
 		pflanzen([["flower_white", 9.6, -3.3], ["flower_white", 8.6, -2.6], ["flower_blue", 8.9, -4.2], ["flower_red", 6.0, -2.5], ["flower_red", 5.4, -1.9], ["tall_grass", 5.2, -2.6], ["tall_grass", 11.3, 0.9], ["flower_white", 8.6, 3.6], ["tall_grass", 9.4, 2.9]])

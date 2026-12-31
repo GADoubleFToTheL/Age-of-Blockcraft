@@ -310,9 +310,11 @@ func _react(delta: float) -> void:
 func collapse(how: String) -> void:
 	_shade.hide()  # wo die Füße standen, liegt niemand
 	play(how)
-	if _weapon != null:  # bliebe sie, wie sie in der Hand liegt, steckte sie senkrecht im Boden
+	if _weapon != null:
 		var falling: Tween = create_tween().set_parallel()
-		falling.tween_property(_weapon, "quaternion", Quaternion(Vector3.UP, -PI / 2.0) * _weapon.quaternion, 0.5)
+		var size: Vector3 = Models.bounds_of(_weapon).size
+		if size.y > size.x:  # bliebe sie, wie sie in der Hand liegt, steckte sie senkrecht im Boden; nur die breite Armbrust liegt schon flach
+			falling.tween_property(_weapon, "quaternion", Quaternion(Vector3.UP, -PI / 2.0) * _weapon.quaternion, 0.5)
 		falling.tween_property(_weapon, "position:z", _weapon.position.z - 0.12, 0.5)
 	_animations.speed_scale = 0.7
 	_animations.animation_finished.connect(func(_name: StringName) -> void: set_process(false))
