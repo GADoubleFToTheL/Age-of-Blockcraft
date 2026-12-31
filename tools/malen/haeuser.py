@@ -255,8 +255,10 @@ def storehouse(h):
     y = [1.98, 2.19, 2.54, 2.98, 3.46]; hz = [1.785, 1.42, 1.02, 0.60, 0.12]; hx = [1.785, 1.48, 1.16, 0.84, 0.48]; ring = lambda i, d=0.0, t=0.0: np.array([(sx * (hx[i] - d), y[i] - t, sz * (hz[i] - d)) for sx, sz in ECKEN])
     h.loft([ring(i) for i in range(5)], "bretter", "v", kappen=(None, "brett0"), um=False, farbe=v3(0.42, 0.36, 0.36)); h.loft([ring(0), ring(0, 0.03, 0.07)], "bretter", "v", um=True, farbe=v3(0.75, 0.75, 0.75)); flaeche(h, ring(0, 0.03, 0.07)[::-1], "bretter", 4, farbe=v3(0.7, 0.7, 0.7))
     st = np.concatenate([[0], np.cumsum(np.hypot(np.diff(hz), np.diff(y)))]); st /= st[-1]
+    dach = len(h.stuecke)
     for vor, quer, tief, halb in ((v3(0, 0, 1), v3(1, 0, 0), hz, hx), (v3(1, 0, 0), v3(0, 0, -1), hx, hz), (v3(0, 0, -1), v3(-1, 0, 0), hz, hx), (v3(-1, 0, 0), v3(0, 0, 1), hx, hz)): schindeln(h, [vor * a + OBEN * b for a, b in zip(tief, y)], quer, lambda t, halb=halb: np.interp(t, st, halb), "schindel", 5, 0.44, 0.065)
     for sx, sz in ECKEN: P = np.array([(sx * hx[i], y[i] + 0.05, sz * hz[i]) for i in (0, 1, 2, 4)]); P[0] += v3(-sx * 0.03, 0.09, -sz * 0.03); grat(h, P, 0.085, 0.06, ecken=5)
+    for teil in h.stuecke[dach:]: teil["licht"] = 0.7  # wie bei der Kaserne: Die Kehlen neben dem Grat wären aus der Karte schwarze Striche
     h.balken((-0.70, 3.54, 0), (0.70, 3.54, 0), 0.17, 0.15, 0.0, 2)
     bahn = lambda t, luft: v3(0, np.interp(t, st, y), np.interp(t, st, hz)) + eins(v3(0, np.interp(t + 0.02, st, hz) * -1 + np.interp(t - 0.02, st, hz), np.interp(t + 0.02, st, y) - np.interp(t - 0.02, st, y))) * luft
     for s in (1, -1):  # Tuchbahn mit dem Zeichen, vorn und hinten über den First gelegt
@@ -679,10 +681,11 @@ def barracks(h):
     mz = (z0 + z1) / 2; tr, fi, yt, yf = 1.19, 0.02, 1.60, 3.50; a0, a1 = x0 - 0.30, x1 + 0.27; ort = lambda s, t, x, l=0.0: v3(x, yt + (yf - yt) * t, mz + s * (tr + (fi - tr) * t)) + eins(v3(0, tr - fi, s * (yf - yt))) * l
     kern = lambda x: [ort(1, 0, x, -0.02), ort(1, 1, x, -0.02), ort(-1, 0, x, -0.02)]; h.loft([kern(x0), kern(x1)], "bretter", "v", farbe=v3(0.40, 0.34, 0.33))
     for s in (1, -1):
-        x = a0; n = v3(0, tr - fi, s * (yf - yt))
+        x = a0; n = v3(0, tr - fi, s * (yf - yt)); dach = len(h.stuecke)
         while x < a1 - 0.05:
             b = min(r.uniform(0.32, 0.50), a1 - x); b = a1 - x if a1 - x - b < 0.20 else b; u = r.normal() * 0.02 - 0.015; h.brett(ort(s, u, x + b / 2, 0.035), ort(s, 1.0, x + b / 2, 0.030), b - 0.030, 0.055, n, stufen=1, enden=("hirn6", None), ton=0.09, krumm=0.0); x += b
-            if x < a1 - 0.05: h.brett(ort(s, r.normal() * 0.012 + 0.012, x, 0.088), ort(s, 0.985, x, 0.082), r.uniform(0.07, 0.10), 0.045, n, "brett%d" % r.integers(5), enden=("hirn6", None), krumm=0.0)
+            if x < a1 - 0.05: h.brett(ort(s, r.normal() * 0.012 + 0.012, x, 0.079), ort(s, 0.985, x, 0.073), r.uniform(0.12, 0.15), 0.030, n, "brett%d" % r.integers(5), enden=("hirn6", None), krumm=0.0, fase=0.045)
+        for teil in h.stuecke[dach:]: teil["licht"] = 0.85  # und die Leisten sind flach und abgeschrägt: Steile dunkle Seiten sind aus der Karte schmaler als ein Bildpunkt und werden zu gestrichelten Linien
         for x, z in zip((-1.20, 0.05, 1.31), (False, True, False)): von = len(h.stuecke); schild(h, 0.57 if z else 0.53, z, s > 0); p = ort(s, 0.43 + r.normal() * 0.01, x + r.normal() * 0.02, 0.088); stellen(h, von, p, um_x=-np.degrees(np.arctan2(tr - fi, yf - yt)), um_y=0 if s > 0 else 180, um_z=r.normal() * 5)
     h.stamm((a0 - 0.04, yf + 0.05, mz), (a1 + 0.04, yf + 0.06, mz), 0.085, 0.080, 0.01, 2, 6, "rinde", ("hirn0", "hirn2"))
     for x in (a0 + 0.02, a1 - 0.02):  # Windbretter kreuzen sich über dem First

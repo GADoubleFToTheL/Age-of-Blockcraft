@@ -308,7 +308,8 @@ dann Dachlagen und Balken, Kleinkram nur an zwei, drei Stellen in Augenhöhe. Je
 
 **Licht im Modell:** Die Farben der Ecken tragen den Schatten (unter dem Dach, in den Winkeln und am Boden dunkler und kühler) und warmen Schein vor Feuer.
 Leuchtendes (`glow`) bleibt klein: ein Feuer, ein Kristall. Es zeigt sein Bild doppelt so hell wie der Rest, deshalb ist es im Blatt dunkel gemalt.
-Waren in dunklen Ecken bekommen weniger Schatten (`licht`), sonst erkennt man sie aus Augenhöhe nicht.
+Waren in dunklen Ecken bekommen weniger Schatten (`licht`), sonst erkennt man sie aus Augenhöhe nicht. Ebenso Leisten und Grate auf dem Dach: Ihre
+schmalen Seiten sind aus der Karte dünner als ein Bildpunkt, fast schwarz werden daraus gestrichelte Linien.
 Die vier Häuser ohne Feuer (Hütte, Lager, Kaserne, Pulvermühle) haben eine Laterne (`laterne()`, 0,22 × 0,32 Blöcke, dunkles Eisen). Ihre Scheiben sind unten bernsteinfarben und
 oben rot: Hellgelb fällt am Tag auf. Sie hängt an einem Strick vor dunklem Grund und in der Karte unter dem Zeichen des Hauses, nie davor; bei der Mühle hoch am Giebel, weit weg vom Pulver.
 

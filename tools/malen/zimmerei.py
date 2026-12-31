@@ -154,10 +154,10 @@ class Haus:
         for i, p in enumerate(weg): s = (r0 + (r1 - r0) * i / stufen) * k * (1 + self.r.normal(0, uneben * 0.5, ecken)); x = np.cos(w) * s; y = np.sin(w) * s; schief = self.r.normal(0, 0.10, 2) if i in (0, stufen) else (0, 0); R.append(p + x[:, None] * q + y[:, None] * h + l * (x * schief[0] + y * schief[1])[:, None])
         self.loft(R, feld, "v", kappen=enden, spiegeln=True, kante=70, **mehr); return weg
 
-    def brett(self, a, b, breit, dick=0.05, oben=OBEN, feld=None, krumm=0.008, stufen=1, enden=("hirn6", "hirn6"), **mehr):
-        """Brett von a nach b, flach zu oben. Ober- und Unterseite tragen ein Brettfeld, die Kanten sein helles Randband."""
+    def brett(self, a, b, breit, dick=0.05, oben=OBEN, feld=None, krumm=0.008, stufen=1, enden=("hirn6", "hirn6"), fase=0.0, **mehr):
+        """Brett von a nach b, flach zu oben. Ober- und Unterseite tragen ein Brettfeld, die Kanten sein helles Randband. fase: um so viel sind die Kanten oben abgeschrägt."""
         weg = self.linie(a, b, krumm, stufen); q, h, l = rahmen(weg[-1] - weg[0], oben); feld = feld or "brett%d" % self.r.integers(5); x0, y0, fw, fh, px = FELDER[feld]; R = []; lang = np.concatenate([[0], np.cumsum(np.sqrt((np.diff(weg, axis=0) ** 2).sum(1)))]); start = self.r.random() * max(0, fw - lang[-1] * px)
-        for i, p in enumerate(weg): x = breit / 2 * (1 + self.r.normal(0, 0.03, 2)); s = l * (self.r.normal(0, 0.10) * breit if i in (0, stufen) else 0); R.append([p - q * x[0] - h * dick / 2 - s, p + q * x[1] - h * dick / 2 + s, p + q * x[1] + h * dick / 2 + s, p - q * x[0] + h * dick / 2 - s])
+        for i, p in enumerate(weg): x = breit / 2 * (1 + self.r.normal(0, 0.03, 2)); s = l * (self.r.normal(0, 0.10) * breit if i in (0, stufen) else 0); R.append([p - q * x[0] - h * dick / 2 - s, p + q * x[1] - h * dick / 2 + s, p + q * (x[1] - fase) + h * dick / 2 + s, p - q * (x[0] - fase) + h * dick / 2 - s])
         u = lang * min(px, fw / lang[-1]) + x0 + start; hoch_ = min(fh, breit * px) / 2 - 1; m = y0 + fh / 2; v = np.array([(m + hoch_, m - hoch_), (m - hoch_, m - hoch_ + dick * px), (m - hoch_, m + hoch_), (m + hoch_ - dick * px, m + hoch_)]); R = np.array(R); F, U = [], []; k = np.arange(len(R) * 4).reshape(-1, 4)
         for i in range(stufen):
             for j in range(4): F += [(k[i, j], k[i, (j + 1) % 4], k[i + 1, (j + 1) % 4]), (k[i, j], k[i + 1, (j + 1) % 4], k[i + 1, j])]; U += [((u[i], v[j][0]), (u[i], v[j][1]), (u[i + 1], v[j][1])), ((u[i], v[j][0]), (u[i + 1], v[j][1]), (u[i + 1], v[j][0]))]
