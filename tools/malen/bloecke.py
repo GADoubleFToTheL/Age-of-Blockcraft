@@ -6,6 +6,7 @@ from functools import lru_cache
 from multiprocessing import Pool
 from malkasten import *
 from malkasten import _four
+from hausblatt import FUGE, STEIN, stein_malen
 from werkstoffe import flecken
 from wuerfel import FINGER, ausschnitt, wuerfel
 
@@ -973,14 +974,10 @@ def bricks(v):
     s = brick_sheets()[v]; return s.image, s.bumps(0.30, 0.95)
 
 
-LIME, FIELD = "#c4b8a2", [ink(c) for c in ("#877d70", "#938979", "#9b9386", "#a99d89")]  # kühl und dunkel bis hell und warm
-WALLS = (3, 7, 12)  # von Hand ausgesucht: Anordnung der Steine je Doppelblatt
-
-
-def field_stone(q, own):
-    """Ecken eines Feldsteins: mal rundlich, mal kantig, immer breiter als hoch."""
-    r = rng([own, 6]); round_ = own % 5 < 2; n = 11 if round_ else int(r.integers(5, 8)); w = (np.arange(n) + (r.random(n) - 0.5) * (0.3 if round_ else 0.7)) * 2 * np.pi / n + r.random() * 6.28; k = 1 + (0.06 if round_ else 0.13) * r.normal(size=n); wide = r.uniform(1.10, 1.38)
-    return np.stack([np.sign(np.cos(w)) * np.abs(np.cos(w)) ** 0.8 * q * wide * k, np.sign(np.sin(w)) * np.abs(np.sin(w)) ** 0.8 * q / wide * 1.05 * k], 1)
+ASHLAR = sorted(STEIN, key=lambda c: c[0])  # dieselben sechs Steine wie an Pfeilern, Burg und Wachturm, dunkel bis hell
+WALLS = (4, 14, 9)  # aus achtzehn ausgesucht: Anordnung der Steine je Doppelblatt, nur eine mit zwei flachen Steinen übereinander
+LAYERS = (0.13, 0.36, 0.66, 0.87, 1.13)  # Fugen zwischen den Lagen. Die vierte liegt über der Blockkante, sonst stünde dort an jeder Kante eine Linie
+BONDS = (((-0.17, 0.25), (0.84, 1.20)), ((-0.31, 0.15), (0.79, 1.28)), ((-0.12, 0.27), (0.70, 1.12)), ((-0.24, 0.19), (0.91, 1.36)))  # je Lage die beiden Steine, die über einen Blockrand reichen: in allen Fassungen dieselben
 
 
 def bedded(s, stones, grow, gap, soft):
@@ -992,19 +989,31 @@ def bedded(s, stones, grow, gap, soft):
 
 @lru_cache
 def rubble_sheets():
-    """Bruchsteinmauer: Feldsteine verschiedener Größe liegen satt in hellem Mörtel."""
-    sheets = []
-    for v, luck in enumerate(WALLS):
-        s = Sheet(LIME, wobble=0.006, seed=23, wide=2); s.height[:] = 0.30; s.lab += (0.07 * (soft(7, 381) - 1))[..., None] * [1, 0, 0.1]
-        items = pave([(3, 0.200, True), (4, 0.140, True), (5, 0.085, True), (2, 0.050, True)], field_stone, 31, luck, wide=2); marks = balance(items, 9, 4, wide=2)
-        for i, (at, a, b, d) in enumerate(bedded(s, [(x, y, q * 1.7 + 0.05, polygon(field_stone(q, own), 0.012)) for x, y, q, own, *_ in items], 0.008, 0.0165, 0.035)):
-            q, own = items[i][2:4]; r = rng([own, 8]); c = FIELD[marks[i]] + [0.006 * r.normal(), 0.0030 * r.normal(), 0.0035 * r.normal()]; deep = tone(LIME, -0.30, 0.8, -22)
-            body, sun = s.piece(at, d, c, deep, line=(0.0, 0.0055), broken=0.2, cast=(deep, 0.020, 0.42), shade=(c + [-0.055, 0.003, -0.010], 0.020 + 0.13 * q, 0.75), light=(c + [0.040, 0, 0.007], 0.010, 0.9)); lab = np.clip((a * SUN[0] + b * SUN[1]) / q, -1, 1) * 0.020
-            for k in range(int(3 + 30 * q)): w, far = r.random() * 6.28, q * np.sqrt(r.random()) * 0.9; t = turned(dab(q * r.uniform(0.5, 1.1), q * r.uniform(0.14, 0.30), own + k), r.normal() * 16, np.cos(w) * far * 1.2, np.sin(w) * far * 0.8)(a, b); lab = lab + cover(t, 2.5) * r.choice([-1, 1]) * r.uniform(0.008, 0.015)
-            if own % 5 >= 2 and q > 0.1: fold = ridge((r.normal(size=2) * 0.12 - [0.05, 0.10]) * q, r.uniform(-65, -15), r.uniform(120, 165), r.choice([-1, 1]))(a, b); lab = lab - cover(fold, 1.5) * 0.026 + cover(np.abs(fold - 0.004) - 0.003 * (0.4 + s.pen[at])) * 0.030  # kantige Steine haben einen Knick
-            s.lab[at] += (body * lab)[..., None] * [1, 0.02, 0.12]; s.lay(at, body, height=0.50 + 0.35 * step(-d, 0, 0.35 * q))
+    """Bruchsteinmauer: behauene Steine in Lagen, die keiner Schnur folgen, gemalt wie der Bruchstein der Häuser (hausblatt.py). So steht ein Tor in seiner Mauer wie vom selben Maurer."""
+    sheets = []; k16 = np.arange(17) / 8
+    for luck in WALLS:
+        s = Sheet(FUGE, wobble=0.006, seed=23, wide=2); s.height[:] = 0.30; s.lab += (0.05 * (soft(7, 381) - 0.5))[..., None] * [1, 0, 0.1]
+        lines = [rng([470, k]).normal(0, (0.010, 0.020, 0.020, 0.020)[k], 16) for k in range(4)]  # die oberste ruhiger: Dort stand sonst in jedem zweiten Block ein Stein mit Spitze
+        lines[1][[3, 4, 5, 12]], lines[2][[4, 12]] = np.split(rng([471, luck]).normal(0, 0.020, 6), [4])  # nur dort liegt kein gemeinsamer Stein an, in jeder Fassung darf die Fuge anders laufen
+        lines.append(np.roll(lines[0], 8)); level_ = lambda k, x: LAYERS[k] + np.interp(x % 2, k16, np.append(lines[k], lines[k][0])); stones = []
+        for k, ((a0, a1), (b0, b1)) in enumerate(BONDS):
+            lean = rng([472, k]).normal(0, 0.020, 4); stones += [(True, k, (a0, lean[0]), (a1, lean[1]), 1000 + k), (True, k, (b0, lean[2]), (b1, lean[3]), 2000 + k)]
+            for c, (left, right) in enumerate((((a1, lean[1]), (b0, lean[2])), ((b1, lean[3]), (2 + a0, lean[0])))):
+                r = rng([473, k, c, luck if k < 3 else 0]); parts = max(1, round((right[0] - left[0]) / r.uniform(0.26, 0.40))); wide_ = r.uniform(0.75, 1.3, parts).cumsum(); cuts = [left, *((left[0] + (right[0] - left[0]) * q / wide_[-1], r.normal(0, 0.020)) for q in wide_[:-1]), right]
+                stones += [(k == 3, k, p, q, int(r.integers(1 << 20))) for p, q in zip(cuts, cuts[1:])]
+        shapes = []; halved = False
+        for common, k, (x0, l0), (x1, l1), own in sorted(stones, key=lambda q: not q[0]):  # gemeinsame zuerst: Dann bekommen sie überall denselben Ton
+            r = rng([own, 9]); halved = k == 1 and x1 - x0 < 0.31 and not halved  # in der hohen Lage liegen mal zwei flache übereinander, nie zwei Paare nebeneinander: Vier Kleine beisammen zählt man auf jeder großen Mauer mit
+            for top, low in ((0, 0.48), (0.52, 1)) if halved else ((0, 1),):
+                pts = []
+                for i, (x, lean_, t, dx, dy) in enumerate(((x0, l0, top, 1, 1), (x1, l1, top, -1, 1), (x1, l1, low, -1, -1), (x0, l0, low, 1, -1))):
+                    cut = r.uniform(0.012, 0.045); p = np.array([x + lean_ * (2 * t - 1) + dx * 0.012, level_(k, x) * (1 - t) + level_(k + 1, x) * t + dy * 0.012]); two = [p + [0, dy * cut], p + [dx * cut * 1.2, 0]]; pts += two if dx * dy > 0 else two[::-1]
+                pts = np.array(pts); middle = pts.mean(0); shapes.append((*middle, pts - middle + r.normal(0, 0.004, pts.shape), r))
+        for m, (x, y, pts, r) in zip(balance(shapes, 9, 6, reach=0.45, wide=2), shapes): stein_malen(s, x, y, pts, ASHLAR[m] + [0.008 * r.normal(), 0, 0.002 * r.normal()], r, np.sqrt(np.ptp(pts[:, 0]) * np.ptp(pts[:, 1])) / 2)
         sheets.append(s)
-    return calm(flatten(sheets, rows=True), 0.014)
+    sheets = flatten(sheets); light = blur(sum(s.lab[..., 0] for s in sheets) / len(sheets), 0.010).mean(1)[:, None]
+    for s in sheets: s.lab[..., 0] -= light - light.mean()  # jede Zeile gleich hell, sonst laufen die Fugen von weitem als Streifen durch. Spalten nicht: Das zöge Streifen durch die großen Steine
+    return calm(sheets, 0.014)
 
 
 def rubble(v):
@@ -1347,7 +1356,7 @@ CUBES = {  # Würfel fürs Inventar: Flächen oben, vorn, rechts als Ausschnitte
     "wood": ("log_side", lambda: ([ausschnitt(ring_sheet(0), wie=1.0), ausschnitt(bark_sheets()[0], wie=0.7), ausschnitt(bark_sheets()[2], (0.3, 0.5), 0.7)], dict(tief=0.022, dirt=0.15, hell=0.54, hub=0.62))),
     "sand": ("sand", lambda: ([stronger(ausschnitt(sand_sheets()[i], wo, 0.90), 3.0) for i, wo in ((5, (0.5, 0.5)), (0, (0.5, 0.9)), (4, (0.5, 0.5)))], dict(tief=0.13, rund=0.15, hell=0.62, hub=0.60, grain=flecken(0.045, 0.02), grain_by=0.07))),
     "bricks": ("bricks", lambda: ([ausschnitt(brick_sheets()[i], wo, 0.60, 0.8) for i, wo in ((0, (0.50, 0.50)), (1, (0.50, 0.50)), (2, (0.50, 0.50)))], dict(tief=0.045, hell=0.62))),
-    "rubble": ("rubble", lambda: ([lighter_joints(ausschnitt(rubble_sheets()[i], wo, 0.70, 0.5)) for i, wo in ((1, (0.36, 0.40)), (0, (0.50, 0.62)), (3, (0.40, 0.55)))], dict(tief=0.055, hell=0.62))),
+    "rubble": ("rubble", lambda: ([ausschnitt(rubble_sheets()[i], wo, 0.74, 1.0) for i, wo in ((1, (0.36, 0.40)), (0, (0.50, 0.50)), (3, (0.40, 0.50)))], dict(tief=0.055, hell=0.60))),
     "half_timber": ("half_timber", lambda: ([ausschnitt(plank_sheets()[0], (0.5, 0.5), 0.80, 0.8), *(ausschnitt(half_timber_sheets()[i], wie=1.0, scharf=0.6) for i in (0, 1))], dict(tief=0.04, hell=0.58))),
     "plaster": ("plaster", lambda: ([ausschnitt(plaster_sheets()[i], wo, 0.70, 2.0) for i, wo in ((0, (0.50, 0.50)), (1, (0.50, 0.50)), (2, (0.50, 0.50)))], dict(tief=0.05, rund=0.08, hell=0.60))),
     "thatch": ("thatch", lambda: ([ausschnitt(thatch_top_sheets()[0], (0.5, 0.5), 0.80, 0.8), *(ausschnitt(thatch_sheets()[i], (0.5, 0.60), 0.72, 1.2) for i in (0, 1))], dict(tief=0.06, hell=0.60))),
@@ -1359,11 +1368,6 @@ CUBES = {  # Würfel fürs Inventar: Flächen oben, vorn, rechts als Ausschnitte
 def stronger(face, k):
     """Gegensätze im Würfel verstärken: Die Windwellen im Sand sind im Block so leise, dass man sie in 40 Punkten nicht sähe."""
     lab, height = face; middle = lab.mean((0, 1)); return middle + (lab - middle) * k, height
-
-
-def lighter_joints(face):
-    """Bruchstein im Würfel: der Mörtel heller und die Steine wärmer, damit man ihn in 24 Punkten vom Pflaster unterscheidet."""
-    lab, height = face; joint = 1 - step(height, np.quantile(height, 0.12), np.quantile(height, 0.45)); return lab + joint[..., None] * [0.075, 0.002, 0.012] - (1 - joint)[..., None] * [0.02, -0.002, -0.006], height
 
 
 def window(dL, satt):
