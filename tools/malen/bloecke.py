@@ -993,7 +993,7 @@ def rubble_sheets():
     sheets = []; k16 = np.arange(17) / 8
     for luck in WALLS:
         s = Sheet(FUGE, wobble=0.006, seed=23, wide=2); s.height[:] = 0.30; s.lab += (0.05 * (soft(7, 381) - 0.5))[..., None] * [1, 0, 0.1]
-        lines = [rng([470, k]).normal(0, 0.020, 16) for k in range(4)]
+        lines = [rng([470, k]).normal(0, (0.010, 0.020, 0.020, 0.020)[k], 16) for k in range(4)]  # die oberste ruhiger: Dort stand sonst in jedem zweiten Block ein Stein mit Spitze
         lines[1][[3, 4, 5, 12]], lines[2][[4, 12]] = np.split(rng([471, luck]).normal(0, 0.020, 6), [4])  # nur dort liegt kein gemeinsamer Stein an, in jeder Fassung darf die Fuge anders laufen
         lines.append(np.roll(lines[0], 8)); level_ = lambda k, x: LAYERS[k] + np.interp(x % 2, k16, np.append(lines[k], lines[k][0])); stones = []
         for k, ((a0, a1), (b0, b1)) in enumerate(BONDS):
