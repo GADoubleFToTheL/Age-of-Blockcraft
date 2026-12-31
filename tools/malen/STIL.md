@@ -344,7 +344,7 @@ und die Fahnenzeichen. Wer was trägt, steht in `data/ai.json`. **Jedes Volk hat
 
 | Volk | Form | Leute | Häuser | Zeichen |
 |---|---|---|---|---|
-| Eberleute | ein U | Ein Eberfell liegt über den Schultern, vorn offen wie ein V. Zwei Hauer steigen neben dem Kopf daraus auf, über den Rücken läuft ein Borstenkamm. | Zwei Hauer, größer als ein Mann, wachsen aus dem Dach. Auf dem First Borsten und Fell. | Eberkopf von vorn, hell auf Rot |
+| Eberleute | ein U | Ein Eberfell liegt als dicke Rolle um Schultern und Rücken, seine Zotten hängen senkrecht, vorn ist es offen. Zwei Hauer steigen neben dem Kopf daraus auf, über den Rücken läuft ein Borstenkamm. | Zwei Hauer, größer als ein Mann, wachsen aus dem Dach. Auf dem First Borsten und Fell. | Eberkopf von vorn, hell auf Rot |
 | Falkenleute | ein V | Zwei Schwingen aus langen Federn stehen hinter den Schultern, die innersten ragen über den Kopf. | Hohe Stangen mit langen Wimpeln, an den Giebeln dieselben Schwingen. | Falkenkopf von der Seite, dunkel auf Gelb |
 | Köhlerleute | ein A | Haube mit First, darunter ein enger dicker Lederkragen und ein Umhang, der unten weit ausschwingt wie ein Zelt. Alle Säume glühen. | Verkohlte Stämme lehnen aneinander und kreuzen sich oben. Daneben qualmt ein Meiler. | Meiler dunkel, die Flamme hell, auf Orange |
 
@@ -352,8 +352,9 @@ und die Fahnenzeichen. Wer was trägt, steht in `data/ai.json`. **Jedes Volk hat
 - **Feinde tragen warm, wir Blau.** Eberleute Rot, Falkenleute Gelb, Köhlerleute Glut-Orange, und zwar an denselben Stellen wie bei uns das Blau: Ärmel, Band am Helm, Rock. Die Köhlerleute waren zuerst kohlschwarz, da hielt man sie für unsere Ritter.
 - Am Rumpf, nicht am Kopf: Gesicht, Helm, Hut und Waffe bleiben frei, daran erkennt man Rang und Waffe. Nur die Haube sitzt am Kopf. Wer dort schon etwas trägt, bekommt sie nicht: nie eine Kopfbedeckung über einer anderen.
 - **Nichts liegt breit auf den Schultern.** Ein Kragen endet, wo die Arme anfangen. Darüber hinaus steht er ab wie der Hut eines Pilzes und verdeckt die Ärmel, und von oben ist die Volksfarbe weg. Ein Umhang bleibt bis unter die Hände zwischen den Armen und wird erst dort weit.
-- **Fell ist kein Bart.** Rund um den Hals geschlossen sah das Eberfell von vorn aus wie ein zweiter brauner Vollbart. Darum öffnet es sich vorn, zwischen Kinn und Fell liegt immer Volksfarbe oder Hemd. Es ist mittleres Braun, weniger rot als jeder Bart, mit hellen Spitzen und hellem Saum (`KEILER`). Fast weiß war es auch schon: Da las man es als Schafwolle, und es überstrahlte das Rot. Auf den Schultern liegt es dünn auf und endet über den Ärmeln.
-- Mehrere Fassungen je Volk, nach dem, was die Einheit sonst trägt: schwer für Nahkämpfer und Anführer, schmal für Schützen (Köcher, Raketen und Bogen liegen darüber), klein auf den Röcken der Pulverzeit.
+- **Fell ist kein Bart.** Rund um den Hals geschlossen sah das Eberfell von vorn aus wie ein zweiter brauner Vollbart. Darum öffnet es sich vorn, zwischen Kinn und Fell liegt immer Volksfarbe oder Hemd. Es ist mittleres Braun, weniger rot als jeder Bart, mit hellen Spitzen und hellem Saum (`KEILER`). Fast weiß war es auch schon: Da las man es als Schafwolle, und es überstrahlte das Rot. Vorn endet es auf den Schultern.
+- **Fell ist kein Flügel.** Flach, vom Rückgrat nach außen gefächert und unten spitz zusammenlaufend las man es von hinten als zwei Schwingen, und die gehören den Falkenleuten. Hinten ist es darum eine volle Rolle mit waagerechtem, zottigem Saum. Prüfstein: die drei Völker von hinten nebeneinander, 60 Bildpunkte hoch.
+- Mehrere Fassungen je Volk, nach dem, was die Einheit sonst trägt: schwer für Nahkämpfer und Anführer, schmal für Schützen (Köcher, Raketen und Bogen liegen darüber) und Ritter (Schulterplatten stoßen beim Gehen durch das schwere), klein auf den Röcken der Pulverzeit.
 - Danach jede Einheit jedes Volks einmal von hinten und von oben ansehen: `VOLK=boar ATELIER="leader gatherer …" tools/schauen.sh <name> tools/schau/figuren.gd 900`.
 - Der Anführer trägt dasselbe eine Nummer größer und dichter.
 - Handfest wie Kleidung und Bau: Fell, Horn, Leder, Seil, Ruß. Volksfarbe auch hier nur auf Stoff.
