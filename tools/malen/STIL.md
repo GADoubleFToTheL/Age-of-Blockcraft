@@ -90,7 +90,7 @@ verebben dort, nie alle zugleich. Aus Augenhöhe erkennt man daran das Ufer, den
 Jede Seite zeigt nur gut die Hälfte des Block-Bilds, sonst sind Krumen und Platten in 40 Punkten zu klein. Der Würfel muss in 24 Punkten neben Brettern, Stock und Holz
 ohne Text zu erkennen sein: Erde an den Krumen, Lehm an drei schräg gezogenen Fingerspuren und runden Kanten. Vorn oben und in der Mitte eine helle Kante (`kante`), Fugen
 scharf mit heller Unterkante (`scharf`), sonst wirken sie neben den Werkzeugen weich. Erde ist im Würfel absichtlich heller als im Block, das Feld ist dunkel.
-Schwierige Paare trennt je ein Merkmal: Sand gelb mit einer Windwelle über die Kante, Putz fast weiß mit Haarriss, Bruchstein drei Lagen großer Steine, Pflaster viele kleine runde,
+Schwierige Paare trennt je ein Merkmal: Sand gelb mit einer Windwelle über die Kante, Putz fast weiß mit Haarriss, Bruchstein vier Lagen breiter Steine, Pflaster viele kleine runde,
 Schindeln in Reihen statt Maserung. Glas steht vor gemaltem Himmelblau (`window`), durchsichtig wäre es im dunklen Feld ein schwarzes Loch.
 
 **Häufige Fehler**
