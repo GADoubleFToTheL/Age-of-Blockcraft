@@ -60,7 +60,8 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("dorf"):
 			for side: int in 2:
 				var village: Village = own if side == 0 else own.enemies[0]; var middle: Vector3i = at + Vector3i(-11 + side * 22, 0, 4)
-				_fill(middle + Vector3i(-2, 0, -8), middle + Vector3i(0, 0, 9), "dirt"); _fill(middle + Vector3i(-9, 0, -3), middle + Vector3i(7, 0, -3), "dirt")
+				for z: int in range(-8, 10): _walked(middle + Vector3i(-1, 0, z))
+				for x: int in range(-9, 8): _walked(middle + Vector3i(x, 0, -3))
 				for item: String in ["copper_ore", "tin_ore", "iron_ore", "wood", "sulfur"]: village.add_stock(item, 500)  # Öfen und Mühle arbeiten
 				for entry: Array in VILLAGE: _house(entry[0], middle + Vector3i(entry[1], 1, entry[2]), village)
 				for i: int in 4: _put(_w, village, ["gatherer", "gatherer", "spearman", "gatherer"][i], Vector3(middle) + [Vector3(-5.7, 1, 1.6), Vector3(1.9, 1, -3.0), Vector3(-6.0, 1, -8.6), Vector3(6.4, 1, 1.5)][i]).process_mode = Node.PROCESS_MODE_DISABLED
@@ -83,6 +84,9 @@ class Driver extends "res://_schau/helfer.gd":
 				for k: int in 4: _house(ids[i], at + Vector3i(-12 + 7 * k, 1, 6 - 7 * i), own if i % 2 == 0 else own.enemies[0], [0.05, 0.4, 0.8, 1.0][k])
 			await _ready_ground(); await _view("bau_figur", ground + Vector3(-9.0, 1.7, 14.0), ground + Vector3(1.0, 0.5, 0.0), 80.0); await _map("bau_karte", ground + Vector3(0, 0, 1))
 		get_tree().quit(0)
+	func _walked(cell: Vector3i) -> void:  # ausgetreten wie von den Leuten eines Dorfes (WornGround)
+		for beside: Vector3i in [Vector3i.ZERO, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]:
+			_w._worn._tread(Vector2i(cell.x + beside.x, cell.z + beside.z), 0.6 if beside == Vector3i.ZERO else 0.6 * WornGround.BESIDE)
 	func _smoke() -> void:  # Teilchen kommen je Bild höchstens eine Zehntelsekunde voran, hier dauert ein Bild länger: Der Rauch bekommt vier Sekunden Vorsprung
 		await _f(3)
 		for smoke: Node in get_tree().root.find_children("*", "GPUParticles3D", true, false): (smoke as GPUParticles3D).preprocess = 4.0; (smoke as GPUParticles3D).restart()

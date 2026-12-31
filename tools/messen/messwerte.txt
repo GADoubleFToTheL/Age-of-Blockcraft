@@ -821,6 +821,7 @@ Ruhigere Schattenkanten:	soft_shadow_filter_quality 3 statt 2, abwechselnd gemes
 ## (f18c292 gegen 3058e9e, beide gleichzeitig). Gewünscht: nichts Messbares
 Mittel, vorher auf nachher:	Dorf 866 auf 866 ms, Karte nah 926 auf 927, Karte weit 1247 auf 1237, Wiese 780 auf 750. Haupt-Faden 10,0 auf 9,8, 8,5 auf 8,5, 10,3 auf 10,6, 11,3 auf 10,7 ms.
   Alles innerhalb der Schwankung. Grafikspeicher rund 11 MB mehr (Verkleinerungsstufen der Fensterbilder und die gemalte Bretterwand)
+Kronen oben hell, unten dunkel (31.12.2026):	alte und neue Shader im selben Lauf abwechselnd, dichter Wald, zwölf Runden zu je sechs Bildern: im Schnitt 1317 auf 1235 ms je Bild. Nicht langsamer, der Rest ist Schwankung (voller Rechner)
 ## Zur Vorsicht bei allen Probekämpfen mit angriff.gd: Es stellt den Trupp geschlossen in 38 Blöcken Entfernung hin. Im Spiel läuft er 160 Blöcke weit und kommt nach und nach an (Pistole 4,8,
 ## Keule und Speer 4,0, Rakete 3,6, Maschinengewehr 3,0 Blöcke je Sekunde). Die Probekämpfe sind also die härtere Aufstellung. Aus 120 Blöcken verlieren zwölf einfache Soldaten mit Geschützturm
 ## gegen den vollen Köhler-Trupp drei von sechs Kämpfen statt zwei von zwei
