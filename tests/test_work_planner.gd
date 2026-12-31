@@ -175,16 +175,18 @@ func test_scan_remembers_top_blocks_and_finds_nearest_deposit() -> void:
 	assert_int(planner.known.size()).is_equal(49)
 	assert_array(planner.known[Vector2i(-3, -3)]).contains_exactly([[Vector3i(-3, 0, -3), "grass"], [Vector3i(-3, -1, -3), "dirt"]])
 	var nowhere := func(_cell: Vector3i) -> bool: return false
-	assert_that(WorkPlanner.nearest_deposit(planner.known, ["clay"], Vector3(0.5, 1, 1.5), 24.0, nowhere)).is_equal(Vector3i(2, -1, 1))
-	assert_that(WorkPlanner.nearest_deposit(planner.known, ["tin_ore"], Vector3.ZERO, 24.0, nowhere)).is_null()
-	assert_that(WorkPlanner.nearest_deposit(planner.known, ["clay"], Vector3(-30, 0, 0), 24.0, nowhere)).is_null()  # zu weit
+	assert_that(planner.nearest_deposit(["clay"], Vector3(0.5, 1, 1.5), 24.0, nowhere)).is_equal(Vector3i(2, -1, 1))
+	assert_that(planner.nearest_deposit(["tin_ore"], Vector3.ZERO, 24.0, nowhere)).is_null()
+	assert_that(planner.nearest_deposit(["clay"], Vector3(-30, 0, 0), 24.0, nowhere)).is_null()  # zu weit
 	var not_here := func(cell: Vector3i) -> bool: return cell == Vector3i(2, -1, 1)
-	assert_that(WorkPlanner.nearest_deposit(planner.known, ["clay"], Vector3(0.5, 1, 1.5), 24.0, not_here)).is_not_equal(Vector3i(2, -1, 1))
+	assert_that(planner.nearest_deposit(["clay"], Vector3(0.5, 1, 1.5), 24.0, not_here)).is_not_equal(Vector3i(2, -1, 1))
 	world.cells.erase(Vector3i(2, 0, 1))  # abgebaut: die nächste Runde merkt es
 	world.cells.erase(Vector3i(2, -1, 1))
 	for i: int in ceili(49.0 / WorkPlanner.COLUMNS_PER_FRAME):
 		planner.scan(world, Vector3i.ZERO)
 	assert_array(planner.known[Vector2i(2, 1)]).contains_exactly([[Vector3i(2, -2, 1), "tin_ore"]])
+	assert_that(planner.nearest_deposit(["clay"], Vector3(0.5, 1, 1.5), 24.0, nowhere)).is_not_equal(Vector3i(2, -1, 1))
+	assert_that(planner.nearest_deposit(["tin_ore"], Vector3.ZERO, 24.0, nowhere)).is_equal(Vector3i(2, -2, 1))
 
 
 func test_site_needing_builder() -> void:
@@ -397,7 +399,7 @@ func test_at_night_free_people_stay_near_the_storehouse() -> void:
 		var tree: Vector3i = _plant(world, home, radius * 0.5 + 3.0, radius - 1.0)
 		var clay := Vector3i(5, -1, 0)
 		world.cells[clay] = "clay"
-		village.planner.known = {Vector2i(5, 0): [[clay, "clay"]]}
+		village.planner.remember(Vector2i(5, 0), [[clay, "clay"]])
 		var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
 		var outside: Vector3 = Vector3(tree) + Vector3(2, 0, 0)
 		var goes_to := func(night_reach: float, from: Vector3, wood: int) -> Vector3i:
@@ -424,7 +426,7 @@ func test_at_night_free_people_stay_near_the_storehouse() -> void:
 		unit.order_work("wood", Vector3i.ZERO)
 		unit._find_work()
 		assert_that(unit._target).is_equal(tree)  # ein Befehl gilt auch nachts
-		village.planner.known = {}
+		village.planner.remember(Vector2i(5, 0), [])
 		assert_that(goes_to.call(0.5, Vector3.ZERO, 0)).is_equal(tree)  # sonst nichts zu tun: lieber weit weg als herumstehen
 
 
@@ -440,7 +442,7 @@ func test_at_night_stairs_far_out_wait_for_the_morning() -> void:
 		Vector3.ZERO, world)
 	var clay := Vector3i(0, -1, 5)
 	world.cells[clay] = "clay"
-	village.planner.known = {Vector2i(0, 5): [[clay, "clay"]]}
+	village.planner.remember(Vector2i(0, 5), [[clay, "clay"]])
 	var goes_to := func(night_reach: float) -> Vector3i:
 		village.night_reach = night_reach
 		unit._find_work()
@@ -791,7 +793,7 @@ func test_free_villager_digs_up_a_known_deposit() -> void:
 	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
 	world.cells = {Vector3i(5, -1, 0): "grass", Vector3i(5, -2, 0): "clay", Vector3i(5, -2, 1): "clay", Vector3i(5, 0, 0): "log"}
 	var village: Village = _village()
-	village.planner.known = {Vector2i(5, 0): [[Vector3i(5, -1, 0), "grass"], [Vector3i(5, -2, 0), "clay"]]}
+	village.planner.remember(Vector2i(5, 0), [[Vector3i(5, -1, 0), "grass"], [Vector3i(5, -2, 0), "clay"]])
 	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
 	unit._choose_item({})
 	assert_str(unit.wanted_item()).is_equal("clay")
@@ -881,8 +883,8 @@ func test_free_villager_skips_a_deposit_he_cannot_get() -> void:
 	world.cells = {Vector3i(5, -1, 0): "tin_ore", Vector3i(5, -2, 0): "clay", Vector3i(-5, -1, 0): "grass", Vector3i(-5, -2, 0): "clay"}
 	var village: Village = _village()
 	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), {})
-	village.planner.known = {Vector2i(5, 0): [[Vector3i(5, -1, 0), "tin_ore"], [Vector3i(5, -2, 0), "clay"]],
-		Vector2i(-5, 0): [[Vector3i(-5, -1, 0), "grass"], [Vector3i(-5, -2, 0), "clay"]]}
+	village.planner.remember(Vector2i(5, 0), [[Vector3i(5, -1, 0), "tin_ore"], [Vector3i(5, -2, 0), "clay"]])
+	village.planner.remember(Vector2i(-5, 0), [[Vector3i(-5, -1, 0), "grass"], [Vector3i(-5, -2, 0), "clay"]])
 	var unit: Villager = _unit(village, DIGGER, Vector3(1, 0, 0), world)
 	unit._choose_item({})
 	# Über dem nächsten Lehm liegt Zinnerz, das in der Steinzeit gesperrt ist: einmal versuchen, dann nie wieder

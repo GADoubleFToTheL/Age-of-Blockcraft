@@ -108,12 +108,14 @@ func _circle(id: String, ability: Dictionary) -> void:
 	var seconds: float = float(ability.get("seconds", 0.0))
 	var damage: float = float(ability.get("damage", 0.0))
 	var color := Color.html(String(ability.get("color", "#ffffff")))
+	var helps: bool = ability.has("own") or float(ability.get("heal", 0.0)) > 0.0
 	var friends: Array[Node3D] = [_player]
 	friends.append_array(_near(village.units, radius))
 	for friend: Node3D in friends:
 		friend.call("heal", float(ability.get("heal", 0.0)))
 		(friend.get("buffs") as Buffs).add(id, ability.get("own", []), seconds)
-		friend.call("glow", color, GLOW_SECONDS)
+		if helps:
+			friend.call("glow", color, GLOW_SECONDS)
 	for building: Node3D in _near(village.buildings, radius):
 		building.call("heal", float(ability.get("repair", 0.0)))
 	for foe: Node3D in _near(Combat.targets_of(village.enemies), radius):
@@ -121,7 +123,8 @@ func _circle(id: String, ability: Dictionary) -> void:
 			foe.call("take_damage", damage, _player)
 		if foe is Villager:
 			(foe as Villager).buffs.add(id, ability.get("foes", []), seconds)
-			(foe as Villager).glow(color, maxf(GLOW_SECONDS, seconds if ability.has("foes") else 0.0))
+			if damage > 0.0 or ability.has("foes"):
+				(foe as Villager).glow(color, maxf(GLOW_SECONDS, seconds if ability.has("foes") else 0.0))
 	AbilityRing.spread(_player.get_parent(), _player.global_position, maxf(radius, 1.5), color)
 
 
@@ -131,8 +134,8 @@ func _shot(ability: Dictionary) -> void:
 	if ability.has("radius"):
 		shot["explosion"] = _explosion(ability)
 	var count: int = roundi(float(ability.get("count", 1.0)))
-	for i: int in count:
-		_aim.launch(shot, ability["damage"], (i - (count - 1) / 2.0) * float(ability.get("fan_degrees", 0.0)))
+	for i: int in count:  # auch bei einer geraden Zahl fliegt einer genau dorthin, wo man hinzielt
+		_aim.launch(shot, ability["damage"], (i - floori(count / 2.0)) * float(ability.get("fan_degrees", 0.0)))
 
 
 func _blast(ability: Dictionary) -> String:

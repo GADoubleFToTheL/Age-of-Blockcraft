@@ -40,6 +40,7 @@ const FLINCH_DEGREES: float = 12.0  ## … und so weit
 const STRIKE: String = "attack-melee-right"
 const OVERHEAD: float = 0.25  ## bei dieser Sekunde von STRIKE saust die Klinge gerade von oben herunter, nach vier Bildern ist sie am Gegner
 const FOLLOW: float = 0.17  ## … und so lange schwingt der Arm danach noch aus
+const SWING: float = 0.25  ## im Gehen und beim Zaubern: So lange kommt der Arm von oben herunter, während die Beine weitermachen
 const TRAIL: float = deg_to_rad(75.0)  ## so weit zieht die Klinge dabei einen hellen Bogen nach
 
 static var white: StandardMaterial3D = _flare()  ## liegt beim Aufblitzen über der Gestalt, eins für alle
@@ -59,7 +60,8 @@ var _glow: Material  ## der Schein einer Fähigkeit, null = keiner
 var _shade := Decal.new()  ## dunkelt den Boden auch dort ab, wo keine Sonne hinkommt: Sonst wirkt die Gestalt aufgeklebt
 var _rest: Transform3D  ## so steht das Modell, wenn es nicht zuckt
 var _away: Vector3  ## um diese Achse kippt es vom Angreifer weg
-var _since_hit: float = INF  ## Sekunden seit dem letzten Treffer
+var _since_swing: float = INF  ## Sekunden seit dem letzten Hieb im Gehen
+var _since_hit: float = INF  ## … seit dem letzten Treffer
 var _since_flash: float = INF  ## … und seit dem Beginn des letzten Aufblitzens
 
 
@@ -88,7 +90,7 @@ static func create(model: String, height: float, cloth: Color, part: String = ""
 	figure._animations = scene.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	if figure._animations != null:
 		figure._animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL  # siehe _process
-		figure._animations.mixer_applied.connect(figure._keep_aim)
+		figure._animations.mixer_applied.connect(figure._move_arm)
 		_add_poses(figure._animations)
 	for mesh: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = _skin(mesh, cloth)
@@ -178,6 +180,7 @@ static func _skin(mesh: MeshInstance3D, cloth: Color) -> ShaderMaterial:
 ## Bewegung weiterrücken: groß im Bild in jedem Bild, sonst seltener.
 func _process(delta: float) -> void:
 	_react(delta)
+	_since_swing += delta
 	_due += delta
 	if _due < _pause:
 		return
@@ -232,10 +235,23 @@ func hold(model: String, gun: bool = false) -> void:
 	_weapon.transform = Transform3D(Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP) * WEAPON_SCALE, HAND if _aims else FIST)
 
 
-## Beim Laufen schwingt der Arm mit – mit Schusswaffe bleibt er oben, sonst ginge das Mündungsfeuer in den Boden.
-func _keep_aim() -> void:
-	if _aims and _animations.assigned_animation in ["walk", "jump", "fall"]:
-		(_weapon.get_parent() as Node3D).rotation = Vector3(-PI / 2.0, 0.0, 0.0)
+## Beim Laufen schwingt der rechte Arm mit, außer er hat zu tun: Eine Schusswaffe bleibt oben, sonst ginge das Mündungsfeuer in den Boden,
+## und wer zuschlägt oder zaubert, holt von oben aus (swing). Arbeit und Kampf im Stehen haben ihre eigene Bewegung.
+func _move_arm() -> void:
+	var stands: bool = _animations.assigned_animation == "idle"
+	if not stands and not _animations.assigned_animation in ["walk", "jump", "fall"]:
+		return
+	if _aims:
+		if not stands:
+			(_weapon.get_parent() as Node3D).rotation = Vector3(-PI / 2.0, 0.0, 0.0)
+	elif _since_swing < SWING:
+		var arm := find_child("arm-right", true, false) as Node3D
+		arm.rotation = Vector3(deg_to_rad(-150.0), 0.0, 0.0).lerp(arm.rotation, _since_swing / SWING)  # Winkel statt Quaternion: immer vorn herum
+
+
+## Der rechte Arm schlägt einmal von oben, was auch immer die Beine gerade tun.
+func swing() -> void:
+	_since_swing = 0.0
 
 
 func is_armed() -> bool:

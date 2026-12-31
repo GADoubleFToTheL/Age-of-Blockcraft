@@ -113,10 +113,11 @@ func _process(delta: float) -> void:
 		loaded = _unread.keys().filter(func(tile: Vector2i) -> bool: return _world.is_area_loaded(_unread[tile]))
 		if loaded.is_empty():
 			_rest = 0.5
+	var shown: Array = _stale.keys().filter(_is_in_picture)  # das ferne Dorf des Gegners gräbt ständig: Gerechnet wird es erst, wenn man hinkommt
 	if not loaded.is_empty():
 		_read(_nearest(loaded, center))
-	elif not _stale.is_empty():
-		var next: Vector2i = _nearest(_stale.keys(), center)
+	elif not shown.is_empty():
+		var next: Vector2i = _nearest(shown, center)
 		_stale.erase(next)
 		_tiles[next] = _draw(next)
 		_paste(next)
@@ -125,6 +126,10 @@ func _process(delta: float) -> void:
 		_texture.update(_image)
 		RenderingServer.global_shader_parameter_set("sky_map_corner", Vector2(_corner))
 		redrawn.emit()
+
+
+func _is_in_picture(tile: Vector2i) -> bool:
+	return Rect2i(_corner, Vector2i.ONE * SIZE).has_point(tile * TILE)
 
 
 static func _nearest(tiles: Array, center: Vector2) -> Vector2i:

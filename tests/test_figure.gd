@@ -152,6 +152,23 @@ func test_only_figures_big_in_the_picture_move_in_every_frame() -> void:
 		assert_int(Figure.pauses(figure, camera, case[1])).override_failure_message(str(case)).is_equal(case[2])
 
 
+## Wer im Gehen zuschlägt oder im Stehen zaubert: Der Arm kommt von oben herunter und tut danach wieder, was er sonst täte.
+func test_the_arm_strikes_whatever_the_legs_do() -> void:
+	var figure: Figure = auto_free(Figure.create("gatherer", 1.7, Color.WHITE))
+	add_child(figure)
+	figure.set_process(false)
+	var arm := figure.find_child("arm-right", true, false) as Node3D
+	for move: String in ["walk", "idle"]:
+		figure.play(move)
+		figure._process(0.3)
+		figure.swing()
+		var height: Array[float] = []  # der Hand über (+) oder unter (-) der Schulter
+		for seconds: float in [0.02, 0.1, 0.2]:
+			figure._process(seconds)
+			height.append((arm.basis.orthonormalized() * Vector3.DOWN).y)
+		assert_array([height[0] > 0.6, height[1] < height[0], height[2] < -0.6]).override_failure_message("%s: %s" % [move, height]).is_equal([true, true, true])
+
+
 func test_figure_stands_straight_again_after_walking() -> void:
 	# Jede Bewegung muss alle Körperteile führen, sonst bleiben z. B. die Beine im Schritt stehen.
 	var figure: Figure = auto_free(Figure.create("gatherer", 1.7, Color.WHITE))

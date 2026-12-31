@@ -248,7 +248,7 @@ func _choose_item(skipped: Dictionary) -> void:
 ## Nächstes erkundetes Vorkommen seines Rohstoffs; liegt Erde darüber, zuerst die Deckschicht. null = keins bekannt.
 func _find_deposit() -> Variant:
 	var names: Array[String] = WorkPlanner.blocks_dropping(_wanted_item, _world.blocks)
-	var found: Variant = WorkPlanner.nearest_deposit(village.planner.known, names, global_position, INF,
+	var found: Variant = village.planner.nearest_deposit(names, global_position, INF,
 		func(cell: Vector3i) -> bool: return _deposit_blocked(cell) or not _world.block_at(cell) in names)  # Gemerktes kann veraltet sein
 	if found == null:
 		return null

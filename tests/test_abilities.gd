@@ -214,6 +214,19 @@ func test_whirl_hits_everyone_around() -> void:
 	assert_float(player.abilities.energy).is_equal(0.0)  # Energie gibt es nur für Schläge mit der Hand oder Waffe
 
 
+## Es leuchtet nur auf, wem die Fähigkeit hilft oder schadet: Sonst sähe es aus, als hätte man den Gegner geheilt.
+func test_only_who_is_touched_lights_up() -> void:
+	for case: Array in [["healer", 1, "healing_ring", [true, false]], ["warrior", 2, "whirl", [false, true]]]:
+		var player: Player = _player(case[0], false)
+		player.hero.researched[case[2]] = true
+		player.abilities.refill()
+		var people: Array[Villager] = []
+		for village: Village in [_own, _enemy]:
+			people.append(_unit(village, Vector3(0, 0, 3), TARGET.merged({"model": "gatherer"})))
+		player.abilities.use(case[1])
+		assert_array(people.map(func(one: Villager) -> bool: return one._figure._glow != null)).override_failure_message(case[0]).is_equal(case[3])
+
+
 ## Die Geschosse, die gerade fliegen.
 func _shots() -> Array[Node]:
 	return get_children().filter(func(n: Node) -> bool: return n is Arrow and not n.is_queued_for_deletion())
@@ -420,6 +433,9 @@ func test_arrow_fan_spreads_evenly() -> void:
 	player.abilities.refill()
 	player.abilities.use(2)
 	assert_int(_shots().size()).is_equal(8)
+	for arrow: Node in _shots():
+		(arrow as Arrow)._process(1.0)
+	assert_float(foe.health).is_equal(84.0)  # auch bei acht Pfeilen fliegt einer genau in die Mitte
 
 
 ## An Gebäuden richtet der Fächer nur die Hälfte an: Sonst zerschösse ein Schütze, der ums Lager des Gegners kreist, es in zehn Minuten.

@@ -434,7 +434,7 @@ func _watch_building(building: Building) -> void:
 		for unit_id: String in building.train_queue:
 			building.village.give_back(_units_data[unit_id].get("cost", {}))
 		if building.village == _village and building.portal == null and not (building.is_dropoff() and _village.main_building == null):
-			_tell(GameData.say("%s zerstört!") % building.data["name"]))
+			_tell_soon(GameData.say("%s zerstört!") % building.data["name"]))
 	if building.portal != null:
 		building.portal.started.connect(_on_portal_started.bind(building.village))
 		building.portal.held.connect(_on_portal_held.bind(building.village))
@@ -599,6 +599,12 @@ func _tell(text: String) -> bool:
 		return false
 	_player.show_message(text, 6.0)
 	return true
+
+
+## Wer gerade selbst baut oder eben besiegt wurde, erfährt es gleich danach.
+func _tell_soon(text: String) -> void:
+	while not _tell(text):
+		await get_tree().create_timer(1.0, false).timeout
 
 
 ## Schreibt den Spielstand auf den gewählten Platz (ohne Platz: nichts). Als Hintergrund-Aufgabe (await): Geschrieben wird erst im
@@ -823,10 +829,8 @@ func _on_portal_held(village: Village) -> void:
 
 ## Gemeldet wird es auch, wenn es noch im Bau war.
 func _on_portal_destroyed(building: Building) -> void:
-	var text: String = "Dein Portal ist zerstört. Du kannst ein neues bauen." if building.village == _village \
-		else GameData.say("%s: Das Große Portal ist zerstört!") % building.village.name
-	while not _tell(text):
-		await get_tree().create_timer(1.0, false).timeout  # wie bei _warn_of
+	_tell_soon("Dein Portal ist zerstört. Du kannst ein neues bauen." if building.village == _village
+		else GameData.say("%s: Das Große Portal ist zerstört!") % building.village.name)
 
 
 ## Wessen Portal das Spiel so ausgehen ließ; null = es lag nicht daran.

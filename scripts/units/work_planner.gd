@@ -20,6 +20,7 @@ var config: Dictionary
 var needs: Dictionary = {}  ## was dem Dorf für sein nächstes Vorhaben fehlt (Gegenstand -> Anzahl); geht vor dem Wunsch-Vorrat
 var known: Dictionary = {}  ## erkundete Spalte (Vector2i) -> [[Zelle (Vector3i), Blockname], ...], oberste Bodenblöcke
 
+var _cells: Dictionary = {}  ## dasselbe nach Namen: Blockname -> {Zelle: true}. Wer Kristall sucht, geht so nicht alles Gras ums Lager durch
 var _cursor: int = 0
 
 static var _stair_spots: Array[Array] = []
@@ -96,17 +97,31 @@ static func blocks_dropping(item_id: String, blocks: Dictionary) -> Array[String
 
 ## Nächster erkundeter Block mit einem dieser Namen, höchstens max_distance von from; null = keiner bekannt.
 ## skip(cell) = true überspringt eine Stelle (z. B. unter einem Gebäude).
-static func nearest_deposit(known_columns: Dictionary, names: Array[String], from: Vector3, max_distance: float, skip: Callable) -> Variant:
+func nearest_deposit(names: Array[String], from: Vector3, max_distance: float, skip: Callable) -> Variant:
 	var best: Variant = null
 	var best_distance: float = max_distance
-	for entries: Array in known_columns.values():
-		for entry: Array in entries:
-			var cell: Vector3i = entry[0]
+	for block_name: String in names:
+		for cell: Vector3i in _cells.get(block_name, {}):
 			var distance: float = from.distance_to(Vector3(cell) + Vector3(0.5, 0.5, 0.5))
-			if distance <= best_distance and entry[1] in names and not skip.call(cell):
+			if distance <= best_distance and not skip.call(cell):
 				best_distance = distance
 				best = cell
 	return best
+
+
+## Was in dieser Spalte oben liegt; leer = nichts (mehr) bekannt.
+func remember(column: Vector2i, entries: Array) -> void:
+	var before: Array = known.get(column, [])
+	if entries == before:
+		return
+	for entry: Array in before:
+		(_cells[entry[1]] as Dictionary).erase(entry[0])
+	for entry: Array in entries:
+		(_cells.get_or_add(entry[1], {}) as Dictionary)[entry[0]] = true
+	if entries.is_empty():
+		known.erase(column)
+	else:
+		known[column] = entries
 
 
 ## Nachbarblock von cell (unten, Seiten, oben) mit einem dieser Namen, sonst null: so folgt der Abbau einer Ader.
@@ -219,7 +234,4 @@ func scan(world: WorldAccess, center: Vector3i) -> void:
 				var block_name: String = world.block_at(cell)
 				if not block_name.is_empty():
 					entries.append([cell, block_name])
-		if entries.is_empty():
-			known.erase(Vector2i(x, z))
-		else:
-			known[Vector2i(x, z)] = entries
+		remember(Vector2i(x, z), entries)

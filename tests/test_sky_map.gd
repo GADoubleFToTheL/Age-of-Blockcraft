@@ -222,3 +222,16 @@ func test_the_picture_follows_the_camera() -> void:
 	camera.global_position.x = 0.0
 	_settle(map)
 	assert_float(_light(map, 5.5, -4.9, 0.5)).is_equal_approx(CAVE, 0.001)
+
+
+## Wer weit weg gräbt, kostet keine Rechenzeit: Seine Kachel kommt erst dran, wenn das Bild dorthin gezogen ist.
+func test_far_away_nothing_is_drawn() -> void:
+	var world: DugWorld = _world()
+	var map: SkyMap = _map(world)
+	world.dig(Vector3i(400, -5, 0), Vector3i(409, -4, 0))
+	for i: int in 20:
+		map._process(1.0)
+	assert_array([map._tiles.is_empty(), map._stale.has(Vector2i(25, 0))]).is_equal([true, true])
+	get_viewport().get_camera_3d().global_position.x = 400.0
+	_settle(map)
+	assert_float(_light(map, 405.5, -4.9, 0.5)).is_equal_approx(CAVE, 0.001)

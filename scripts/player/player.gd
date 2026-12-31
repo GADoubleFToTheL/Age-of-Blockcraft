@@ -701,13 +701,16 @@ func _sway_hand(delta: float) -> void:
 	_sway.rotation.x = lerpf(_sway.rotation.x, 0.0, part)
 
 
-## Ein Hieb mit der Hand in der Ich-Sicht: schnell nach vorn, langsamer zurück. Solange einer läuft, beginnt kein neuer.
+## Ein Hieb mit der Hand, in der Ich-Sicht schnell nach vorn, langsamer zurück, von außen mit dem Arm der Figur. Solange einer läuft, beginnt
+## kein neuer.
 func swing() -> void:
 	if _swing != null and _swing.is_running():
 		return
 	_swing = create_tween()
 	_swing.tween_method(_swing_to, 0.0, 1.0, SWING_SECONDS / 3.0)
 	_swing.tween_method(_swing_to, 1.0, 0.0, SWING_SECONDS * 2.0 / 3.0)
+	if _figure != null:
+		_figure.swing()
 
 
 ## Der Hieb von 0 (Ruhe) bis 1 (ganz vorn).

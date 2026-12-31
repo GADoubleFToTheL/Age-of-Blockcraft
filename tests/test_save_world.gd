@@ -1124,6 +1124,15 @@ func test_a_lost_house_is_reported() -> void:
 	add_child(world)
 	world._last_look = 0.0
 	var hud: Hud = world._player._hud
+	var hut: Building = _place(world, world._village, "hut", Vector3i(30, 20, 10), true)
+	hud._hint.say("")
+	hud._waiting.clear()
+	world._player.untargetable = true  # eben besiegt (beim Bauen ebenso): Die Nachricht kommt gleich danach
+	hut.take_damage(99999.0)
+	assert_str(hud._hint.text).is_empty()
+	world._player.untargetable = false
+	await await_millis(1200)
+	assert_str(hud._hint.text).is_equal("Hütte zerstört!")
 	for case: Array in [[0, "hut", "Hütte zerstört!"], [1, "hut", ""], [0, "storehouse", ""]]:
 		var house: Building = _place(world, world._villages[case[0]], case[1], Vector3i(30 + 130 * case[0], 20, 10), true)
 		hud._hint.say("")
