@@ -244,13 +244,13 @@ def rock(g, *ringe, tief=0.024, seed=0, saum=SAUM):
     return g.huelle(_schlank(_voll(saum + list(ringe))), grat=True, biegen=schwung)
 
 
-def rumpf(f, stoff, ringe=None, falte=0.013, gurt_y=0.42, seed=0, zahl=16):
+def rumpf(f, stoff, ringe=None, falte=0.013, gurt_y=0.42, seed=0, zahl=16, kopf=0.40):
     """Oberkörper mit Falten vom Gürtel hinauf und von den Schultern herunter. Ergibt (Ringe, Körper)."""
     ringe = ringe or [(0.045, 0.430, 0.338, 0.12), (0.21, 0.410, 0.302, 0.10), (0.40, 0.386, 0.272, 0.08), (0.62, 0.378, 0.268, 0.08), (0.90, 0.390, 0.278, 0.09), (1.08, 0.392, 0.276, 0.10), (1.16, 0.372, 0.255, 0.11), (1.20, 0.325, 0.210, 0.11)]
     g = f["torso"]; k = rohrform([(ringe[0][0] - 0.06, *ringe[0][1:])] + ringe)  # die Form reicht tiefer als die Hülle, sonst schaut man am Saum darunter hindurch
     a, b, c = falten(k.halb, gurt_y, 0.95, zahl, 0.040, seed=seed), falten(k.halb, 1.18, 0.70, zahl - 4, 0.045, seed=seed + 1), falten(k.halb, gurt_y, -0.02, zahl, 0.050, seed=seed + 2, kurz=0.9)
     teil = g.form(uneven(k, auf(k, lambda s, y: np.clip(np.maximum(np.maximum(a(s, y), 0.8 * b(s, y)), c(s, y)), 0, 1)), falte), stoff)
-    g.schatten(box((0, 1.62, 0), (0.40, 0.40, 0.40))); return ringe, teil
+    g.schatten(box((0, 1.62, 0), (kopf, 0.40, kopf))); return ringe, teil
 
 
 # --- Kopf -------------------------------------------------------------------------------------------------------------
@@ -437,16 +437,25 @@ def schief(g, ringe, lage, stoff, muster=None, falte=0.010, kappe=0.008, weich=0
     return g.form(lambda p: t((p - o) @ m), stoff)
 
 
+def schmaler(g, ort, ab):
+    """Stoff unter anderem Stoff: Was am Punkt ort liegt, wird ab der Höhe ab drei Hundertstel schmaler. Sonst scheint es in den Falten darüber durch."""
+    for i, a in enumerate(g.teile):
+        if a(np.array([ort], F))[0] < 0: g.teile[i] = merken(lambda p: a(p) + 0.03 * np.clip((p[:, 1] - ab) / 0.03, 0, 1)); return
+
+
 def schoss(f, seite, stoff, unten=-0.42, weit=0.022, zahl=6, seed=0, offen=0.0, falte=0.015, muster=None):
-    """Unterer Teil von Kittel, Rock oder Mantel. Er hängt am Bein, oben sitzt er unter dem Saum des Oberkörpers (rock): Hebt sich beim Laufen der Schenkel hindurch, trägt er denselben Stoff. offen: so breit klafft er vorn. Ergibt (Ringe, Teil)."""
-    s = SEITEN[seite]; g = f["leg-" + seite]; x = 0.190 + weit; oben = min(0.199, 0.179 + weit * 0.5)  # oben nie über die Mitte, sonst liegen beide Beine aufeinander
-    def ring(y): t = np.clip((y - unten - 0.05) / (-unten - 0.05), 0, 1); b = x + (oben - x) * t; return (y, b, x + 0.022 - 0.010 * t + 0.041 * float(np.interp(y, [min(unten, -0.45), -0.30, -0.12, 0.0], [0.25, 0.72, 1.0, 0.35])), 0.08, (x - 0.197) * (1 - t) * s)
+    """Unterer Teil von Kittel, Rock oder Mantel. Er hängt am Bein, oben sitzt er unter dem Saum des Oberkörpers (rock): Hebt sich beim Laufen der Schenkel hindurch, trägt er denselben Stoff. offen: so breit klafft er vorn.
+    Oben ist er schmal, rund und ohne gemalten Schatten: In der Kampfhaltung dreht sich der Rumpf gegen die Beine, breite Schenkel standen dann als Keile durch den Rock. Ergibt (Ringe, Teil)."""
+    s = SEITEN[seite]; g = f["leg-" + seite]; oben = min(0.179, 0.190 + weit)
+    def ring(y):
+        t = np.clip((y - unten - 0.05) / (-unten - 0.05), 0, 1); x = 0.190 + weit * (np.clip(-1 - y / 0.30, 0, 1) if weit > 0 else 1); z = x + 0.022 - 0.010 * t + 0.041 * np.interp(y, [min(unten, -0.45), -0.30, -0.12, 0.0], [0.25, 0.72, 1.0, 0.35]); b = float(x + (oben - x) * t)
+        return (y, b, float(z * np.interp(y, [-0.30, -0.12, 0.0], [1.0, 0.82, 0.65])), float(np.interp(y, [-0.45, -0.30], [0.08, 0.13])), (b - 0.199) * s)  # innen reichen beide Hälften fast bis zur Mitte, sonst klafft der Rock von hinten
     r = [ring(y) for y in (unten, unten + 0.05, *((-0.30,) if unten < -0.42 else ()), *((-0.12,) if unten < -0.20 else ()), 0.0)]
     k = rohrform(r, kappe=0.008); t = uneven(k, auf(k, muster(k.halb) if muster else falten(k.halb, 0.08, unten - 0.1, zahl, 0.055, 0.03, seed + s, 1.0)), falte)
     if offen:
         keil = Flaeche([(-0.30 * s, 0.08), ((-0.19 + offen * 0.35) * s, 0.08), ((-0.19 + offen) * s, unten - 0.1), (-0.30 * s, unten - 0.1)])
         t = cut(t, lambda p: np.maximum(keil(p[:, 0], p[:, 1]), -p[:, 2]))
-    g.schatten(box((0, 0.35, 0), (0.42, 0.33, 0.30))); return r, g.form(t, stoff)
+    schmaler(g, (0, -0.1, 0), unten + 0.03); return r, g.form(t, stoff)
 
 
 def streifen(g, x, z, oben, lang, breit, stoff, kipp=0.0, vor=0.055, ende=None, seed=0, hinten=1):
@@ -504,12 +513,12 @@ def helm(f, stoff=BLECH, rand=None, nase=False, unten=0.555, spangen=None):
 
 def koecher(f, koerper, leder=GURT, federn=(FEDER, GOLDBORTE), x=0.10, kipp=-0.35):
     """Köcher schräg auf dem Rücken, oben schauen befiederte Pfeile heraus."""
-    g = f["torso"]; m, o = l = stelle((x, 0.72, -0.425), (-np.sin(kipp), np.cos(kipp), 0), (0, 0, 1))
+    g = f["torso"]; m, o = l = stelle((x, 0.68, -0.425), (-np.sin(kipp), np.cos(kipp), 0), (0, 0, 1))
     r = [(-0.40, 0.085, 0.070, 0.06), (-0.38, 0.100, 0.085, 0.07), (0.28, 0.128, 0.105, 0.08), (0.32, 0.138, 0.114, 0.08), (0.36, 0.130, 0.106, 0.08)]
     schief(g, r, l, leder); lokal = lambda t: lambda p: t(((p - o) @ m).astype(F)); k = rohrform(r)
     g.form(lokal(union(strap(k, (0, 0.325, 0), (0, 1, 0), 0.075, 0.012, 0.006), strap(k, (0, -0.335, 0), (0, 1, 0), 0.070, 0.012, 0.006))), SCHUERZE)
     g.form(lokal(common(grow(k, -0.018), lambda p: 0.30 - p[:, 1])), DUNKEL)
-    for i, (a, b, h, w) in enumerate(((-0.060, 0.030, 0.62, 25), (0.062, 0.030, 0.58, -30), (0.005, -0.045, 0.67, 80))):  # Schaft und Federn
+    for i, (a, b, h, w) in enumerate(((-0.060, 0.030, 0.62, 25), (0.062, 0.030, 0.58, -30), (0.005, -0.020, 0.62, 12))):  # Schaft und Federn
         unten = o + m @ np.array([a, 0.32, b]); q = m @ np.array([np.cos(np.radians(w)), 0, np.sin(np.radians(w))])
         schief(g, [(0.0, 0.014, 0.014, 0.010), (h - 0.55, 0.014, 0.014, 0.010), (h - 0.53, 0.050, 0.014, 0.006), (h - 0.38, 0.066, 0.014, 0.006), (h - 0.32, 0.050, 0.012, 0.005)], stelle(unten, m[:, 1], np.cross(q, m[:, 1])), federn[i % 2], lambda hh: (lambda s, y: np.abs(((y * 40 + np.abs(s) * 14) % 1) * 2 - 1)), 0.004, ecke=0, unten=False)
     for v, k in (("vorn", 1), ("hinten", -1)): g.formen(riemenband(koerper, [(0.36 * k, 1.12), (0.0, 0.76), (-0.40 * k, 0.42)], 0.075, leder, 0.030, v))
@@ -551,27 +560,32 @@ def kapuze(f, stoff=VOLK, seed=0):
     g.huelle(aussen + lippe + innen, lage=l, oben=False, biegen=lambda p: krumm(spitz(p)), grat=True, nur=[tuch, rand, faden], dichte=1.5)
 
 
-def umhang(f, stoff=VOLK, unten=0.80, zipfel=True, seed=0):
+def umhang(f, stoff=VOLK, unten=0.80, zipfel=True, seed=0, rand=None):
     """Kurzer Schulterkragen zur Kapuze, am Rand gezackt; auf den Armen geht er weiter."""
     g = f["torso"]
     r = [(unten, 0.424, 0.335, 0.11, 0, 0.004), (unten + 0.03, 0.434, 0.346, 0.12, 0, 0.006), (1.05, 0.436, 0.372, 0.15, 0, 0.016), (1.19, 0.424, 0.392, 0.16, 0, 0.018), (1.245, 0.39, 0.37, 0.15, 0, 0.012)]
     def m(h): return falten(h, 1.26, unten - 0.05, 15, 0.055, 0.06, seed, 1.0)
     k = rohrform(r, kappe=0.02); t = uneven(k, auf(k, m(k.halb)), 0.016); g.form(common(t, zacken(k, unten, 0.07, 0.14, seed)) if zipfel else t, stoff); g.huelle(r)
-    schulterstoff(f, stoff, zipfel, seed)
+    schulterstoff(f, stoff, zipfel, seed, rand)
 
 
 def schulterstoff(f, stoff=VOLK, zipfel=False, seed=0, rand=None):
-    """Umhang über beiden Schultern, damit die Farbe auch von oben zu sehen ist. zipfel: gezackt, rand: mit Borte."""
-    for seite in SEITEN: schulterkappe(f, seite, stoff, seed, -0.15, 0.020, zipfel, rand)
+    """Kurze weite Ärmel über anders gefärbten Armen, damit die Farbe auch von oben zu sehen ist. Sie drehen sich mit dem Arm: Am Rumpf fest stieß er bei jedem Schritt in Fetzen durch sie hindurch.
+    Schwingt der Arm, sieht man ihre Stirnfläche: Falten laufen auf eine Naht quer über die Schulter zu, sonst hinge da eine glatte Kugel. zipfel: gezackt, rand: mit Borte."""
+    for seite, s in SEITEN.items():
+        m = 0.205 * s; g = f["arm-" + seite]; r = [(-0.24, 0.206, 0.210, 0.08, m + 0.008 * s), (-0.21, 0.213, 0.217, 0.09, m + 0.010 * s), (0.0, 0.206, 0.208, 0.09, m + 0.008 * s), (0.060, 0.190, 0.192, 0.08, m + 0.005 * s), (0.098, 0.162, 0.164, 0.07, m + 0.002 * s), (0.118, 0.128, 0.130, 0.05, m)]
+        k = rohrform(r, kappe=0.02); t = uneven(k, auf(k, falten(k.halb, 0.16, -0.30, 9, 0.050, 0.05, seed + 3 + s, 1.0)), 0.016); t = rille(rille(t, [[(m - 0.25, 0.012), (m + 0.25, 0.012)]], "oben", 0.020, 0.013), [[(m - 0.25, -0.022), (m + 0.25, -0.022)]], "oben", 0.026, -0.008)  # quer über die Schulter eine Naht mit Wulst
+        schmaler(g, (m, -0.05, 0), -0.17)
+        g.form(common(t, zacken(k, -0.24, 0.06, 0.13, seed + 5)) if zipfel else t, stoff); g.huelle(r)
+        if rand: g.form(strap(k, (m, -0.205, 0), (0, 1, 0), 0.040, 0.018, 0.006), rand)
 
 
-def schulterkappe(f, seite, stoff=VOLK, seed=0, unten=-0.11, mehr=0.0, zipfel=False, rand=None, klappe=None):
-    """Stoff über dem Armansatz. Er sitzt am Rumpf, der Arm dreht sich darin: Am Arm fest hing dessen Ende, sobald er sich hob, von hinten als glatte Kugel neben der Schulter. mehr: so viel weiter, klappe: Stoff einer Schulterklappe."""
+def schulterkappe(f, seite, stoff=VOLK, seed=0, unten=-0.11, mehr=0.0, klappe=None):
+    """Stoff über dem Armansatz, aus demselben Stoff wie der Ärmel. Er sitzt am Rumpf, der Arm dreht sich darin: Am Arm fest hing dessen Ende, sobald er sich hob, von hinten als glatte Kugel neben der Schulter. Andere Farbe als der Ärmel: schulterstoff. mehr: so viel weiter, klappe: Stoff einer Schulterklappe."""
     s = SEITEN[seite]; g = f["torso"]; vorher = len(g.teile); x, y, z = 0.605 * s, 1.10, -0.10; o = 0.8 * mehr
     r = [(y + unten, 0.191 + mehr, 0.203 + mehr, 0.09, x + 0.004 * s, z), (y + unten + 0.03, 0.197 + mehr, 0.210 + mehr, 0.10, x + 0.005 * s, z), (y, 0.195 + mehr, 0.206 + mehr, 0.11, x + 0.004 * s, z), (y + 0.072, 0.178 + o, 0.189 + o, 0.12, x + 0.002 * s, z), (y + 0.126 + o, 0.112 + o, 0.122 + o, 0.09, x, z)]
     k = rohrform(r, kappe=0.03); t = uneven(k, auf(k, falten(k.halb, y + 0.14, y + unten - 0.12, 9, 0.05, 0.05, seed + 3 + s, 1.0)), 0.015)
-    t = common(t, zacken(k, y + unten, 0.06, 0.13, seed + 5)) if zipfel else t if rand else (lambda p, t=t: t(p) + 0.010 * np.exp(-((p[:, 1] - y - unten - 0.030) / 0.010) ** 2)); t = g.form(t, stoff)  # ohne Borte läuft über dem Saum eine Naht
-    if rand: g.form(strap(k, (x, y + unten + 0.035, z), (0, 1, 0), 0.040, 0.018, 0.006), rand)
+    t = g.form(lambda p, t=t: t(p) + 0.010 * np.exp(-((p[:, 1] - y - unten - 0.030) / 0.010) ** 2), stoff)  # über dem Saum läuft eine Naht
     if klappe: g.form(common(auflage(k, rechteck(x, 0.02 - z, 0.066, 0.17, 0.02), 0.024, "oben"), lambda p: y - p[:, 1]), klappe); g.form(niete((x, y + 0.140, z + 0.100), (0, 1, 0), 0.022), GOLDEN)
     g.huelle(r, nur=g.teile[vorher:]); return t
 
@@ -602,7 +616,7 @@ def gatherer():
     f = neu()
     for seite, s in SEITEN.items():
         schuh = schuh_weich(f, seite); ringe, k = bein(f, seite, WOLLE, seed=4); g = f["leg-" + seite]
-        g.form(auflage(k, rechteck(-0.075 * s, -0.10, 0.12, 0.32, 0.03), 0.024), SCHUERZE)  # im Stehen verdeckt, siehe Heilerin
+        g.form(auflage(k, rechteck(-0.075 * s, -0.10, 0.12, 0.32, 0.03), 0.024), SCHUERZE)  # im Stehen verdeckt: Hebt sich beim Laufen der Schenkel durch die Schürze, trägt er denselben Stoff
         bein_huelle(f, seite, schuh, ringe[1:2], [(-0.47, 0.172, 0.182, 0.06), (-0.465, 0.176, 0.195, 0.05, 0.004 * s, 0.012), (0.0, 0.184, 0.205, 0.05, 0, 0.010)])
         if seite == "left":
             ecken = [(-0.10, -0.585), (0.09, -0.575), (0.10, -0.475), (-0.08, -0.48)]; g.form(auflage(k, Flaeche(ecken), 0.012), WOLLE_GRAU)
@@ -687,8 +701,7 @@ def clubman():
         schuh = stiefel(f, seite, WILDLEDER, -0.52, fellrand=True, schnur=True); g = f["leg-" + seite]
         b = [(-0.56, 0.140, 0.152, 0.07, 0.004 * s), (-0.45, 0.156, 0.168, 0.07, 0.004 * s), (-0.34, 0.150, 0.162, 0.07, 0.004 * s), (0.0, 0.170, 0.182, 0.07)]
         knie = rohrform(b); g.form(uneven(knie, lambda p: np.exp(-(p[:, 0] / 0.09) ** 2 - ((p[:, 1] + 0.45) / 0.05) ** 2) * (p[:, 2] > 0), 0.012), h)
-        g.schatten(box((0, 0.35, 0), (0.42, 0.33, 0.30)))
-        r, leder = schoss(f, seite, WILDLEDER, -0.36, 0.010, seed=5)
+        r, leder = schoss(f, seite, WILDLEDER, -0.36, seed=5)
         pelz_ = [(-0.43, 0.196, 0.220, 0.08), (-0.40, 0.216, 0.248, 0.09, 0.006 * s), (-0.32, 0.218, 0.258, 0.10, 0.006 * s), (-0.29, 0.200, 0.246, 0.08)]
         k = rohrform(pelz_, kappe=0.02, bogen=True); g.formen([fell(k, seed=11 + s, unten=k.von, tief=0.05, gross=0.13, hoch=0.013)])
         if seite == "left":
@@ -705,7 +718,7 @@ def clubman():
         k = rohrform(pelzsaum, kappe=0.02, bogen=True); g.formen([fell(k, seed=17 + s, unten=k.von + 0.01, tief=0.05, gross=0.13, hoch=0.013)])
         g.huelle(arm_[:4] + wickel + [(-0.585, 0.147, 0.157, 0.07, m), (-0.46, 0.143, 0.153, 0.07, m)] + pelzsaum + schulter[2:]); schulterkappe(f, seite, VOLK, 21, mehr=0.020)
     # Oberkörper: glattes Wildleder, breite Schärpe mit Knoten
-    g = f["torso"]; ringe, leder = rumpf(f, WILDLEDER, seed=3, falte=0.012, zahl=12)
+    g = f["torso"]; ringe, leder = rumpf(f, WILDLEDER, seed=3, falte=0.012, zahl=12, kopf=0.33)  # unten ist der Kopf schmaler, im Schatten des vollen Kastens läge der ganze Pelzkragen
     rock(g, (0.335, 0.404, 0.292, 0.08), *schaerpe(f, lang=0.44), (0.525, 0.390, 0.284, 0.08), (0.90, 0.394, 0.284, 0.09), (1.06, 0.392, 0.282, 0.10), seed=2)
     # Zahnkette und Fellkragen
     kette = curve([(-0.27, 1.02), (-0.20, 0.90), (-0.09, 0.835), (0.0, 0.820), (0.09, 0.835), (0.20, 0.90), (0.27, 1.02)], False, 5)
@@ -713,7 +726,7 @@ def clubman():
     for i, t in enumerate(np.linspace(0.17, 0.83, 7)):
         x, y = kette[int(round(t * (len(kette) - 1)))]; k = 1.3 if i == 3 else 0.95 + 0.10 * (i % 2)
         g.form(rod((x, y - 0.012, 0.304), (x * 1.05, y - 0.115 * k, 0.300), 0.026 * k, 0.005), ZAHN); g.form(ball((x, y, 0.300), 0.020), FADEN)
-    kragen = [(0.93, 0.400, 0.310, 0.12, 0, 0.012), (0.97, 0.440, 0.375, 0.14, 0, 0.026), (1.08, 0.468, 0.428, 0.17, 0, 0.032), (1.19, 0.462, 0.436, 0.18, 0, 0.030), (1.255, 0.42, 0.405, 0.16, 0, 0.022)]
+    kragen = [(0.93, 0.400, 0.310, 0.12, 0, 0.008), (0.97, 0.440, 0.356, 0.14, 0, 0.006), (1.08, 0.468, 0.392, 0.17, 0, -0.006), (1.19, 0.462, 0.396, 0.18, 0, -0.012), (1.255, 0.42, 0.378, 0.16, 0, -0.006)]  # vorn dünner als hinten: Beim Ausholen nickt der Kopf, und der Bart muss davor bleiben
     k = rohrform(kragen, kappe=0.03, bogen=True); g.formen([fell(k, seed=4, unten=k.von + 0.02, tief=0.09)]); g.huelle(kragen)
     # Kopf
     gesicht(f, "warm", "#4d6b3a", "rot", mund="", nase=1.2, brauenlage=0.0, buschig=1.35, ohr=0.095); frisur_kurz(f, "rot", stirn=0.62, kotelett=0.22, seed=6, bis=0.66, ohr=0.095); scheiteltuch(f["head"], maehne(f, "rot", 3, stirn=0.635, scheitel=0.3, bis=0.80), 0.80, 3)
@@ -723,14 +736,14 @@ def clubman():
 
 
 def robe(f, stoff, ton="hell", saum=GOLDBORTE, seed=5):
-    """Bodenlange Robe mit weiten Ärmeln und Borten: Beine, Arme und Oberkörper. Ergibt die Teile, auf denen Schmuck liegen kann."""
+    """Bodenlange Robe mit weiten Ärmeln und Borten: Beine (an der Hüfte schmal, siehe schoss), Arme und Oberkörper. Ergibt die Teile, auf denen Schmuck liegen kann."""
     h = haut(ton); teile = {}
     for seite, s in SEITEN.items():
         g = f["leg-" + seite]; schuh = [(-1.0, 0.115, 0.255, 0.09, 0.02 * s, 0.045), (-0.965, 0.130, 0.275, 0.10, 0.02 * s, 0.05), (-0.90, 0.115, 0.23, 0.09, 0.02 * s, 0.035)]
         g.form(rohrform(schuh, kappe=0.02), mit(GURT, labs=GURT.labs * [0.70, 1, 1])); g.huelle(schuh, oben=False)
-        r = [(y, x, z, 0.08, (x - 0.209) * s, 0.0) for y, x, z in ((-0.955 - 0.007 * s, 0.222, 0.262), (-0.92, 0.232, 0.272), (-0.60, 0.214, 0.268), (-0.30, 0.199, 0.276), (-0.12, 0.198, 0.300), (0.0, 0.188, 0.240))]
+        r = [(y, x, z, 0.12 if y > -0.5 else 0.08, (x - 0.209) * s, 0.0) for y, x, z in ((-0.955 - 0.007 * s, 0.222, 0.262), (-0.92, 0.232, 0.272), (-0.60, 0.214, 0.268), (-0.30, 0.198, 0.254), (-0.12, 0.193, 0.222), (0.0, 0.186, 0.160))]
         teile["leg-" + seite] = t = stueck(g, r, stoff, lambda k: falten(k, 0.05, -1.0, 9, 0.062, 0.03, seed - 2 + s, 1.0), 0.020, oben=False)  # die Hälften greifen in der Mitte übereinander, eine reicht etwas tiefer: Sonst flimmerten ihre Unterseiten
-        g.schatten(box((0, 0.35, 0), (0.42, 0.33, 0.30))); borte(g, t, -0.885, 0.085, saum, rohrform(r))
+        borte(g, t, -0.885, 0.085, saum, rohrform(r))
         g = f["arm-" + seite]; m = 0.205 * s
         weiter = [(-0.72, 0.115, 0.125, 0.06, m)]; g.huelle(hand(g, s, weiter, ton) + weiter, oben=False)
         m2 = 0.225 * s
@@ -1032,10 +1045,8 @@ def swordsman():
     """Schwertkämpfer: Kettenhemd mit Kettenhaube, Eisenhelm mit Nasenschutz, darüber ein Waffenrock mit kurzen Ärmeln in der Volksfarbe und goldener Borte."""
     f = neu(); netz = lambda h: ketten(h, 0.050)
     for seite, s in SEITEN.items():
-        g = f["leg-" + seite]; schuh = stiefel(f, seite, STIEFELLEDER, -0.44); hose, _ = bein(f, seite, WOLLE_GRAU, seed=24, bund=-0.44)
-        r, _ = schoss(f, seite, KETTE, -0.36, muster=netz, falte=0.008); bein_huelle(f, seite, schuh, [(-0.38, 0.172, 0.182, 0.06)], r); glatt = rohrform(r)
-        for v in ("vorn", "hinten"):  # hebt sich das Knie durch den Waffenrock, trägt es sein Blau und nicht die Kette
-            k = s if v == "vorn" else -s; g.form(auflage(glatt, Flaeche([(-0.30 * k, 0.05), (0.050 * k, 0.05), (0.065 * k, -0.40), (-0.30 * k, -0.40)]), 0.018, v), VOLK)
+        schuh = stiefel(f, seite, STIEFELLEDER, -0.44); hose, _ = bein(f, seite, WOLLE_GRAU, seed=24, bund=-0.44)
+        r, _ = schoss(f, seite, KETTE, -0.36, muster=netz, falte=0.008); bein_huelle(f, seite, schuh, [(-0.38, 0.172, 0.182, 0.06)], r)
         f["arm-" + seite].huelle(arm(f, seite, KETTE, STIEFELLEDER, kurz=-0.56, rolle=False, muster=netz, falte=0.008, schiene=GURT, kappe=False))
     g = f["torso"]
     ringe = [(-0.02, 0.440, 0.350, 0.12), (0.045, 0.432, 0.338, 0.12), (0.21, 0.410, 0.300, 0.10), (0.40, 0.392, 0.276, 0.08), (0.90, 0.392, 0.280, 0.09), (1.08, 0.392, 0.276, 0.10), (1.16, 0.372, 0.255, 0.11), (1.20, 0.325, 0.210, 0.11)]
@@ -1063,7 +1074,7 @@ def archer():
     """Bogenschütze: spitze Kapuze mit gezacktem Schulterkragen in der Volksfarbe, Köcher auf dem Rücken, Wams in Waldgrün und Braun."""
     f = neu(); wams = mit(OLIV, grain=flecken(0.35, 0.05))
     for seite, s in SEITEN.items():
-        schuh = schuh_weich(f, seite, GURT, WILDLEDER, -0.52); hose, _ = bein(f, seite, WOLLE, seed=31, bund=-0.52); r, t = schoss(f, seite, wams, -0.35, 0.020, seed=18)
+        schuh = schuh_weich(f, seite, GURT, WILDLEDER, -0.52); hose, _ = bein(f, seite, WOLLE, seed=31, bund=-0.52); r, t = schoss(f, seite, wams, -0.35, seed=18)
         f["leg-" + seite].form(strap(t, (0, -0.316, 0), (0, 1, 0), 0.044, 0.008, 0.004), GURT); bein_huelle(f, seite, schuh, hose[1:2], r)
         f["arm-" + seite].huelle(arm(f, seite, LEIN, kurz=-0.56, rolle=False, seed=9, schiene=WILDLEDER, kappe=False))
     g = f["torso"]; ringe, t = rumpf(f, wams, seed=21); g.form(auflage(t, Flaeche([(-0.055, 1.2), (0.055, 1.2), (0.030, 0.62), (-0.030, 0.62)]), 0.005), LEIN)
@@ -1080,7 +1091,7 @@ def slinger():
     """Schleuderer: heller Kittel, darüber quer der dunkle Riemen mit einem offenen Beutel voller Kiesel. Stirnband mit flatternden Enden und Ärmel in der Volksfarbe, braunes Haar (blondes las sich von oben als Strohhut, schwarzes als grauer Stein)."""
     f = neu()
     for seite, s in SEITEN.items():
-        schuh = schuh_weich(f, seite, WILDLEDER, GURT, -0.64); hose, _ = bein(f, seite, WOLLE, seed=104, bund=-0.64); r, t = schoss(f, seite, LEIN, -0.36, 0.022, seed=88)
+        schuh = schuh_weich(f, seite, WILDLEDER, GURT, -0.64); hose, _ = bein(f, seite, WOLLE, seed=104, bund=-0.64); r, t = schoss(f, seite, LEIN, -0.36, seed=88)
         f["leg-" + seite].form(strap(t, (0, -0.322, 0), (0, 1, 0), 0.050, 0.008, 0.004), VOLK); bein_huelle(f, seite, schuh, hose[1:2], r)
         f["arm-" + seite].huelle(arm(f, seite, VOLK, ton="warm", kurz=-0.33, seed=66, schiene=WILDLEDER if s < 0 else None))  # nur der Wurfarm ist gewickelt
     g = f["torso"]; _, t = rumpf(f, LEIN, seed=93); g.form(auflage(t, Flaeche([(-0.095, 1.25), (0.095, 1.25), (0.0, 0.90)]), 0.004), VOLK)
@@ -1106,7 +1117,7 @@ def crossbowman():
     """Armbrustschütze: breiter Eisenhut mit Stoffband und Schulterkragen in der Volksfarbe, gesteppte Jacke in Waldgrün, vorn an der Hüfte eine große Bolzentasche."""
     f = neu(); jacke = mit(OLIV, labs=OLIV.labs * [0.94, 1.1, 1.1]); steppen = lambda u, o: lambda h: (lambda s, y, n=round(2 * h / 0.098): np.abs(np.sin(np.pi * n * (s / (2 * h) + 0.5))) ** 0.55 * stufe(y, u, u + 0.05) * stufe(y, o, o - 0.05)); leder = mit(GURT, labs=GURT.labs * [1.12, 1, 1])
     for seite, s in SEITEN.items():
-        schuh = stiefel(f, seite, STIEFELLEDER, -0.54); hose, _ = bein(f, seite, WOLLE_GRAU, seed=112, bund=-0.54); r, t = schoss(f, seite, jacke, -0.40, 0.030, seed=98, muster=steppen(-0.350, 0.3))
+        schuh = stiefel(f, seite, STIEFELLEDER, -0.54); hose, _ = bein(f, seite, WOLLE_GRAU, seed=112, bund=-0.54); r, t = schoss(f, seite, jacke, -0.40, seed=98, muster=steppen(-0.350, 0.3))
         f["leg-" + seite].form(strap(rohrform(r), (0, -0.375, 0), (0, 1, 0), 0.052, 0.012, 0.006), leder); bein_huelle(f, seite, schuh, hose[1:2], r)
         f["arm-" + seite].huelle(arm(f, seite, jacke, GURT, kurz=-0.58, rolle=False, seed=76, muster=steppen(-0.535, -0.02), falte=0.011, schiene=leder, kappe=False))
     g = f["torso"]; ringe = [(-0.02, 0.442, 0.350, 0.12), (0.045, 0.432, 0.338, 0.12), (0.21, 0.410, 0.302, 0.10), (0.40, 0.390, 0.276, 0.08), (0.62, 0.382, 0.274, 0.08), (0.90, 0.392, 0.282, 0.09), (1.08, 0.392, 0.276, 0.10), (1.16, 0.372, 0.255, 0.11), (1.20, 0.325, 0.210, 0.11)]
@@ -1133,11 +1144,9 @@ def knight():
         schiene = [(-0.87, 0.184, 0.206, 0.09, 0, 0.004), (-0.85, 0.196, 0.220, 0.10, 0, 0.006), (-0.62, 0.202, 0.216, 0.10), (-0.50, 0.200, 0.216, 0.09, 0, 0.004), (-0.48, 0.188, 0.204, 0.08, 0, 0.004)]
         t = stueck(g, schiene, eisen, huelle=False); g.form(rille(t, [[(0, -0.85), (0, -0.50)]], "vorn", 0.034, -0.015), eisen); g.formen([(strap(t, (0, y, 0), (0, 1, 0), 0.034, 0.009, 0.004), GOLDEN) for y in (-0.832, -0.502)])
         k = rohrform([(-0.52, 0.172, 0.184, 0.07), (-0.30, 0.180, 0.194, 0.07)]); g.form(uneven(k, auf(k, netz(k.halb)), 0.008), KETTE); knie = [(-0.52, 0.070, 0.030, 0.03, 0, 0.180), (-0.47, 0.128, 0.066, 0.05, 0, 0.180), (-0.38, 0.126, 0.064, 0.05, 0, 0.180), (-0.33, 0.066, 0.028, 0.02, 0, 0.180)]
-        stueck(g, knie, eisen, kappe=0.02, ecke=1); g.form(niete((0, -0.425, 0.246), radius=0.028), GOLDEN); r, _ = schoss(f, seite, KETTE, -0.36, 0.026, muster=netz, falte=0.008); glatt = rohrform(r)
-        for v in ("vorn", "hinten", "links", "rechts"):  # Platten über dem Kettenrock, eine je Seite
-            q = auflage(glatt, Flaeche([(-0.160, 0.05), (0.160, 0.05), (0.160, -0.275), (0.088, -0.305), (-0.088, -0.305), (-0.160, -0.275)]), 0.022, v); g.form(q, eisen)
-            g.form(band(glatt, [(-0.158, -0.266), (-0.088, -0.294), (0.088, -0.294), (0.158, -0.266)], 0.024, 0.030, v), GOLDEN)
-        bein_huelle(f, seite, fuss, schiene, [(-0.38, 0.180, 0.194, 0.07)], [(a[0], a[1] + 0.012, a[2] + 0.016, *a[3:]) for a in r[:-1]] + [(0.0, 0.198, 0.236, 0.07)])
+        stueck(g, knie, eisen, kappe=0.02, ecke=1); g.form(niete((0, -0.425, 0.246), radius=0.028), GOLDEN); r, _ = schoss(f, seite, KETTE, -0.36, muster=netz, falte=0.008); glatt = rohrform(r)
+        g.formen([(lambda p, y=y: np.maximum(glatt(p) - 0.003 - 0.015 * np.clip((y - p[:, 1]) / 0.085, 0, 1), np.abs(p[:, 1] - y + 0.0425) - 0.0425), eisen) for y in (0.02, -0.05, -0.12, -0.19)])  # Reifen wie am Bauch, die Kette kommt erst darunter: In der Kampfhaltung schaut der Schenkel durch die Bauchreifen
+        bein_huelle(f, seite, fuss, schiene, [(-0.38, 0.180, 0.194, 0.07)], r)
         a = arm(f, seite, KETTE, GURT, kurz=-0.44, rolle=False, muster=netz, falte=0.008, kappe=False); g = f["arm-" + seite]; m = 0.205 * s
         w = [(-0.81, 0.166, 0.176, 0.08, m), (-0.79, 0.184, 0.194, 0.09, m), (-0.66, 0.166, 0.176, 0.08, m), (-0.48, 0.186, 0.196, 0.09, m), (-0.46, 0.172, 0.182, 0.08, m)]; t = stueck(g, w, eisen, huelle=False)
         g.formen([(strap(t, (m, y, 0), (0, 1, 0), 0.030, 0.009, 0.004), GOLDEN) for y in (-0.775, -0.485)]); g.huelle(a[:4] + w + a[-5:]); platte = schulterplatte(f, seite, eisen, GOLDEN, 1.20)
@@ -1167,7 +1176,7 @@ def pistoleer():
     f = neu(); riemen = werk(["#6a5a58", "#a89a8c", "#dcd0ba", "#f7efdd", "#fffdf4"], grain_by=0.06)
     for seite, s in SEITEN.items():
         g = f["leg-" + seite]; schuh = stiefel(f, seite, STIEFELLEDER, -0.38); hose, _ = bein(f, seite, LEIN, seed=42, bund=-0.38)
-        r2, t = schoss(f, seite, VOLK, -0.52, 0.004, seed=28, offen=0.34)  # im Stehen unter dem Rockschoß verdeckt, siehe Heilerin
+        r2, t = schoss(f, seite, VOLK, -0.52, 0.004, seed=28, offen=0.34)
         bein_huelle(f, seite, schuh[:5], [(-0.62, 0.172, 0.190, 0.08)], r2); a = arm(f, seite, VOLK, kurz=-0.76, rolle=False, seed=16, kappe=False); schulterkappe(f, seite, VOLK, 16, klappe=GOLDBORTE); g = f["arm-" + seite]; m = 0.205 * s
         stulpe = [(-0.80, 0.176, 0.186, 0.08, m), (-0.785, 0.192, 0.202, 0.09, m), (-0.62, 0.198, 0.208, 0.09, m), (-0.605, 0.184, 0.194, 0.08, m)]
         stueck(g, stulpe, LEIN, lambda h: stauch(h, -0.82, -0.6, 1.4, 3), 0.007, huelle=False)
@@ -1220,7 +1229,7 @@ def rocketeer():
     f = neu()
     for seite, s in SEITEN.items():
         schuh = stiefel(f, seite, GURT, -0.56); ringe, k = bein(f, seite, mit(WOLLE_GRAU, labs=WOLLE_GRAU.labs * [0.86, 1, 1]), seed=64, bund=-0.56); g = f["leg-" + seite]
-        g.form(auflage(k, rechteck(-0.075 * s, -0.10, 0.12, 0.29, 0.03), 0.026), STIEFELLEDER)  # im Stehen verdeckt, siehe Heilerin
+        g.form(auflage(k, rechteck(-0.075 * s, -0.10, 0.12, 0.29, 0.03), 0.026), STIEFELLEDER)  # im Stehen verdeckt, siehe Sammler
         bein_huelle(f, seite, schuh, [(-0.54, 0.170, 0.180, 0.06), (-0.425, 0.172, 0.182, 0.06), (-0.42, 0.176, 0.197, 0.05, 0.004 * s, 0.012), (0.0, 0.184, 0.207, 0.05, 0, 0.010)])
         a = arm(f, seite, VOLK, GURT, kurz=-0.44, rolle=False, seed=36); g = f["arm-" + seite]; m = 0.205 * s
         stulpe = [(-0.80, 0.150, 0.160, 0.07, m), (-0.60, 0.176, 0.186, 0.08, m), (-0.44, 0.200, 0.210, 0.09, m), (-0.40, 0.204, 0.214, 0.09, m), (-0.39, 0.188, 0.198, 0.08, m)]
@@ -1259,8 +1268,8 @@ def leader():
     f = neu()
     for seite, s in SEITEN.items():
         g = f["leg-" + seite]; schuh = stiefel(f, seite, WILDLEDER, -0.50, fellrand=False)
-        g.form(strap(rohrform(schuh[-3:]), (0, -0.525, 0), (0, 1, 0), 0.035, 0.010, 0.005), GOLDBORTE); hose, _ = bein(f, seite, WOLLE, seed=72, bund=-0.50)
-        _, innen = schoss(f, seite, LEIN, -0.40, -0.006, seed=58); borte(g, common(innen, lambda p: -p[:, 2]), -0.350, 0.060)
+        g.form(common(strap(rohrform(schuh[-3:]), (0, -0.525, 0), (0, 1, 0), 0.035, 0.010, 0.005), lambda p: 0.10 - p[:, 2]), GOLDBORTE); hose, _ = bein(f, seite, WOLLE, seed=72, bund=-0.50)
+        _, innen = schoss(f, seite, LEIN, -0.40, -0.030, seed=58); borte(g, common(innen, lambda p: -p[:, 2]), -0.350, 0.060)
         r2, t = schoss(f, seite, VOLK, -0.66, 0.044, seed=48, offen=0.27)
         k = rohrform(r2); keil = [((-0.19 + 0.27 * 0.35) * s, 0.05), ((-0.19 + 0.27 * 0.99) * s, -0.70)]
         g.form(common(band(k, keil, 0.055, 0.014), lambda p: -0.655 - p[:, 1]), GOLDBORTE); g.form(strap(t, (0, -0.615, 0), (0, 1, 0), 0.060, 0.012, 0.005), GOLDBORTE)
@@ -1269,19 +1278,19 @@ def leader():
         stulpe = [(-0.76, 0.150, 0.160, 0.07, m), (-0.74, 0.186, 0.196, 0.09, m), (-0.62, 0.194, 0.204, 0.09, m), (-0.59, 0.176, 0.186, 0.08, m)]
         k = rohrform(stulpe, kappe=0.02, bogen=True); g.formen([fell(k, HERMELIN, 5 + s, None, gross=0.13, hoch=0.013, ton=0.5)])
         g.form(strap(rohrform(a[-5:]), (m, -0.555, 0), (0, 1, 0), 0.045, 0.012, 0.005), GOLDBORTE); g.huelle(a[:3] + [(-0.77, 0.126, 0.136, 0.06, m)] + stulpe + a[-5:])
-    g = f["torso"]; _, t = rumpf(f, VOLK, seed=63, falte=0.015); g.form(auflage(t, Flaeche([(-0.17, 1.22), (0.17, 1.22), (0.115, -0.1), (-0.115, -0.1)]), 0.006), LEIN)
+    g = f["torso"]; _, t = rumpf(f, VOLK, seed=63, falte=0.015, kopf=0.33); g.form(auflage(t, Flaeche([(-0.17, 1.22), (0.17, 1.22), (0.115, -0.1), (-0.115, -0.1)]), 0.006), LEIN)
     [g.form(band(t, [(0.175 * s, 1.22), (0.120 * s, -0.1)], 0.052, 0.020), GOLDBORTE) for s in (1, -1)]; g.form(strap(common(t, lambda p: np.minimum(0.125 - np.abs(p[:, 0]), p[:, 2])), (0, 0.098, 0), (0, 1, 0), 0.045, 0.014, 0.006), GOLDBORTE)
     g.formen(gurt(t, 0.42, 0.105, 0.026, GURT, None))
     g.form(auflage(t, Flaeche([(0.088 * np.sin(w), 0.42 + 0.072 * np.cos(w)) for w in np.arange(16) * np.pi / 8]), 0.044), GOLDEN)
     g.form(ball((0, 0.42, 0.318), (0.045, 0.036, 0.020)), werk(["#3a0510", "#8a0f1e", "#d32a2c", "#ff7a5c", "#ffe0c8"], gloss=0.9, tight=22, grain=None))
     rock(g, (0.365, 0.412, 0.302, 0.09), (0.475, 0.408, 0.300, 0.09), (0.476, 0.390, 0.284, 0.08), *BRUST, seed=17)
-    kragen = [(0.86, 0.405, 0.300, 0.12, 0, 0.008), (0.90, 0.446, 0.370, 0.14, 0, 0.022), (1.06, 0.480, 0.436, 0.17, 0, 0.030), (1.19, 0.474, 0.444, 0.18, 0, 0.028), (1.255, 0.43, 0.41, 0.16, 0, 0.022)]
+    kragen = [(0.86, 0.405, 0.296, 0.12, 0, 0.004), (0.90, 0.446, 0.346, 0.14, 0, -0.002), (1.06, 0.480, 0.400, 0.17, 0, -0.006), (1.19, 0.474, 0.405, 0.18, 0, -0.010), (1.255, 0.43, 0.384, 0.16, 0, -0.004)]  # vorn dünner, siehe Keulenkämpfer
     k = rohrform(kragen, kappe=0.03, bogen=True); t2, w = fell(k, HERMELIN, 14, k.von + 0.02, 0.07, 0.17, 0.016, 0.5); g.form(t2, w); g.huelle(kragen)
     schweif = [(-0.36, 1.13), (-0.21, 1.02), (0.21, 1.02), (0.36, 1.13), (-0.40, 0.99), (0.40, 0.99)]  # dunkle Schwänzchen im Hermelin, vorn und hinten
     g.formen([(auflage(k, Flaeche(curve([(x - 0.020, y + 0.035), (x + 0.020, y + 0.035), (x + 0.016, y - 0.015), (x + 0.004, y - 0.060), (x - 0.012, y - 0.020)], steps=3)), 0.028, v), DUNKEL) for x, y in schweif for v in ("vorn", "hinten")])
-    for s in SEITEN.values():  # auch der Pelz auf den Schultern sitzt am Rumpf (siehe schulterkappe)
-        m = 0.605 * s; q = [(0.95, 0.208, 0.222, 0.09, m + 0.010 * s, -0.10), (0.99, 0.232, 0.246, 0.10, m + 0.014 * s, -0.10), (1.09, 0.226, 0.238, 0.11, m + 0.012 * s, -0.10), (1.18, 0.184, 0.194, 0.12, m, -0.10), (1.23, 0.115, 0.125, 0.10, m, -0.10)]
-        k = rohrform(q, kappe=0.03, bogen=True); g.huelle(q, nur=[g.form(*fell(k, HERMELIN, 31 + s, k.von, 0.07, 0.17, 0.016, 0.5))])
+    for seite, s in SEITEN.items():  # auch der Pelz auf den Schultern dreht sich mit dem Arm (siehe schulterstoff)
+        g = f["arm-" + seite]; m = 0.205 * s; q = [(-0.17, 0.206, 0.214, 0.08, m + 0.010 * s), (-0.13, 0.228, 0.236, 0.09, m + 0.014 * s), (-0.01, 0.222, 0.226, 0.10, m + 0.012 * s), (0.055, 0.198, 0.202, 0.09, m + 0.006 * s), (0.100, 0.160, 0.164, 0.08, m), (0.120, 0.120, 0.124, 0.06, m)]
+        k = rohrform(q, kappe=0.02, bogen=True); g.formen([fell(k, HERMELIN, 31 + s, k.von, 0.07, 0.17, 0.016, 0.5)]); g.huelle(q)
     gesicht(f, "warm", "#4a5a6a", "grau", mund="", nase=1.25, offen=0.90, brauenlage=0.0, buschig=1.4, ohren=False, hut=0.64)
     maehne(f, "grau", 9, unten=-0.006, schopf=False, oben=0.66, aus=0.04)
     bart(f, "grau", -0.22, 0.28, 0.12, 12); krone(f); return f
@@ -1292,9 +1301,6 @@ def leader():
 def healer():
     """Heilerin: Blätterkranz mit Blüten im kastanienbraunen Haar, langer Zopf, grüne Robe mit heller Schürze und großem Blatt. Schärpe in der Volksfarbe."""
     f = neu(); teile = robe(f, GRUEN, "warm", mit(LEIN, labs=LEIN.labs * [0.97, 1, 1]), 15)
-    for seite, s in SEITEN.items():
-        t = auflage(teile["leg-" + seite], Flaeche([(-0.30 * s, 0.05), (0.030 * s, 0.05), (0.055 * s, -0.58), (-0.30 * s, -0.58)]), 0.016)  # im Stehen verdeckt: Hebt sich beim Laufen der Schenkel durch die Schürze, trägt er denselben Stoff
-        f["leg-" + seite].form(uneven(t, auf(rohrform([(-1.0, 0.23, 0.25, 0.08), (0.06, 0.19, 0.20, 0.08)]), falten(0.9, 0.05, -0.8, 11, 0.05, 0.03, 5 + s, 1.0)), 0.010), LEIN)
     g = f["torso"]; t = teile["torso"]; q = auflage(t, Flaeche([(-0.19, 1.22), (0.19, 1.22), (0.225, 0.80), (0.243, 0.33), (-0.243, 0.33), (-0.225, 0.80)]), 0.012); g.form(q, LEIN)
     u = grow(t, 0.012)
     blatt = curve([(0.0, 1.000), (0.075, 0.910), (0.088, 0.800), (0.050, 0.700), (0.0, 0.655), (-0.050, 0.700), (-0.088, 0.800), (-0.075, 0.910)], True, 4)
@@ -1338,7 +1344,7 @@ def warrior():
         g.formen([(strap(t, (0, y, 0), (0, 1, 0), 0.035, 0.009, 0.004), GOLDEN) for y in (-0.845, -0.485)]); knie = ball((0, -0.42, 0.17), (0.105, 0.105, 0.060))
         g.form(knie, BLECH); g.form(niete((0, -0.42, 0.228), radius=0.026), GOLDEN)
         g.huelle([(-0.50, 0.060, 0.030, 0.03, 0, 0.18), (-0.44, 0.100, 0.052, 0.04, 0, 0.18), (-0.38, 0.098, 0.050, 0.04, 0, 0.18), (-0.32, 0.055, 0.025, 0.02, 0, 0.18)], ecke=1)
-        r, t = schoss(f, seite, WEINROT, -0.40, 0.026, seed=68); borte(g, t, -0.350, 0.060)
+        r, t = schoss(f, seite, WEINROT, -0.40, seed=68); borte(g, t, -0.350, 0.060)
         bein_huelle(f, seite, [(-1.0, 0.165, 0.215, 0.09, 0, 0.022), (-0.955, 0.180, 0.232, 0.10, 0, 0.026), (-0.90, 0.180, 0.226, 0.10, 0, 0.016)], schiene, [(-0.44, 0.176, 0.186, 0.07)], r)
         a = arm(f, seite, KETTE, GURT, "warm", kurz=-0.46, rolle=False, muster=netz, falte=0.008, kappe=False); g = f["arm-" + seite]; m = 0.205 * s
         w = [(-0.80, 0.150, 0.160, 0.07, m), (-0.78, 0.168, 0.178, 0.08, m), (-0.50, 0.184, 0.194, 0.09, m), (-0.48, 0.172, 0.182, 0.08, m)]; t = stueck(g, w, BLECH, huelle=False)
@@ -1365,7 +1371,7 @@ def builder():
     f = neu(); leder = mit(OCKER, grain=flecken(0.35, 0.06), grain_by=0.16, edge=0.6, gloss=0.12)
     for seite, s in SEITEN.items():
         schuh = stiefel(f, seite, GURT, -0.62, schnur=True); ringe, k = bein(f, seite, WOLLE_GRAU, seed=94, bund=-0.62); g = f["leg-" + seite]
-        g.form(auflage(k, rechteck(-0.075 * s, -0.09, 0.12, 0.29, 0.03), 0.026), leder)  # im Stehen verdeckt, siehe Heilerin
+        g.form(auflage(k, rechteck(-0.075 * s, -0.09, 0.12, 0.29, 0.03), 0.026), leder)  # im Stehen verdeckt, siehe Sammler
         knie = Flaeche([(-0.105, -0.60), (0.105, -0.60), (0.115, -0.42), (-0.115, -0.42)]); g.form(auflage(k, knie, 0.016), GURT)
         g.form(naht(grow(k, 0.016), [[(-0.088, -0.585), (0.088, -0.585), (0.096, -0.435), (-0.096, -0.435), (-0.088, -0.585)]], dick=0.005), FADEN)
         bein_huelle(f, seite, schuh, [(-0.60, 0.168, 0.178, 0.06), (-0.41, 0.174, 0.186, 0.06), (-0.405, 0.180, 0.200, 0.05, 0.004 * s, 0.012), (0.0, 0.184, 0.207, 0.05, 0, 0.010)])
@@ -1406,16 +1412,15 @@ def marksman():
     """Schützin: türkiser Jägerhut mit langer Feder, kurzer Umhang mit Goldspange, schwarzer Zopf, Köcher. Schärpe und Armbinde in der Volksfarbe."""
     f = neu()
     for seite, s in SEITEN.items():
-        schuh = stiefel(f, seite, WILDLEDER, -0.40, schnur=True); hose, _ = bein(f, seite, WOLLE, seed=101, bund=-0.40); r, t = schoss(f, seite, PETROL, -0.34, 0.020, seed=88)
+        schuh = stiefel(f, seite, WILDLEDER, -0.40, schnur=True); hose, _ = bein(f, seite, WOLLE, seed=101, bund=-0.40); r, t = schoss(f, seite, PETROL, -0.34, seed=88)
         f["leg-" + seite].form(strap(t, (0, -0.304, 0), (0, 1, 0), 0.038, 0.009, 0.004), GOLDBORTE); bein_huelle(f, seite, schuh, [(-0.37, 0.172, 0.182, 0.06)], r)
         f["arm-" + seite].huelle(arm(f, seite, LEIN, ton="braun", kurz=-0.56, rolle=False, seed=66, schiene=GURT, kappe=False))
     armbinde(f, "left", y=-0.46)
     g = f["torso"]; _, t = rumpf(f, PETROL, seed=93); g.form(auflage(t, Flaeche([(-0.055, 1.2), (0.055, 1.2), (0.030, 0.70), (-0.030, 0.70)]), 0.005), LEIN)
     g.form(naht(grow(t, 0.004), [[(x * k, y), (-x * k, y - 0.07)] for y, x in ((0.98, 0.072), (0.90, 0.067), (0.82, 0.062)) for k in (1, -1)], dick=0.008, stich=None), FADEN)
     rock(g, (0.335, 0.404, 0.300, 0.08), *schaerpe(f, x=-0.20, seed=38), (0.525, 0.390, 0.284, 0.08), *BRUST, seed=16)
-    koecher(f, t, GURT, (FEDER, mit(ROT, labs=ROT.labs * [1.1, 1, 1])), x=-0.10, kipp=0.35); umhang(f, PETROL, 0.84, zipfel=False, seed=14)
-    for n, y in (("torso", 0.862), ("arm-left", -0.205), ("arm-right", -0.205)): g = f[n]; g.form(strap(g.teile[-1], (0, y, 0), (0, 1, 0), 0.038, 0.012, 0.005), GOLDBORTE)
-    g = f["torso"]; g.form(union(ring((0.0, 1.075, 0.402), (0, 0.15, 1), 0.050, 0.014), ball((0, 1.075, 0.400), (0.030, 0.030, 0.016))), GOLDEN)
+    koecher(f, t, GURT, (FEDER, mit(ROT, labs=ROT.labs * [1.1, 1, 1])), x=-0.10, kipp=0.35); umhang(f, PETROL, 0.84, zipfel=False, seed=14, rand=GOLDBORTE)
+    g.form(strap(g.teile[-1], (0, 0.862, 0), (0, 1, 0), 0.038, 0.012, 0.005), GOLDBORTE); g.form(union(ring((0.0, 1.075, 0.402), (0, 0.15, 1), 0.050, 0.014), ball((0, 1.075, 0.400), (0.030, 0.030, 0.016))), GOLDEN)
     g.form(ball((0, 1.075, 0.414), (0.018, 0.018, 0.010)), TUERKIS)
     haarfarbe = "schwarz"; gesicht(f, "braun", "#2f7f78", haarfarbe, nase=0.85, brauenlage=0.05, buschig=0.75, offen=1.05, frau=True, hut=0.64)
     frisur_kurz(f, haarfarbe, stirn=0.60, nacken=-0.02, kotelett=0.12, dick=0.034, seed=52)

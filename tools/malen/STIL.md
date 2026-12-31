@@ -190,9 +190,14 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 - **Hüfte:** Kittel, Panzer, Robe und Rock enden unter der Hüfte am Rumpf, mit einem ausgestellten Saum, der ungleich auf und ab schwingt (`rock()`). Eine gerade Kante sieht aus wie ein Kasten auf zwei Klötzen. Eine Robe
   hängt darunter geteilt an den Beinen und trägt denselben Stoff: Beim Laufen hebt sich der Schenkel durch den Saum, und dann fällt es nicht auf.
   Alles, was vorn oder hinten als Bahn herunterhängt, ist **ein Stück vom Gürtel bis zum Saum** und sitzt mit etwas Luft am Rumpf: Schürze (`behang()`), Mantel (`rockschoss()`), Schärpenenden und Waffenrock (`streifen()`). Halb auf den Rumpf und halb auf
-  die Beine gemalt bricht es an der Hüfte. Auf dem Schenkel darunter liegt derselbe Stoff, so schmal, dass man ihn erst sieht, wenn sich das Bein hebt.
-- **Schulter:** Der Arm dreht sich in einer Kappe aus demselben Stoff mit Naht und Falten, die am Rumpf sitzt (`schulterkappe()`). Ohne sie hängt sein Ende von hinten als glatte Kugel neben dem Rumpf, sobald er sich hebt.
-  Auch Schulterklappe, Pelz und kurzer Umhang (`schulterstoff()`) gehören an den Rumpf. Nur starre Platten machen die Bewegung mit.
+  die Beine gemalt bricht es an der Hüfte. Unter einer kurzen Lederschürze trägt der Schenkel denselben Stoff, so schmal, dass man ihn erst sieht, wenn sich das Bein hebt. Unter Robe, Waffenrock und Schärpe nicht: Dort kam er
+  beim Gehen als eckiger Flicken neben der echten Bahn heraus.
+  Der Schenkel ist oben **schmal und rund** (`schoss()`, `robe()`). In der Kampfhaltung dreht sich der Rumpf gegen die Beine, und breite Schenkel standen als Keile durch Rock und Panzer. Was trotzdem durchkommt, sieht aus wie das, durch das es kommt.
+- **Schulter:** Umhang, Pelz und Platten über einem anders gefärbten Ärmel sitzen **am Arm** und drehen sich mit (`schulterstoff()`). Am Rumpf fest stieß der Ärmel bei jedem Schritt in Fetzen durch sie hindurch.
+  Schwingt der Arm, sieht man ihre Stirnfläche: Falten und eine gerade Naht quer über die Schulter, sonst hängt da eine glatte Kugel. Ein heller Faden darauf wurde zur Schneeflocke.
+  Nur eine Kappe aus demselben Stoff wie der Ärmel bleibt am Rumpf (`schulterkappe()`), mit oder ohne Schulterklappe.
+- **Kragen unter einem Bart:** vorn dünner als hinten, höchstens bis z = 0,40 (die Rumpfmitte ist 0). Beim Ausholen nickt der Kopf um 24 Grad: Ein dicker Pelz schluckte den Bart, und zwei Stücke davon blieben stehen.
+- **In Bewegung ansehen, nicht nur im Stand:** im Gehen, in der Kampfhaltung (`guard`) und an vier Stellen im Schlag, von vorn und von hinten. Im Standbild war von all dem nichts zu sehen.
 - **Schild:** Seine Rückseite liegt am Unterarm an (`rundschild()`). Eine Handbreit daneben schwebt er.
 - **Hand** (`hand()`): Die rechte füllt aus der Ich-Sicht die Ecke des Bildschirms, gut dreimal so groß wie an der Figur. Vier Finger greifen als eine Reihe unter dem Griff durch, der Daumen liegt
   schräg über ihren Spitzen, das Handgelenk ist schmaler als Hand und Ärmel. Nägel nur ohne Handschuh, Röte nur an Knöcheln und Kuppen. Der rechte Arm der sechs Spielerfiguren ist doppelt so dicht gemalt
