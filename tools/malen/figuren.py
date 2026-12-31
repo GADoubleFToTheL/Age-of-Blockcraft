@@ -1146,7 +1146,7 @@ def knight():
         k = rohrform([(-0.52, 0.172, 0.184, 0.07), (-0.30, 0.180, 0.194, 0.07)]); g.form(uneven(k, auf(k, netz(k.halb)), 0.008), KETTE); knie = [(-0.52, 0.070, 0.030, 0.03, 0, 0.180), (-0.47, 0.128, 0.066, 0.05, 0, 0.180), (-0.38, 0.126, 0.064, 0.05, 0, 0.180), (-0.33, 0.066, 0.028, 0.02, 0, 0.180)]
         stueck(g, knie, eisen, kappe=0.02, ecke=1); g.form(niete((0, -0.425, 0.246), radius=0.028), GOLDEN); r, _ = schoss(f, seite, KETTE, -0.36, muster=netz, falte=0.008); glatt = rohrform(r)
         g.formen([(lambda p, y=y: np.maximum(glatt(p) - 0.003 - 0.015 * np.clip((y - p[:, 1]) / 0.085, 0, 1), np.abs(p[:, 1] - y + 0.0425) - 0.0425), eisen) for y in (0.02, -0.05, -0.12, -0.19)])  # Reifen wie am Bauch, die Kette kommt erst darunter: In der Kampfhaltung schaut der Schenkel durch die Bauchreifen
-        bein_huelle(f, seite, fuss, schiene, [(-0.38, 0.180, 0.194, 0.07)], [(a[0], a[1] + 0.008, a[2] + 0.008, a[3], a[4] + 0.008 * s, *a[5:]) for a in r])  # nur nach außen dicker, in der Mitte lägen sonst beide Schenkel aufeinander
+        bein_huelle(f, seite, fuss, schiene, [(-0.38, 0.180, 0.194, 0.07)], r)
         a = arm(f, seite, KETTE, GURT, kurz=-0.44, rolle=False, muster=netz, falte=0.008, kappe=False); g = f["arm-" + seite]; m = 0.205 * s
         w = [(-0.81, 0.166, 0.176, 0.08, m), (-0.79, 0.184, 0.194, 0.09, m), (-0.66, 0.166, 0.176, 0.08, m), (-0.48, 0.186, 0.196, 0.09, m), (-0.46, 0.172, 0.182, 0.08, m)]; t = stueck(g, w, eisen, huelle=False)
         g.formen([(strap(t, (m, y, 0), (0, 1, 0), 0.030, 0.009, 0.004), GOLDEN) for y in (-0.775, -0.485)]); g.huelle(a[:4] + w + a[-5:]); platte = schulterplatte(f, seite, eisen, GOLDEN, 1.20)
