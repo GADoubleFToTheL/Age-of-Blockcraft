@@ -677,6 +677,7 @@ func _update_held() -> void:
 		_place_arm()
 		for part: MeshInstance3D in _sway.find_children("*", "MeshInstance3D", true, false):
 			part.layers = Daylight.HAND_LAYER
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # die Figur selbst wirft hier keinen: Eine Spitzhacke allein sähe am Boden aus wie ein Fleck
 	_sway.visible = _spring_arm.spring_length == 0.0 and not _map_view.active
 
 

@@ -26,12 +26,9 @@ static func create(item: Dictionary, blocks: Dictionary) -> Node3D:
 		var model: Node3D = Models.open(BlockLibrary.TILE_DIR + block["model"] + ".glb")
 		Models.show_in_front(model)
 		model.transform = Transform3D(Basis.from_euler(MODEL_TURN * PI / 180.0), MODEL_PLACE).scaled_local(Vector3.ONE * MODEL_SIZE).translated_local(-Vector3(0.5, Models.bounds_of(model).end.y - MODEL_OUT, 0.5))
-		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		return model
 	var held := MeshInstance3D.new()
 	held.position = PLACE
-	held.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # er schwebt vor der Kamera, sein Schatten läge irgendwo am Boden
 	if block.is_empty() or block.has("material"):  # der Shader des Glases passt nicht in die Hand
 		var path: String = "%s%s.png" % [ItemSlot.ICON_DIR, item.get("icon", "")]
 		var picture: Texture2D = load(path) if ResourceLoader.exists(path) else null

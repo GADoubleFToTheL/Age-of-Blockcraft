@@ -71,7 +71,7 @@ func test_a_model_without_its_own_arm_shows_that_of_the_figure() -> void:
 	assert_object(player._arm.mesh).is_same((player._figure.find_child("arm-right", true, false) as MeshInstance3D).mesh)
 
 
-## Arm und Gegenstand bekommen nur das schwächere Licht der Lampe, sonst wären sie nachts heller als am Tag.
+## Arm und Gegenstand bekommen nur das schwächere Licht der Lampe, sonst wären sie nachts heller als am Tag. Einen Schatten werfen sie nicht: Den der Figur sieht man hier auch nicht.
 func test_only_the_hand_has_its_own_lamp() -> void:
 	for id: String in KINDS + ["stick"]:
 		var player: Player = _player_with("gatherer", id)
@@ -79,6 +79,7 @@ func test_only_the_hand_has_its_own_lamp() -> void:
 		assert_int(parts.size()).is_greater_equal(1 if id == "" else 2)
 		for part: MeshInstance3D in parts:
 			assert_int(part.layers).override_failure_message("'%s': %s" % [id, part.name]).is_equal(Daylight.HAND_LAYER)
+			assert_int(part.cast_shadow).override_failure_message("'%s': %s" % [id, part.name]).is_equal(GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		for part: MeshInstance3D in player._body.find_children("*", "MeshInstance3D", true, false):
 			assert_int(part.layers & Daylight.HAND_LAYER).is_equal(0)
 		player.free()

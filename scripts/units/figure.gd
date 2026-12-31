@@ -154,7 +154,6 @@ func copy_hand() -> MeshInstance3D:
 		own.free()
 	skin.shader = Models.near(SHADER)
 	copy.material_override = skin
-	copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return copy
 
 

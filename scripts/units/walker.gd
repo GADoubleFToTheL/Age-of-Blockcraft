@@ -110,6 +110,7 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	var wears: Dictionary = {} if village == null else village.nation.get("people", {})
 	_figure = Figure.create(String(unit_data.get("model", "")), height, Color.WHITE if village == null else village.cloth, wears.get(unit_id, wears.get("default", "")))
 	if _figure != null:
+		_health_bar.position.y = Models.bounds_of(_figure).end.y + 0.35  # über dem Hut: In der Haube der Köhlerleute steckte das Zeichen sonst
 		_figure.hold(String(unit_data.get("weapon", "")), not _ranged.is_empty())
 		($Body as MeshInstance3D).visible = false
 		add_child(_figure)

@@ -23,7 +23,7 @@ func test_model_is_scaled_to_body_height_and_knows_its_moves() -> void:
 		assert_bool(figure._animations.has_animation(move)).override_failure_message("Bewegung '%s' fehlt" % move).is_true()
 
 
-## Alle Körper sind gleich groß, egal was auf dem Kopf sitzt. Der Hut bleibt unter dem Lebensbalken (Villager: Höhe + 0,35) und passt in die Klassenauswahl.
+## Alle Körper sind gleich groß, egal was auf dem Kopf sitzt. Der Hut passt in die Klassenauswahl.
 func test_a_hat_does_not_shrink_the_body() -> void:
 	for id: String in _models():
 		var figure: Figure = auto_free(Figure.create(_models()[id], 1.7, Color.WHITE))
@@ -82,6 +82,24 @@ func test_a_nation_wears_its_part_on_the_body() -> void:
 				skins[mesh.material_override] = true
 				assert_object(mesh.material_overlay).is_same(Figure.white)  # ein Treffer lässt auch das Teil aufleuchten
 		assert_int(skins.size()).override_failure_message("%s: %d Oberflächen" % [id, skins.size()]).is_equal(1)
+
+
+## Das rote Dreieck steht über allem, was einer auf dem Kopf trägt, auch über der hohen Haube der Köhlerleute. Seine Spitze reicht 0,3 unter den Balken (health_bar.gdshader).
+func test_the_mark_of_a_foe_stands_above_the_hat() -> void:
+	var nations: Dictionary = GameData.load_json(GameData.AI_PATH)["nations"]
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	for id: String in nations:
+		var village := Village.new(5)
+		village.nation = nations[id]
+		for unit: String in units:
+			var walker: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+			add_child(walker)
+			walker.unit_id = unit
+			walker.setup(units[unit], "", null, village)
+			var worn: String = nations[id]["people"].get(unit, nations[id]["people"]["default"])
+			var bare: Figure = auto_free(Figure.create(units[unit]["model"], units[unit].get("height", Walker.BODY_HEIGHT), Color.WHITE, worn))  # ohne Waffe
+			var gap: float = walker._health_bar.position.y - 0.3 - Models.bounds_of(bare).end.y
+			assert_float(gap).override_failure_message("%s, %s: %.2f" % [id, unit, gap]).is_between(0.0, 0.1)
 
 
 ## Aus der Nähe sieht man einen Feind auch am Gesicht: Wer das Zeichen eines fremden Volks trägt, bekommt den grimmigen Kopf seiner Figur. Unsere Leute behalten ihr freundliches.
