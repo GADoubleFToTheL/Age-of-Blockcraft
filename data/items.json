@@ -697,7 +697,7 @@
 	"rubble": {
 		"name": "Bruchstein",
 		"stack_size": 64,
-		"color": "#9b9384",
+		"color": "#87817e",
 		"icon": "items/rubble",
 		"places_block": "rubble",
 		"research_value": 0.0

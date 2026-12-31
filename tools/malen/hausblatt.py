@@ -78,10 +78,6 @@ class Bahn(Sheet):
 
     def fleck(self, cx, cy, i, oktaven=2): return rauschen(self.H, self.W, max(1, round(cx * self.b)), max(1, round(cy * self.h)), self.seed + i, oktaven)
 
-    def ton(self, maske, um, bei=np.s_[:, :]):
-        """Farbe unter der Maske um einen OKLab-Schritt verschieben."""
-        self.lab[bei] += maske[..., None] * np.asarray(um, float)
-
     def strich(self, x, y, lang, dick, winkel, farbe, deck=1.0, bend=0.0, belly=0.5, root=0.1, tip=2.0, hoch=None):
         """Ein Pinselstrich, der an beiden Enden dünn ausläuft, Mitte bei (x, y)."""
         c, s = abs(np.cos(np.radians(winkel))), abs(np.sin(np.radians(winkel))); q = dick + abs(bend) * lang + 0.01; at, a, b = self.window(x, y, lang / 2 * c + q * s + 0.01, lang / 2 * s + q * c + 0.01)

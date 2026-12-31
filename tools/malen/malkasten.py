@@ -409,6 +409,10 @@ class Sheet:
         if height is not None: h = self.height[at]; self.height[at] = h + (height - h) * alpha
         if rough is not None: h = self.rough[at]; self.rough[at] = h + (rough - h) * alpha
 
+    def ton(self, maske, um, bei=np.s_[:, :]):
+        """Farbe unter der Maske um einen OKLab-Schritt verschieben."""
+        self.lab[bei] += maske[..., None] * np.asarray(um, float)
+
     def piece(self, at, d, fill, ink=None, line=(0.0015, 0.005), broken=0.0, shade=None, light=None, cast=None, alpha=1.0, rank=None):
         """Eine Form tuschen. d: ihr Abstandsfeld im Ausschnitt at, fill: Farbe (OKLab) der Fläche.
         line = (Strich ringsum, dazu auf der Schattenseite), broken 0..1: so viel der Linie bleibt offen.
