@@ -34,13 +34,13 @@ Es füllt ein Fünftel bis ein Drittel des Blocks mit zwei bis vier Stücken, ni
 | Lehmputz | `#dccba8` | 0,01 | ruhigste Wand von allen: flache Kellenzüge im Bogen, einzelne Strohhalme, ein Haarriss |
 | Fachwerk | `#9f8468` | 0,44 | dunkle Balken um Putz, die Strebe je Fassung andersherum: Im Schachbrett ergeben sie große V |
 | Ziegel | `#965a48` | 0,20 | fünf Reihen ungleich langer Ziegel, helle Fugen, ab und zu ein dunkel gebrannter |
-| Bruchstein | `#9e9483` | 0,11 | wenige große, viele kleine Feldsteine, der Mörtel ist heller als sie |
+| Bruchstein | `#87817e` | 0,10 | behauene Steine in vier Lagen, die keiner Schnur folgen, die Fugen dunkel. Gemalt von derselben Hand wie der Stein der Häuser (`stein_malen`): Tor und Burg stehen darin wie vom selben Maurer |
 | Stroh, oben | `#ac8747`, `#aa8546` | 0,09 | hängende Strähnen in zwei Lagen mit spitzen Fransen; oben liegende Bündel unter zwei Haselruten |
 | Schindeln | `#7d543c` | 0,13 | vier Reihen, ungleich breit, unten rund abgenutzt, ab und zu eine graue |
 | Pflaster | `#999187` | 0,12 | kleine Kopfsteine in Bögen, die Fugen dunkel und sandig |
 
 **Gebautes** hat eine feste Ordnung, darum zählt der Blockrand doppelt. Fugen liegen nie genau darauf, sonst zieht jede Kante einen harten Strich: Die fünfte Ziegelreihe, die unterste Schindelreihe
-und die obere Strohlage laufen darüber hinweg. Balken liegen mittig auf der Kante, zwei Nachbarn ergeben einen ganzen. Mauern unterscheidet die Fuge: hell und warm beim Bruchstein, dunkel beim Pflaster, keine beim gewachsenen Stein.
+und die obere Strohlage laufen darüber hinweg. Balken liegen mittig auf der Kante, zwei Nachbarn ergeben einen ganzen. Mauern unterscheidet die Form: breite Steine in Lagen beim Bruchstein, kleine runde im Bogen beim Pflaster, Platten ohne Fugen beim gewachsenen Stein.
 
 **Glas** (`glass.png`, 256 Punkte, durchsichtig, eine Fassung, kein Relief): vier Rauten in Blei, rundum ein schmaler Holzrahmen. Rahmen und Blei decken ganz, jede Scheibe ist ein wenig anders gefärbt und bricht die zwei Lichtstreifen
 an ihrer Bleirute. Vorschlag für den Shader: `tools/bau/welt/neu/glass.gdshader`.
@@ -90,7 +90,7 @@ verebben dort, nie alle zugleich. Aus Augenhöhe erkennt man daran das Ufer, den
 Jede Seite zeigt nur gut die Hälfte des Block-Bilds, sonst sind Krumen und Platten in 40 Punkten zu klein. Der Würfel muss in 24 Punkten neben Brettern, Stock und Holz
 ohne Text zu erkennen sein: Erde an den Krumen, Lehm an drei schräg gezogenen Fingerspuren und runden Kanten. Vorn oben und in der Mitte eine helle Kante (`kante`), Fugen
 scharf mit heller Unterkante (`scharf`), sonst wirken sie neben den Werkzeugen weich. Erde ist im Würfel absichtlich heller als im Block, das Feld ist dunkel.
-Schwierige Paare trennt je ein Merkmal: Sand gelb mit einer Windwelle über die Kante, Putz fast weiß mit Haarriss, Bruchstein wenige große Steine in hellem Mörtel (`lighter_joints`), Pflaster viele kleine mit dunklen Fugen,
+Schwierige Paare trennt je ein Merkmal: Sand gelb mit einer Windwelle über die Kante, Putz fast weiß mit Haarriss, Bruchstein drei Lagen großer Steine, Pflaster viele kleine runde,
 Schindeln in Reihen statt Maserung. Glas steht vor gemaltem Himmelblau (`window`), durchsichtig wäre es im dunklen Feld ein schwarzes Loch.
 
 **Häufige Fehler**
@@ -278,7 +278,7 @@ Volksfarbe. Alle drei müssen aus der Karte lesbar sein, dort ist ein Haus nur 8
 | Runentisch | runde Platte, vier Ecksteine | leuchtender Zeichenring, Buch |
 | Pulvermühle | schmaler Giebel, großes Rad | ein großer gezackter Knall auf dem Vordach, orange mit hellem Rand (ein Fass daneben verschwimmt in der Karte zu einem hellen Fleck) |
 | Wachturm | schlanker Steinsockel, breiter Holzkorb, spitzes Dach mit Wimpel | wachsames Auge auf dem Tuch über der Brüstung, dahinter ein Bogenschütze |
-| Tor | zwei Pfeiler mit spitzen Hauben, dazwischen ein Dach aus Tuch | Torbogen aus Keilsteinen (kein Schlüssel: Weiß auf Rot wäre er ein Stadtwappen) |
+| Tor | zwei Pfeiler mit spitzen Hauben, dazwischen ein Dach aus Tuch. Geschlossen ist es dicht: Die Flügel laufen hinter die Pfeiler und schlagen oben am Balken an. In der Mitte eine dunkle Fuge, auf dem rechten Flügel eine Deckleiste, die Bänder enden davor: So liest man zwei Flügel | Torbogen aus Keilsteinen (kein Schlüssel: Weiß auf Rot wäre er ein Stadtwappen) |
 | Steinhaus | Bruchstein, darüber vorstehendes Fachwerk, langes Schieferdach mit Zwerchgiebel, zwei ungleiche Kamine | Federbett mit Herz im Giebelfenster, Wäscheleine |
 | Burg | dicker runder Turm mit Zinnen und einem hohen Türmchen, davor ein Torbau zwischen zwei spitzen Ecktürmen | Ritterhelm von der Seite (von vorn wird er im Kleinen ein Totenkopf) |
 | Markt | zwei gestreifte Sonnendächer, verschieden hoch | mannshohe Waage, Stein gegen Holz wie beim Tausch |
@@ -325,7 +325,7 @@ oder `heften()` verbindet (Zeichen auf Tuch, Balken mit Stirnseiten). Sonst schw
 | Stroh | `#a87f3f` | flache Halmbündel, unten Zotteln, höchstens drei Lagen |
 | Schindeln, Schiefer | `#87573a`, `#495266` | jede einzeln und schief, in den Fugen dunkle Dachhaut |
 | Balken, Bretter, Stangen | `#966d4a`, `#b0865e`, `#ba9164` | lange Risse und Äste, nur wenige Beilspuren |
-| Bruchstein | `#87817e` | wie der Stein-Block, an den Ecken große Quader |
+| Bruchstein | `#87817e` | wie der Block Bruchstein, an den Ecken große Quader |
 | Lehm, Putz | `#bc8c67`, `#d7bd94` | Putz nur in Feldern zwischen Balken, sonst überstrahlt er alles |
 | Häute, Fell, Leder | `#4a4667`, `#9e866b`, `#8a5a3d` | Häute nachtblau gefärbt, mit gemalten Sternbildern, dicke Nähte, am Saum Fell |
 | Ziegel | `#a86141` | eine Lage je Feld, jede Lage sitzt ein wenig anders |

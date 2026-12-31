@@ -870,24 +870,26 @@ def gate(h):
         h.gedreht((s * 1.5, 4.60, 0), [(0.045, 0), (0.095, 0.05), (0.085, 0.11), (0.012, 0.24)], 7, "bronze", kante=30)
         for k in (1, -1): scharte(h, (s * 1.5, 1.62 + 0.10 * s, k * wand(1.7)), 0 if k > 0 else 180, 0.09, 0.46)
     h.quader((0, 0.0, 0), (2.04, 0.10, 0.62), feld="fels", fase=0.02, uneben=0.02, ohne="ulr")  # Schwelle
-    for z in (-0.24, 0.24): h.balken((-1.12, 3.17, z), (1.12, 3.18, z), 0.22, 0.26, 0.015, 2, enden=(None, None))
+    h.balken((-1.12, 3.17, 0.24), (1.12, 3.18, 0.24), 0.22, 0.26, 0.015, 2, enden=(None, None)); h.balken((-1.12, 3.235, -0.24), (1.12, 3.24, -0.24), 0.22, 0.13, 0.008, 2, enden=(None, None))  # vorn schlagen die Flügel oben an, hinten schwingen sie unter dem dünneren Balken durch
     for x in (-0.80, 0.80): h.balken((x, 3.26, 0.0), (x, 4.0, 0.0), 0.13, 0.13, 0.0, 1, enden=(None, None)); h.balken((x, 3.34, -0.42), (x, 3.34, 0.42), 0.12, 0.10, 0.0, 1)
     h.stamm((-1.22, 4.03, 0), (1.22, 4.05, 0), 0.055, 0.050, 0.01, 1, 6, "stange", (None, None))
     for k in (1, -1):
         h.stamm((-0.94, 3.29, k * 0.76), (0.94, 3.30, k * 0.76), 0.038, 0.034, 0.01, 1, 5, "stange", ("hirn3", "hirn3"))
         for x in (-0.62, 0.62): h.stamm((x, 4.00, k * 0.03), (x + r.normal() * 0.02, 3.28, k * 0.75), 0.030, 0.026, 0.0, 1, 5, "stange", (None, None))
         von = len(h.stuecke); G = markise(h, (v3(-0.74, 4.125, k * 0.004), v3(0.74, 4.125, k * 0.004)), (v3(-0.80, 3.36, k * 0.80), v3(0.80, 3.36, k * 0.80)), 3, 4, 0.02, (0.055, 0.945), 0.10, 0.15); aufnaeher(h, G, BOGEN, 0.5, 0.53, 0.42, luft=0.030); stellen(h, von)
-    # Flügel, um die Angel gebaut: Bohlen, vorn Eisenbänder, hinten Holzkreuz und Riegelhaken
+    # Flügel, um die Angel gebaut: Bohlen, vorn Eisenbänder, hinten Holzkreuz und Riegelhaken. Hinter der Angel stecken sie im Pfeiler, oben zwischen den Balken: So ist das Tor dicht.
+    # In der Mitte bleibt links von der Schlagleiste eine dunkle Fuge offen, dahinter liegt ein schwarzer Streifen: Sonst liest man beide Flügel als eine Bretterwand oder sieht hindurch
     for s, name in ((-1, "leaf_left"), (1, "leaf_right")):
-        von = len(h.stuecke); h.gruppe = name; x = 0.03; k = 0
-        for b in ((0.25, 0.22, 0.26, 0.19), (0.21, 0.26, 0.20, 0.25))[s > 0]: h.brett((-s * (x + b / 2), 0.075, 0.012 * (k % 2)), (-s * (x + b / 2), r.uniform(2.90, 3.01), 0.012 * (k % 2)), b + 0.012, 0.09, v3(0, 0, 1), enden=("hirn6", "hirn6"), krumm=0.0, farbe=np.clip(0.94 + r.normal() * 0.06, 0.8, 1) * v3(0.88, 0.76, 0.68)); x += b; k += 1
-        for y in (0.52, 1.50, 2.48): h.brett((s * 0.05, y, 0.062), (-s * 0.86, y + r.normal() * 0.01, 0.062), 0.115, 0.034, v3(0, 0, 1), "eisen", krumm=0.0, farbe=EISEN); [h.quader((-s * q, y, 0.082), (0.055, 0.055, 0.03), feld="eisen", fase=0, uneben=0.05, ohne="h", farbe=v3(*EISEN) * 1.1) for q in (0.16, 0.48, 0.78)]
-        for y in (0.45, 2.42): h.brett((-s * 0.06, y, -0.07), (-s * 0.93, y, -0.07), 0.17, 0.05, v3(0, 0, -1), krumm=0.0)
-        h.brett((-s * 0.10, 0.52, -0.073), (-s * 0.90, 2.35, -0.073), 0.15, 0.045, v3(0, 0, -1), krumm=0.0)
-        w = np.arange(9) * PI / 4.5; h.seil(np.stack([-s * 0.79 + 0.085 * SIN(w), 1.27 - 0.085 * COS(w), np.full(9, 0.095)], 1), 0.018, 5, True, "bronze"); h.quader((-s * 0.79, 1.365, 0.075), (0.07, 0.09, 0.06), feld="bronze", fase=0, ohne="h"); h.quader((-s * 0.60, 1.42, -0.075), (0.07, 0.24, 0.05), feld="eisen", fase=0, farbe=EISEN)
-        if s > 0: h.brett((-0.965, 0.09, 0.072), (-0.965, 2.88, 0.072), 0.11, 0.045, v3(0, 0, 1), enden=("hirn6", "hirn6"), krumm=0.0, farbe=v3(0.80, 0.66, 0.58))  # Schlagleiste: Sonst schiene Licht zwischen den Flügeln durch
-        stellen(h, von, (s * 0.97, 0, 0)); h.dreh[name] = (s * 0.97, 0, 0); h.gruppe = "haus"
-        for y in (0.52, 2.48): h.quader((s * 1.02, y, 0.03), (0.12, 0.15, 0.13), feld="eisen", fase=0, uneben=0.04, farbe=EISEN)
+        von = len(h.stuecke); h.gruppe = name; x = -0.20; k = 0
+        for b in ((0.28, 0.255, 0.28, 0.24), (0.265, 0.29, 0.255, 0.28))[s > 0]: h.brett((-s * (x + b / 2), 0.055, 0.012 * (k % 2)), (-s * (x + b / 2), r.uniform(3.13, 3.16), 0.012 * (k % 2)), b + 0.012, 0.09, v3(0, 0, 1), enden=("hirn6", "hirn6"), krumm=0.0, farbe=np.clip(0.94 + r.normal() * 0.06, 0.8, 1) * v3(0.88, 0.76, 0.68)); x += b; k += 1
+        for y in (0.52, 1.50, 2.48): h.brett((s * 0.21, y, 0.062), (-s * 0.80, y + r.normal() * 0.01, 0.062), 0.115, 0.034, v3(0, 0, 1), "eisen", krumm=0.0, farbe=EISEN); [h.quader((-s * q, y, 0.082), (0.055, 0.055, 0.03), feld="eisen", fase=0, uneben=0.05, ohne="h", farbe=v3(*EISEN) * 1.1) for q in (0.10, 0.42, 0.72)]
+        for y in (0.45, 2.42): h.brett((0, y, -0.058), (-s * 0.82, y, -0.058), 0.17, 0.03, v3(0, 0, -1), krumm=0.0)
+        h.brett((-s * 0.04, 0.52, -0.060), (-s * 0.80, 2.35, -0.060), 0.15, 0.028, v3(0, 0, -1), krumm=0.0)
+        w = np.arange(9) * PI / 4.5; h.seil(np.stack([-s * 0.73 + 0.085 * SIN(w), 1.27 - 0.085 * COS(w), np.full(9, 0.095)], 1), 0.018, 5, True, "bronze"); h.quader((-s * 0.73, 1.365, 0.075), (0.07, 0.09, 0.06), feld="bronze", fase=0, ohne="h"); h.quader((-s * 0.54, 1.42, -0.065), (0.07, 0.24, 0.04), feld="eisen", fase=0, farbe=EISEN)
+        if s > 0: h.brett((-0.882, 0.07, 0.076), (-0.882, 3.03, 0.076), 0.095, 0.062, v3(0, 0, 1), enden=("hirn6", "hirn6"), krumm=0.0, farbe=v3(1.0, 0.86, 0.74))
+        else: h.brett((0.895, 0.07, -0.040), (0.895, 3.10, -0.040), 0.075, 0.012, v3(0, 0, 1), enden=(None, None), krumm=0.0, farbe=v3(0.16, 0.12, 0.13)); h.brett((0.900, 0.07, -0.062), (0.900, 3.13, -0.062), 0.12, 0.030, v3(0, 0, -1), krumm=0.0)  # von innen eine Leiste: Schwarz sähe dort aus wie ein offener Spalt
+        stellen(h, von, (s * 0.91, 0, 0)); h.dreh[name] = (s * 0.91, 0, 0); h.gruppe = "haus"
+        for y in (0.52, 2.48): h.quader((s * 1.00, y, 0.03), (0.16, 0.15, 0.13), feld="eisen", fase=0, uneben=0.04, farbe=EISEN)
     geruest(h, 2.0, 0.5, 3.1, 2.55)
     for s in (-1, 1): h.stamm((s * 1.36, 2.62, 0.40), (s * 1.36, 2.66, 0.72), 0.026, 0.022, 0.0, 1, 5, "eisen", (None, "eisen"), farbe=v3(*EISEN) * 0.8); laterne(h, (s * 1.36, 2.26, 0.665), 0.39)
 
