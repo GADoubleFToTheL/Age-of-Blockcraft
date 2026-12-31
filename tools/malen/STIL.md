@@ -237,7 +237,7 @@ Bedeckt sind nacheinander 0,3 / 1,8 / 4,5 / 8,0 / 11,5 % (prüft das Skript). An
 Drinnen so dunkel wie die Fugen des Steins (rund `#45423e` am Tag), nie schwarz: Sonst liegt er wie mit Tusche gezogen auf dem Block.
 Im Spiel liegt der Grund ein Stück tiefer als der Rand und bekommt dasselbe Licht wie der Block. Eine feste Farbe ohne Licht sieht am Tag wie Kreide aus und leuchtet nachts.
 
-**Holz bekommt eine Kerbe** (`notch.png`): zuerst ein schmaler Keil, dann ein breiter Spalt quer zu den Fasern, oben und unten stehen Fasern ab, jede in eigener Länge. Drinnen ist das Holz frisch und hell (`#b3865a`), viel heller als die Rinde.
+**Holz bekommt eine Kerbe** (`notch.png`): zuerst ein schmaler Keil, dann ein breiter Spalt quer zu den Fasern, oben und unten stehen Fasern ab, jede in eigener Länge. Drinnen ist das Holz frisch und hell (`#e8b06c`), viel heller als die Rinde, auch im Schatten der Krone. Seine dunkle Seite bleibt braun, grau sähe sie nach Stein aus. Die Späne haben dieselbe Farbe.
 Das ist sein Merkmal: Man sieht aus fünf Blöcken, dass hier gehackt wird. Schon der erste Keil reicht von Kante zu Kante und läuft so um den Stamm. Hört er vorher auf, sieht man über Eck zwei Münder. **Erde krümelt** (`crumbs.png`): ein ausgefranstes Loch mit Brocken und feuchter, dunklerer Erde darin, ohne gerade Linien.
 Die Splitter passen dazu: beim Holz schmale helle Späne, viermal so lang wie dick, bei Stein und Erde Brocken mit einem Stück vom Bild des Blocks.
 

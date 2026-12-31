@@ -49,7 +49,7 @@ void vertex() {
 		place = far < 1.0 && !bare ? middle + side * (0.5 - 0.16 * far) + at : vec3(0.0);
 		NORMAL = normalize(side + vec3(0.0, 0.12, 0.0) + (luck - 0.5) * 0.18);
 		patch = patch_at(middle);
-		shade = side_light(side, true) * crown_light(middle, abs(side.y) > 0.5 ? 0.0 : at.y) * (0.94 + 0.12 * luck.y); // mehr Zufall wären wieder Kästchen
+		shade = side_light(side, 2) * crown_light(middle, abs(side.y) > 0.5 ? 0.0 : at.y) * (0.94 + 0.12 * luck.y); // mehr Zufall wären wieder Kästchen
 	} else {
 		vec3 cell = floor(VERTEX + vec3(0.0, 0.02, 0.0)); // Pflanzen stehen auf dem Boden ihrer Zelle, nie auf deren Rand
 		vec3 at = VERTEX - cell - vec3(0.5, 0.0, 0.5);

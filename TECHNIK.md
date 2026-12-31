@@ -422,7 +422,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - `fog_aerial_perspective` hilft nicht gegen Hügel, die vor dem Himmel stehen: Es nimmt ein unscharfes Bild des ganzen Himmels, sie bleiben als hellere Umrisse stehen.
 - `source_color` wirkt bei globalen Shader-Werten nicht. Farben also schon umgerechnet hineingeben: `color.srgb_to_linear()`.
 - Umgebungslicht ist eine feste Farbe, nicht der Himmel: Sonst ist Stein im Schatten hellblau. Was nur ohne Sonne dunkler sein soll, gehört im Shader in
-  `AO` (so die festen Seitenhelligkeiten der Blöcke, `side_light` in `assets/blocks/patches.gdshaderinc`; beim Laub gehen sie über 1, denn dort scheint der Himmel durch). Das trifft allein das Umgebungslicht, Sonne und Lampen zeichnen ihre Kanten selbst.
+  `AO` (so die festen Seitenhelligkeiten der Blöcke, `side_light` in `assets/blocks/patches.gdshaderinc`; beim Laub gehen sie über 1, denn dort scheint der Himmel durch, und an zwei Seiten jedes Stamms, sonst sieht man im Schatten der Krone seine Kante nicht). Das trifft allein das Umgebungslicht, Sonne und Lampen zeichnen ihre Kanten selbst.
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Jedes Bild hat eine gerade Zahl
   von Fassungen oder genau eine, zusammen höchstens 256 (`variants[256]` in `assets/blocks/blocks.gdshader`), belegt sind 157.
   `water.png` und `glass.png` zählen nicht mit: Sie sind durchsichtig,

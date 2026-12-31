@@ -101,7 +101,7 @@ def kerbe():
         ton = wuerfel.uniform(-1, 1, viele)[k]; naht = np.exp(-(np.minimum(u, 1 - u) / 0.14) ** 2) * (wuerfel.random(viele) < 0.6)[k]
         hieb = (ab / 0.075 + 0.55 * np.sin(x * 5.0 + 2.0) + 0.25 * np.sin(x * 13.0)) % 1.0  # jeder Hieb hinterlässt eine eigene Fläche
         if unten: h = 0.45 + 0.72 * mk.smooth(ab, 0.0, 0.045) + 0.10 * ton - 0.26 * naht * mk.smooth(ab, 0.02, 0.06) - 0.20 * mk.smooth(hieb, 0.55, 1.0) * mk.smooth(ab, 0.03, 0.08)
-        else: h = 0.24 + 0.30 * mk.smooth(ab, 0.0, 0.15) + 0.06 * ton - 0.08 * naht + 0.08 * mk.smooth(hieb, 0.6, 1.0)
+        else: h = 0.17 + 0.22 * mk.smooth(ab, 0.0, 0.15) + 0.06 * ton - 0.08 * naht + 0.08 * mk.smooth(hieb, 0.6, 1.0)
         zeit = np.where(teil, 0.02 + 0.84 * np.clip((ab - zahn) / hoch + 0.30 * (2 * np.abs(x - 0.5)) ** 2, 0, 1.3) ** 1.35, zeit); hell = np.where(teil, h, hell)
     for mitte, von, bis, dick, neigung, wann in SPAENE:
         t = (y - 0.5 - von) / (bis - von); weg = x - (mitte + neigung * (t + 0.6 * t * t)); breit = dick * np.clip(np.minimum(t * 1.15, (1 - t) * 5.0), 0, 1) ** 0.8; drin = (t > 0) & (t < 1)
@@ -128,15 +128,15 @@ def kruemel():
     return zeit, np.clip(0.66 + 1.0 * (mk.light(mk.blur(hoch, 0.0035), 5.0) - 0.5) - 0.8 * schatten + 0.20 * (korn > 0) + 0.10 * mk.smooth(x + y, 0.6, 1.4), 0.22, 1.5)
 
 
-def bild_aus(zeit, hell):  # dunkel wird kühl, hell warm; die Zeit bleibt über null, sonst füllt Godot die Farbe dort neu
-    warm = np.clip(hell / 1.2, 0, 1)[..., None]; farbe = hell[..., None] * (np.array([0.86, 0.90, 1.12]) * (1 - warm) + np.array([1.04, 1.0, 0.92]) * warm) / 2
+def bild_aus(zeit, hell, dunkel=(0.86, 0.90, 1.12)):  # dunkel wird kühl, hell warm; die Zeit bleibt über null, sonst füllt Godot die Farbe dort neu
+    warm = np.clip(hell / 1.2, 0, 1)[..., None]; farbe = hell[..., None] * (np.array(dunkel) * (1 - warm) + np.array([1.04, 1.0, 0.92]) * warm) / 2
     ganz = np.dstack([np.clip(farbe, 0, 1), np.clip(zeit, 0.004, 1)]); return np.uint8(np.round(ganz.reshape(N, mk.N // N, N, mk.N // N, 4).mean((1, 3)) * 255))
 
 
 if __name__ == "__main__":
     ziel = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/effects")
     bild, moeglich = malen()
-    for name, fertig in (("cracks", np.dstack([np.full((N, N, 3), (44, 40, 41), np.uint8), np.maximum(bild, 1)])), ("notch", bild_aus(*kerbe())), ("crumbs", bild_aus(*kruemel()))):
+    for name, fertig in (("cracks", np.dstack([np.full((N, N, 3), (44, 40, 41), np.uint8), np.maximum(bild, 1)])), ("notch", bild_aus(*kerbe(), (1.04, 0.92, 0.84))), ("crumbs", bild_aus(*kruemel()))):
         Image.fromarray(fertig, "RGBA").save(os.path.join(ziel, name + ".png"), optimize=True)
     print(f"gezeichnet {moeglich:.1%} der Fläche")
     for wann, soll in TREPPE[1:-1]:
