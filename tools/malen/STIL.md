@@ -152,14 +152,14 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 | Keulenkämpfer | dicker Fellkragen mit Zahnkette, rote Mähne unter einem Tuch in der Volksfarbe | Fell, Wildleder |
 | Speerträger | runder Holzschild mit eingebrannten Zacken am Rand, Lederhelm mit gedrehtem Tuch, zwischen den bronzenen Bügeln mit Stoff bezogen | dunkles Leder, Bronze |
 | Schleuderer | Kopftuch, dessen Enden hinten flattern, offener Beutel voller Kiesel am dunklen Schulterriemen, ein Unterarm mit Leder umwickelt | Leinen, braunes Leder |
-| Schwertkämpfer | Kettenhaube, Helm mit Nasenschutz, Waffenrock mit Sonne | Eisen, Gold |
+| Schwertkämpfer | Kettenhaube, Helm mit Nasenschutz, zwischen den blanken Stahlbügeln mit Stoff gepolstert, Waffenrock mit Sonne | Eisen, Gold |
 | Bogenschütze | spitze Kapuze mit gezacktem Schulterkragen, Köcher | Olivgrün, Leder |
 | Armbrustschütze | breiter Eisenhut mit Stoffbezug, große schräge Bolzentasche an der Hüfte, senkrecht gestepptes Wams | Olivgrün, Rotbraun, Eisen |
-| Ritter | geschlossener Topfhelm mit Goldband und Sehschlitz, darum ein gedrehter Stoffkranz, breite Schulterplatten mit einem Streifen in der Volksfarbe (von oben wäre er sonst nur grau, ob Freund oder Feind), kurzer Umhang | mattes Eisen (hellste Stelle um 200, mit mehr Glanz liegt Schnee auf dem Helm), Gold |
-| Pistolenschütze | Zweispitz mit Goldborte, weißer Schulterriemen | Creme, Schwarz, Gold |
-| MG-Schütze | breiter Stahlhelm, gekreuzte Patronengurte | Stahl, Messing |
-| Raketenschütze | Schutzbrille auf Lederkappe, zwei Raketen auf dem Rücken | dunkle Schürze, Leder |
-| Anführer | goldene Krone, weißer Pelzkragen | Gold, Weiß |
+| Ritter | geschlossener Topfhelm mit Goldband und Sehschlitz, oben ein gedrehter Stoffkranz, darin eine in Falten gelegte Decke mit blankem Helmgrat, alles unter dem Kranz nacktes Eisen, breite Schulterplatten mit einem Streifen in der Volksfarbe, kurzer Umhang | mattes Eisen (hellste Stelle um 200, mit mehr Glanz liegt Schnee auf dem Helm), Gold |
+| Pistolenschütze | Zweispitz mit Goldborte: außen dunkler Filz, Hutkopf und Futter in der Volksfarbe, weißer Schulterriemen | Creme, Schwarz, Gold |
+| MG-Schütze | breiter Stahlhelm mit Stoffbezug und Lederband, die Krempe bleibt Stahl, gekreuzte Patronengurte | Stahl, Messing |
+| Raketenschütze | Schutzbrille auf einer Kappe mit Lederklappen, oben Stoff mit einem Lederstreifen, zwei Raketen auf dem Rücken | dunkle Schürze, Leder |
+| Anführer | goldene Krone mit Samt darin und im Reif, weißer Pelzkragen | Gold, Weiß |
 | Magier | großer geknickter Spitzhut mit Goldband | Blauviolett, Gold |
 | Heilerin | Blätterkranz, langer Zopf | Grün, Leinen |
 | Krieger | gewölbte Schulterplatten, Helmbusch und Umhang in Volksfarbe, Schwert in der Scheide | dunkles Weinrot, Eisen, Gold |
@@ -167,14 +167,17 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 | Schützin | Hut mit langer Feder, Schulterkragen | Petrol, Gold |
 
 - **Volksfarbe** nur auf Stoff (`VOLK`), nie auf Haut, Haar, Metall oder Waffe. Das Skript malt den Stoff hellgrau und schreibt in den Alpha-Kanal, wo gefärbt wird (1 = nie, 0,2 = ganz).
-  Aus der Karte sieht man nur Kopf und Schultern: Jede Einheit trägt die Farbe an mindestens einer dieser Stellen. Wer oben nur Haar, Leder oder Eisen zeigte, bekommt ein Tuch über den Scheitel (`scheiteltuch()`), eng anliegend und ohne Haar darunter: Dick über Haar gelegt bekam es dunkle Flecken. Klassen zeigen sie an Schärpe, Armbinde oder Ärmelband, ihre Hauptfarbe ist die ihrer Fähigkeitenbilder.
+  Aus der Karte sieht man fast nur den Kopf. Von oben ist er bei jeder Einheit, eigen oder fremd, **mindestens zur Hälfte Volksfarbe**, senkrecht (das misst `tests/test_figure.gd`) und im Kartenwinkel (55 Grad): Blankes Blech ist dort bei Freund und Feind gleich grau, und nachts spiegelt es Blau, dann sah ein feindlicher Ritter aus wie ein eigener.
+  Wer oben nur Haar, Leder oder Eisen zeigte, bekommt ein Tuch über den Scheitel (`scheiteltuch()`), eng anliegend und ohne Haar darunter: Dick über Haar gelegt bekam es dunkle Flecken. Von vorn, von der Seite und von hinten bleibt der Helm ein Helm: Stoff liegt nur auf der Kuppe.
+  Von oben hat jeder seine eigene Zeichnung im Stoff: Kreuz aus Stahl (Schwertkämpfer) oder aus Bronze im Kranz (Speerträger), Grat mit gelegten Falten (Ritter), Goldrand wie ein Auge (Pistolenschütze), breite Krempe mit Lederband (MG) oder mit Knopf (Armbrust), Lederstreifen und Brille (Raketen), Zacken (Anführer).
+  Klassen zeigen sie an Schärpe, Armbinde oder Ärmelband, ihre Hauptfarbe ist die ihrer Fähigkeitenbilder.
   Ausnahme Krieger: Leuchtendes Rot heißt auf der Karte Gegner (Eberleute). Darum ist sein Rock dunkles Weinrot, und mindestens ein Fünftel von ihm trägt dort die Volksfarbe.
   Immer auch bei größtem Zoom (80, eine Figur ist dort 13 Punkte hoch) Blau neben Rot, Gelb und Glut-Orange (die drei Völker) ansehen: Braunes Leder und Rot verschwimmen dort zuerst.
 - **Stoff** hat große ruhige Flächen und wenige tiefe Falten, die an Gürtel, Ellbogen und Saum entstehen. **Fell** steht nur an Rändern und besteht aus großen, klaren Büscheln wie das Haar (0,15 bis 0,20 breit), darin feine Strähnen: Kleine, wirre Zotten liest man aus der Nähe als Rinde. **Metall** ist auf runden Flächen matt (`BLECH`, `HELMSTAHL`),
   sonst sieht es nach Chrom aus. **Haar** fällt von einem Scheitel, Strähnen aus einem Punkt sehen aus wie ein Strohdach. Enden die Strähnen oben auf dem Kopf in einem Ring, sieht er aus wie eine Baumscheibe.
   Bei Busch und Bürste folgen die Strähnen dem Umriss und stehen auch vorn aufrecht, waagerechte Linien sehen aus wie gestapelte Scheiben.
 - **Das Gesicht ist die hellste ruhige Fläche am Kopf.** Kappen, Lederhelme und Haar bleiben dunkler, sonst ziehen sie im Dorf jeden Blick auf sich. In der Karte ist das Tuch in der Volksfarbe das Auffälligste.
-  Ausnahmen: blanke Stahlhelme (Schwertkämpfer, Ritter, Krieger, MG-Schütze) und das graue Haar der Alten, beide matt und mit breitem dunklem Rand.
+  Ausnahmen: blanker Stahl (Ritter, Krieger, Krempe des MG-Schützen) und das graue Haar der Alten, beide matt und mit breitem dunklem Rand.
 - **Gesichter** sind freundlich: große Augen, ein Lächeln. Verschieden werden sie durch Hautton, Augenfarbe, Brauen, Nase, Bart und Frisur.
   Nur Feinde schauen grimmig (`FEIND`, `figuren.py --feinde`): dicke Brauen, die zur Nase hin fallen, darunter ein schräges Oberlid, der Mund gerade mit hängenden Winkeln, und quer über Nase und Wangen ein Streifen
   Kriegsbemalung in ihrer Farbe. Es ist derselbe Mensch, kein Ungeheuer: keine roten Augen, keine Reißzähne.
@@ -196,7 +199,7 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
   Der Schenkel ist oben **schmal und rund** (`schoss()`, `robe()`). In der Kampfhaltung dreht sich der Rumpf gegen die Beine, und breite Schenkel standen als Keile durch Rock und Panzer. Was trotzdem durchkommt, sieht aus wie das, durch das es kommt.
 - **Schulter:** Umhang, Pelz und Platten über einem anders gefärbten Ärmel sitzen **am Arm** und drehen sich mit (`schulterstoff()`). Am Rumpf fest stieß der Ärmel bei jedem Schritt in Fetzen durch sie hindurch.
   Schwingt der Arm, sieht man ihre Stirnfläche: Falten und eine gerade Naht quer über die Schulter, sonst hängt da eine glatte Kugel. Ein heller Faden darauf wurde zur Schneeflocke.
-  Nur eine Kappe aus demselben Stoff wie der Ärmel bleibt am Rumpf (`schulterkappe()`), mit oder ohne Schulterklappe.
+  Nur eine Kappe aus demselben Stoff wie der Ärmel bleibt am Rumpf (`schulterkappe()`), mit oder ohne Schulterklappe. Sie übernimmt die Falten des Ärmels, liegt am Rand fast an und bekommt beim Malen keinen Schatten von Kopf und Kragen (`allein`), denn den hat der Ärmel auch nicht: Mit eigenen Falten und einem Saum saß sie darauf wie ein Flaschendeckel. Ihr Rand ist höchstens 15 % dunkler als der Stoff.
 - **Kragen unter einem Bart:** vorn dünner als hinten, höchstens bis z = 0,40 (die Rumpfmitte ist 0). Beim Ausholen nickt der Kopf um 24 Grad: Ein dicker Pelz schluckte den Bart, und zwei Stücke davon blieben stehen.
 - **In Bewegung ansehen, nicht nur im Stand:** im Gehen, in der Kampfhaltung (`guard`) und an vier Stellen im Schlag, von vorn und von hinten. Im Standbild war von all dem nichts zu sehen.
 - **Schild:** Seine Rückseite liegt am Unterarm an (`rundschild()`). Eine Handbreit daneben schwebt er.
@@ -353,7 +356,7 @@ und die Fahnenzeichen. Wer was trägt, steht in `data/ai.json`. **Jedes Volk hat
 |---|---|---|---|---|
 | Eberleute | ein U | Ein Eberfell liegt als dicke Rolle um Schultern und Rücken, seine Zotten hängen senkrecht, vorn ist es offen. Zwei Hauer steigen neben dem Kopf daraus auf, über den Rücken läuft ein Borstenkamm. | Zwei Hauer, größer als ein Mann, wachsen aus dem Dach. Auf dem First Borsten und Fell. | Eberkopf von vorn, hell auf Rot |
 | Falkenleute | ein V | Zwei Schwingen aus langen Federn stehen hinter den Schultern, die innersten ragen über den Kopf. | Hohe Stangen mit langen Wimpeln, an den Giebeln dieselben Schwingen. | Falkenkopf von der Seite, dunkel auf Gelb |
-| Köhlerleute | ein A | Haube mit First, darunter ein enger dicker Lederkragen und ein Umhang, der unten weit ausschwingt wie ein Zelt. Alle Säume glühen. | Verkohlte Stämme lehnen aneinander und kreuzen sich oben. Daneben qualmt ein Meiler. | Meiler dunkel, die Flamme hell, auf Orange |
+| Köhlerleute | ein A | Haube mit First, ihr Dach glüht, die Seiten sind rußiges Leder, darunter ein enger dicker Lederkragen und ein Umhang, der unten weit ausschwingt wie ein Zelt. Alle Säume glühen. | Verkohlte Stämme lehnen aneinander und kreuzen sich oben. Daneben qualmt ein Meiler. | Meiler dunkel, die Flamme hell, auf Orange |
 
 - **Zuerst der schwarze Schatten.** `BLICKE="schatten"` zeigt Leute und Dörfer der drei Völker schwarz auf hell, so groß wie im Spiel und in der Karte. Wer dort eines nicht sofort benennt, braucht größere Formen, keine Einzelheiten.
 - **Feinde tragen warm, wir Blau.** Eberleute Rot, Falkenleute Gelb, Köhlerleute Glut-Orange, und zwar an denselben Stellen wie bei uns das Blau: Ärmel, Band am Helm, Rock. Die Köhlerleute waren zuerst kohlschwarz, da hielt man sie für unsere Ritter.

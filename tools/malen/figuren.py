@@ -182,15 +182,15 @@ def bein_huelle(f, seite, *abschnitte):
 
 
 def arm(f, seite, aermel, handschuh=None, ton="hell", kurz=-0.48, rolle=True, falte=0.013, seed=0, schiene=None, muster=None, kappe=True):
-    """Arm mit Ärmel bis zur Höhe kurz (umgekrempelt), darunter Haut und Faust, auf Wunsch mit geschnürter Armschiene. kappe: Der Stoff läuft am Rumpf über die Schulter weiter (schulterkappe). Ergibt die Ringe der Hülle."""
+    """Arm mit Ärmel bis zur Höhe kurz (umgekrempelt), darunter Haut und Faust, auf Wunsch mit geschnürter Armschiene. kappe: Der Stoff läuft am Rumpf über die Schulter weiter (schulterkappe), ein Werkstoff statt True ergibt dazu eine Schulterklappe. Ergibt die Ringe der Hülle."""
     s = SEITEN[seite]; m = 0.205 * s; g = f["arm-" + seite]
-    if kappe: schulterkappe(f, seite, aermel, seed)
     unterarm = [(-0.70, 0.112, 0.122, 0.06, m)] * (kurz > -0.60 and not schiene) + [(kurz - 0.02 if rolle else kurz, 0.142, 0.150, 0.06, m)]; faust = hand(g, s, unterarm, ton, handschuh)
     rollen = [(kurz - 0.13, 0.166, 0.174, 0.07, m), (kurz - 0.11, 0.180, 0.188, 0.08, m), (kurz - 0.02, 0.180, 0.188, 0.08, m), (kurz, 0.166, 0.174, 0.07, m)] if rolle else []
     oben = [(kurz, 0.158, 0.168, 0.07, m), (kurz + 0.18, 0.172, 0.178, 0.07, m), (-0.05, 0.182, 0.190, 0.08, m), (0.04, 0.172, 0.180, 0.10, m), (0.085, 0.142, 0.150, 0.10, m), (0.105, 0.10, 0.105, 0.09, m)]
     k = rohrform([(kurz - 0.05, *oben[0][1:])] + oben)  # reicht unter die Rolle, sonst schaut man am Saum in einen Spalt
     a, b = stauch(k.halb, kurz - 0.02, kurz + 0.22, 3, seed + s), falten(k.halb, 0.10, -0.40, 8, 0.045, seed=seed + s + 3)
-    g.form(uneven(k, auf(k, muster(k.halb) if muster else lambda s, y: np.clip(0.5 * a(s, y) + 0.6 * b(s, y) + 0.1, 0, 1)), falte), aermel)
+    wurf = muster(k.halb) if muster else lambda s, y: np.clip(0.5 * a(s, y) + 0.6 * b(s, y) + 0.1, 0, 1); g.form(uneven(k, auf(k, wurf), falte), aermel)
+    if kappe: schulterkappe(f, seite, aermel, k, wurf, falte, None if kappe is True else kappe)
     if rolle: r = rohrform(rollen); g.form(uneven(r, auf(r, stauch(r.halb, kurz - 0.14, kurz + 0.01, 2.4, seed + 11 + s)), 0.007), mit(aermel, labs=aermel.labs * [1.02, 1, 1]))
     unterarm[-1] = (rollen[0][0] if rolle else kurz, *unterarm[-1][1:]); mitte = []
     if schiene:
@@ -580,14 +580,14 @@ def schulterstoff(f, stoff=VOLK, zipfel=False, seed=0, rand=None):
         if rand: g.form(strap(k, (m, -0.205, 0), (0, 1, 0), 0.040, 0.018, 0.006), rand)
 
 
-def schulterkappe(f, seite, stoff=VOLK, seed=0, unten=-0.11, mehr=0.0, klappe=None):
-    """Stoff über dem Armansatz, aus demselben Stoff wie der Ärmel. Er sitzt am Rumpf, der Arm dreht sich darin: Am Arm fest hing dessen Ende, sobald er sich hob, von hinten als glatte Kugel neben der Schulter. Andere Farbe als der Ärmel: schulterstoff. mehr: so viel weiter, klappe: Stoff einer Schulterklappe."""
+def schulterkappe(f, seite, stoff, aermel, wurf, falte, klappe=None, mehr=0.0):
+    """Stoff über dem Armansatz, aus demselben Stoff wie der Ärmel. Er sitzt am Rumpf, der Arm dreht sich darin: Am Arm fest hing dessen Ende, sobald er sich hob, von hinten als glatte Kugel neben der Schulter. Andere Farbe als der Ärmel: schulterstoff.
+    aermel, wurf, falte: Körper, Muster und Tiefe der Falten des Ärmels. Dieselben Falten laufen durch, der Rand liegt fast an und hat keine Naht: Mit eigenen Falten und einem Saum saß die Kappe wie ein Flaschendeckel darauf. mehr: so viel weiter, klappe: Stoff einer Schulterklappe."""
     s = SEITEN[seite]; g = f["torso"]; vorher = len(g.teile); x, y, z = 0.605 * s, 1.10, -0.10; o = 0.8 * mehr
-    r = [(y + unten, 0.191 + mehr, 0.203 + mehr, 0.09, x + 0.004 * s, z), (y + unten + 0.03, 0.197 + mehr, 0.210 + mehr, 0.10, x + 0.005 * s, z), (y, 0.195 + mehr, 0.206 + mehr, 0.11, x + 0.004 * s, z), (y + 0.072, 0.178 + o, 0.189 + o, 0.12, x + 0.002 * s, z), (y + 0.126 + o, 0.112 + o, 0.122 + o, 0.09, x, z)]
-    k = rohrform(r, kappe=0.03); t = uneven(k, auf(k, falten(k.halb, y + 0.14, y + unten - 0.12, 9, 0.05, 0.05, seed + 3 + s, 1.0)), 0.015)
-    t = g.form(lambda p, t=t: t(p) + 0.010 * np.exp(-((p[:, 1] - y - unten - 0.030) / 0.010) ** 2), stoff)  # über dem Saum läuft eine Naht
+    r = [(y - 0.11, 0.185 + mehr, 0.194 + mehr, 0.09, x, z), (y - 0.055, 0.194 + mehr, 0.205 + mehr, 0.10, x + 0.003 * s, z), (y, 0.195 + mehr, 0.206 + mehr, 0.11, x + 0.004 * s, z), (y + 0.072, 0.178 + o, 0.189 + o, 0.12, x + 0.002 * s, z), (y + 0.126 + o, 0.112 + o, 0.122 + o, 0.09, x, z)]
+    k = rohrform([(y - 0.15, *r[2][1:])] + r[2:], kappe=0.03, weich=0.045); weit = aermel.halb / k.halb; t = g.form(uneven(k, auf(k, lambda a, b: wurf(a * weit, b - y)), falte), stoff)  # gemalt wird ein gerades Rohr, das tiefer reicht als die Hülle: Zum Rand hin schräg oder dort zu Ende, malt es einen dunklen Ring
     if klappe: g.form(common(auflage(k, rechteck(x, 0.02 - z, 0.066, 0.17, 0.02), 0.024, "oben"), lambda p: y - p[:, 1]), klappe); g.form(niete((x, y + 0.140, z + 0.100), (0, 1, 0), 0.022), GOLDEN)
-    g.huelle(r, nur=g.teile[vorher:]); return t
+    g.huelle(r, nur=g.teile[vorher:], allein=True); return t
 
 
 def knoepfe(g, orte, stoff=GOLDEN, radius=0.020):
@@ -686,12 +686,15 @@ def muetze(f, stoff=VOLK, seed=0):
     g.form(uneven(a, auf(a, lambda s, y: 0.7 * c(s, y) + 0.3 * d(s, y)), 0.013), mit(stoff, labs=stoff.labs * [0.90, 1, 1])); g.huelle(rand + oben)
 
 
-def scheiteltuch(g, t, ab, seed=0, saum_=True, frei=0.0):
-    """Tuch in der Volksfarbe über dem Scheitel, ab dieser Höhe auf dem Teil t: In der Karte sieht man von einem Soldaten vor allem den Kopf von oben, und dort war sonst nur Haar, Leder oder Eisen. frei: so breit bleiben Bügel über Kreuz unbedeckt."""
-    def wurf(p): w = np.arctan2(p[:, 0], p[:, 2]); return (0.5 + 0.5 * np.sin(7 * w + 1.4 * np.sin(3 * w + seed) + seed)) * np.clip(np.sqrt(p[:, 0] ** 2 + p[:, 2] ** 2) / 0.35, 0, 1)  # Falten vom Saum zum Scheitel
-    grenze = (lambda p: ab - p[:, 1]) if not frei else lambda p: np.maximum(ab - p[:, 1], frei - np.minimum(np.abs(p[:, 0]), np.abs(p[:, 2])))
-    g.form(common(uneven(grow(t, 0.014), wurf, 0.012), grenze), VOLK)
-    if saum_: g.form(common(grow(t, 0.022), lambda p: np.abs(p[:, 1] - ab - 0.018) - 0.020), mit(VOLK, labs=VOLK.labs * [0.86, 1, 1]))
+def scheiteltuch(g, t, ab, seed=0, saum_=True, frei=0.0, quer=False):
+    """Tuch in der Volksfarbe über dem Scheitel, ab dieser Höhe auf dem Teil t: In der Karte sieht man von einem Soldaten vor allem den Kopf von oben, und dort war sonst nur Haar, Leder oder Eisen. Mindestens die Hälfte davon soll Volksfarbe sein.
+    Am Saum gerafft, die Falten laufen zum Scheitel. frei: so breit bleiben Bügel über Kreuz unbedeckt, dazwischen wölbt sich das Tuch. quer: gelegte Falten, die von einem Grat in der Mitte zu beiden Seiten hinunterlaufen."""
+    rund_ = rohrform([(ab - 0.08, 0.42, 0.42, 0.24), (1.08, 0.42, 0.42, 0.24)]); gerafft = auf(rund_, falten(rund_.halb, ab - 0.02, 1.03, 15, 0.055, 0.06, seed, 0.55))
+    def gelegt(p): u = p[:, 2] / 0.088 + 0.32 * np.sin(8 * p[:, 2] + seed) + np.where(p[:, 0] > 0, 0.55, 0) + 0.9 * np.abs(p[:, 0]); return (u - np.floor(u)) ** 1.5  # jede Falte liegt auf der nächsten, keine ist gleich breit
+    quadrat_ = lambda p: np.minimum(np.abs(p[:, 0]), np.abs(p[:, 2])) - frei; tuch = uneven(grow(t, 0.042 if frei else 0.024), gelegt if quer else gerafft, 0.014 if quer else 0.019)  # die Falten graben sich ein: weniger Abstand, und der Stahl schaut in Flecken heraus
+    wolbt = (lambda p: tuch(p) + 0.018 * (1 - np.sqrt(np.clip(quadrat_(p) / 0.15, 0, 1)))) if frei else tuch
+    g.form(common(wolbt, (lambda p: np.maximum(ab - p[:, 1], -quadrat_(p))) if frei else lambda p: ab - p[:, 1]), VOLK)
+    if saum_: g.form(common(grow(t, 0.030), lambda p: np.abs(p[:, 1] - ab - 0.018) - 0.020), mit(VOLK, labs=VOLK.labs * [0.86, 1, 1]))
 
 
 def clubman():
@@ -713,10 +716,10 @@ def clubman():
         wickel = [(-0.785, 0.140, 0.150, 0.06, m), (-0.77, 0.152, 0.162, 0.07, m), (-0.60, 0.166, 0.176, 0.07, m), (-0.585, 0.154, 0.164, 0.07, m)]
         w = rohrform(wickel, kappe=0.01); g.form(uneven(w, auf(w, stauch(w.halb, -0.80, -0.57, 3.3, 4 + s)), 0.012), GURT)
         schulter = [(-0.31, 0.194, 0.204, 0.09, m + 0.004 * s), (-0.28, 0.204, 0.214, 0.10, m + 0.006 * s), (-0.02, 0.198, 0.208, 0.11, m + 0.004 * s), (0.07, 0.165, 0.175, 0.12, m), (0.12, 0.105, 0.115, 0.09, m)]
-        k = rohrform(schulter, kappe=0.02); g.form(uneven(k, auf(k, falten(k.halb, 0.12, -0.36, 9, 0.05, 0.05, 21 + s, 1.0)), 0.015), VOLK)
+        aermel = rohrform(schulter, kappe=0.02); wurf = falten(aermel.halb, 0.12, -0.36, 9, 0.05, 0.05, 21 + s, 1.0); g.form(uneven(aermel, auf(aermel, wurf), 0.015), VOLK)
         pelzsaum = [(-0.385, 0.170, 0.180, 0.08, m), (-0.36, 0.206, 0.216, 0.10, m + 0.005 * s), (-0.29, 0.222, 0.232, 0.11, m + 0.008 * s), (-0.245, 0.206, 0.216, 0.11, m + 0.006 * s)]
         k = rohrform(pelzsaum, kappe=0.02, bogen=True); g.formen([fell(k, seed=17 + s, unten=k.von + 0.01, tief=0.05, gross=0.13, hoch=0.013)])
-        g.huelle(arm_[:4] + wickel + [(-0.585, 0.147, 0.157, 0.07, m), (-0.46, 0.143, 0.153, 0.07, m)] + pelzsaum + schulter[2:]); schulterkappe(f, seite, VOLK, 21, mehr=0.020)
+        g.huelle(arm_[:4] + wickel + [(-0.585, 0.147, 0.157, 0.07, m), (-0.46, 0.143, 0.153, 0.07, m)] + pelzsaum + schulter[2:]); schulterkappe(f, seite, VOLK, aermel, wurf, 0.015, mehr=0.020)
     # Oberkörper: glattes Wildleder, breite Schärpe mit Knoten
     g = f["torso"]; ringe, leder = rumpf(f, WILDLEDER, seed=3, falte=0.012, zahl=12, kopf=0.33)  # unten ist der Kopf schmaler, im Schatten des vollen Kastens läge der ganze Pelzkragen
     rock(g, (0.335, 0.404, 0.292, 0.08), *schaerpe(f, lang=0.44), (0.525, 0.390, 0.284, 0.08), (0.90, 0.394, 0.284, 0.09), (1.06, 0.392, 0.282, 0.10), seed=2)
@@ -752,7 +755,7 @@ def robe(f, stoff, ton="hell", saum=GOLDBORTE, seed=5):
             a, b = falten(k, -0.10, -0.85, 10, 0.055, 0.05, seed + 6 + s, 1.0), falten(k, 0.10, -0.40, 7, 0.045, 0.05, seed + 7 + s)
             return lambda s, y: np.maximum(a(s, y), 0.7 * b(s, y))
         teile["arm-" + seite] = t = stueck(g, weit, stoff, wurf, 0.018, huelle=False); borte(g, t, -0.735, 0.075, saum, rohrform(weit))
-        g.huelle([(-0.795, 0.15, 0.17, 0.08, m), (-0.80, 0.196, 0.226, 0.09, m2)] + weit); schulterkappe(f, seite, stoff, seed)
+        g.huelle([(-0.795, 0.15, 0.17, 0.08, m), (-0.80, 0.196, 0.226, 0.09, m2)] + weit); k = rohrform(weit); schulterkappe(f, seite, stoff, k, wurf(k.halb), 0.018)
     _, teile["torso"] = rumpf(f, stoff, seed=seed, zahl=18, falte=0.015)
     return teile
 
@@ -812,22 +815,25 @@ def wangenklappen(f, stoff, unten=0.13, rand=None):
 
 
 def zweispitz(f, stoff=FILZ, rand=GOLDBORTE):
-    """Zweispitz: vorn und hinten hochgeschlagene Krempe mit Goldborte, seitlich zwei Spitzen, Kokarde und Schlaufe in der Volksfarbe."""
-    g = f["head"]; stueck(g, [(0.585, 0.425, 0.425, 0.15), (0.63, 0.432, 0.432, 0.16), (0.80, 0.395, 0.395, 0.19), (0.88, 0.28, 0.28, 0.18)], stoff)
+    """Zweispitz: vorn und hinten hochgeschlagene Krempe mit Goldborte, seitlich zwei Spitzen. Kokarde, Hutkopf und Futter der Krempen in der Volksfarbe: von vorn dunkler Filz, von oben ein farbiges Feld in goldenem Rand."""
+    g = f["head"]; stueck(g, [(0.585, 0.425, 0.425, 0.15), (0.63, 0.432, 0.432, 0.16), (0.83, 0.405, 0.405, 0.19), (0.94, 0.30, 0.30, 0.19)], VOLK, lambda h: falten(h, 0.97, 0.60, 12, 0.060, 0.05, 6, 1.0), 0.016, 0.03, weich=0.03); g.huellen[-1].nur = g.teile[-1:]  # sonst malt die Krempe davor Filz auf ihn
     umriss = [(0.0, 0.42), (0.045, 0.62), (0.105, 0.72), (0.18, 0.66), (0.27, 0.50), (0.345, 0.30), (0.375, 0.13)]
     flach = Flaeche(np.array([(-b, y) for y, b in umriss] + [(b, y) for y, b in umriss[::-1]]))
     weg = lambda p, k=1: p + np.stack([0 * p[..., 0], 0 * p[..., 0], -k * 0.72 * p[..., 0] ** 2], -1).astype(p.dtype)
+    quer = np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1.0]]); ringe = []  # die Hülle läuft von Spitze zu Spitze und biegt sich mit: Als gerade Platte schnitt sie durch den Hutkopf
+    for x in (-0.72, -0.64, -0.54, -0.43, -0.29, -0.14, 0.0, 0.14, 0.29, 0.43, 0.54, 0.64, 0.72): u, o = (np.interp(abs(x), *z) for z in (((0.42, 0.62, 0.72), (0.0, 0.045, 0.098)), ((0.13, 0.30, 0.50, 0.66, 0.72), (0.375, 0.345, 0.27, 0.18, 0.126)))); ringe.append((x, (o - u) / 2, 0.034, 0.01, -(o + u) / 2, 0.0))
     def krempe(l):
         m, o = l[0].astype(F), l[1].astype(F); lokal = lambda p: weg((p - o) @ m, -1)
         g.form(lambda p: (lambda q: np.maximum(flach(q[:, 0], q[:, 1]), np.abs(q[:, 2]) - 0.030) * 0.8)(lokal(p)), stoff)
-        def saum(p): q = lokal(p); a = flach(q[:, 0], q[:, 1]); return np.maximum(np.maximum(np.maximum(a - 0.006, -0.048 - a), np.abs(q[:, 2]) - 0.040), 0.055 - q[:, 1]) * 0.8
-        g.form(saum, rand); g.huelle([(y, b, 0.034, 0.02) for y, b in umriss], ecke=0, lage=l, biegen=weg, unten=False); return lokal
-    krempe(stelle((0, 0.60, -0.475), (0, 0.98, 0.20), (0, 0, -1))); vorn = krempe(stelle((0, 0.60, 0.475), (0, 0.98, -0.20), (0, 0, 1)))
+        def saum(p): q = lokal(p); a = flach(q[:, 0], q[:, 1]); return np.maximum(np.maximum(np.maximum(a - 0.006, -0.042 - a), np.abs(q[:, 2]) - 0.040), 0.055 - q[:, 1]) * 0.8
+        g.form(lambda p: (lambda q: np.maximum(np.maximum(flach(q[:, 0], q[:, 1]) + 0.012, np.abs(q[:, 2] + 0.032) - 0.005), 0.03 - q[:, 1]) * 0.8)(lokal(p)), VOLK)
+        g.form(saum, rand); g.huelle(ringe, ecke=0, lage=(l[0] @ quer, l[1]), biegen=lambda p: p + np.stack([0 * p[..., 0], 0 * p[..., 0], -0.72 * p[..., 1] ** 2], -1), nur=g.teile[-3:]); return lokal  # nur sich selbst, sonst malt sich das Haar aufs Futter
+    krempe(stelle((0, 0.60, -0.475), (0, 1, 0.03), (0, 0, -1))); vorn = krempe(stelle((0, 0.60, 0.475), (0, 1, -0.03), (0, 0, 1)))
     def rosette(p, innen, aussen, z, dick, welle):
         q = vorn(p); x, y = q[:, 0] - 0.22, q[:, 1] - 0.19; a = np.sqrt(x * x + y * y); w = welle * np.cos(np.arctan2(y, x) * 12) * stufe(a, 0.02, 0.05)
         return np.maximum(np.maximum(a - aussen - w, innen - a), np.abs(q[:, 2] - z) - dick - w) * 0.7
     g.form(lambda p: rosette(p, -1, 0.092, 0.035, 0.014, 0.007), VOLK); g.form(lambda p: rosette(p, 0.036, 0.056, 0.035, 0.024, 0.0), LEIN)
-    knopf = ball((0.22, 0.19, 0.055), (0.028, 0.028, 0.018)); g.form(lambda p: knopf(vorn(p)), GOLDEN)
+    knopf = ball((0.22, 0.19, 0.055), (0.028, 0.028, 0.018)); g.form(lambda p: knopf(vorn(p)), GOLDEN); g.huellen[-1].nur += g.teile[-3:]
 
 
 def eisenhut(f, stoff=HELMSTAHL):
@@ -886,13 +892,13 @@ def patronen(g, teil, a, b, breit=0.185, weite=0.062, seite="vorn", dick=0.026):
 
 
 def krone(f):
-    """Die goldene Krone des Anführers: Reif mit roten Steinen, acht Zacken mit Kugeln, innen Samt in der Volksfarbe."""
+    """Die goldene Krone des Anführers: Reif mit roten Steinen, acht Zacken mit Kugeln, innen und im Reif Samt in der Volksfarbe."""
     g = f["head"]; stein = werk(["#3a0510", "#8a0f1e", "#d32a2c", "#ff7a5c", "#ffe0c8"], gloss=0.9, tight=22, grain=None, edge=0.2)
     gold = heller_himmel(mit(GOLDEN, metal=0.40, labs=GOLDBORTE.labs * [1.06, 1.05, 1.05], dirt=0.4), 0.18)
-    stueck(g, [(0.74, 0.40, 0.40, 0.14), (0.85, 0.405, 0.405, 0.18), (0.93, 0.33, 0.33, 0.20), (0.97, 0.20, 0.20, 0.15)], VOLK, lambda h: falten(h, 0.98, 0.74, 14, 0.06, 0.05, 4, 1.0), 0.014, 0.03, weich=0.04, unten=False)
-    g.form(ball((0, 0.975, 0), 0.035), gold)
+    stueck(g, [(0.74, 0.40, 0.40, 0.14), (0.90, 0.420, 0.420, 0.19), (1.01, 0.350, 0.350, 0.21), (1.06, 0.20, 0.20, 0.15)], VOLK, lambda h: falten(h, 1.07, 0.76, 14, 0.06, 0.05, 4, 1.0), 0.016, 0.03, weich=0.04, unten=False)
+    g.form(ball((0, 1.065, 0), 0.040), gold); g.huellen[-1].nur = g.teile[-2:]  # sonst malen die Zacken Flecken auf den Samt
     r = [(0.625, 0.418, 0.418, 0.10), (0.640, 0.446, 0.446, 0.11), (0.785, 0.466, 0.466, 0.11), (0.800, 0.448, 0.448, 0.10)]; t = stueck(g, r, gold)
-    g.formen([(strap(t, (0, y, 0), (0, 1, 0), 0.026, 0.010, 0.006), GOLDBORTE) for y in (0.655, 0.772)])
+    g.formen([(strap(t, (0, y, 0), (0, 1, 0), 0.026, 0.010, 0.006), GOLDBORTE) for y in (0.655, 0.772)] + [(strap(t, (0, 0.7135, 0), (0, 1, 0), 0.084, 0.005, 0.003), VOLK)])  # auch im Reif liegt Samt
     for i, w in enumerate(np.radians(np.arange(0, 360, 45))):
         d = np.array([np.sin(w), 0, np.cos(w)]); ecke = i % 2; aussen = 0.452 if not ecke else 0.565; l = stelle(d * aussen + [0, 0.775, 0], d * 0.12 + np.array([0, 1.0, 0]), d)
         b = 0.125 if not ecke else 0.105
@@ -1067,7 +1073,7 @@ def swordsman():
     stueck(g, kragen, KETTE, netz, 0.008); schulterstoff(f, seed=9, rand=GOLDBORTE)
     gesicht(f, "hell", "#4c6e8c", "blond", mund="", nase=1.1, offen=0.94, brauenlage=0.0, ohren=False); schnurrbart(f, "blond", 0.18, 0.045, 0.030)
     mundstrich(f["head"], 0.060, 0.112); haube(f, KETTE, netz, offen=(0.275, 0.045, 0.62))
-    helm(f, BLECH, mit(BRONZE, metal=0.45), nase=True); return f
+    scheiteltuch(f["head"], helm(f, BLECH, mit(BRONZE, metal=0.45), nase=True), 0.705, 5, False, 0.042); f["head"].form(ball((0, 0.998, 0), (0.064, 0.036, 0.064)), BLECH); return f  # zwischen den blanken Bügeln liegt Tuch
 
 
 def archer():
@@ -1168,7 +1174,10 @@ def knight():
     for s in (1, -1):  # im Schlitz sieht man die Augen
         x = 0.150 * s; blick = (lambda t, s=s, x=x: lambda p: np.maximum(t(p), (p[:, 1] - 0.430 - 0.34 * (p[:, 0] - x) * s) * 0.9)) if FEIND else (lambda t: t); g.form(blick(ball((x, 0.424, 0.424), (0.076, 0.034, 0.014))), WEISS); g.form(blick(ball((x - 0.004 * s, 0.426, 0.432), (0.030, 0.036, 0.012))), PUPILLE); g.form(ball((x - 0.016, 0.440, 0.444), (0.009, 0.009, 0.005)), GLANZ)
     g.huelle(topf, ecke=2); wulst = [(0.735, 0.432, 0.448, 0.20), (0.755, 0.474, 0.490, 0.22), (0.835, 0.470, 0.484, 0.23), (0.875, 0.400, 0.412, 0.21)]
-    stueck(g, wulst, VOLK, lambda h: lambda s, y: np.abs(np.sin(np.pi * (s * 8 / h + y * 8))) ** 0.7, 0.016, 0.03, weich=0.03, oben=False, unten=False); return f
+    stueck(g, wulst, VOLK, lambda h: lambda s, y: np.abs(np.sin(np.pi * (s * 8 / h + y * 8))) ** 0.7, 0.016, 0.03, weich=0.03, huelle=False); g.huelle(wulst + [(0.840, 0.345, 0.357, 0.20)], oben=False, unten=False)  # innen bis in den Helm hinunter, sonst sieht man von oben durch den Spalt auf den Boden
+    scheiteltuch(g, k, 0.80, 2, False, quer=True); l = stelle((0, 0, 0), (0, 0, 1), (0, 1, 0)); m = l[0].astype(F); vorher = len(g.teile)  # gelegte Decke zwischen Wulst und Helmgrat, alles unter dem Wulst bleibt blankes Eisen
+    r = [(z, b, 0.028, 0.018, 0, y) for z, b, y in ((-0.420, 0.030, 0.812), (-0.350, 0.040, 0.915), (-0.215, 0.047, 0.961), (0.0, 0.050, 0.977), (0.215, 0.047, 0.961), (0.350, 0.040, 0.915), (0.420, 0.030, 0.812))]; kamm = rohrform(r, weich=0.03); g.form(lambda p: kamm(p @ m), eisen)
+    g.formen([(niete((0, y, z), (0, 1, z), 0.020), GOLDEN) for z, y in ((-0.215, 0.990), (0.0, 1.005), (0.215, 0.990))]); g.huelle(r, lage=l, nur=g.teile[vorher:]); return f
 
 
 def pistoleer():
@@ -1177,7 +1186,7 @@ def pistoleer():
     for seite, s in SEITEN.items():
         g = f["leg-" + seite]; schuh = stiefel(f, seite, STIEFELLEDER, -0.38); hose, _ = bein(f, seite, LEIN, seed=42, bund=-0.38)
         r2, t = schoss(f, seite, VOLK, -0.52, 0.004, seed=28, offen=0.34)
-        bein_huelle(f, seite, schuh[:5], [(-0.62, 0.172, 0.190, 0.08)], r2); a = arm(f, seite, VOLK, kurz=-0.76, rolle=False, seed=16, kappe=False); schulterkappe(f, seite, VOLK, 16, klappe=GOLDBORTE); g = f["arm-" + seite]; m = 0.205 * s
+        bein_huelle(f, seite, schuh[:5], [(-0.62, 0.172, 0.190, 0.08)], r2); a = arm(f, seite, VOLK, kurz=-0.76, rolle=False, seed=16, kappe=GOLDBORTE); g = f["arm-" + seite]; m = 0.205 * s
         stulpe = [(-0.80, 0.176, 0.186, 0.08, m), (-0.785, 0.192, 0.202, 0.09, m), (-0.62, 0.198, 0.208, 0.09, m), (-0.605, 0.184, 0.194, 0.08, m)]
         stueck(g, stulpe, LEIN, lambda h: stauch(h, -0.82, -0.6, 1.4, 3), 0.007, huelle=False)
         knoepfe(g, [(m + x * s, -0.695, 0.208) for x in (-0.09, 0.0, 0.09)], GOLDEN, 0.021); g.huelle(a[:4] + stulpe + a[-5:])
@@ -1208,7 +1217,7 @@ def machine_gunner():
         g = f["leg-" + seite]; schuh = stiefel(f, seite, STIEFELLEDER, -0.62, schnur=True); hose, _ = bein(f, seite, WOLLE_GRAU, seed=52, bund=-0.62)
         wickel = [(-0.60, 0.166, 0.176, 0.07), (-0.585, 0.176, 0.186, 0.08), (-0.40, 0.180, 0.190, 0.08), (-0.385, 0.170, 0.180, 0.07)]
         stueck(g, wickel, WOLLE, lambda h: stauch(h, -0.63, -0.37, 3.6, 7 + s), 0.012, huelle=False); r2, t = schoss(f, seite, VOLK, -0.46, 0.030, seed=38, offen=0.10)
-        bein_huelle(f, seite, schuh, wickel[:3], r2); a = arm(f, seite, VOLK, STIEFELLEDER, kurz=-0.60, rolle=False, seed=26, kappe=False); schulterkappe(f, seite, VOLK, 26, klappe=mit(VOLK, labs=VOLK.labs * [0.86, 1, 1])); g = f["arm-" + seite]; m = 0.205 * s
+        bein_huelle(f, seite, schuh, wickel[:3], r2); a = arm(f, seite, VOLK, STIEFELLEDER, kurz=-0.60, rolle=False, seed=26, kappe=mit(VOLK, labs=VOLK.labs * [0.86, 1, 1])); g = f["arm-" + seite]; m = 0.205 * s
         stulpe = [(-0.80, 0.150, 0.160, 0.07, m), (-0.62, 0.196, 0.206, 0.09, m), (-0.56, 0.206, 0.216, 0.09, m), (-0.55, 0.190, 0.200, 0.08, m)]
         q = stueck(g, stulpe, STIEFELLEDER, huelle=False); g.form(naht(q, [[(m - 0.2, -0.585), (m + 0.2, -0.585)]]), FADEN); g.huelle(a[:4] + stulpe + a[-5:])
     g = f["torso"]; _, t = rumpf(f, VOLK, seed=43, falte=0.012)
@@ -1221,7 +1230,8 @@ def machine_gunner():
     stueck(g, kragen, mit(VOLK, labs=VOLK.labs * [0.86, 1, 1]))
     g.formen([(auflage(rohrform(kragen), rechteck(0.115 * s, 1.135, 0.060, 0.036, 0.008), 0.014), GOLDBORTE) for s in (1, -1)])
     gesicht(f, "warm", "#5a4a3a", "braun", nase=1.35, offen=0.88, brauenlage=-0.10, buschig=1.4); frisur_kurz(f, "braun", nacken=0.05, kotelett=0.24, seed=14)
-    schnurrbart(f, "braun", 0.21, 0.065, 0.042, 0.195); eisenhut(f); return f
+    schnurrbart(f, "braun", 0.21, 0.065, 0.042, 0.195)
+    t = eisenhut(f); scheiteltuch(f["head"], t, 0.665, 11, False); f["head"].form(strap(grow(t, 0.024), (0, 0.690, 0), (0, 1, 0), 0.066, 0.020, 0.006), GURT); return f  # Stoffbezug, von einem Lederband gehalten: Die Krempe bleibt Stahl
 
 
 def rocketeer():
@@ -1257,7 +1267,8 @@ def rocketeer():
     g.form(lambda p: np.maximum(np.maximum(lasche(p) - 0.005, np.abs(bogen_(p, -1)[:, 1] - 0.418) - 0.0065), np.abs((p[:, 0] / 0.05) % 1 - 0.5) * 0.05 - 0.016), FADEN)
     g.huelle(schutz, ecke=1, grat=True, biegen=bogen_, nur=g.teile[vorher:]); fransen(g, 0.31, -0.426, "schwarz", 19, 6, 0.29, (0.12, 0.25))  # darunter fällt das Haar heraus
     for s in (1, -1): g.form(naht(rohrform(KOPF, mehr=0.034), [curve([(0.33 * s, 0.05), (0.325 * s, 0.48), (0.22 * s, 0.625), (0.0, 0.632)], False, 5)]), FADEN)
-    kappe = stueck(g, [(0.575, 0.388, 0.388, 0.12), (0.600, 0.434, 0.434, 0.14), (0.74, 0.428, 0.428, 0.17), (0.84, 0.355, 0.355, 0.20), (0.885, 0.22, 0.22, 0.17)], leder, kappe=0.03, weich=0.045)
+    kappe = stueck(g, [(0.575, 0.388, 0.388, 0.12), (0.600, 0.434, 0.434, 0.14), (0.74, 0.428, 0.428, 0.17), (0.84, 0.355, 0.355, 0.20), (0.885, 0.22, 0.22, 0.17)], VOLK, lambda h: falten(h, 0.93, 0.66, 13, 0.055, 0.05, 23, 1.0), 0.013, 0.03, weich=0.045)  # oben Stoff mit Lederstreifen, die Klappen sind Leder
+    g.form(strap(kappe, (0, 0.728, 0), (0, 1, 0), 0.026, 0.014, 0.006), leder)
     g.form(lambda p: np.maximum(np.maximum(kappe(p) - 0.013, np.abs(p[:, 0]) - 0.040), 0.71 - p[:, 1]), GURT)
     for x in (-0.028, 0.028): g.form(lambda p, x=x: np.maximum(np.sqrt((kappe(p) - 0.014) ** 2 + (p[:, 0] - x) ** 2) - 0.0055, 0.71 - p[:, 1]), FADEN)
     wangenklappen(f, leder, 0.10, GOLDEN); brille(f); return f
@@ -1845,7 +1856,7 @@ def koepfe_der_feinde(wahl, probe):
         if wahl and name not in wahl: continue
         os.makedirs(ziel, exist_ok=True); blatt_, netz = bauen({"head": mach()["head"]}, 256 if probe else 1024 if mach is archer else 512, 1 if probe else 2, 5 if probe else RAND)  # die Kapuze des Bogenschützen steht im Kampf oft groß im Bild
         j = {"asset": {"version": "2.0", "generator": "figuren.py"}, "scene": 0, "scenes": [{"name": name, "nodes": [0]}], "nodes": [{"name": "head", "mesh": 0}], "meshes": [], "accessors": [], "bufferViews": [], **_stoff(name)}; daten = bytearray()
-        j["meshes"].append({"name": name + "-head", "primitives": [_netz(j, daten, netz["head"], KOPF_MASS)]}); _glb(os.path.join(ziel, name + ".glb"), j, bytes(daten)); _bild(ziel, name, blatt_); print(f"Feind {volk} {name}: {len(netz['head'][3])} Dreiecke, {time.time() - t:.0f} s", flush=True)
+        j["meshes"].append({"name": name + "-head", "primitives": [_netz(j, daten, netz["head"], KOPF_MASS)]}); _glb(os.path.join(ziel, name + ".glb"), j, bytes(daten)); _bild(ziel, name, blatt_); kopf_ganz(ziel, name, f"{name}_{name}-head"); print(f"Feind {volk} {name}: {len(netz['head'][3])} Dreiecke, {time.time() - t:.0f} s", flush=True)
 
 
 if __name__ == "__main__":

@@ -246,17 +246,17 @@ def charcoal_cape(gross=1.0, unten=0.17):
 
 
 def haube():
-    """Haube am Kopf, für alle, die nur eine Mütze oder Haare tragen: oben ein First wie ein Zelt, um das Gesicht und den First entlang glüht die Volksfarbe."""
+    """Haube am Kopf, für alle, die nur eine Mütze oder Haare tragen: oben ein First wie ein Zelt, um das Gesicht und auf dem ganzen Dach glüht die Volksfarbe, die Seiten sind rußiges Leder."""
     g = Glied(GELENKE["head"]); l = stelle((0, 0, 0), (0, 0, 1), (0, 1, 0)); m = l[0].astype(F); y = 0.455  # sie läuft von hinten nach vorn: y ist hier die Tiefe, z die Höhe
     aussen = [(-0.64, 0.20, 0.25, 0.16, 0, y - 0.02), (-0.58, 0.36, 0.42, 0.24, 0, y - 0.02), (-0.42, 0.49, 0.54, 0.28, 0, y), (-0.10, 0.530, 0.585, 0.27, 0, y + 0.01), (0.28, 0.530, 0.585, 0.26, 0, y + 0.01)]
     lippe = [(0.35, 0.550, 0.610, 0.27, 0, y + 0.01), (0.42, 0.540, 0.600, 0.26, 0, y + 0.01), (0.46, 0.500, 0.555, 0.24, 0, y + 0.01)]; innen = [(0.43, 0.460, 0.510, 0.22, 0, y), (0.20, 0.34, 0.36, 0.16, 0, y - 0.03)]
     def first(p, k=1): x, t, z = p[..., 0], p[..., 1], p[..., 2]; hoch = stufe(z, 0.45, 1.0); vor = np.clip((t - 0.25) / 0.20, 0, 1); return p + (k * np.stack([0 * x, 0.12 * vor * hoch, 0.17 * hoch * np.clip(1 - np.abs(x) / 0.46, 0, 1) * np.clip((t + 0.70) / 0.5, 0, 1)], -1)).astype(p.dtype)
     k = rohrform(aussen + lippe, kappe=0.02, weich=0.05); loch = rohrform([(-0.1, 0.43, 0.48, 0.22, 0, y), (0.34, 0.44, 0.49, 0.22, 0, y), (0.44, 0.49, 0.55, 0.26, 0, y), (0.60, 0.53, 0.59, 0.28, 0, y)]); kern = cut(k, loch); lok = lambda p: first((p @ m).astype(F), -1)
-    fuge = lambda a: np.where(a[:, 2] > 0.3, np.abs(np.abs(a[:, 0]) - 0.30 + 0.05 * a[:, 1]), 9.0)  # eine Naht auf jeder Dachseite
+    fuge = lambda a: np.where(a[:, 2] > 0.3, np.abs(np.abs(a[:, 0]) - 0.40 + 0.05 * a[:, 1]), 9.0)  # eine Naht auf jeder Dachseite
     teile = [g.form(lambda p: uneven(kern, lambda a: 1 - 0.9 * np.exp(-(fuge(a) / 0.014) ** 2), 0.012)(lok(p)) * 0.85, leder(0.45, 1.20, 5))]
     teile.append(g.form(lambda p: (lambda a: np.maximum(kern(a) - 0.008, 0.7 * np.maximum(np.abs(fuge(a) - 0.034) - 0.007, 0.05 * (np.abs((a[:, 1] * 13) % 1 - 0.3) - 0.3))))(lok(p)) * 0.85, FADEN))
-    teile.append(g.form(lambda p: strap(k, (0, 0.370, 0), (0, 1, 0), 0.150, 0.020, 0.008)(lok(p)) * 0.85, GLUT)); zack = lambda t: 0.125 + 0.050 * np.abs(((t * 3.1) % 1) * 2 - 1)
-    teile.append(g.form(lambda p: (lambda a: np.maximum(np.maximum(kern(a) - 0.016, np.abs(a[:, 0]) - zack(a[:, 1] - a[:, 2])), np.maximum(np.where(a[:, 1] < -0.3, -0.05, 0.55) - a[:, 2], a[:, 1] - 0.34)) * 0.8)(lok(p)), GLUT))  # über den First und hinten hinunter bis in den Nacken
+    teile.append(g.form(lambda p: strap(k, (0, 0.370, 0), (0, 1, 0), 0.150, 0.020, 0.008)(lok(p)) * 0.85, GLUT)); zack = lambda t, z: 0.125 + 0.185 * stufe(z, 0.45, 0.80) + 0.055 * np.abs(((t * 3.1) % 1) * 2 - 1)  # oben breit, denn von dort sieht man in der Karte nur sie
+    teile.append(g.form(lambda p: (lambda a: np.maximum(np.maximum(kern(a) - 0.016, np.abs(a[:, 0]) - zack(a[:, 1] - a[:, 2], a[:, 2])), np.maximum(np.where(a[:, 1] < -0.3, -0.05, 0.55) - a[:, 2], a[:, 1] - 0.34)) * 0.8)(lok(p)), GLUT))  # über den First und hinten hinunter bis in den Nacken
     g.huelle(aussen + lippe + innen, lage=l, oben=False, unten=True, nur=teile, ecke=2, grat=True, biegen=first); return g
 
 

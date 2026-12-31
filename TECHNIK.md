@@ -660,7 +660,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Volksfarbe: `"cloth"` in `data/player.json`, `data/ai.json` (je Volk) und `data/world.json` (Räuber). `figure.gdshader` färbt nur den Stoff, den der Alpha-Kanal des Bildes nennt (1 = nie, 0,2 = ganz). Alpha ist hier also
   keine Durchsichtigkeit. Ab 20 Blöcken Entfernung verstärkt der Shader die Farbe, sonst wird sie beim Verkleinern blass und Freund und Feind sehen auf der weggezoomten Karte gleich aus.
   Dieselbe Farbe tönt schlichte Formen ohne Modell. Lebensbalken und Dreieck eines Gegners sind immer rot (`health_bar.gdshader`). Gleiche Figuren eines Volkes teilen sich eine Oberfläche, wer eine davon ändert, ändert alle.
-- Ab gut 10 Blöcken zeichnet Godot einfachere Fassungen der Figuren (`LOD_BIAS` in `figure.gd`). Fehlt aus der Nähe ein Teil von Hut oder Saum, ist der Wert zu klein.
+- Ab gut 10 Blöcken zeichnet Godot einfachere Fassungen der Figuren (`LOD_BIAS` in `figure.gd`). Fehlt aus der Nähe ein Teil von Hut oder Saum, ist der Wert zu klein. Der Kopf behält überall alle
+  Dreiecke, denn aus der Karte sieht man fast nur ihn, und vereinfacht knickten Kreuz und Grat auf dem Helm: `generate/lods` = 2 in seiner `.glb.import`, das schreibt `kopf_ganz()` beim Malen.
 - Neue Figur = Modell mit denselben sechs Teilen und Bewegungen (`tools/malen/figuren.py`) und der Name als `"model"` in den Daten. Danach `tools/malen/aufnahme.py` für ihr Bild in den Fenstern.
 - Frisches Gelände trägt erst, wenn seine Kollision geladen ist. Figur und Einheiten warten so lange (`has_collision` in `WorldAccess`), sonst
   fallen sie endlos durch die Welt.

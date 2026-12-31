@@ -153,6 +153,47 @@ func test_everybody_wears_the_folk_colour() -> void:
 		assert_float(lowest).override_failure_message("%s: Alpha %.2f" % [id, lowest]).is_greater(0.19)
 
 
+## In der Karte sieht man von einem Soldaten fast nur den Kopf. Senkrecht von oben ist er bei jeder Einheit, eigen oder fremd, mindestens zur Hälfte Volksfarbe: Blankes Blech ist bei Freund und Feind gleich grau.
+func test_from_above_every_head_shows_the_folk_colour() -> void:
+	var nations: Dictionary = GameData.load_json(GameData.AI_PATH)["nations"]
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	for folk: String in [""] + nations.keys():
+		for unit: String in units:
+			var people: Dictionary = nations[folk]["people"] if folk != "" else {}
+			var figure: Figure = auto_free(Figure.create(units[unit]["model"], 1.7, Color.WHITE, people.get(unit, people.get("default", ""))))
+			add_child(figure)
+			var share: float = _dyed_from_above(figure.find_child("head", true, false) as MeshInstance3D)
+			assert_float(share).override_failure_message("%s, %s: von oben %.0f %% Volksfarbe" % [folk, unit, share * 100.0]).is_greater_equal(0.5)
+
+
+## Anteil der gefärbten Fläche, wenn man senkrecht auf dieses Teil und alles schaut, was daran hängt: ein kleines Bild aus der jeweils höchsten Stelle.
+func _dyed_from_above(part: MeshInstance3D) -> float:
+	const CELL: float = 0.02
+	var top: Dictionary[Vector2i, float] = {}
+	var dyed: Dictionary[Vector2i, bool] = {}
+	for mesh: MeshInstance3D in [part] + part.find_children("*", "MeshInstance3D", true, false):
+		var picture: Image = ((mesh.material_override as ShaderMaterial).get_shader_parameter("picture") as Texture2D).get_image()
+		var arrays: Array = mesh.mesh.surface_get_arrays(0)
+		var corners: PackedVector3Array = mesh.global_transform * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		var spots: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i: int in range(0, indices.size(), 3):
+			var a: Vector3 = corners[indices[i]]
+			var b: Vector3 = corners[indices[i + 1]]
+			var c: Vector3 = corners[indices[i + 2]]
+			var flat := Rect2(a.x, a.z, 0, 0).expand(Vector2(b.x, b.z)).expand(Vector2(c.x, c.z))
+			for x: int in range(ceili(flat.position.x / CELL), floori(flat.end.x / CELL) + 1):
+				for z: int in range(ceili(flat.position.y / CELL), floori(flat.end.y / CELL) + 1):
+					var hit: Variant = Geometry3D.ray_intersects_triangle(Vector3(x * CELL, 10.0, z * CELL), Vector3.DOWN, a, b, c)
+					if hit == null or (hit as Vector3).y <= top.get(Vector2i(x, z), -INF):
+						continue
+					top[Vector2i(x, z)] = (hit as Vector3).y
+					var weight: Vector3 = Geometry3D.get_triangle_barycentric_coords(hit, a, b, c)
+					var spot: Vector2 = spots[indices[i]] * weight.x + spots[indices[i + 1]] * weight.y + spots[indices[i + 2]] * weight.z
+					dyed[Vector2i(x, z)] = picture.get_pixelv(Vector2i(spot * Vector2(picture.get_size() - Vector2i.ONE))).a < 0.6
+	return float(dyed.values().count(true)) / maxi(1, dyed.size())
+
+
 ## Name -> Modell aller Einheiten und Klassen; getrennt benannt, weil es den Schützen als Einheit und als Klasse gibt.
 func _models() -> Dictionary[String, String]:
 	var result: Dictionary[String, String] = {}
