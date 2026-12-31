@@ -13,9 +13,9 @@ class Driver extends "res://_schau/film.gd":
 		Input.action_press("map_rotate_right", 0.2); await warte(2.4); Input.action_release("map_rotate_right")  # langsam um das Dorf
 		var k: Button = bau_knopf("Hütte"); await maus_zu(k.get_global_rect().get_center(), 0.8); await maus_klick(); await warte(0.2)
 		var platz_: Variant = freier_platz(Vector3i(3, 2, 3), Vector2i(-18, 40), 4); print("* Bauplatz ", platz_)
-		await maus_zu(auf_karte(Vector3(platz_) + Vector3(1.5, 0.0, 1.5)), 1.1); await warte(0.3); await maus_klick(); await warte(0.2); await maus_klick(MOUSE_BUTTON_RIGHT)
+		await maus_zu(auf_karte(Vector3(platz_) + Vector3(1.5, 0.0, 1.5)), 1.1); await warte(0.3); await maus_klick()
 		print("* Gebäude: ", v.buildings.size(), " Bauplatz: ", p._build_mode._problem)
-		await warte(1.3)
+		await warte(1.5)
 		var kasten_ := Rect2(auf_karte(trupp[0].global_position), Vector2.ZERO)
 		for u: Node3D in trupp: kasten_ = kasten_.expand(auf_karte(u.global_position + Vector3(0, 0.9, 0)))
 		kasten_ = kasten_.grow(26.0); await maus_zu(kasten_.position, 0.7); await maus_knopf(MOUSE_BUTTON_LEFT, true); await maus_zu(kasten_.end, 0.7); await maus_knopf(MOUSE_BUTTON_LEFT, false)
