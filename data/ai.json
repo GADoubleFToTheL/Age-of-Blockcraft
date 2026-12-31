@@ -22,7 +22,7 @@
 			"cloth": "#d8392c",
 			"hello": "Deine Nachbarn sind die Eberleute. Sie kommen früh und kämpfen von nah: Stell ihnen eigene Keulenkämpfer in den Weg, später Türme und Schützen.",
 			"icon": "icons/nations/boar",
-			"people": { "default": "boar_pelt", "slinger": "boar_roll", "archer": "boar_roll", "crossbowman": "boar_roll", "pistoleer": "boar_trim", "machine_gunner": "boar_trim", "rocketeer": "boar_trim", "leader": "boar_lord" },
+			"people": { "default": "boar_pelt", "slinger": "boar_roll", "archer": "boar_roll", "crossbowman": "boar_roll", "knight": "boar_roll", "pistoleer": "boar_trim", "machine_gunner": "boar_trim", "rocketeer": "boar_trim", "leader": "boar_lord" },
 			"houses": {
 				"storehouse": { "part": "nations/boar_storehouse" },
 				"hut": { "part": "nations/boar_hut" },

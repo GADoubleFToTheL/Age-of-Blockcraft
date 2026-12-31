@@ -1,7 +1,7 @@
 """Woran man die drei Gegner-Völker erkennt: Aufsteckteile für ihre Leute. Welche Figur welches Teil trägt, steht in data/ai.json unter "nations".
 
 Jedes Volk hat eine eigene Form, die schon als schwarzer Schatten genügt, auch 40 Bildpunkte hoch in der Karte und von jeder Seite:
-  Eberleute    ein U: zwei Hauer steigen neben dem Kopf aus einem Eberfell auf, das über Schultern und Rücken liegt und vorn offen ist, über den Rücken läuft ein Borstenkamm. Schwer (pelt), schmal für Schützen (roll), klein für die Röcke der Pulverzeit (trim)
+  Eberleute    ein U: zwei Hauer steigen neben dem Kopf aus einem Eberfell auf, das als dicke Rolle um Schultern und Rücken liegt und vorn offen ist, über den Rücken läuft ein Borstenkamm. Schwer (pelt), schmal für Schützen und Ritter (roll), klein für die Röcke der Pulverzeit (trim)
   Falkenleute  ein V: zwei Schwingen aus langen Federn hinter den Schultern, zwischen ihnen bleibt der Kopf frei
   Köhlerleute  ein A: Haube mit First, enger dicker Lederkragen, ein Umhang, der unten weit ausschwingt, die Säume glühen
 Die Teile sitzen an Hals, Schulter und Rücken. Helm, Hut, Krone und Waffe bleiben frei, daran erkennt man Rang und Waffe.
@@ -81,13 +81,15 @@ def kamm(g, linie, aus, laengen, dick=0.095, seed=0, neigung=0.55):
     g.form(*zotteln(koerper, feld, 0.012, BORSTEN, 0.90))
 
 
-def fellstola(g, weg, seed=3, ringe=26, hell=0.34):
+def fellstola(g, weg, seed, hell, ringe=34):
     """Ein Eberfell, über die Schultern gelegt und vorn offen wie ein Revers: Zwischen Kinn und Fell bleibt der Hals frei. Rund um den Hals geschlossen sah es von vorn aus wie ein zweiter Vollbart.
+    Hinten ist es eine volle Rolle: Flach und gefächert sah es aus wie zwei Flügel.
     weg: linke Hälfte von der Spitze auf der Brust über die Schulter bis zur Mitte des Rückens, je Punkt (x, y, z, halbe Breite, halbe Dicke, Neigung in Grad: 0 = hängt senkrecht, 90 = liegt flach). hell: so viel heller wird das Fell zum Saum hin."""
     l = weich(weg, ringe // 2); q = np.concatenate([l, l[-2::-1] * [-1, 1, 1, 1, 1, 1]]); n = len(q); b = Bahn(q[:, :3], (0, 1, 0)); lang = float(np.sqrt((np.diff(q[:, :3], axis=0) ** 2).sum(1)).sum())
-    c, s = np.cos(np.radians(q[:, 5]))[:, None], np.sin(np.radians(q[:, 5]))[:, None]; weg_, hals = b.A[:, :, 0].copy(), b.A[:, :, 2].copy(); b.A[:, :, 0], b.A[:, :, 2] = c * weg_ + s * hals, c * hals - s * weg_  # x zeigt vom Körper weg, z zum Hals
-    franse = np.where(np.arange(n) % 2, 0.15, 0.0) * np.random.default_rng(seed).uniform(0.4, 1.5, n) * q[:, 3]; halb, dick = q[:, 3] + franse / 2, q[:, 4]; bei = lambda t, a: np.interp(t, np.linspace(0, 1, n), a)
-    duenn = lambda t, w: 0.30 + 0.70 * np.clip((w + bei(t, halb + franse / 2)) / (1.5 * bei(t, halb)), 0, 1)  # am Hals dick, am Saum dünn und eng am Körper: überall gleich dick wäre es eine Wurst
+    c, s = np.cos(np.radians(q[:, 5]))[:, None], np.sin(np.radians(q[:, 5]))[:, None]; hin = b.A[:, :, 1]; hals = [0, 1, 0] - hin * hin[:, 1:2]; hals /= np.sqrt((hals ** 2).sum(1, keepdims=True)); weg_ = np.cross(hin, hals); b.A[:, :, 0], b.A[:, :, 2] = c * weg_ + s * hals, c * hals - s * weg_  # x zeigt vom Körper weg, z zum Hals, gemessen an der Senkrechten: Bahn dreht ihre Achsen unterwegs mit, dann lag das Fell hinten flach und sah aus wie Flügel
+    franse = np.where(np.arange(n) % 2, 0.30, 0.0) * np.random.default_rng(seed).uniform(0.4, 1.5, n) * q[:, 3]; halb, dick = q[:, 3] + franse / 2, q[:, 4]; bei = lambda t, a: np.interp(t, np.linspace(0, 1, n), a)
+    eng = 0.7 * stufe(np.abs(np.linspace(-1, 1, n)), 0.45, 0.80)  # nur vorn läuft der Saum dünn aus
+    duenn = lambda t, w: 1 - bei(t, eng) * (1 - np.clip((w + bei(t, halb + franse / 2)) / (1.5 * bei(t, halb)), 0, 1))
     def flach(p): x, t, w = p[..., 0], p[..., 1], p[..., 2]; d = bei(t, dick); return b(np.stack([(x + d) * duenn(t, w) - d, t, w], -1))
     r = g.huelle([(i / (n - 1), dick[i], halb[i], 0.95 * dick[i], 0, -franse[i] / 2) for i in range(n)], ecke=2, biegen=flach, unten=True, dichte=1.3)
     r.hoch = np.median(np.sqrt(((r.V[1:] - r.V[:-1]) ** 2).sum(-1)), 1); r.breit[0] *= 0.25  # Bildpunkte nach der wahren Länge des gebogenen Wegs, dafür wenige auf der Seite zum Körper: Mit der halben Schärfe wurde aus Fell Rinde
@@ -102,9 +104,9 @@ def fellstola(g, weg, seed=3, ringe=26, hell=0.34):
         a = np.sqrt(x * x + w * w); return (a * (a - 1) / np.maximum(np.sqrt((x / (d * e)) ** 2 + (w / o) ** 2), 1e-3) * 0.8).astype(F)
     k = type("Fell", (), {"rund": staticmethod(lambda p: ((lage(p)[:, 1] - 0.5) * lang, lage(p)[:, 2])), "halb": lang / 2, "von": -0.45, "bis": 0.45})
     grob, fein, strich = bueschel(k.halb, 0.15, 0.13, 2.2, seed - 1, 1.25, 0.7, 0.45), bueschel(k.halb, 0.036, 0.09, 3.4, seed + 2, 1.2, 1.0, 0.5), gekaemmt(k.halb, 0.05, seed)
-    def zotten(s, y):  # die Zotten fallen vom Hals zum Saum, auf der Brust dazu nach unten
-        t = s / lang + 0.5; o = bei(t, halb); s = s + np.interp(t, [0, 0.22, 0.40, 0.60, 0.78, 1], [0.9, 0.7, 0, 0, -0.7, -0.9]) * (o - y); (h, u), (m, v), (l, x) = grob(s, y), fein(s, y), strich(s, y)
-        return h * 0.60 + m * 0.28 + l * 0.12, 0.52 * u + 0.40 * v + 0.12 * x - 0.30 + 0.7 * hell * np.maximum(stufe(-y / o, 0.15, 0.95), stufe(np.abs(t - 0.5), 0.40, 0.49))
+    def zotten(s, y):  # die Zotten hängen überall senkrecht, auch auf der Brust, wo das Fell schräg läuft
+        t = s / lang + 0.5; o = bei(t, halb); s = s + np.interp(t, [0, 0.15, 0.26, 0.74, 0.85, 1], [0.9, 0.7, 0, 0, -0.7, -0.9]) * (o - y); (h, u), (m, v), (l, x) = grob(s, y), fein(s, y), strich(s, y)
+        return h * 0.60 + m * 0.28 + l * 0.12, 0.66 * u + 0.40 * v + 0.12 * x - 0.10 + 0.7 * hell * np.maximum(stufe(-y / o, 0.15, 0.95), stufe(np.abs(t - 0.5), 0.40, 0.49))
     g.form(*zotteln(koerper, auf(k, zotten), 0.022, KEILER, 0.80, edge=0.16, dirt=0.22))
 
 
@@ -123,32 +125,33 @@ def lappen(g, x, breit, unten, schraeg, seed, ab=0.0):
     t = stueck(g, r, VOLK, lambda k: falten(k, HALS, unten - 0.05, 9, 0.050, 0.04, seed, 1.0), 0.014, ecke=0, oben=False, biegen=reisst); g.huellen[-1].nur = [t]
 
 
-FELLE = {  # Verlauf je Fassung, linke Hälfte: von der Brust über die Schulter zum Rücken (siehe fellstola). Auf dem Rücken hängt das schwere Fell weit herunter
-    "pelt": [(0.190, 0.76, 0.365, 0.030, 0.030, 0), (0.265, 0.90, 0.395, 0.110, 0.062, 8), (0.385, 1.07, 0.395, 0.140, 0.080, 28), (0.530, 1.225, 0.200, 0.185, 0.088, 58), (0.585, 1.240, -0.085, 0.210, 0.092, 63), (0.465, 1.155, -0.370, 0.235, 0.092, 40), (0.210, 1.040, -0.475, 0.300, 0.090, 12), (0.0, 1.020, -0.495, 0.320, 0.090, 8)],
-    "roll": [(0.215, 0.87, 0.365, 0.028, 0.028, 0), (0.280, 0.985, 0.398, 0.090, 0.056, 8), (0.385, 1.11, 0.390, 0.115, 0.072, 28), (0.500, 1.210, 0.200, 0.150, 0.078, 60), (0.545, 1.220, -0.060, 0.165, 0.082, 68), (0.440, 1.185, -0.335, 0.165, 0.082, 40), (0.205, 1.155, -0.450, 0.165, 0.082, 14), (0.0, 1.150, -0.470, 0.165, 0.082, 10)],
-    "trim": [(0.240, 0.93, 0.350, 0.024, 0.026, 0), (0.290, 1.035, 0.380, 0.074, 0.048, 8), (0.378, 1.135, 0.365, 0.094, 0.060, 28), (0.478, 1.205, 0.195, 0.120, 0.066, 56), (0.512, 1.212, -0.050, 0.130, 0.070, 62), (0.410, 1.190, -0.310, 0.124, 0.070, 36), (0.195, 1.180, -0.420, 0.124, 0.070, 14), (0.0, 1.178, -0.436, 0.124, 0.070, 10)],
-    "lord": [(0.200, 0.66, 0.380, 0.036, 0.034, 0), (0.290, 0.83, 0.420, 0.130, 0.072, 8), (0.425, 1.04, 0.430, 0.165, 0.092, 28), (0.590, 1.175, 0.240, 0.215, 0.100, 52), (0.655, 1.175, -0.085, 0.240, 0.106, 60), (0.505, 1.100, -0.400, 0.285, 0.106, 38), (0.230, 1.000, -0.530, 0.370, 0.104, 12), (0.0, 0.975, -0.555, 0.390, 0.104, 8)]}
+FELLE = {  # Verlauf je Fassung, linke Hälfte: von der Brust über die Schulter zum Rücken (siehe fellstola). Hinten läuft es waagerecht und hängt senkrecht: Liefe es dort als V zusammen, läse man Flügel, und die gehören den Falkenleuten
+    "pelt": [(0.265, 0.87, 0.375, 0.030, 0.030, 0), (0.320, 0.97, 0.400, 0.110, 0.062, 10), (0.410, 1.085, 0.390, 0.140, 0.080, 62), (0.520, 1.175, 0.215, 0.185, 0.110, 70), (0.545, 1.160, -0.085, 0.220, 0.145, 22), (0.490, 1.115, -0.360, 0.265, 0.135, 6), (0.250, 1.105, -0.465, 0.270, 0.125, 2), (0.0, 1.105, -0.475, 0.270, 0.122, 2)],
+    "roll": [(0.265, 0.935, 0.375, 0.028, 0.028, 0), (0.315, 1.020, 0.400, 0.090, 0.056, 10), (0.395, 1.118, 0.387, 0.115, 0.072, 65), (0.490, 1.205, 0.205, 0.150, 0.092, 80), (0.500, 1.190, -0.075, 0.180, 0.120, 30), (0.440, 1.160, -0.340, 0.190, 0.108, 10), (0.220, 1.160, -0.440, 0.190, 0.102, 4), (0.0, 1.160, -0.450, 0.190, 0.101, 4)],
+    "trim": [(0.270, 0.975, 0.358, 0.024, 0.026, 0), (0.310, 1.055, 0.380, 0.074, 0.048, 12), (0.383, 1.140, 0.363, 0.094, 0.060, 70), (0.475, 1.205, 0.195, 0.122, 0.072, 90), (0.505, 1.200, -0.055, 0.145, 0.088, 45), (0.430, 1.185, -0.315, 0.145, 0.086, 20), (0.210, 1.190, -0.415, 0.145, 0.086, 12), (0.0, 1.190, -0.425, 0.145, 0.086, 12)],
+    "lord": [(0.275, 0.790, 0.395, 0.036, 0.034, 0), (0.345, 0.905, 0.425, 0.130, 0.072, 10), (0.450, 1.055, 0.425, 0.165, 0.092, 60), (0.570, 1.155, 0.235, 0.215, 0.125, 68), (0.600, 1.140, -0.085, 0.260, 0.165, 22), (0.540, 1.085, -0.405, 0.315, 0.155, 6), (0.275, 1.075, -0.525, 0.320, 0.145, 2), (0.0, 1.075, -0.535, 0.320, 0.142, 2)]}
 
 
-def schulterpelz(g, s):
-    """Fell über der Schulter des Anführers: verdeckt das Hermelin, das sonst weiß durch das braune Fell stößt. Oben dunkel, sonst sieht seine Kuppe über dem Umhang genauso aus."""
-    m = 0.605 * s; r = [(0.90, 0.212, 0.226, 0.09, m + 0.010 * s, -0.10), (0.95, 0.254, 0.268, 0.11, m + 0.016 * s, -0.10), (1.08, 0.250, 0.263, 0.12, m + 0.014 * s, -0.10), (1.20, 0.205, 0.216, 0.13, m + 0.004 * s, -0.10), (1.255, 0.125, 0.135, 0.11, m, -0.10)]
-    k = rohrform(r, kappe=0.03, bogen=True); t, w = zotteln(k, auf(k, lambda a, y: (lambda h, u: (h, (0.75 - 0.50 * stufe(y, 1.10, 1.17)) * u + 0.34 * stufe(1.10 - y, 0.05, 0.22)))(*pelz(k.halb, 0.17, 0.042, 41 + s)(a, y))), 0.020, KEILER, 0.90)
-    g.huelle(r, grat=True, biegen=saum(12, 0.05, 0.90, 0.10, 7 + s, -0.1), nur=[g.form(common(t, zacken(k, k.von, 0.07, 0.13, 5 + s)), w)])
+def schulterpelz(s):
+    """Fell über der Schulter des Anführers: verdeckt das Hermelin, das sonst weiß durch das braune Fell stößt. Darum dreht es sich auch mit dem Arm. Oben dunkel, sonst sieht seine Kuppe über dem Umhang genauso aus."""
+    g = Glied(GELENKE["arm-left" if s > 0 else "arm-right"]); m = 0.205 * s
+    r = [(-0.20, 0.212, 0.222, 0.09, m + 0.010 * s), (-0.15, 0.250, 0.258, 0.11, m + 0.016 * s), (-0.02, 0.246, 0.252, 0.12, m + 0.014 * s), (0.07, 0.216, 0.222, 0.11, m + 0.006 * s), (0.120, 0.174, 0.180, 0.10, m), (0.145, 0.120, 0.126, 0.08, m)]
+    k = rohrform(r, kappe=0.03, bogen=True); t, w = zotteln(k, auf(k, lambda a, y: (lambda h, u: (h, (0.75 - 0.50 * stufe(y, 0.0, 0.07)) * u + 0.34 * stufe(-y, 0.05, 0.22)))(*pelz(k.halb, 0.17, 0.042, 41 + s)(a, y))), 0.020, KEILER, 0.90)
+    g.form(common(t, zacken(k, k.von, 0.07, 0.13, 5 + s)), w); g.huelle(r, grat=True, biegen=saum(12, 0.05, -0.20, 0.10, 7 + s, 0.0)); return g
 
 
 def boar():
-    """Drei Fassungen: schweres Fell für alle, die von nah kämpfen, ein schmales für Schützen (der Köcher bleibt frei) und ein kleiner Besatz auf den Röcken der Pulverzeit. Der Anführer trägt das größte Fell und die einzigen langen Hauer."""
+    """Drei Fassungen: schweres Fell für alle, die von nah kämpfen, ein schmales für Schützen (der Köcher bleibt frei) und Ritter (seine Platten auch) und ein kleiner Besatz auf den Röcken der Pulverzeit. Der Anführer trägt das größte Fell und die einzigen langen Hauer."""
     h = HALS; pelz_, rolle, besatz, herr = (Glied(GELENKE["torso"]) for _ in range(4)); d = lambda g, k, dick: [hauer(g, [(0.44, h - 0.02, 0.04), (0.60, h + 0.05, 0.13), (0.745, h + 0.06 + 0.20 * k, 0.17), (0.79, h + 0.07 + 0.50 * k, 0.13), (0.755, h + 0.08 + 0.80 * k, 0.06), (0.69, h + 0.09 + k, 0.01)], dick, s, 0.30) for s in (-1, 1)]
-    for g, art, seed in ((pelz_, "pelt", 3), (rolle, "roll", 5), (besatz, "trim", 8), (herr, "lord", 4)): fellstola(g, FELLE[art], seed)
-    halslatz(pelz_); [schulterpelz(herr, s) for s in (1, -1)]
+    for g, art, seed, hell in ((pelz_, "pelt", 3, 0.42), (rolle, "roll", 5, 0.14), (besatz, "trim", 8, 0.10), (herr, "lord", 4, 0.46)): fellstola(g, FELLE[art], seed, hell)  # die langen Zotten der schweren Felle liegen mehr im Schatten
+    halslatz(pelz_)
     for g, k in ((pelz_, 1.0), (herr, 1.0)):
         for x, b, u, sch, n, ab in ((-0.245, 0.150, 0.50, 0.5, 31, 0), (0.250, 0.145, 0.42, -0.6, 32, 0), (0.0, 0.160, 0.33, 0.35, 33, 0.03)): lappen(g, x, b, u - 0.10 * (g is herr), sch, n, ab)
-    kamm(pelz_, weich([(0, h + 0.10, -0.49), (0, h - 0.02, -0.560), (0, h - 0.18, -0.590), (0, h - 0.36, -0.595), (0, h - 0.66, -0.555)], 16), (0, 0.6, -0.8), [0.12, 0.25, 0.29, 0.26, 0.19, 0.07])
-    kamm(herr, weich([(0, h + 0.12, -0.54), (0, h - 0.02, -0.625), (0, h - 0.22, -0.665), (0, h - 0.46, -0.670), (0, h - 0.84, -0.600)], 18), (0, 0.6, -0.8), [0.16, 0.36, 0.42, 0.37, 0.26, 0.09], 0.115, 4)
+    kamm(pelz_, weich([(0, h + 0.19, -0.48), (0, h + 0.07, -0.575), (0, h - 0.12, -0.600), (0, h - 0.34, -0.580), (0, h - 0.66, -0.555)], 16), (0, 0.6, -0.8), [0.12, 0.25, 0.29, 0.26, 0.19, 0.07])
+    kamm(herr, weich([(0, h + 0.20, -0.54), (0, h + 0.07, -0.655), (0, h - 0.14, -0.685), (0, h - 0.42, -0.655), (0, h - 0.84, -0.600)], 18), (0, 0.6, -0.8), [0.16, 0.36, 0.42, 0.37, 0.26, 0.09], 0.115, 4)
     d(pelz_, 0.42, 0.100); d(rolle, 0.32, 0.080); d(besatz, 0.22, 0.062)
     for s in (-1, 1): hauer(herr, [(0.50, h - 0.04, 0.14), (0.76, h - 0.06, 0.26), (0.97, h + 0.12, 0.28), (1.04, h + 0.42, 0.22), (0.98, h + 0.72, 0.14), (0.84, h + 0.95, 0.07)], 0.135, s, 0.22)
-    return {"boar_pelt": {"torso": pelz_}, "boar_roll": {"torso": rolle}, "boar_trim": {"torso": besatz}, "boar_lord": {"torso": herr}}
+    return {"boar_pelt": {"torso": pelz_}, "boar_roll": {"torso": rolle}, "boar_trim": {"torso": besatz}, "boar_lord": {"torso": herr, "arm-left": schulterpelz(1), "arm-right": schulterpelz(-1)}}
 
 
 # --- Falkenleute ------------------------------------------------------------------------------------------------------

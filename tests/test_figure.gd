@@ -62,7 +62,7 @@ func test_folk_colour_is_shared_but_never_mixed_up() -> void:
 
 
 ## Woran man ein Volk am Umriss erkennt, hängt am Körper und macht alles mit. Es kostet ein Netz je Figur (eins mehr, wenn auch der Kopf etwas trägt,
-## denn eine Haube dreht sich mit ihm), und alle Teile eines Volks teilen sich eine Oberfläche. Der Körper und seine Größe bleiben, wie sie sind.
+## denn eine Haube dreht sich mit ihm, und beim Anführer noch die Arme), und alle Teile eines Volks teilen sich eine Oberfläche. Der Körper und seine Größe bleiben, wie sie sind.
 func test_a_nation_wears_its_part_on_the_body() -> void:
 	var meshes := func(figure: Figure) -> Array: return figure.find_children("*", "MeshInstance3D", true, false)
 	var plain: Figure = auto_free(Figure.create("gatherer", 1.7, Color.RED))
@@ -72,7 +72,7 @@ func test_a_nation_wears_its_part_on_the_body() -> void:
 		for part: String in nations[id]["people"].values():
 			var figure: Figure = auto_free(Figure.create("gatherer", 1.7, Color.RED, part))
 			var worn: Array = meshes.call(figure).filter(func(mesh: Node) -> bool: return mesh.get_parent().name == mesh.name)
-			assert_int(worn.size()).override_failure_message("%s hängt an keinem Gelenk" % part).is_between(1, 2)
+			assert_int(worn.size()).override_failure_message("%s hängt an keinem Gelenk" % part).is_between(1, 3 if part.ends_with("_lord") else 2)
 			assert_int(meshes.call(figure).size()).is_equal(meshes.call(plain).size() + worn.size())
 			assert_that(figure.get_child(0).transform).is_equal(plain.get_child(0).transform)
 			figure._since_flash = 0.0
