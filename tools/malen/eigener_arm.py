@@ -189,7 +189,7 @@ def schuetzin():
     g.form(naht(grow(w, 0.003), [[(M - x * 0.046, a), (M + x * 0.046, b)] for a, b in zip(stufen, stufen[1:]) for x in (-1, 1)], dick=0.0066, stich=None), mit(FADEN, labs=FADEN.labs * [1.12, 0.8, 0.8]))
     g.formen([(ring(vorn(x * 0.050, y), (0, 0, 1), 0.0105, 0.0042), GOLDEN) for y in stufen for x in (-1, 1)])
     aermel(g, union(t, w), [(-0.780, 0.120, 0.130, 0.07, M)] + schiene + [(-0.530, 0.158, 0.168, 0.08, M)] + oben[1:])
-    r = [(-0.24, 0.206, 0.216, 0.09, M - 0.008), (-0.21, 0.214, 0.224, 0.10, M - 0.010), (-0.02, 0.212, 0.222, 0.11, M - 0.010), (0.075, 0.190, 0.200, 0.12, M - 0.004), (0.140, 0.125, 0.135, 0.09, M)]  # bei der Figur sitzt er am Rumpf (schulterstoff)
+    r = [(-0.24, 0.206, 0.216, 0.09, M - 0.008), (-0.21, 0.214, 0.224, 0.10, M - 0.010), (-0.02, 0.212, 0.222, 0.11, M - 0.010), (0.075, 0.190, 0.200, 0.12, M - 0.004), (0.140, 0.125, 0.135, 0.09, M)]  # wie schulterstoff
     t = stueck(g, r, PETROL, lambda h: falten(h, 0.14, -0.30, 9, 0.05, 0.05, 16, 1.0), 0.015, 0.03, dichte=0.5); g.form(strap(t, (0, -0.205, 0), (0, 1, 0), 0.038, 0.012, 0.005), GOLDBORTE)
     return g
 
