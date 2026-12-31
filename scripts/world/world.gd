@@ -731,7 +731,7 @@ func _missing(saved: Dictionary, items: Dictionary) -> String:
 func _restore_village(village: Village, state: Dictionary) -> void:
 	village.stock = (state.get("stock", {}) as Dictionary).duplicate()
 	village.counts = (state.get("counts", {"incomplete": 1}) as Dictionary).duplicate()  # früher wurde nicht gezählt
-	village.pits.assign(state.get("pits", []))
+	village.pits.assign((state.get("pits", []) as Array).filter(func(pit: Array) -> bool: return pit.size() > Pits.DUG))  # am 30.12.2026 stand noch nicht dabei, was zurückkommt
 	village.research.load_state(state.get("research", {}))
 	var buildings: Array = state.get("buildings", [])
 	for i: int in buildings.size():

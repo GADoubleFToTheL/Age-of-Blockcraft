@@ -36,6 +36,7 @@ class BlockWorld extends WorldAccess:
 	var cells: Dictionary = {}
 	var rock: int = -1000  ## tiefer als hier ist alles Stein, was nicht in cells steht ("" = ausgegraben)
 	var edge: int = 1000  ## ab hier (x) trägt der Boden nicht mehr
+	var loaded: bool = true
 
 	func _init(terrain: VoxelTerrain, block_data: Dictionary) -> void:
 		super(terrain, null, block_data, FlatLand.new())
@@ -58,7 +59,7 @@ class BlockWorld extends WorldAccess:
 		return pos.x < edge
 
 	func is_area_loaded(_area: AABB) -> bool:
-		return true
+		return loaded
 
 
 ## Gelände nach einer Formel: shape(x, z) ist der oberste Block.
@@ -490,15 +491,29 @@ func test_a_new_camp_brings_the_stairs_back_home() -> void:
 func _pit(village: Village, world: WorldAccess) -> Array:
 	var unit: Villager = _unit(village, DIGGER, Vector3(1, 1, 0), world)
 	assert_bool(unit._start_quarry()).is_true()
-	for step: int in range(1, 11):
-		for cell: Vector3i in Villager.quarry_step_blocks(unit._quarry_origin, unit._quarry_direction, step):
-			world.remove(cell)
+	_dig_stairs(village, world, village.pits[0], 10)
 	unit._quarry_step = 10
 	unit.global_position = Vector3(unit._quarry_origin + unit._quarry_direction * 10) + Vector3(0.5, -10.0, 0.5)
 	var figure: Node3D = auto_free(Node3D.new())
 	add_child(figure)
 	figure.global_position = Vector3(-30.0, 1.0, 0.0)
 	return [unit, figure, Pits.new(world, [village] as Array[Village], figure)]
+
+
+## Gräbt so viele Stufen dieser Grube, wie ein Sammler es tut.
+func _dig_stairs(village: Village, world: WorldAccess, pit: Array, steps: int) -> void:
+	if not village.pits.has(pit):
+		village.pits.append(pit)
+	var unit: Villager = _unit(village, DIGGER, Vector3(0, 200, 0), world)
+	unit._resume = Walker.State.WALK
+	unit._quarry_origin = pit[Pits.START]
+	unit._quarry_direction = pit[Pits.WAY]
+	for step: int in range(1, steps + 1):
+		for cell: Vector3i in Villager.quarry_step_blocks(unit._quarry_origin, unit._quarry_direction, step):
+			unit._mine_cell = cell
+			unit._target = cell
+			unit._dig()
+	village.units.erase(unit)
 
 
 func _let_pass(pits: Pits, seconds: float) -> void:
@@ -531,7 +546,8 @@ func test_a_pit_closes_when_nobody_needs_it() -> void:
 	unit._stair_steps = 14
 	unit.set_job("stone")  # er kommt zurück, gräbt den Eingang auf und dann dort weiter, wo er war
 	assert_that(unit._next_quarry_block()).is_equal(Vector3i(7, 0, 0))
-	hole.map(world.remove)
+	_dig_stairs(village, world, village.pits[0], 3)
+	assert_int(closed.call()).is_equal(0)
 	assert_that(unit._next_quarry_block()).is_equal(Vector3i(17, -8, 0))
 	unit.global_position = Vector3(14.5, -7.0, 0.5)
 	unit._quarry_step = 0  # fertig, aber noch drin
@@ -552,6 +568,7 @@ func test_a_pit_stays_open_for_whoever_is_down_there() -> void:
 	var unit: Villager = parts[0]
 	var figure: Node3D = parts[1]
 	var pits: Pits = parts[2]
+	var pit: Array = village.pits[0]
 	unit._quarry_step = 0
 	unit.global_position = Vector3(1, 1, 0)
 	_let_pass(pits, 3 * Pits.LOOK_SECONDS)
@@ -567,35 +584,66 @@ func test_a_pit_stays_open_for_whoever_is_down_there() -> void:
 	_let_pass(pits, 60.0)
 	assert_bool(world.is_solid(Vector3i(8, -1, 0))).is_false()
 	assert_array(village.pits).is_empty()  # die bleibt jetzt für immer
-	village.pits.append([Vector3i(6, 1, 0), Vector3i.RIGHT, 16, 16, 0.0])
+	village.pits.append(pit)
 	world.cells[Vector3i(14, -7, 0)] = ""
 	world.by_hand[Vector3i(11, -4, 0)] = true  # etwas Gebautes ebenso
 	_let_pass(pits, 60.0)
 	assert_bool(world.is_solid(Vector3i(8, -1, 0))).is_false()
 	world.by_hand.clear()
-	village.pits.append([Vector3i(6, 1, 0), Vector3i.RIGHT, 16, 16, 0.0])
+	village.pits.append(pit)
 	_let_pass(pits, 5.0)
 	assert_bool(world.is_solid(Vector3i(8, -1, 0))).is_true()
 
 
-## Quer über die alte Treppe führt eine neuere, drei Blöcke höher. Wer dort steht, wird nicht eingegraben, wer daneben gräbt, hält sie nicht offen.
-func test_nobody_is_buried_where_two_stairs_cross() -> void:
+## Quer über die alte Treppe führt eine neuere, drei Blöcke höher. Fällt die alte zu, bleibt die neue ganz: Niemand wird eingegraben oder muss sie
+## noch einmal graben. Das gilt auch, wenn die alte dort nur geplant war.
+func test_an_old_pit_leaves_the_newer_one_alone() -> void:
+	for steps: int in [10, 4]:
+		var world := HillWorld.new(auto_free(VoxelTerrain.new()), BLOCKS, func(_x: int, _z: int) -> int: return 0)
+		var village: Village = _village()
+		var pits := Pits.new(world, [village] as Array[Village], auto_free(Node3D.new()))
+		add_child(pits._player)
+		pits._player.global_position = Vector3(-60.0, 1.0, 0.0)
+		_dig_stairs(village, world, [Vector3i(6, 1, 0), Vector3i.RIGHT, 16, 16, 0.0, []], steps)
+		var newer: Array = [Vector3i(12, 1, -3), Vector3i(0, 0, 1), 16, 16, 0.0, []]
+		_dig_stairs(village, world, newer, 10)
+		var unit: Villager = _unit(village, DIGGER, Vector3(12.5, -5.0, 3.5), world)  # weiter vorn auf der neuen
+		unit._method = "quarry"
+		unit._quarry_origin = newer[Pits.START]
+		unit._quarry_direction = newer[Pits.WAY]
+		unit._quarry_step = 6
+		_let_pass(pits, 60.0)
+		assert_array(village.pits).is_equal([newer])
+		assert_bool(world.is_solid(Vector3i(8, 0, 0))).is_true()
+		for step: int in range(1, 11):
+			for cell: Vector3i in Villager.quarry_step_blocks(newer[Pits.START], newer[Pits.WAY], step):
+				assert_bool(world.is_solid(cell)).override_failure_message("%d Stufen: %s ist wieder voll" % [steps, cell]).is_false()
+
+
+## Der Spieler hat einen Schacht und quer über eine Treppe einen Graben gegraben. Seine Leute holen unten noch etwas heraus: Nur das fällt wieder zu.
+func test_the_shaft_of_the_player_stays_open() -> void:
 	var world := HillWorld.new(auto_free(VoxelTerrain.new()), BLOCKS, func(_x: int, _z: int) -> int: return 0)
 	var village: Village = _village()
-	_building(village, Vector3i(-1, 1, -1), false)
-	var parts: Array = _pit(village, world)
-	var unit: Villager = parts[0]
-	unit._quarry_step = 0  # die alte braucht niemand mehr: von (6, 1, 0) zehn Stufen nach Osten
-	for step: int in range(1, 11):
-		Villager.quarry_step_blocks(Vector3i(12, 1, -3), Vector3i(0, 0, 1), step).map(world.remove)
-	var feet := Vector3i(12, -2, 0)  # auf der neuen, unter freiem Himmel und genau über Stufe 6 der alten
-	assert_bool(world.is_solid(feet)).is_false()
-	unit.global_position = Vector3(feet) + Vector3(0.5, 0.0, 0.5)
-	_let_pass(parts[2], 60.0)
-	assert_bool(world.is_solid(feet) or world.is_solid(feet + Vector3i.UP)).is_false()
-	unit.global_position.z += 2.0
-	_let_pass(parts[2], 60.0)
-	assert_array([village.pits.is_empty(), world.is_solid(feet)]).is_equal([true, true])
+	var pits := Pits.new(world, [village] as Array[Village], auto_free(Node3D.new()))
+	add_child(pits._player)
+	pits._player.global_position = Vector3(-60.0, 1.0, 0.0)
+	var own: Array[Vector3i] = []
+	for y: int in range(0, -5, -1):
+		own.append(Vector3i(20, y, 0))
+	for z: int in range(-3, 4):
+		own.append(Vector3i(8, 0, z))
+	own.map(world.remove)
+	var unit: Villager = _unit(village, DIGGER, Vector3(1, 1, 0), world)
+	unit._resume = Walker.State.WALK
+	unit._mine_cell = Vector3i(20, -5, 0)
+	unit._target = unit._mine_cell
+	unit._target_is_deposit = true
+	unit._dig()
+	_dig_stairs(village, world, [Vector3i(6, 1, 0), Vector3i.RIGHT, 16, 16, 0.0, []], 10)
+	_let_pass(pits, Pits.KEEP_SECONDS + 10.0)
+	assert_array(village.pits).is_empty()
+	assert_array([Vector3i(20, -5, 0), Vector3i(7, 0, 0), Vector3i(8, -1, 0), Vector3i(9, 0, 0)].map(world.is_solid)).is_equal([true, true, true, true])
+	assert_array(own.filter(world.is_solid)).is_empty()
 
 
 ## Auch ein einzelnes Loch fällt zu: wer nach einem Vorkommen unter dem Gras gräbt oder aus dem Boden heraus. Was man von oben nicht sieht, was der Spieler
@@ -614,7 +662,7 @@ func test_a_single_hole_closes_too() -> void:
 		unit._target_is_deposit = as_deposit
 		unit._resume = Walker.State.WALK
 		unit._dig()
-	for y: int in [0, -1, -2]:
+	for y: int in range(0, -7, -1):
 		dig.call(Vector3i(7, y, 0), true)
 	dig.call(Vector3i(20, -6, 0), true)  # tief unter der Erde
 	dig.call(Vector3i(30, 0, 0), false)  # seine Treppe, die ein anderer im Auge behält
@@ -628,9 +676,20 @@ func test_a_single_hole_closes_too() -> void:
 	_let_pass(pits, 100.0)
 	assert_bool(world.is_solid(Vector3i(7, 0, 0))).is_false()
 	unit.global_position = Vector3(1.0, 1.0, 0.0)
-	_let_pass(pits, Pits.KEEP_SECONDS + 5.0)
-	assert_array([Vector3i(7, 0, 0), Vector3i(7, -1, 0), Vector3i(7, -2, 0), Vector3i(7, 0, 1)].map(world.block_at)).is_equal(["grass", "dirt", "dirt", "grass"])
+	_let_pass(pits, 5.0)
+	world.loaded = false  # eben geladen: Das Gelände drüben im anderen Dorf ist noch nicht da
+	_let_pass(pits, 100.0)
+	assert_int(village.pits.size()).is_equal(2)
+	world.loaded = true
+	_let_pass(pits, 5.0)
+	assert_array(range(0, -7, -1).map(func(y: int) -> String: return world.block_at(Vector3i(7, y, 0)))).is_equal(["grass", "dirt", "dirt", "dirt", "dirt", "dirt", "dirt"])
+	assert_str(world.block_at(Vector3i(7, 0, 1))).is_equal("grass")
 	assert_array([Vector3i(20, -6, 0), Vector3i(30, 0, 0)].map(world.is_solid)).is_equal([false, false])
+	assert_array(village.pits).is_empty()
+	dig.call(Vector3i(40, 0, 0), true)
+	_let_pass(pits, 1.0)
+	world.loaded = false
+	_let_pass(pits, Pits.FORGET_SECONDS + 5.0)
 	assert_array(village.pits).is_empty()
 
 
@@ -647,9 +706,7 @@ func test_the_ground_looks_untouched_on_every_slope() -> void:
 		for way: Vector3i in Walker.QUARRY_DIRECTIONS:
 			var start: Vector3i = way * 6
 			start.y = land.call(start.x, start.z) + 1
-			for step: int in range(1, 17):
-				Villager.quarry_step_blocks(start, way, step).map(world.remove)
-			village.pits.append([start, way, 16, 16, 0.0])
+			_dig_stairs(village, world, [start, way, 16, 16, 0.0, []], 16)
 		_let_pass(pits, 60.0)
 		assert_array(village.pits).is_empty()
 		for x: int in range(-24, 25):
@@ -669,15 +726,13 @@ func test_no_earth_in_a_house_and_no_pillars() -> void:
 	for case: Array in [["Haus", Vector3i(8, 0, -1)], ["eingeebnet", null]]:
 		world.cells.clear()
 		village.buildings.clear()
-		for step: int in range(1, 17):
-			Villager.quarry_step_blocks(Vector3i(6, 1, 0), Vector3i.RIGHT, step).map(world.remove)
+		_dig_stairs(village, world, [Vector3i(6, 1, 0), Vector3i.RIGHT, 16, 16, 0.0, []], 16)
 		if case[1] != null:
 			_building(village, case[1], false)
 		else:
 			for x: int in range(4, 14):
 				for z: int in range(-3, 4):
 					world.remove(Vector3i(x, 0, z))
-		village.pits.append([Vector3i(6, 1, 0), Vector3i.RIGHT, 16, 16, 0.0])
 		_let_pass(pits, 10.0)
 		assert_array(village.pits).is_empty()
 		assert_bool(world.is_solid(Vector3i(9, 0, 0))).override_failure_message(case[0]).is_false()

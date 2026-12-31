@@ -82,7 +82,7 @@ func test_world_comes_back_as_it_was() -> void:
 	(village.units[1] as Villager).group = 2
 	world._player.inventory.add("wood", 9)
 	world._worn._trails[Vector2i(-3, 7)] = 0.6  # ein Trampelpfad
-	village.pits.append([Vector3i(30, 5, 40), Vector3i.RIGHT, 16, 16, 300.0])  # sie muss sich nach dem Laden noch schließen
+	village.pits.append([Vector3i(30, 5, 40), Vector3i.RIGHT, 16, 16, 300.0, [Vector3i(31, 4, 40)]])  # sie muss sich nach dem Laden noch schließen
 	world._player.global_position = Vector3(12.5, 23.0, 14.5)
 	world._play_time = 321.0
 	world._guide.done = true

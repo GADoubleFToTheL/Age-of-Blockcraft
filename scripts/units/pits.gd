@@ -2,14 +2,17 @@ class_name Pits
 extends RefCounted
 ## Die Gruben der Sammler schließen sich wieder: Ist einer mit seiner Treppe fertig oder holt er länger etwas anderes, fällt ihr Eingang Block für
 ## Block zu, bis dort wieder Gras wächst. Sonst ist der Boden rund ums Dorf nach einer Stunde voller Löcher. Weiter unten bleibt sie hohl.
+## Zurück kommt nur, was die Sammler selbst herausgeholt haben: Der Schacht des Spielers und die Treppe daneben bleiben, wie sie sind.
 ## Offen bleibt sie, solange jemand drin ist, und für immer, wenn darin eine Fackel steht oder die Figur etwas hingesetzt hat.
 ## Treppen, die der Spieler befohlen hat, gehören ihm: Sie stehen nicht in Village.pits.
 ## Einzelne Löcher (remember) stehen dort als Grube der Länge 1. Statt der Stufen steht da, wie tief es ist.
 
-enum {START, WAY, STAIRS, LAST, USED}  ## was Village.pits je Grube festhält: Anfang, Richtung, Stufen (danach ein Stollen), Länge, wann zuletzt jemand da war
+## Was Village.pits je Grube festhält: Anfang, Richtung, Stufen (danach ein Stollen), Länge, wann zuletzt jemand da war, welche Blöcke zurückkommen
+enum {START, WAY, STAIRS, LAST, USED, DUG}
 
 const LOOK_SECONDS: float = 0.25  ## so oft ist in jedem Dorf eine Grube dran. Fällt sie gerade zu, kommt jedes Mal ein Block dazu
 const KEEP_SECONDS: float = 60.0  ## so lange wartet eine angefangene auf ihren Sammler: Wer nur schnell Holz holt, findet sie noch offen
+const FORGET_SECONDS: float = 600.0  ## ein einzelnes Loch, dessen Gelände so lange nicht geladen war, liegt weit draußen: Das sieht keiner
 const BESIDE: float = 2.5  ## so weit neben den Stufen ist noch jemand drin: Dort hat er eine Ader ausgegraben
 const UNDERGROUND: float = 32.0  ## ist die Figur so nahe unter der Erde, bleibt jede Grube offen: Vielleicht kommt sie dort heraus
 
@@ -25,19 +28,26 @@ func _init(world: WorldAccess, villages: Array[Village], player: Node3D) -> void
 	_player = player
 
 
-## Hier hat jemand gegraben, ohne dass es eine Treppe ist: nach einem Vorkommen knapp unter dem Gras oder auf dem Weg aus dem Boden heraus. Sieht man
-## von oben hinein, muss auch das wieder zufallen. Je Säule zählt der tiefste Block.
-static func remember(village: Village, world: WorldAccess, cell: Vector3i) -> void:
+## Hier hat ein Sammler einen Block weggegraben: an der Treppe stairs ([Anfang, Richtung]) oder sonst irgendwo ([]), nach einem Vorkommen knapp
+## unter dem Gras oder auf dem Weg aus dem Boden heraus. Sieht man von oben hinein, kommt er später zurück. Einzelne Löcher einer Säule sind eine Grube.
+static func remember(village: Village, world: WorldAccess, cell: Vector3i, stairs: Array = []) -> void:
 	var top: int = world.generator.get_height(cell.x, cell.z)
-	if world.ground_y(cell.x, cell.z, top + 1) > cell.y:
+	if cell.y > top or world.ground_y(cell.x, cell.z, top + 1) > cell.y:
+		return
+	if not stairs.is_empty():
+		for pit: Array in village.pits:
+			if pit[START] == stairs[0] and pit[WAY] == stairs[1]:
+				pit[DUG].append(cell)
 		return
 	var start: Vector3i = cell + Vector3i(-1, 1, 0)
+	var dug: Array = [cell]
 	for pit: Array in village.pits:
 		if pit[LAST] == 1 and pit[START].x == start.x and pit[START].z == start.z:
 			start.y = mini(start.y, pit[START].y)
+			dug = pit[DUG] + dug
 			village.pits.erase(pit)
 			break
-	village.pits.append([start, Vector3i.RIGHT, top - start.y + 2, 1, 0.0])
+	village.pits.append([start, Vector3i.RIGHT, top - start.y + 2, 1, 0.0, dug])
 
 
 ## now: Spielzeit in Sekunden. Sie steht auch im Spielstand, also stimmt USED nach dem Laden noch.
@@ -58,11 +68,13 @@ func _look_at(village: Village, pit: Array, now: float) -> void:
 	if (single and pit[USED] == 0.0) or owners.any(func(unit: Villager) -> bool: return unit.has_pit(pit, true)) or _is_somebody_in(village, pit):
 		pit[USED] = now
 	elif not _world.is_area_loaded(AABB(pit[START], Vector3.ZERO).expand(pit[START] + pit[WAY] * pit[LAST] + Vector3i.DOWN * pit[STAIRS]).grow(2.0)):
-		if single:
-			return  # weit draußen, unterwegs gegraben: sieht keiner
+		if single and now - float(pit[USED]) > FORGET_SECONDS:
+			return
 	elif (owners.is_empty() and not single) or now - float(pit[USED]) > KEEP_SECONDS:
+		if _is_wanted(pit):
+			return
 		var cell: Variant = _next_cell(village, pit)
-		if (cell == null and owners.is_empty()) or (cell != null and _is_wanted(pit)):
+		if cell == null and owners.is_empty():
 			return
 		if cell != null:
 			for unit: Villager in owners:
@@ -76,7 +88,7 @@ func _look_at(village: Village, pit: Array, now: float) -> void:
 	village.pits.append(pit)
 
 
-## Der nächste Block, der noch fehlt, bis der Boden wieder aussieht wie gewachsen: von hinten nach vorn, von unten nach oben. null = sie ist zu.
+## Der nächste Block, der zurückkommt: der zuletzt gegrabene zuerst, also von hinten nach vorn und von unten nach oben. null = sie ist zu.
 ## Steht links und rechts nichts mehr (jemand hat dort eingeebnet), bleibt es so, sonst stünde da eine Säule aus Erde. Neben einem einzelnen Loch
 ## zählt jede Seite: Wohin der Graben lief, weiß es nicht.
 func _next_cell(village: Village, pit: Array) -> Variant:
@@ -84,15 +96,11 @@ func _next_cell(village: Village, pit: Array) -> Variant:
 	var beside: Array[Vector3i] = [side, -side]
 	if pit[LAST] == 1:
 		beside.append_array([pit[WAY], -pit[WAY]])
-	for step: int in range(pit[LAST], 0, -1):
-		var cells: Array[Vector3i] = Villager.quarry_step_blocks(pit[START], pit[WAY], step, pit[STAIRS])
-		if _has_roof(cells[0] + Vector3i.UP):
-			continue  # diese Stufe sieht man von oben nicht
-		for y: int in range(cells[2].y, _world.generator.get_height(cells[2].x, cells[2].z) + 1):
-			var cell := Vector3i(cells[2].x, y, cells[2].z)
-			if not _world.is_solid(cell) and beside.any(func(to: Vector3i) -> bool: return _world.is_solid(cell + to)) and not village.all_buildings().any(
-					func(building: Building) -> bool: return BuildMode.edit_area(building.origin, building.size).has_point(Vector3(cell) + Vector3.ONE * 0.5)):
-				return cell
+	while not pit[DUG].is_empty():
+		var cell: Vector3i = pit[DUG].pop_back()
+		if not _world.is_solid(cell) and beside.any(func(to: Vector3i) -> bool: return _world.is_solid(cell + to)) and not village.all_buildings().any(
+				func(building: Building) -> bool: return BuildMode.edit_area(building.origin, building.size).has_point(Vector3(cell) + Vector3.ONE * 0.5)):
+			return cell
 	return null
 
 
@@ -108,8 +116,7 @@ func _is_somebody_in(village: Village, pit: Array) -> bool:
 	return is_inside(pit, figure) or village.all_units().any(func(unit: Node3D) -> bool: return is_inside(pit, unit.global_position))
 
 
-## Ist dieser Punkt in der Grube, auf einer Stufe oder in einer Nische daneben? Wer oben am Rand steht, ist es nicht. Wer weiter oben mitten in ihr
-## steht, schon: Dort kreuzt eine neuere Treppe, und die Erde käme bis zu ihm hinauf.
+## Ist dieser Punkt in der Grube, auf einer Stufe oder in einer Nische daneben? Wer oben am Rand steht, ist es nicht.
 static func is_inside(pit: Array, feet: Vector3) -> bool:
 	var from: Vector3 = feet - Vector3(pit[START]) - Vector3(0.5, 0.0, 0.5)
 	var way := Vector3(pit[WAY])
@@ -118,8 +125,7 @@ static func is_inside(pit: Array, feet: Vector3) -> bool:
 	if pit[LAST] == 1:
 		return maxf(absf(along - 1.0), across) < BESIDE and from.y > -1.0 - BESIDE and from.y < float(pit[STAIRS]) - 1.5
 	var above: float = from.y + minf(along, pit[STAIRS])  # so hoch über der Stufe
-	return from.y < -0.5 and along > 0.0 and along < float(pit[LAST]) + BESIDE and across < BESIDE and above > -BESIDE \
-		and (above < BESIDE or across < 0.5 + Walker.BODY_RADIUS)
+	return from.y < -0.5 and along > 0.0 and along < float(pit[LAST]) + BESIDE and across < BESIDE and above > -BESIDE and above < BESIDE
 
 
 ## Eine Fackel oder etwas, das die Figur hingesetzt hat: Hier geht jemand ein und aus.

@@ -377,7 +377,7 @@ func _start_quarry() -> bool:
 	_quarry_step = 1
 	_quarry_fails = 0
 	var stairs: int = _stair_steps if _tunnel_steps > 0 else _stair_limit()  # ohne Stollen gräbt er sie für einen anderen Rohstoff auch einmal tiefer
-	village.pits.append([_quarry_origin, _quarry_direction, stairs, stairs + _tunnel_steps, 0.0])
+	village.pits.append([_quarry_origin, _quarry_direction, stairs, stairs + _tunnel_steps, 0.0, []])
 	return true
 
 
@@ -495,12 +495,13 @@ func _mine(delta: float) -> void:
 	_after_mining()
 
 
-## Nimmt den Block weg. Gehört er zu keiner Treppe, merkt sich das Dorf das Loch.
+## Nimmt den Block weg. War es Boden, merkt sich das Dorf das Loch, an der eigenen Treppe oder als einzelnes.
 func _dig() -> void:
-	var is_hole: bool = village != null and (_resume != State.WALK or _mine_cell != _target or _target_is_deposit) and _world.is_ground(_mine_cell)
+	var is_hole: bool = village != null and _world.is_ground(_mine_cell)
+	var at_stairs: bool = _resume == State.WALK and _mine_cell == _target and not _target_is_deposit
 	_world.remove(_mine_cell)
 	if is_hole:
-		Pits.remember(village, _world, _mine_cell)
+		Pits.remember(village, _world, _mine_cell, [_quarry_origin, _quarry_direction] if at_stairs else [])
 
 
 ## Gesperrter Block (z. B. Erz vor der Bronzezeit): Arbeitsziel überspringen, Hindernis ohne Ertrag wegräumen.
