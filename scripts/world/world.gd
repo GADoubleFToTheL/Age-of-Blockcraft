@@ -427,14 +427,16 @@ func _watch_enemy(village: Village, fallen: Signal, kind: String, health: float)
 
 
 ## Fällt ein Haus, kommt der Preis aller zurück, die dort noch auf ihre Ausbildung warteten: Bezahlt waren sie schon. Das gilt für beide Völker.
-## Ist es deins, steht es da, denn vielleicht bist du weit weg. Das letzte Lager und das Portal haben ihre eigene Meldung.
+## Ist es deins, steht es da, denn vielleicht bist du weit weg. Beim Portal steht mehr da (_on_portal_destroyed), und beim letzten Lager kommt meist
+## gleich das Fenster „Verloren“, nur nicht in der endlosen Welt und nicht, wenn es das schon einmal gab.
 func _watch_building(building: Building) -> void:
 	_watch_enemy(building.village, building.destroyed, "enemy_building", building.worth())
 	building.destroyed.connect(func() -> void:
 		for unit_id: String in building.train_queue:
 			building.village.give_back(_units_data[unit_id].get("cost", {}))
-		if building.village == _village and building.portal == null and not (building.is_dropoff() and _village.main_building == null):
-			_tell_soon(GameData.say("%s zerstört!") % building.data["name"]))
+		var last: bool = building.is_dropoff() and _village.main_building == null
+		if building.village == _village and building.portal == null and not (last and _reported != _shown):
+			_tell_soon("Dein letztes Lager ist zerstört." if last else GameData.say("%s zerstört!") % building.data["name"]))
 	if building.portal != null:
 		building.portal.started.connect(_on_portal_started.bind(building.village))
 		building.portal.held.connect(_on_portal_held.bind(building.village))
@@ -594,10 +596,11 @@ func _on_leader_fallen() -> void:
 
 
 ## Meldung, die auch auf dem Kompass oder der Dorf-Tafel steht. Der Bau-Hinweis und „Du wurdest besiegt“ gehen deshalb vor: dann false.
-func _tell(text: String) -> bool:
+## sound: der Ton dazu (sounds.json); ist ein Fenster offen, warten beide, bis es zu ist.
+func _tell(text: String, sound: String = "") -> bool:
 	if _player.is_building() or _player.untargetable:
 		return false
-	_player.show_message(text, 6.0)
+	_player.show_message(text, 6.0, sound)
 	return true
 
 

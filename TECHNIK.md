@@ -502,6 +502,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     Mit dem Eintrag der Klasse als viertem Wert steht sie auf der gemalten Bühne der Klassenwahl, so wie `"stage"` in `data/classes.json` es sagt: `"light"` Farbe des Lichts von hinten, `"turn"` Drehung in Grad,
     `"right"` so viele Blöcke rückt sie mit ihrer Baumscheibe nach rechts, `"pose"` Drehung der Körperteile in Grad (Teile wie im Modell: `arm-right`, `leg-left` …), `"shows"` eine Fähigkeit aus dem Klassenbaum, die als Bild
     `assets/ui/stage_<kennung>.png` über der rechten Hand schwebt, `"aims"` hält die Waffe im Anschlag, `"nocks"` ein Geschoss in der linken Hand. `live(false)` macht daraus ein stehendes Bild.
+    Figur und Kamera schweben auf ihrer Bühne in 1000 Blöcken Höhe (`ALOFT`): Auch dort liest `figure.gdshader` die Himmelskarte der Welt, und die hält alles unter der Wiese für unter der Erde.
   - Die Farben stehen in `WindowFrame` als Konstanten (`TEXT`, `QUIET`, `MISSING`, `DONE`, `GOLD`, Grund eines dunklen Felds `FIELD`), das gemeinsame Aussehen gibt `WindowFrame.look()`: Es macht aus dem 96er Bild den kleinen Knauf der Regler, für den gewählten einen helleren.
   - `CostRow`: ein Preis als Bilder mit Zahlen. `show_cost(preis, wie_viel_ist_da, punkte)`, was fehlt, ist orange. Auf einem hellen Brett braucht er dunkle Zahlen (`ink`). `show_stock(ids, have)` zeigt damit, wie viel man hat. `PictureButton`: Kachel mit Bild, Name und Preis oder Grund, stehend oder liegend. Sie braucht ihre Breite (`custom_minimum_size`), sonst verkleinert `CostRow.fit` die Bilder im Preis. `explain` meldet, sobald Maus oder Pfeiltasten darauf zeigen,
     `show_locked` macht sie dunkler mit Schloss, aber drückbar. `ActionCard`: große Karte mit Satz, Preis und hellem Knopf, für bis zu zwei Einheiten (`TrainWindow.FEW`) und jede Verzauberung. `show_facts` stellt Dauer und Bestand davor, wo beides sonst nirgends steht.
@@ -549,7 +550,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     haben ein Bild (`"pictures"` in `data/controls.json`). Ein Text, der im Spiel eine Taste nennt, geht darum an `HintBand.say`, `WarningCloth.say` oder `KeyText.say`,
     mit Platzhalter und ungefüllt. Wer den fertigen Satz braucht (Test, Vorleser), liest `.text`.
   - **Kompass:** Norden ist −z, Osten +x. `Hud._look_around` stellt die Zeichen zusammen (`{name, at, picture, …}`, das Wichtigste zuerst), `Compass` rechnet Lage, Pfeil und Entfernung. Neue
-    Zeichen kommen dort dazu. Es steht nur da, was der Spieler schon weiß. In der Karte zählt die Blickrichtung der Karte, und zwar ab der Bildmitte.
+    Zeichen kommen dort dazu. Ganz hinten steht das eigene Hauptlager, ab `HOME` Blöcken Entfernung. Es steht nur da, was der Spieler schon weiß. In der Karte zählt die Blickrichtung der Karte, und zwar ab der Bildmitte.
 - Soll ein Klick neben ein Fenster ankommen (Karte, Bau-Brett), braucht auch sein Wurzelknoten `MOUSE_FILTER_IGNORE`: Ab Werk schluckt er
   jeden Klick auf dem ganzen Bildschirm. Das Gebäude-Fenster (`train_window.gd`) macht es so, `map_view.gd` schließt es beim Klick daneben und bei allem, was in der Karte befiehlt (`COMMANDS`, Zahlen 1–9), und führt es gleich aus.
 - **Ist ein Fenster offen, gehört ihm der Bildschirm** (`Hud._clear_behind_windows`, die einzige Stelle dafür): Alles aus `Hud._parts` ist weg, auch hinter
@@ -675,11 +676,12 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `WorldAccess.fill_in`). Der Sammler erfährt es über `reopen_pit`. Jeden Block meldet `Villager._dig` mit `Pits.remember`. Gehört er zu keiner Treppe (ein Vorkommen knapp unter dem
   Gras, der Fluchtweg aus dem Boden), steht er als Grube der Länge 1 in der Liste und wartet `KEEP_SECONDS`. Wer an `_dig` vorbei gräbt, muss sich dort ebenso eintragen, sonst
   bleibt sein Loch für immer. **Nie nach der natürlichen Höhe auffüllen:** Dort hat vielleicht der Spieler gegraben, oder es führt eine neuere Treppe hindurch.
+  Steht an einer Stelle ein Haus oder sein Boden, sagt `Village.has_house_at`: Dort wird weder gegraben noch aufgefüllt.
 
 - Schon Bezahltes kommt mit `Village.give_back` zurück, nie mit `add_stock`: Das zählt als gesammelt und gäbe Forschungspunkte und Meilensteine.
 - `Building.demolish` (Abreißen) sendet kein `destroyed`: Daran hängen Erfahrung, Sieg und der Preis der Leute, die dort noch in Ausbildung waren.
 - Ob ein Haus Leute braucht, sagt `Building.needs_work()`, für Baustellen und für Beschädigte. Reparieren geht erst nach zehn ruhigen Sekunden (`calm`, zählt
-  `World._process`) und nur mit dem Eintrag `"repair"` in `work.json`: Tests brauchen dafür einen Planer und setzen `calm` selbst.
+  `World._process`, steht im Spielstand) und nur mit dem Eintrag `"repair"` in `work.json`: Tests brauchen dafür einen Planer und setzen `calm` selbst.
 - Ein gedrehtes Haus (`Building.turn`) dreht seinen ganzen Knoten. `origin` und `size` gelten, wie es steht (Breite und Tiefe sind bei 1 und 3
   Vierteldrehungen vertauscht). Was am Knoten hängt, rechnet mit der ungedrehten `size_of(data)`, und eine Stelle im Haus ist immer
   `to_global(...)`, nie `origin` plus Zahl.

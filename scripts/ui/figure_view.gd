@@ -5,6 +5,7 @@ extends TextureRect
 ## Mit "stage" (data/classes.json) hat sie eine eigene Haltung und farbiges Licht von hinten; dann lebt sie nur, solange live(true) gilt, sonst
 ## ist sie ein stehendes Bild: Eine Reihe von Bühnen in jedem Bild neu zu zeichnen kostete zu viel.
 
+const ALOFT: float = 1000.0  ## so hoch schwebt die Bühne: Das Licht der Figuren fragt auch hier, wie tief sie in der Welt des Spiels unter der Erde stehen
 const FAR_BACK: float = 3.6  ## so viele Blöcke steht die Kamera vor einer Figur mit "stage" …
 const EYE: float = 0.8  ## … und so hoch: Von etwas unter der Brust gesehen wirkt sie groß
 const CHARM: float = 0.62  ## so groß ist das Bild ihrer Fähigkeit über der Hand
@@ -28,10 +29,13 @@ func _init(model: String, weapon: String, cloth: Color, entry: Dictionary = {}) 
 	_stage.own_world_3d = true
 	_stage.transparent_bg = true
 	_stage.msaa_3d = Viewport.MSAA_4X
+	var floating := Node3D.new()
+	floating.position.y = ALOFT
+	_stage.add_child(floating)
 	figure = Figure.create(model, Player.BODY_HEIGHT, cloth)
 	if figure != null:
 		figure.rotation_degrees.y = 20.0
-		_stage.add_child(figure)
+		floating.add_child(figure)
 		figure.hold(weapon, not entry.has("stage") or bool(entry["stage"].get("aims", false)))
 		figure.play(Figure.animation_for(false, false, false, figure.is_armed()))
 	var camera := Camera3D.new()
@@ -42,7 +46,7 @@ func _init(model: String, weapon: String, cloth: Color, entry: Dictionary = {}) 
 	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	camera.environment.ambient_light_color = Color.WHITE
 	camera.environment.ambient_light_energy = 0.5
-	_stage.add_child(camera)
+	floating.add_child(camera)
 	_add_light(Vector3(-35.0, 150.0, 0.0), Color.WHITE, 1.0)
 	add_child(_stage)
 	texture = _stage.get_texture()

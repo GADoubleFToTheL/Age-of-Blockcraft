@@ -375,6 +375,7 @@ func test_player_is_warned_while_a_raid_is_on() -> void:
 	assert_bool(warning.visible).is_true()
 	assert_bool(Sounds._get_node()._last.has(bell)).is_false()  # kein zweites Läuten im selben Angriff
 	var camp: Building = player_village.buildings[0]
+	camp.data = camp.data.merged({"name": "Lager"})
 	player_village.main_building = camp
 	for hit: bool in [true, false, true]:  # Sie schlagen auf das Hauptlager ein: Das steht da, solange es Treffer gibt, und die Glocke läutet dazu einmal
 		camp.calm = 99.0
@@ -383,10 +384,25 @@ func test_player_is_warned_while_a_raid_is_on() -> void:
 		hud._process(0.0)
 		assert_str(says.call()).is_equal("Hauptlager in Gefahr!, 140 Blöcke" if hit else "Angriff! 1 Soldat, 140 Blöcke")
 		assert_bool(Sounds._get_node()._last.erase(bell)).is_equal(hit and camp.max_health - camp.health < 1.5)
+	# Nach dem Laden mitten im Angriff: Der letzte Treffer ist lange her, also läutet erst der nächste.
+	for calm: Variant in [20.0, null, 1.0]:
+		camp.calm = calm if calm != null else 0.0
+		var state: Dictionary = camp.save_state()
+		if calm == null:
+			state.erase("calm")  # Stand von früher
+		camp.calm = 0.0
+		camp.load_state(state)
+		hud._camp_was_hit = false
+		hud._process(0.0)
+		assert_bool(warning.text == "Hauptlager in Gefahr!").is_equal(calm == 1.0)
 	far.take_damage(999.0)
 	hud._process(0.0)
 	assert_bool(warning.visible).is_false()
 	assert_array(signs.call()).is_equal([ai.village.name])
+	focus.global_position.x += Hud.HOME + 5.0  # von weiter weg zeigt er auch nach Hause
+	hud._process(0.0)
+	assert_array(signs.call()).is_equal([ai.village.name, "Lager"])
+	assert_that(hud._compass.marks[1]["cloth"]).is_equal(player_village.cloth)
 	player_village.enemies.clear()
 	ai.village.enemies.clear()
 

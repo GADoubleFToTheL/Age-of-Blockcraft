@@ -457,8 +457,7 @@ func test_repairing_is_paid_in_advance_and_only_once() -> void:
 
 	var loaded: Building = _own(_village(), "storehouse")  # leerer Vorrat: Bezahltes geht trotzdem weiter
 	loaded.load_state(house.save_state())
-	assert_bool(loaded.needs_work()).is_false()  # nach dem Laden beginnt die Ruhe von vorn
-	loaded.calm = 10.0
+	assert_bool(loaded.needs_work()).is_true()  # auch die Ruhe steht im Spielstand
 	var old: Dictionary = house.save_state()
 	old.erase("paid")  # Stand von früher
 	var unpaid: Building = _own(_village(), "storehouse")

@@ -740,6 +740,53 @@ func test_no_earth_in_a_house_and_no_pillars() -> void:
 		assert_bool(world.is_solid(Vector3i(9, -1, 0))).override_failure_message(case[0]).is_equal(case[1] == null)
 
 
+## Löcher nebeneinander fallen alle zu, auch das mittlere, das zuerst dran ist: Es wartet, bis neben ihm wieder Boden steht. Ist ringsum eingeebnet,
+## wartet keins ewig auf das andere.
+func test_holes_side_by_side_all_close() -> void:
+	var world := HillWorld.new(auto_free(VoxelTerrain.new()), BLOCKS, func(_x: int, _z: int) -> int: return 0)
+	var village: Village = _village()
+	var pits := Pits.new(world, [village] as Array[Village], auto_free(Node3D.new()))
+	add_child(pits._player)
+	pits._player.global_position = Vector3(-60.0, 1.0, 0.0)
+	pits._next = 1.0  # bei 0 hieße USED noch „nie“, und das mittlere käme zuletzt dran
+	var dig := func(cells: Array) -> void:
+		for cell: Vector3i in cells:
+			world.remove(cell)
+			Pits.remember(village, world, cell)
+	var holes: Array = [Vector3i(20, 0, 0), Vector3i(20, -1, 0), Vector3i(21, 0, 0), Vector3i(21, -1, 0), Vector3i(19, 0, 0), Vector3i(19, -1, 0),
+		Vector3i(20, 0, 1), Vector3i(20, -1, 1), Vector3i(20, 0, -1), Vector3i(20, -1, -1)]
+	dig.call(holes)
+	_let_pass(pits, Pits.KEEP_SECONDS + 10.0)
+	assert_array(holes.filter(world.is_solid)).is_equal(holes)
+	assert_array(village.pits).is_empty()
+	for x: int in range(17, 25):
+		for z: int in range(-3, 4):
+			world.remove(Vector3i(x, 0, z))
+	dig.call([Vector3i(20, 0, 0), Vector3i(21, 0, 0)])
+	_let_pass(pits, Pits.FORGET_SECONDS + 10.0)
+	assert_array(village.pits).is_empty()
+	assert_bool(world.is_solid(Vector3i(20, 0, 0))).is_false()
+
+
+## Auf der zugefallenen Treppe steht inzwischen ein Haus. Kommt ihr Sammler zurück, gräbt er ihm nicht den Boden weg, sondern fängt woanders an.
+func test_nobody_digs_under_a_house() -> void:
+	var world := HillWorld.new(auto_free(VoxelTerrain.new()), BLOCKS, func(_x: int, _z: int) -> int: return 0)
+	var village: Village = _village()
+	_building(village, Vector3i(-1, 1, -1), false)
+	var parts: Array = _pit(village, world)
+	var unit: Villager = parts[0]
+	unit.global_position = Vector3(1, 1, 0)
+	unit.set_job("wood")
+	_let_pass(parts[2], Pits.KEEP_SECONDS + 10.0)
+	assert_int(unit._quarry_step).is_equal(1)
+	var start: Vector3i = unit._quarry_origin
+	var house: Building = _building(village, start + Vector3i(1, 0, -1), false)
+	unit.set_job("stone")
+	var next: Vector3i = unit._next_quarry_block()
+	assert_that(unit._quarry_origin).is_not_equal(start)
+	assert_bool(BuildMode.edit_area(house.origin, house.size).has_point(Vector3(next) + Vector3.ONE * 0.5)).is_false()
+
+
 ## Von sich aus beginnt niemand eine Treppe vor einer Haustür. Befiehlt der Spieler genau das, gräbt er dort, und die Grube bleibt.
 func test_no_pit_at_the_doorstep() -> void:
 	var world := HillWorld.new(auto_free(VoxelTerrain.new()), BLOCKS, func(_x: int, _z: int) -> int: return 0)

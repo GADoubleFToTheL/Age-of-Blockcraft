@@ -126,6 +126,7 @@ func _point_at(item_id: String) -> void:
 	_pointed = item_id
 	_full = false
 	_describe()
+	_queue_refresh()  # vielleicht wartet noch eine neue Sorte
 
 
 func _queue_refresh() -> void:
@@ -134,7 +135,8 @@ func _queue_refresh() -> void:
 		_refresh.call_deferred()
 
 
-## Was ausgeht, bleibt blass stehen, bis das Fenster zugeht: Sonst rückt die nächste Sorte unter die Maus und der nächste Klick nimmt sie.
+## Was ausgeht, bleibt blass stehen, bis das Fenster zugeht, und was neu dazukommt, wartet, bis die Maus auf keiner Sorte mehr steht: Sonst
+## rückte eine andere unter sie, und der nächste Klick nähme die.
 func _refresh() -> void:
 	_refresh_queued = false
 	if not visible:
@@ -142,7 +144,7 @@ func _refresh() -> void:
 	var ids: Array = []
 	for kind: String in _kinds:
 		ids += _kinds[kind].filter(func(id: String) -> bool: return _slots.has(id) or _village.get_stock(id) > 0)
-	if ids != _slots.keys():
+	if ids != _slots.keys() and _pointed.is_empty():
 		_rebuild(ids)
 	for item_id: String in _slots:
 		if _village.get_stock(item_id) > 0:

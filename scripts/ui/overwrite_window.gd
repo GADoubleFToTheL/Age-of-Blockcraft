@@ -59,6 +59,7 @@ func _build(header: Dictionary, leaving: bool, again: bool) -> void:
 			.add_theme_color_override("font_color", WindowFrame.MISSING)
 		_add_line(box, displaced).add_theme_font_size_override("font_size", 14)
 	var yes: Button = _frame.ask("Überschreiben", "Weiterspielen")
+	_frame.first = _frame.back  # die erste Pfeiltaste wählt die Antwort, bei der nichts verloren geht
 	yes.pressed.connect(answered.emit.bind("overwrite"))
 	var skip := Button.new()
 	skip.text = "Ohne Speichern gehen" if leaving else "Nicht speichern"

@@ -58,6 +58,7 @@ var _apart: Control  ## die Lücke danach
 var _yes: Button
 var _no: Button
 var _asking: bool = false  ## „Wirklich abreißen?“ steht da
+var _just_opened: bool = false  ## mit einem Klick auf das Haus in der Karte, und seither kam noch keiner
 var _shown: Array = []  ## Gebäude-Art und ihr "opens" (leer: Baustelle), wofür gerade Kacheln stehen
 var _tiles: Dictionary[String, PictureButton] = {}  ## Einheiten-id -> Kachel
 var _card_of: Dictionary[String, ActionCard] = {}  ## Einheiten-id -> Karte
@@ -241,8 +242,18 @@ func _point_at(unit_id: String) -> void:
 	_refresh()
 
 
+## War der Klick auf das Haus ein Doppelklick, gilt auch der zweite dem Haus und nicht der Kachel, die jetzt unter der Maus liegt.
+func _input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if _just_opened and visible and click != null and click.pressed:
+		_just_opened = false
+		if click.double_click:
+			get_viewport().set_input_as_handled()
+
+
 func open() -> void:
 	visible = true
+	_just_opened = _from_map
 	_asking = false
 	_frame.shade.visible = not _from_map  # dort bleibt daneben alles bedienbar, dunkel sähe es gesperrt aus
 	_refresh()

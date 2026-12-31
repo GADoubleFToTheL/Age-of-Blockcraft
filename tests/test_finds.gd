@@ -62,7 +62,7 @@ func _village(peaceful: bool = false) -> Village:
 func _finds_in(land: LandGenerator, village: Village = _village()) -> Finds:
 	var finds: Finds = auto_free(Finds.new())
 	add_child(finds)
-	var tell: Callable = func(text: String) -> bool:
+	var tell: Callable = func(text: String, _sound: String = "") -> bool:
 		if _listens:
 			_told.append(text)
 		return _listens
@@ -321,6 +321,33 @@ func test_the_chest_gives_its_loot_once() -> void:
 	assert_dict(village.stock).is_equal({"bronze": 16, "flint": 10})
 	await get_tree().create_timer(0.8).timeout
 	assert_float((world._finds._camps["camp"].find_child("lid", true, false) as Node3D).rotation_degrees.x).is_equal_approx(Finds.LID_OPEN, 0.1)
+
+
+## Ist gerade ein Fenster offen, kommen Meldung und Ton zusammen, sobald es zu ist.
+func test_the_sound_waits_for_its_message() -> void:
+	var world: Node = _world_with("camp", {"open": true})
+	var finds: Finds = world._finds
+	var hud: Hud = world._player._hud
+	var sound: Array = ["find", Sounds._get_node().get_instance_id()]
+	finds._wait = 0.0
+	for i: int in 2000:
+		if finds._spot != null and finds._columns.is_empty():
+			break
+		finds.tick(0.0, 3000.0)
+	var id: String = finds._due
+	hud._waiting.clear()
+	hud.show_hint("")
+	world._player._set_window(hud.stock_window)
+	Sounds._get_node()._last.erase(sound)
+	finds.tick(0.0, 3000.0)
+	assert_bool(finds.state.has(id)).is_true()
+	assert_array(hud._waiting.map(func(news: Dictionary) -> String: return news["sound"])).is_equal(["find"])
+	assert_bool(Sounds._get_node()._last.has(sound)).is_false()
+	world._player._set_window(null)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_str(hud._hint.text).is_equal(finds._finds[id]["text"])
+	assert_bool(Sounds._get_node()._last.has(sound)).is_true()
 
 
 ## Punkte stehen mit in der Meldung, und eine offene Kiste bleibt nach dem Laden offen.

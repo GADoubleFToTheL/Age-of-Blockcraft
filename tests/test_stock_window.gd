@@ -102,6 +102,26 @@ func test_an_emptied_item_keeps_its_place_until_the_window_closes() -> void:
 	assert_array(window._slots.keys()).is_equal(["stone"])
 
 
+## Eine neue Sorte schiebt nichts unter der Maus weg: Sie kommt dazu, sobald die Maus auf keiner mehr steht.
+func test_a_new_item_waits_while_something_is_pointed_at() -> void:
+	_village.add_stock("backpack", 1)
+	var window: StockWindow = await _open()
+	var slot: ItemSlot = window._slots["backpack"]
+	slot.mouse_entered.emit()
+	_village.add_stock("stone", 5)
+	await _settle()
+	assert_array(window._slots.keys()).is_equal(["wood", "backpack"])
+	assert_object(window._slots["backpack"]).is_same(slot)
+	assert_str(window._info.text).is_equal("Rucksack: 1 im Dorf, 0 bei dir")
+	slot.mouse_exited.emit()
+	window._slots["wood"].mouse_entered.emit()  # hinüber zur nächsten
+	await _settle()
+	assert_array(window._slots.keys()).is_equal(["wood", "backpack"])
+	window._slots["wood"].mouse_exited.emit()
+	await _settle()
+	assert_array(window._slots.keys()).is_equal(["wood", "stone", "backpack"])
+
+
 ## Gleiches steht beisammen, jedes Ding genau einmal: Rohstoffe zuerst, dann wie die Reiter an der Werkbank.
 func test_the_rack_keeps_like_with_like() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)

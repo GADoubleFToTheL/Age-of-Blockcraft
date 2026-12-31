@@ -12,6 +12,7 @@ const NEWS_SECONDS: float = 4.0  ## ab so lang ist eine Meldung eine Nachricht u
 const HELLO_SECONDS: float = 10.0  ## so lange steht die Begrüßung des Volks nebenan
 const LEVEL_SECONDS: float = 5.0  ## so lange hängt das Tuch zum Aufstieg, dann blendet es aus
 const CAMP_SECONDS: float = 3.0  ## so lange nach einem Treffer gilt dein Hauptlager als angegriffen
+const HOME: float = 40.0  ## erst ab so vielen Blöcken zeigt der Kompass zu ihm: Näher siehst du es selbst
 const CLOCK_SIZE: int = 20  ## Schrift der Uhr eines Portals …
 const CLOCK_GROWS: Array[int] = [36, 28]  ## … und so groß wird sie zum Schluss, die eigene und die des Gegners
 const CLOTHS_TOP: float = 63.0  ## die Tücher hängen am Kompass; ist er hinter einem Fenster weg, rückt die Warnung an den Bildrand
@@ -386,6 +387,9 @@ func _look_around(here: Vector3, forward: Vector3) -> void:
 	var find: Building = null if finds == null else finds.nearest(here)
 	if find != null:
 		marks.append({"name": find.data["name"], "at": find.global_position, "picture": preload("res://assets/ui/chest.png")})
+	var camp: Building = null if _village == null else _village.main_building
+	if is_instance_valid(camp) and camp.global_position.distance_to(here) > HOME:
+		marks.append({"name": camp.data["name"], "at": camp.global_position, "picture": Compass.FLAG, "cloth": _village.cloth})
 	_compass.marks = marks
 	_compass.show_from(here, forward)
 

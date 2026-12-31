@@ -362,12 +362,31 @@ func test_everything_works_with_the_keyboard_alone() -> void:
 	assert_array(_inventory.grid_items()).is_equal(["wood", "", "", "", "", "", "", "", ""])
 
 
+## Geht das Fenster zu, während die Maus auf einem Feld steht, ist dessen heller Rand beim nächsten Öffnen weg.
+func test_the_bright_edge_goes_with_the_window() -> void:
+	var window: InventoryWindow = await _open_real("")
+	var slot: ItemSlot = window._slots[3]
+	var motion := InputEventMouseMotion.new()
+	for at: Vector2 in [slot.get_global_rect().get_center(), Vector2(2.0, 2.0)]:
+		motion.position = at
+		motion.global_position = at
+		window.get_viewport().push_input(motion)
+		await get_tree().process_frame
+		assert_bool(slot._ring.visible).is_equal(at.x > 2.0)
+		if slot._ring.visible:
+			window.visible = false
+			assert_bool(slot._ring.visible).is_false()
+			window.visible = true
+
+
 ## Neben der Rüstung steht die eigene Figur und hält, was in der Schnellleiste gewählt ist. Das leere Feld zeigt blass, was hineingehört.
+## Ihre Bühne schwebt hoch über jedem Berg: Ihr Licht richtet sich nach der Himmelskarte der Welt, und unten stünde sie darin mitten im Boden.
 func test_the_own_figure_stands_beside_the_armor() -> void:
 	var window: InventoryWindow = await _open_real("")
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	window.show_hero(Hero.new(GameData.load_json(GameData.CLASSES_PATH), "builder", items))
 	assert_object(window._figure).is_not_null()
+	assert_float(window._figure.global_position.y).is_greater(500.0)
 	assert_float(window._armor_slot._icon.modulate.a).is_less(1.0)
 	assert_str(window._armor_slot.tooltip_text).starts_with("Rüstungsfeld")
 	_inventory.add("stone_axe", 1)

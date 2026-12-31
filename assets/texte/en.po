@@ -321,11 +321,6 @@ msgstr "You were defeated and lost the resources in your inventory"
 msgid "Kein Gegner im Fadenkreuz"
 msgstr "Aim at an enemy first"
 
-#. Satz
-#. scripts/player/player.gd: _physics_process
-msgid "Dieses Gebäude wurde gerade zerstört"
-msgstr "This building was just destroyed"
-
 #. Wort
 #. scripts/ui/action_card.gd: show_facts
 #. scripts/ui/train_window.gd: setup
@@ -1448,6 +1443,12 @@ msgstr "%s for the new people"
 
 #. Satz
 #. scripts/world/world.gd: _watch_building
+#. scripts/world/world.gd: _end_text
+msgid "Dein letztes Lager ist zerstört."
+msgstr "Your last storehouse was destroyed."
+
+#. Satz
+#. scripts/world/world.gd: _watch_building
 msgid "%s zerstört!"
 msgstr "%s destroyed!"
 
@@ -1465,11 +1466,6 @@ msgstr "You destroyed all enemy buildings."
 #. scripts/world/world.gd: _end_text
 msgid "Das Hauptlager des Gegners ist zerstört."
 msgstr "You destroyed the enemy’s main storehouse."
-
-#. Satz
-#. scripts/world/world.gd: _end_text
-msgid "Dein letztes Lager ist zerstört."
-msgstr "Your last storehouse was destroyed."
 
 #. Satz
 #. scripts/world/world.gd: _end_text

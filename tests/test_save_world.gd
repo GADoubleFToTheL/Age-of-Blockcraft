@@ -765,10 +765,34 @@ func test_a_click_on_the_map_opens_every_building() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_str(_text_of(window)).starts_with("Kaserne\nLeben 400 von 400\n").contains("\nKeulenkämpfer\n25\n")
+	player._hud._waiting.clear()
+	player._hud.show_hint("")
 	site.take_damage(99999.0)
 	player._physics_process(0.01)
 	assert_object(player._window).is_null()
-	assert_str(player._hud._hint.text).is_equal("Dieses Gebäude wurde gerade zerstört")
+	for frame: int in 2:
+		await get_tree().process_frame
+	assert_str(player._hud._hint.text).is_equal("Kaserne zerstört!")
+	assert_int(player._hud._waiting.size()).is_equal(1)  # die gezeigte: Dazu kommt nichts mehr
+	world.free()
+
+
+## Ein Doppelklick auf das Haus öffnet nur das Fenster: Der zweite Klick bildet nicht aus, was jetzt unter der Maus liegt.
+func test_a_double_click_on_the_map_only_opens_the_window() -> void:
+	var world: Node = await _open_map()
+	var player: Player = world._player
+	var window: TrainWindow = player._hud.train_window
+	var barracks: Building = _place(world, world._village, "barracks", Vector3i(player._map_view.global_position.floor()), true)
+	_send_away(world)
+	world._village.stock = {"wood": 500, "stone": 500}
+	await _click(_roof_on_map(player._map_view, barracks))
+	for frame: int in 3:
+		await get_tree().process_frame
+	assert_object(player._window).is_same(window)
+	var tile: Vector2 = window.get_button("clubman").get_global_rect().get_center()
+	for queue: Array in [[], ["clubman"]]:  # danach zählt auch ein Doppelklick: So bildet man schnell mehrere aus
+		await _click(tile, Vector2.ZERO, MOUSE_BUTTON_LEFT, true)
+		assert_array(barracks.train_queue).is_equal(queue)
 	world.free()
 
 
@@ -1133,13 +1157,25 @@ func test_a_lost_house_is_reported() -> void:
 	world._player.untargetable = false
 	await await_millis(1200)
 	assert_str(hud._hint.text).is_equal("Hütte zerstört!")
-	for case: Array in [[0, "hut", "Hütte zerstört!"], [1, "hut", ""], [0, "storehouse", ""]]:
-		var house: Building = _place(world, world._villages[case[0]], case[1], Vector3i(30 + 130 * case[0], 20, 10), true)
+	world._last_look = 0.1
+	var last: String = "Dein letztes Lager ist zerstört."
+	# Beim ersten Mal steht es im Fenster „Verloren“. Wer danach weiterspielt und es wieder verliert, liest es unten, ebenso in der endlosen Welt.
+	for case: Array in [[0, "hut", "Hütte zerstört!"], [1, "hut", ""], [0, "storehouse", ""], [0, "storehouse", last], ["endless", "storehouse", last]]:
+		if case[0] is String:
+			world._mode = GameData.load_json(GameData.MODES_PATH)[case[0]]
+			world._reported = ""
+			world._shown = ""
+		var village: Village = world._villages[case[0] if case[0] is int else 0]
+		var house: Building = _place(world, village, case[1], Vector3i(160 if village.is_foe else 30, 20, 10), true)
 		hud._hint.say("")
 		hud._waiting.clear()
 		house.take_damage(99999.0)
 		assert_str(hud._hint.text).is_equal(case[2])
 		assert_int(hud._waiting.size()).is_equal(0 if case[2] == "" else 1)  # die gezeigte steht noch darin, sonst wartet nichts
+		await await_millis(300)
+		assert_bool(world._player._window == hud.end_window).is_equal(case[1] == "storehouse" and case[2] == "")
+		world._player._set_window(null)
+		world._player.untargetable = false  # gleich nach dem Spielende ist die Figur noch geschützt
 
 
 func _press(action: String) -> void:
@@ -1763,6 +1799,8 @@ func test_question_ignores_clicks_in_the_first_second() -> void:
 	while window._buttons[0].disabled and Time.get_ticks_msec() - from < 20000:
 		await get_tree().process_frame
 	assert_int(Time.get_ticks_msec() - from).is_greater(800)  # das Bild, in dem die Frage aufgeht, zählt mit: bis zu 0,13 s
+	await _press("ui_down")
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(window._frame.back)  # die Pfeiltasten beginnen beim sicheren „Weiterspielen“
 	await _click(window._buttons[0].get_global_rect().get_center())
 	assert_array(answers).is_equal(["overwrite"])
 	get_tree().paused = false  # bliebe es angehalten, hinge der ganze Testlauf
@@ -1774,11 +1812,12 @@ func test_question_ignores_clicks_in_the_first_second() -> void:
 
 ## Klick auf eine Stelle der Oberfläche. Die Maus meldet Bildpunkte, und die Oberfläche ist mit dem Bildschirm gewachsen.
 ## drag: So weit zieht er die Maus bis zum Loslassen.
-func _click(at: Vector2, drag: Vector2 = Vector2.ZERO, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+func _click(at: Vector2, drag: Vector2 = Vector2.ZERO, button: MouseButton = MOUSE_BUTTON_LEFT, double: bool = false) -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = button
 		event.pressed = pressed
+		event.double_click = double and pressed
 		event.position = (at if pressed else at + drag) * get_viewport().get_stretch_transform().get_scale()
 		event.global_position = event.position
 		Input.parse_input_event(event)

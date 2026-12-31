@@ -29,7 +29,7 @@ var _world: WorldAccess
 var _land: LandGenerator
 var _village: Village
 var _player: Player
-var _tell: Callable  ## zeigt eine Meldung; false = gerade nicht möglich
+var _tell: Callable  ## zeigt eine Meldung, dazu vielleicht ein Ton (World._tell); false = gerade nicht möglich
 var _add_guard: Callable  ## stellt eine Wache neben ein Lager, siehe World._add_guard
 var _robbers: Village  ## das Volk der Wachen, nur dem Spieler feind; null in der friedlichen Welt
 var _watch: float  ## solange eine von ihnen so nah am Lager ist, bleibt die Kiste zu
@@ -171,8 +171,7 @@ func _announce(play_time: float) -> void:
 	else:
 		var find: Dictionary = _finds[_due]
 		var peaceful: bool = _village.enemies.is_empty()
-		if _tell.call(find.get("calm_text", find["text"]) if peaceful else find["text"]):
-			Sounds.ui("find")
+		if _tell.call(find.get("calm_text", find["text"]) if peaceful else find["text"], "find"):
 			state[_due] = {"at": _spot, "open": false, "left": {} if peaceful else find.get("guards", {}).duplicate()}
 			_pitch(_due, false)
 			_due = ""

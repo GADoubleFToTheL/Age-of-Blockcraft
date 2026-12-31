@@ -263,13 +263,7 @@ func _find_deposit() -> Variant:
 
 ## Stelle, an der er nicht abbauen soll: daran schon gescheitert, unter etwas Gebautem, einer Fackel oder einem See (auch auf der Deckschicht darüber).
 func _deposit_blocked(cell: Vector3i) -> bool:
-	if _bad_deposits.has(cell) or range(4).any(func(i: int) -> bool: return _is_spared(cell + Vector3i.UP * i)):
-		return true
-	for building: Node3D in village.all_buildings():
-		var other := building as Building
-		if BuildMode.edit_area(other.origin, other.size).grow(1.0).has_point(Vector3(cell) + Vector3(0.5, 0.5, 0.5)):
-			return true
-	return false
+	return _bad_deposits.has(cell) or range(4).any(func(i: int) -> bool: return _is_spared(cell + Vector3i.UP * i)) or village.has_house_at(cell, 1.0)
 
 
 ## Lässt er diesen Block beim Sammeln stehen? Jemand hat ihn gebaut, mit ihm fiele eine Fackel, oder es käme Wasser aus dem See nach.
@@ -316,7 +310,7 @@ func _next_quarry_block() -> Variant:
 		if _quarry_step == 0 and not _start_quarry():
 			return null
 		var cells: Array[Vector3i] = quarry_step_blocks(_quarry_origin, _quarry_direction, _quarry_step, _stair_steps)
-		if cells.any(_is_spared):  # inzwischen steht dort ein Haus, eine Fackel oder Wasser: neue Treppe anfangen
+		if cells.any(_is_spared) or cells.any(village.has_house_at):  # inzwischen steht dort ein Haus, eine Fackel oder Wasser: neue Treppe anfangen
 			_quarry_step = 0
 			continue
 		for cell: Vector3i in cells:

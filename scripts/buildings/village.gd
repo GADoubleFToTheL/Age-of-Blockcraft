@@ -64,6 +64,12 @@ func all_buildings() -> Array[Node3D]:
 	return result
 
 
+## Gehört dieser Block zu einem Haus, auch zu einem fremden, oder zu dem Boden, auf dem es steht? margin: oder liegt er so nah daneben.
+func has_house_at(cell: Vector3i, margin: float = 0.0) -> bool:
+	return all_buildings().any(func(building: Building) -> bool:
+		return BuildMode.edit_area(building.origin, building.size).grow(margin).has_point(Vector3(cell) + Vector3.ONE * 0.5))
+
+
 ## Die Einheiten dieses Volkes, ganz hinten sein Anführer aus units.json (die Figur des Spielers ist keine Einheit).
 func people() -> Array[Node3D]:
 	var result: Array[Node3D] = units.duplicate()

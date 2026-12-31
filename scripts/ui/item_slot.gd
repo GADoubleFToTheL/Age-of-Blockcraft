@@ -90,9 +90,10 @@ func choosable(corner: int = 6) -> void:
 		moved.connect(_show_ring)
 
 
-## Golden, wenn es mit den Pfeiltasten gewählt ist (true: ein Klick zählt nicht), hell unter der Maus.
+## Golden, wenn es mit den Pfeiltasten gewählt ist (true: ein Klick zählt nicht), hell unter der Maus. Geht das Fenster zu, während sie hier
+## steht, meldet Godot das noch: Dann ist er weg, sonst leuchtete er beim nächsten Öffnen immer noch.
 func _show_ring() -> void:
-	_ring.visible = has_focus(true) or get_global_rect().has_point(get_global_mouse_position())
+	_ring.visible = is_visible_in_tree() and (has_focus(true) or get_global_rect().has_point(get_global_mouse_position()))
 	_ring.modulate = WindowFrame.GOLD if has_focus(true) else WindowFrame.TEXT
 
 

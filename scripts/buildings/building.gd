@@ -50,7 +50,7 @@ var health: float = 1.0
 var max_health: float = 1.0
 
 var train_queue: Array[String] = []  ## Einheiten (id aus units.json), die noch ausgebildet werden; bezahlt sind sie schon
-var calm: float = 0.0  ## Sekunden seit dem letzten Treffer (zählt die Welt); nach dem Laden beginnt die Ruhe von vorn
+var calm: float = 0.0  ## Sekunden seit dem letzten Treffer (zählt die Welt)
 var waiting: int = 0  ## so viele Leute aus "spawns" warten noch auf einen Platz im Dorf (die hintersten der Liste)
 var portal: Portal  ## null = keins
 
@@ -204,7 +204,7 @@ func _open_up() -> void:
 ## Für den Spielstand: was sich an einem Gebäude ändert (alles andere steht in buildings.json).
 func save_state() -> Dictionary:
 	var state: Dictionary = {"id": building_id, "origin": origin, "turn": turn, "progress": progress, "health": health, "max_health": max_health,
-		"paid": _paid, "queue": train_queue.duplicate(), "train_time": _train_time, "recipe_time": _recipe_time, "waiting": waiting}
+		"paid": _paid, "queue": train_queue.duplicate(), "train_time": _train_time, "recipe_time": _recipe_time, "waiting": waiting, "calm": calm}
 	if portal != null:
 		state["portal"] = portal.left
 	return state
@@ -222,6 +222,7 @@ func load_state(state: Dictionary) -> void:
 	_train_time = float(state.get("train_time", 0.0))
 	_recipe_time = float(state.get("recipe_time", 0.0))
 	waiting = clampi(int(state.get("waiting", 0)), 0, (data.get("spawns", []) as Array).size())
+	calm = float(state.get("calm", 60.0))  # Stände von früher nennen es nicht: Mit 0 hieße es mitten im Angriff gleich „Hauptlager in Gefahr!“
 	if portal != null:
 		portal.load_state(float(state.get("portal", Portal.OFF)))
 	_show_progress()

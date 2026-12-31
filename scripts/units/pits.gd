@@ -12,7 +12,7 @@ enum {START, WAY, STAIRS, LAST, USED, DUG}
 
 const LOOK_SECONDS: float = 0.25  ## so oft ist in jedem Dorf eine Grube dran. Fällt sie gerade zu, kommt jedes Mal ein Block dazu
 const KEEP_SECONDS: float = 60.0  ## so lange wartet eine angefangene auf ihren Sammler: Wer nur schnell Holz holt, findet sie noch offen
-const FORGET_SECONDS: float = 600.0  ## ein einzelnes Loch, dessen Gelände so lange nicht geladen war, liegt weit draußen: Das sieht keiner
+const FORGET_SECONDS: float = 600.0  ## was so lange nicht zufallen konnte, bleibt offen: Es liegt weit draußen, oder ringsum ist nichts mehr
 const BESIDE: float = 2.5  ## so weit neben den Stufen ist noch jemand drin: Dort hat er eine Ader ausgegraben
 const UNDERGROUND: float = 32.0  ## ist die Figur so nahe unter der Erde, bleibt jede Grube offen: Vielleicht kommt sie dort heraus
 
@@ -74,7 +74,7 @@ func _look_at(village: Village, pit: Array, now: float) -> void:
 		if _is_wanted(pit):
 			return
 		var cell: Variant = _next_cell(village, pit)
-		if cell == null and owners.is_empty():
+		if cell == null and owners.is_empty() and (pit[DUG].is_empty() or now - float(pit[USED]) > FORGET_SECONDS):
 			return
 		if cell != null:
 			for unit: Villager in owners:
@@ -88,18 +88,22 @@ func _look_at(village: Village, pit: Array, now: float) -> void:
 	village.pits.append(pit)
 
 
-## Der nächste Block, der zurückkommt: der zuletzt gegrabene zuerst, also von hinten nach vorn und von unten nach oben. null = sie ist zu.
+## Der nächste Block, der zurückkommt: der zuletzt gegrabene zuerst, also von hinten nach vorn und von unten nach oben. null = gerade keiner.
 ## Steht links und rechts nichts mehr (jemand hat dort eingeebnet), bleibt es so, sonst stünde da eine Säule aus Erde. Neben einem einzelnen Loch
-## zählt jede Seite: Wohin der Graben lief, weiß es nicht.
+## zählt jede Seite: Wohin der Graben lief, weiß es nicht. Liegt daneben noch ein Loch der Sammler, kommt erst das zurück.
 func _next_cell(village: Village, pit: Array) -> Variant:
 	var side := Vector3i(-pit[WAY].z, 0, pit[WAY].x)
 	var beside: Array[Vector3i] = [side, -side]
 	if pit[LAST] == 1:
 		beside.append_array([pit[WAY], -pit[WAY]])
-	while not pit[DUG].is_empty():
-		var cell: Vector3i = pit[DUG].pop_back()
-		if not _world.is_solid(cell) and beside.any(func(to: Vector3i) -> bool: return _world.is_solid(cell + to)) and not village.all_buildings().any(
-				func(building: Building) -> bool: return BuildMode.edit_area(building.origin, building.size).has_point(Vector3(cell) + Vector3.ONE * 0.5)):
+	for i: int in range(pit[DUG].size() - 1, -1, -1):
+		var cell: Vector3i = pit[DUG][i]
+		var firm: bool = beside.any(func(to: Vector3i) -> bool: return _world.is_solid(cell + to))
+		if not firm and beside.any(func(to: Vector3i) -> bool:
+				return village.pits.any(func(other: Array) -> bool: return other[DUG].has(cell + to))):
+			continue
+		pit[DUG].remove_at(i)
+		if firm and not _world.is_solid(cell) and not village.has_house_at(cell):
 			return cell
 	return null
 
