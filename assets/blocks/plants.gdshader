@@ -6,6 +6,7 @@ render_mode cull_disabled, world_vertex_coords, specular_disabled, depth_draw_al
 // Sie zählt als durchsichtig (ALPHA), obwohl sie es nicht ist: So wirft sie keinen Schatten und Godot rechnet jede Ecke einmal statt bis zu sechsmal.
 #include "res://assets/skylight.gdshaderinc"
 #include "res://assets/sky/haze.gdshaderinc"
+#include "res://assets/land.gdshaderinc"
 #include "res://assets/blocks/patches.gdshaderinc"
 
 uniform sampler2D painting : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -19,13 +20,16 @@ uniform vec2 tracks_corner; // Blocksäule des ersten Bildpunkts
 varying vec3 place;
 varying float patch; // Farbfleck, in dem sie steht
 varying float shade; // wie hell das Umgebungslicht ist: an einem Blattballen etwa wie auf dieser Seite des Würfels
+varying vec3 leaf; // bei einem Blattballen: wohin seine Seite des Würfels schaut
 
 void vertex() {
 	shade = 1.0;
+	leaf = vec3(0.0);
 	if (UV.x > 3.5) { // ein Blattballen an einer Krone, je Seite des Laub-Blocks eine Fläche
 		bool upright = UV.x > 7.5; // Schnee bleibt oben, alles andere liegt beliebig gedreht: So sieht man keine Wiederholung
 		UV.x -= upright ? 8.0 : 4.0;
 		vec3 side = NORMAL;
+		leaf = side;
 		vec3 middle = floor(VERTEX + TANGENT * 1.198) + 0.5; // des Laub-Blocks, die Tangente zeigt dorthin
 		vec3 luck = fract(sin(dot(middle + side * 0.31, vec3(12.9898, 78.233, 37.719))) * vec3(43758.5453, 22578.1459, 19642.3490));
 		float turn = (upright ? (luck.x - 0.5) * 0.3 : luck.x * TAU) + sin(TIME * (1.1 + luck.y) + luck.z * TAU) * 0.03;
@@ -45,7 +49,7 @@ void vertex() {
 		place = far < 1.0 && !bare ? middle + side * (0.5 - 0.16 * far) + at : vec3(0.0);
 		NORMAL = normalize(side + vec3(0.0, 0.12, 0.0) + (luck - 0.5) * 0.18);
 		patch = patch_at(middle);
-		shade = side_light(side, true) * (0.8 + 0.4 * luck.y); // jeder ein wenig anders: So sieht man auch im Schatten einzelne Büschel
+		shade = side_light(side, true) * crown_light(middle, abs(side.y) > 0.5 ? 0.0 : at.y) * (0.94 + 0.12 * luck.y); // mehr Zufall wären wieder Kästchen
 	} else {
 		vec3 cell = floor(VERTEX + vec3(0.0, 0.02, 0.0)); // Pflanzen stehen auf dem Boden ihrer Zelle, nie auf deren Rand
 		vec3 at = VERTEX - cell - vec3(0.5, 0.0, 0.5);
@@ -90,6 +94,10 @@ void fragment() {
 		if (ALPHA < 0.5) { // sonst scheint am Rand eines Blatts der Himmel durch, obwohl dahinter noch eins liegt
 			discard;
 		}
+	}
+	if (dot(leaf, leaf) > 0.5) {
+		LIGHT_VERTEX += mat3(VIEW_MATRIX) * leaf * LEAF_LIGHT;
+		BACKLIGHT = LEAF_GLOW;
 	}
 	AO = shade * skylight(place);
 	ROUGHNESS = 1.0;

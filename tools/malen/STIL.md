@@ -135,6 +135,7 @@ Die Form steht als `"clumps"` in `data/world.json`: eine Krone ist ein bis vier 
   Im Mittel ist ein Ballen genau so hell und so gefärbt wie der Würfel dahinter, auch je Himmelsrichtung (`tint` im Shader): Schon ein Zehntel mehr zeichnet ein Gitter. Von der Kante gesehen steckt er im Würfel,
   sonst schwebt dort ein heller Strich. Randpunkte, die ihn nicht mindestens halb decken, fallen weg, sonst scheint zwischen zwei Blättern der Himmel durch.
 - Einzelne spitze Blätter aus Dreiecken sehen an einer Krone aus wie Stacheln, auch zu dritt. Das ist ausprobiert.
+- **Oben hell, unten dunkel,** in der ganzen Krone und ein wenig in jedem Büschel. Verschieden helle Büschel nach Zufall (über 6 %) sieht man als Schachbrett, einen starken Verlauf je Büschel als Streifen.
 - Erst in Python viele Kronen nebeneinander zeichnen und die besten nehmen, dann im Spiel aus Augenhöhe und in der Karte ansehen.
 
 ## Figuren
@@ -234,7 +235,7 @@ Drinnen so dunkel wie die Fugen des Steins (rund `#45423e` am Tag), nie schwarz:
 Im Spiel liegt der Grund ein Stück tiefer als der Rand und bekommt dasselbe Licht wie der Block. Eine feste Farbe ohne Licht sieht am Tag wie Kreide aus und leuchtet nachts.
 
 **Holz bekommt eine Kerbe** (`notch.png`): zuerst ein schmaler Keil, dann ein breiter Spalt quer zu den Fasern, oben und unten stehen Fasern ab, jede in eigener Länge. Drinnen ist das Holz frisch und hell (`#b3865a`), viel heller als die Rinde.
-Das ist sein Merkmal: Man sieht aus fünf Blöcken, dass hier gehackt wird. **Erde krümelt** (`crumbs.png`): ein ausgefranstes Loch mit Brocken und feuchter, dunklerer Erde darin, ohne gerade Linien.
+Das ist sein Merkmal: Man sieht aus fünf Blöcken, dass hier gehackt wird. Schon der erste Keil reicht von Kante zu Kante und läuft so um den Stamm. Hört er vorher auf, sieht man über Eck zwei Münder. **Erde krümelt** (`crumbs.png`): ein ausgefranstes Loch mit Brocken und feuchter, dunklerer Erde darin, ohne gerade Linien.
 Die Splitter passen dazu: beim Holz schmale helle Späne, viermal so lang wie dick, bei Stein und Erde Brocken mit einem Stück vom Bild des Blocks.
 
 ## Zeichen in der Welt
@@ -509,7 +510,7 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 
 | Teil | Farbe | Merkmal |
 |---|---|---|
-| Werkbank-Platte (`bench`, unterwegs `bench_small`) | Holz `#a1744a`, Kante `#5d3a22` | drei Bohlen, genagelt. Mulden, mit dem Hohleisen ausgestochen: links oben Schatten, rechts unten Licht, jede anders rund. Unterwegs vier, in den übrigen fünf sitzt bündig ein Stopfen aus Hirnholz mit Jahresringen und einem Trockenriss. Kreis und Kreuz läse man als „hier hineinlegen“. Über die Ecke ist ein helles Schild mit dem Bild der Werkbank genagelt: Dort hat man alle neun |
+| Werkbank-Platte (`bench`, unterwegs `bench_small`) | Holz `#a1744a`, Kante `#5d3a22` | drei Bohlen, genagelt. Mulden, mit dem Hohleisen ausgestochen: links oben Schatten, rechts unten Licht, jede anders rund. Unterwegs vier, in den übrigen fünf sitzt bündig ein Stopfen aus Hirnholz mit Jahresringen und einem Trockenriss. Kreis und Kreuz läse man als „hier hineinlegen“. Darüber liegt nichts, sonst zählt man die Mulden falsch |
 | Darauf | Tuch `#2f57a2`, Eisen `#6d7787`, Späne `#e6c48e` | Das Ergebnis liegt auf einem blauen Tuch mit hellem Saum. Ist es leer, sieht man den gestickten Umriss einer Spitzhacke (`cloth_mark`): Eine leere blaue Fläche mit hellem Rand hielte man für einen Knopf. Der Hammer daneben zeigt, was hier geschieht (statt eines Pfeils). Wenige Späne, nur am Rand |
 | Schiefertafel | `#2a303a`, Leiste `#b98d5a` | hier steht alles in Worten: Name, Zutaten, Grund. Wischspuren ganz leise, die Schrift hat Vorrang |
 | Nische (`niche`) | Bretter `#3a2a20` | dunkel, damit die Figur davor leuchtet. Sie steht auf einer Baumscheibe |

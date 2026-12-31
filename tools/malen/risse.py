@@ -92,7 +92,7 @@ SPAENE = [(0.41, -0.075, 0.085, 0.012, 0.018, 0.20), (0.565, -0.100, 0.050, 0.01
 
 def kerbe():
     """Wie mit der Axt quer über die Fasern geschlagen: oben die Schattenseite, unten frisches, helles Holz, an beiden Rändern stehen Fasern ab."""
-    wuerfel = np.random.default_rng(31); rand = np.clip(np.minimum(x, 1 - x) / 0.10, 0, 1)  # zum Bildrand hin glatt: Dort läuft die Kerbe um die Kante des Blocks weiter
+    wuerfel = np.random.default_rng(31); rand = np.clip(np.minimum(x, 1 - x) / 0.10, 0, 1)  # zum Bildrand hin glatt: Dort läuft die Kerbe um die Kante des Blocks weiter, sonst stünden an einer Ecke zwei Münder
     quer = x + (y - 0.5) * (0.16 * np.sin(x * 9.0 + 0.6) + 0.10 * np.sin(x * 23.0)) * rand  # keine Faser steht ganz gerade
     tal = y - 0.47 - 0.012 * np.sin(x * 7.0 + 1.0) - 0.006 * np.sin(x * 23.0); ab = np.abs(tal); zeit, hell = np.ones_like(x), np.ones_like(x)
     for unten, viele, hoch in ((False, 46, 0.19), (True, 58, 0.235)):
@@ -102,7 +102,7 @@ def kerbe():
         hieb = (ab / 0.075 + 0.55 * np.sin(x * 5.0 + 2.0) + 0.25 * np.sin(x * 13.0)) % 1.0  # jeder Hieb hinterlässt eine eigene Fläche
         if unten: h = 0.45 + 0.72 * mk.smooth(ab, 0.0, 0.045) + 0.10 * ton - 0.26 * naht * mk.smooth(ab, 0.02, 0.06) - 0.20 * mk.smooth(hieb, 0.55, 1.0) * mk.smooth(ab, 0.03, 0.08)
         else: h = 0.24 + 0.30 * mk.smooth(ab, 0.0, 0.15) + 0.06 * ton - 0.08 * naht + 0.08 * mk.smooth(hieb, 0.6, 1.0)
-        zeit = np.where(teil, 0.02 + 0.84 * np.clip((ab - zahn) / hoch + (np.abs(x - 0.5) / 0.54) ** 1.7, 0, 1.3) ** 1.35, zeit); hell = np.where(teil, h, hell)
+        zeit = np.where(teil, 0.02 + 0.84 * np.clip((ab - zahn) / hoch + 0.30 * (2 * np.abs(x - 0.5)) ** 2, 0, 1.3) ** 1.35, zeit); hell = np.where(teil, h, hell)
     for mitte, von, bis, dick, neigung, wann in SPAENE:
         t = (y - 0.5 - von) / (bis - von); weg = x - (mitte + neigung * (t + 0.6 * t * t)); breit = dick * np.clip(np.minimum(t * 1.15, (1 - t) * 5.0), 0, 1) ** 0.8; drin = (t > 0) & (t < 1)
         hell = np.where(drin & (weg > 0) & (weg < breit * 2.6), hell * 0.58, hell); span = drin & (np.abs(weg) < breit)  # rechts daneben liegt sein Schatten

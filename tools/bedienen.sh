@@ -14,7 +14,7 @@ while read -r wort a b; do case $wort in
 	bild) import -window root "$O/$a.png";; hart) kill -9 $G; wait $G 2>/dev/null; echo "Lauf $n: abgeschossen";;
 	ende) for _ in $(seq 40); do kill -0 $G 2>/dev/null || break; sleep 0.5; done
 		if kill -0 $G 2>/dev/null; then echo "Lauf $n: läuft noch, wird beendet"; kill $G; rot=1; else wait $G; e=$?; echo "Lauf $n: beendet mit $e"; [ $e = 0 ] || rot=1; fi
-		f=$(grep -acE 'SCRIPT ERROR|Failed loading|Cannot open' "$O/lauf$n.log"); echo "Lauf $n: $f Skriptfehler"; [ "$f" = 0 ] || rot=1;;
+		f=$(grep -acE 'SCRIPT ERROR|Failed loading|Cannot open|Error compiling' "$O/lauf$n.log"); echo "Lauf $n: $f Fehler in Skripten und Shadern"; [ "$f" = 0 ] || rot=1;;
 	steht) for _ in $(seq 300); do z=$(tail -n +$((m+1)) "$O/lauf$n.log" | grep -naF -m1 -- "$a${b:+ $b}" | cut -d: -f1); [ -n "$z" ] && { m=$((m+z)); continue 2; }; sleep 1; done
 		echo "Lauf $n: fehlt: $a $b"; rot=1;;
 	fehlt) grep -qaF -- "$a${b:+ $b}" "$O/lauf$n.log" && { echo "Lauf $n: unerwartet: $a $b"; rot=1; };;

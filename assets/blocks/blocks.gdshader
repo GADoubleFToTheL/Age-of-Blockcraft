@@ -111,6 +111,11 @@ void fragment() {
 	vec3 clean = first == 0 ? paint : paint / max(corner, 0.1); // ohne den Schatten der Ecken: Sonst zählte Sand dort nicht mehr als hell und läge nachts blau
 	ALBEDO = mix(by_night(paint), paint, sandiness(clean)) * trodden;
 	AO = side_light(side, plants[first] == 2) * skylight(place + side * 0.5);
+	if (plants[first] == 2) {
+		AO *= crown_light(place, abs(side.y) > 0.5 ? 0.0 : fract(place.y) - 0.5);
+		LIGHT_VERTEX += mat3(VIEW_MATRIX) * side * LEAF_LIGHT;
+		BACKLIGHT = LEAF_GLOW;
+	}
 	NORMAL_MAP = vec3(relief.rg, 1.0);
 	ROUGHNESS = relief.b;
 	SPECULAR = 0.3;

@@ -22,6 +22,7 @@ void fragment() {
 	float dye = min((1.0 - paint.a) / 0.8 * (1.0 + 2.0 * far), 1.0);
 	vec3 color = mix(paint.rgb * mix(vec3(1.0), cloth.rgb, dye), cloth.rgb, 0.7 * far * dye);
 	ALBEDO = mix(color, by_night(color), 0.36); // nachts verlieren Leute nur ein Drittel so viel Farbe wie Haus und Boden (0,2 statt 0,55): Sonst stünden sie da wie aus Stein
+	EMISSION = color * dye * 0.45 * (1.0 - map_ground.r); // nachts in der Karte: Im blauen Licht wäre jedes Rot fast schwarz, dabei zählt dort vor allem, wer Freund und wer Feind ist
 	AO = skylight(place);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;

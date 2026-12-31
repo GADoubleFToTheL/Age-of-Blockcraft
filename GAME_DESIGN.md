@@ -281,7 +281,7 @@ Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht nur „Gewonnen!�
 (Taste E) eines mit 3×3. Man legt Rohstoffe in einem Muster hinein und nimmt das Ergebnis heraus.
 - Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte. Ziehen mit
   gehaltener Taste geht auch: Losgelassen wird über dem Feld, in das der Stapel soll.
-- Das Raster ist eine Platte aus Bohlen mit ausgestochenen Mulden, unterwegs mit vieren: In den anderen fünf stecken Stopfen, und ein Schild mit dem Bild der Werkbank sagt, wo alle neun offen sind. Das Ergebnis liegt auf einem blauen Tuch daneben, auf der Schiefertafel steht alles in Worten.
+- Das Raster ist eine Platte aus Bohlen mit ausgestochenen Mulden, unterwegs mit vieren: In den anderen fünf stecken Stopfen. Das Ergebnis liegt auf einem blauen Tuch daneben, auf der Schiefertafel steht alles in Worten, auch, dass an der Werkbank alle neun offen sind.
   Darunter Rucksack, die eigene Figur mit ihrer Rüstung und die Schnellleiste.
 - Rechts im Fenster stehen alle Rezepte (`data/recipes.json`, eigene Rezepte) auf fünf Reitern: Alltag, Werkzeuge, Waffen, Rüstung, Bauen. Jedes hat Bild, Namen und Zutaten. Was gerade geht, steht vorn
   und hell, dann, wofür Zutaten fehlen, zuletzt das Gesperrte mit Schloss und dem Namen der Forschung oder des Gebäudes, das fehlt. Zeigen nennt auf der Tafel Namen, Zutaten und den Grund oder was fehlt, bei einer

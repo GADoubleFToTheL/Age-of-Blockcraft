@@ -1,4 +1,5 @@
-// Große, weiche Farbflecken quer über alle Blöcke, auch für das, was an ihnen wächst: So wiederholt sich nichts sichtbar, und nichts hebt sich als Kästchen ab
+// Große, weiche Farbflecken quer über alle Blöcke, auch für das, was an ihnen wächst: So wiederholt sich nichts sichtbar, und nichts hebt sich als Kästchen ab.
+// Dazu das Licht im Laub. Zuerst land.gdshaderinc einbinden.
 uniform sampler2D patches : filter_linear_mipmap, repeat_enable;
 
 // 0 = kühl und dunkel, 1 = warm und hell. at: Platz in der Welt
@@ -13,6 +14,22 @@ float side_light(vec3 side, bool leafy) {
 	if (leafy) { return side.y > 0.5 ? 1.4 : side.y < -0.5 ? 0.85 : 1.3; }
 #endif
 	return abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0;
+}
+
+// So weit draußen sucht Laub nach Schatten (LIGHT_VERTEX). Sonst verdunkelt jeder vorstehende Block den daneben, und die Krone zerfällt in ein Schachbrett
+const float LEAF_LIGHT = 1.05;
+// So viel Sonne scheint von hinten durch (BACKLIGHT)
+const vec3 LEAF_GLOW = vec3(0.12);
+
+// Eine Krone ist oben hell und unten dunkel, und jedes Büschel darin auch: So wirkt sie rund. up: -0.5 am Fuß des Büschels bis 0.5
+float crown_light(vec3 at, float up) {
+#ifdef MAP
+	return 1.0;
+#else
+	ivec2 column = ivec2(floor(at.xz - land_map_corner));
+	float high = on_land_map(column) ? smoothstep(3.0, 10.0, at.y - ground_at(column)) : 0.5;
+	return mix(0.6, 1.4, high) * (1.0 + 0.3 * up);
+#endif
 }
 
 // picture: Farbe des Bildes dort. Von den Flecken lebt die Wiese, Stein, Erde und Schnee vertragen nur die Hälfte

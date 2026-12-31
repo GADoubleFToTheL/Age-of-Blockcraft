@@ -150,6 +150,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Eine Ausnahme ist die Lichtsäule des Großen Portals (`assets/effects/beam.gdshader`): Sie ist selbst das Licht, darum kein `by_night` und kein `skylight`,
   und sie zeigt den Weg dorthin, auch weiter als die Sicht reicht, darum kein Dunst. Nur ihr Fuß verblasst ab `haze_range`, dort ist kein Boden mehr zu sehen.
   Leute (`figure.gdshader`) nehmen von `by_night` nur rund ein Drittel, sonst stünden sie nachts da wie aus Stein und die Volksfarbe wäre weg.
+  Nachts in der Karte leuchtet ihr Stoff dazu ein wenig selbst (`EMISSION`), im blauen Licht wäre Rot fast schwarz.
   Der Wirbel im Ring (`portal.gdshader`) leuchtet nachts ebenso, hält sich aber an den Dunst, die Kristalle daneben halten sich an alle drei Zeilen.
 - **Dunst:** `haze.gdshaderinc` rechnet den Himmel samt Schein der Sonne (`clear_sky`) und Wolken (`clouds`), für den Himmel selbst und für alles, was in der
   Welt steht. So hat es ganz im Dunst genau die Farbe, die der Himmel dahinter hat. Ohne die Wolken stünden ferne Bäume als himmelblaue Löcher darin. Ohne die
@@ -449,6 +450,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Seite, darum lässt das Gelände ihn mit ihr weg, sobald dort ein Block steht, und er kostet nur am Rand der Krone etwas. Gezeichnet wird er mit `plants.gdshader`: Daran, dass sein Bild um 4 verschoben ist
   (8 = Schnee, bleibt aufrecht), erkennt der ihn, dreht, hebt und kippt ihn und zieht ihn zwischen 72 und 88 Blöcken in den Würfel zurück, in der Karte nie. Schatten wirft nur der Würfel.
   `"twigs"` bei `"graphics"` in `data/settings.json` schaltet die Ballen ab (auf „Niedrig“): Im dichten Wald kosten sie ein Fünftel der Rechenzeit je Bild, gemessen ohne Grafikkarte.
+  Damit eine Krone rund aussieht und nicht wie ein Schachbrett aus hellen und dunklen Blöcken, sucht ihr Laub einen Block weiter draußen nach Schatten (`LEAF_LIGHT`, `LIGHT_VERTEX`)
+  und hat oben mehr Umgebungslicht als unten (`crown_light` nach der Höhe über dem Boden aus `land_map`), beides in `assets/blocks/patches.gdshaderinc`.
 - In der Karte fehlt jeder Baum, der ein Gebäude verdeckt, samt seinem Schatten: `map_view.gd` malt Boden- und Dachhöhe jedes Gebäudes und die Bäume
   rundum in zwei Bilder (`roof_image` und `tree_image` in `block_library.gd`), und eine zweite Fassung der Shader für Blöcke und Blattballen (`#ifdef MAP`,
   `map.gdshaderinc`) sieht nach, ob hinter dem Baum eines steht. Entschieden wird je Baum und nicht je Bildpunkt, sonst bleiben Fetzen und Stummel stehen. Das geht, weil jeder Baum der
@@ -516,7 +519,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     `count_below` stellt die Zahl unter das Bild. Losgelassen meldet Godot die Maustaste dem Feld, auf dem gedrückt wurde: `InventoryWindow._drop` sucht das Feld darunter selbst.
   - **Herstellen** (`inventory_window.gd`): Die Platte ist ein Bild, die Felder darüber haben keinen Rahmen. Wo Mulden, Tuch und Tafel liegen, steht zweimal: in `MASSE` (`werkbank.py`) und in den Konstanten des Fensters.
     Die Reiter macht `"group"` in `recipes.json`, Reihenfolge = erstes Auftreten in der Datei, das Bild gibt das erste Rezept. Höchstens zwölf Rezepte je Reiter (Test `inventory_window`): Sechs stehen untereinander (`ROWS`), dann ist rechts Platz für große Zutaten, mehr stehen in zwei Spalten. Ein gesperrtes nennt dort die Forschung (`Research.missing_tech`) oder das Gebäude. Was geht, steht vorn;
-    neu geordnet wird nur beim Öffnen und beim Wechsel des Reiters, sonst spränge die Kachel unter der Maus weg. Unterwegs ist es ein zweites Bild (`bench_small`): Stopfen in fünf Mulden und ein Schild, dessen Text das Fenster schreibt (`SIGN`). Ergeben zwei Rezepte dasselbe (Glas), nennt jedes mit `"icon"` sein eigenes Bild, sonst gilt das des Gegenstands.
+    neu geordnet wird nur beim Öffnen und beim Wechsel des Reiters, sonst spränge die Kachel unter der Maus weg. Unterwegs ist es ein zweites Bild (`bench_small`): Stopfen in fünf Mulden, und auf der Tafel steht dazu, wo alle neun offen sind (`MORE`). Ergeben zwei Rezepte dasselbe (Glas), nennt jedes mit `"icon"` sein eigenes Bild, sonst gilt das des Gegenstands.
   - **Runentisch** (`enchant_window.gd`): Die Fassungen kommen aus `"enchant_slots"`, der Text auf den Stufen aus den `"effects"` der Verzauberung (`Enchanting.effect_text`), ihr Bild aus `"icon"`. Auf dem Stein steht, was das Stück jetzt kann und mit der nächsten Stufe kann
     (`Enchanting.value_text`, Name des Werts aus `"measure"`, `"percent"` = als Prozent): nur das Stück, ohne Forschung und Klasse. Den Preis zeigt die Karte (`ActionCard`) immer, der Grund steht kurz neben dem Namen (`Research.short_problem`, die Taste als `KeyText`). Eine passende Verzauberung bekommt die ganze
     Fläche, zwei teilen sie sich, ab der dritten rollt es. Ist für mehrere neue zu wenig Platz am Stück, steht zwischen ihren Zeilen das Schild „oder“ (`ResearchTree.or_sign`).
