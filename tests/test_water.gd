@@ -170,6 +170,11 @@ func test_a_crater_at_the_shore() -> void:
 		Explosion.blast(Vector3(_feet) + at, 0.0, {"crater": 2.6}, null, _access, _world._village)
 	assert_int(range(-7, 8).filter(func(x: int) -> bool: return _access.is_water(_at(x, -1, -3))).size()).is_greater(0)  # er läuft voll
 	_check_water_has_hold()
+	for x: int in range(-7, 8):
+		for z: int in range(-9, -1):
+			for deep: int in [-3, -4]:
+				if _access.is_water(_at(x, -1, z)):
+					assert_bool(_access.is_solid(_at(x, deep, z))).override_failure_message("Hohl unter dem See bei %d, %d" % [x, z]).is_true()
 
 
 func test_no_house_and_no_torch_in_the_lake() -> void:

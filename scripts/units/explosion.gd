@@ -16,7 +16,10 @@ static func blast(at: Vector3, damage: float, explosion: Dictionary, shooter: No
 	if world != null:  # erst der Krater, dann der Schaden: Wer besiegt wird, sucht sich Platz auf dem Boden, der noch da ist
 		var boxes: Array[AABB] = building_boxes(village)
 		var take: Callable = explosion.get("take", Callable())
+		var lake: int = world.generator.water
 		for cell: Vector3i in crater_cells(at, float(explosion.get("crater", 0.0))):
+			if at.y > lake - 1.0 and cell.y < lake and world.is_water(Vector3i(cell.x, lake, cell.z)):
+				continue  # der Grund hält, also bleibt auch, was er zudeckt: Sonst wäre es darunter hohl
 			if not carries_building(cell, boxes) and not carries_tree(cell, world.generator) and world.is_loaded(cell, 0) and not world.block_at(cell).is_empty() \
 					and not world.is_water(cell) and world.flood_of(cell) != null and (take.is_null() or take.call(cell)):
 				world.remove(cell)
