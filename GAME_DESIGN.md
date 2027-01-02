@@ -62,7 +62,8 @@ Erst ab einer spielbaren Version, die Spaß macht. Am PC üblich und fair:
 Dasselbe Spiel, das vor der Eisenzeit endet. Steinzeit und Bronzezeit sind ganz dabei: alle Klassen, alle Modi, Speichern, beide Sprachen, kein Zeitlimit.
 „Schnell“ (Ziel: die Bronzezeit) lässt sich dort ganz gewinnen, und wer den Nachbarn schon in der Bronzezeit besiegt, gewinnt auch „Normal“ und „Lang“.
 - **Das Ende:** Wer alles für die Eisenzeit beisammen hat und auf „Aufsteigen“ drückt, liest „Geschafft!“ und sieht, was im vollen Spiel kommt: je Zeitalter
-  drei Bilder mit ein paar Worten. Abgezogen wird nichts. Esc spielt weiter, der Knopf speichert und führt zum Startbildschirm. Kein Kaufknopf, kein Link, keine Mahnung.
+  drei Bilder mit ein paar Worten. Abgezogen wird nichts, und solange das Fenster offen ist, steht das Spiel. Esc spielt weiter, der Knopf speichert und führt zum
+  Startbildschirm. Kein Kaufknopf, kein Link, keine Mahnung.
 - **Ehrlich von Anfang an:** Auf dem Startbildschirm steht „Demo“ und was dabei ist. In der Forschung steht quer unter den späteren Zeitaltern „Im vollen
   Spiel“, und wer dort, in der Kaserne oder mit der Spitzhacke auf etwas Späteres zeigt, liest „Ab Eisenzeit, im vollen Spiel“. Ziele, die nie zu schaffen
   wären, stehen nicht da, und kein Modus verspricht das Große Portal.

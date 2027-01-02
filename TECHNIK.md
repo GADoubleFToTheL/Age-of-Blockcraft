@@ -128,6 +128,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   von Hand, in Drehbüchern mit `FASSUNG=probe` vor `tools/schauen.sh`. Das letzte spielbare Zeitalter trägt `"demo_ends"` in `data/ages.json`, sonst steht die Grenze nirgends.
   `Research.is_full_only(nummer)` sagt, ob man ein Zeitalter hier nie erreicht, `from_age` nennt es dem Spieler („Ab Eisenzeit, im vollen Spiel“). `advance` lehnt dort ab, ohne
   etwas abzuziehen, `ResearchTree` meldet `demo_ended`, und `EndWindow.show_demo_end` zeigt je späterem Zeitalter drei kurze Zeilen mit Bild (`"outlook"` in `ages.json`).
+  Solange es offen ist, steht das Spiel wie im Esc-Menü (`EndWindow.open`), anders als hinter „Gewonnen!“: Hier gibt der Nachbar nicht auf.
   - Was ein Eintrag in `data/` dort anders sagt, steht bei ihm unter `"demo"`, zum Beispiel ein Modus ohne das Große Portal: `GameData.load_json` legt es darüber.
     Nennt ein neuer Text etwas Späteres, braucht er das auch.
   - Ziele, die nie zu schaffen wären, lässt `GoalsWindow.setup` weg, Schritte des Gegners `AiVillage.configure`: Für einen offenen Schritt legt er alles zurück, er baute

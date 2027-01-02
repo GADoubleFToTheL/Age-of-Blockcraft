@@ -161,6 +161,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 		if action != "resume":
 			menu_chosen.emit(action))
 	_hud.end_window.menu_requested.connect(menu_chosen.emit)
+	_hud.end_window.resumed.connect(_close_window)
 	_map_view.setup(world, village, map_camera)
 	_map_view.hint.connect(_hud.show_hint)
 	_map_view.building_clicked.connect(_use_building)
@@ -605,7 +606,8 @@ func show_end(result: String, text: String, rows: Array, note: String, again: Ar
 	_set_window(_hud.end_window, "release_mouse")
 
 
-## Ende der Probefassung: Statt des Aufstiegs steht da, was im vollen Spiel noch kommt. Bezahlt ist nichts, mit Esc geht es hier weiter.
+## Ende der Probefassung: Statt des Aufstiegs steht da, was im vollen Spiel noch kommt. Bezahlt ist nichts, mit Esc geht es hier weiter,
+## so lange steht das Spiel (EndWindow).
 func _show_demo_end() -> void:
 	Sounds.ui("new_age")
 	_hud.end_window.show_demo_end(village.research)

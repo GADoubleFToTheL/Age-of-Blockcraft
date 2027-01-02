@@ -26,6 +26,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	get_tree().paused = false  # ein offenes Endfenster hält auch den Testlauf an
 	Program.demo = false
 	Pseudo.speak("de")
 	GameSession.nation = GameSession.DEFAULT_NATION
@@ -213,6 +214,11 @@ func _click(part: Control) -> void:
 		await get_tree().process_frame
 
 
+func _frames(count: int) -> void:
+	for i: int in count:
+		await get_tree().process_frame
+
+
 func _words(part: Node) -> String:
 	return " | ".join(part.find_children("*", "Label", true, false).filter(func(label: Label) -> bool: return label.is_visible_in_tree()) \
 		.map(func(label: Label) -> String: return label.text))
@@ -255,6 +261,8 @@ func test_the_demo_ends_in_a_window_and_its_save_goes_on_in_the_full_game() -> v
 		if leaves:
 			await _click(window._to_menu)
 			assert_array(chosen).is_equal(["menu"])
+			assert_bool(await world.save_game("leave")).is_true()  # das Speichern klappt auch, während das Spiel steht
+			assert_bool(get_tree().paused and window.visible).is_true()
 		else:
 			await _press("release_mouse")
 			assert_bool(window.visible).is_false()
@@ -277,6 +285,43 @@ func test_the_demo_ends_in_a_window_and_its_save_goes_on_in_the_full_game() -> v
 	assert_bool(world._player._hud.end_window.visible).is_false()
 	assert_object(world._player._hud._banner).is_not_null()
 	assert_int(village.get_stock("bronze")).is_less(int(stock["bronze"]))
+
+
+## Solange der Spieler das Ende der Probefassung liest, steht das Spiel, auch hinter einem anderen Programm (Alt+Tab): Hier gibt niemand auf wie
+## bei „Gewonnen!“. Der Nachbar griff sonst weiter an, und das automatische Speichern sicherte den Verlust. Danach geht alles weiter.
+func test_no_time_passes_behind_the_demo_end(in_map: bool, _test_parameters := [[false], [true]]) -> void:
+	var world: Node = _world()
+	var player: Player = world._player
+	var window: EndWindow = player._hud.end_window
+	world._village.research.age = LAST
+	_let_advance(world._village)
+	player._ground_loaded = true  # sonst gälte das Spiel noch als Laden, und Alt+Tab bliebe ohne Folge
+	world._ai._started = true  # das Dorf des Nachbarn braucht hier niemand, nur seine Uhr
+	if in_map:
+		await _press("map_view")
+	await _advance(world)
+	assert_bool(window.visible).is_true()
+	DirAccess.remove_absolute(SaveGame.path(1))
+	world._autosave_seconds = 0.001  # in jedem Bild fällig
+	world._autosave_left = 0.0
+	var clocks := func() -> Array: return [world._play_time, world._daylight.time, world._ai._time]
+	var before: Array = clocks.call()
+	for what: int in [0, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_IN]:
+		if what > 0:
+			get_tree().notification(what)
+		await _frames(20)
+		assert_array(clocks.call()).is_equal(before)
+		assert_bool(FileAccess.file_exists(SaveGame.path(1))).is_false()
+		assert_bool(window.visible).is_true()
+		assert_bool(player._hud.pause_menu.visible).is_false()
+	await _press("release_mouse")
+	assert_bool(window.visible or player._hud.pause_menu.visible).is_false()
+	assert_bool(player._map_view.active).is_equal(in_map)
+	await _frames(20)
+	var after: Array = clocks.call()
+	for i: int in before.size():
+		assert_float(after[i]).is_greater(before[i])
+	assert_bool(FileAccess.file_exists(SaveGame.path(1))).is_true()
 
 
 ## Ein Stand aus dem vollen Spiel, weiter als die Probefassung reicht: Er lädt, behält alles und lässt sich wieder speichern.
