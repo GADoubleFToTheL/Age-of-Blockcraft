@@ -6,7 +6,7 @@ const TABLE: String = "res://assets/texte/en.po"
 const KEPT: String = "\\{[^{}]*\\}|\\$\\d|%[-+0]*\\d*(?:\\.\\d+)?[sdfxc%]"  ## Platzhalter bleiben, wie sie sind
 const DOUBLED: Dictionary[String, String] = {"a": "áâ", "e": "éê", "i": "íî", "o": "óô", "u": "úû", "y": "ýÿ", "ä": "åã", "ö": "õø", "ü": "ùû",
 	"A": "ÁÂ", "E": "ÉÊ", "I": "ÍÎ", "O": "ÓÔ", "U": "ÚÛ", "Ä": "ÅÃ", "Ö": "ÕØ", "Ü": "ÙÛ", "ß": "ss"}  ## alles in unseren Schriften
-const SAME: Array[String] = ["Age of Blockcraft", "Deutsch", "English", "Sprache / Language"]  ## heißt in jeder Sprache so
+const SAME: Array[String] = ["Deutsch", "English", "Sprache / Language"]  ## heißt in jeder Sprache so
 
 
 static func of(text: String) -> String:
@@ -53,6 +53,7 @@ static func speak(locale: String) -> void:
 ## Was an diesem gezeigten Text nicht aus der Tabelle kommt; leer, wenn alles stimmt. Zahlen, auch römische, und Tasten mit einem Buchstaben
 ## dürfen dastehen.
 static func leak(text: String) -> String:
+	text = text.replacen(Program.title(), "")  # der Name des Spiels heißt in jeder Sprache so
 	if text in SAME:
 		return ""
 	var bracket: RegEx = RegEx.create_from_string("\\[[^\\[\\]]*(\\]|$)")

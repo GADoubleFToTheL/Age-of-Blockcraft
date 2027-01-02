@@ -310,7 +310,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/malen/messen.py [namen]` | Kontrast, Wiederholung und Ränder der Block-Bilder in Zahlen |
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
 | `tools/bauen.sh [verkauf] [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer. Ohne `verkauf` wird es eine Testfassung (siehe „Berichte und Beenden“) |
-| `AgeOfBlockcraft … -- --leistung` | Leistungs-Probe (`scripts/world/benchmark.gd`, in der ZIP über `Leistung_testen.bat`): drei feste Szenen, zwei bis fünf Minuten, Ergebnis als Textdatei neben dem Spiel. Geprüft mit `tools/bau/bedienen_leistung.txt` |
+| `<Spiel> … -- --leistung` | Leistungs-Probe (`scripts/world/benchmark.gd`, in der ZIP über `Leistung_testen.bat`): drei feste Szenen, zwei bis fünf Minuten, Ergebnis als Textdatei neben dem Spiel. Geprüft mit `tools/bau/bedienen_leistung.txt` |
 | `tools/bedienen.sh <name> <schritte.txt>` | die gebaute Fassung mit Maus und Tasten bedienen (Schritte in `tools/bau/`), `STAND=<datei.sav>` legt vorher einen Spielstand auf Platz 1. `bedienen_absturz.txt` schießt das Spiel ab und prüft den Hinweis danach |
 
 ## Fallen
@@ -358,8 +358,11 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Beim Laden zählt die Reihenfolge: erst Klasse, dann Inventar, dann Leben (sonst wird das Leben am falschen Höchstwert gekappt).
 
 **Berichte und Beenden**
-- Je Start ein Bericht in `user://berichte/` (Windows: `%APPDATA%\Godot\app_userdata\Age of Blockcraft\berichte`): `bericht.log` ist der laufende,
+- Je Start ein Bericht in `user://berichte/` (Windows: `%APPDATA%\Godot\app_userdata\<Name des Spiels>\berichte`): `bericht.log` ist der laufende,
   die älteren tragen Datum und Uhrzeit des nächsten Starts im Namen. `Program.note("…")` schreibt eine Zeile. Was `Hud.show_hint` zeigt, steht von selbst drin.
+- Der Name des Spiels steht nur in `project.godot` (`config/name`, Test `program`). Im Spiel heißt er `Program.title()`, in Anleitung, Vorlage und Batch-Datei
+  steht `@NAME@` oder `@DATEI@` (ohne Leerzeichen, so heißen Programm und ZIP), und `tools/bauen.sh` setzt ihn ein. Achtung: Windows legt die Spielstände
+  in einen Ordner mit diesem Namen. Wer ihn ändert, muss zugleich den Ordner festlegen und alte Stände hinüberholen (Fahrplan 8.3).
 - Die Kennung in der Versionsnummer ist der Commit: `git show <Kennung>` zeigt ihn, `tools/bauen.sh <Kennung>` baut dieselbe Fassung noch einmal.
 - **Zwei Fassungen:** Zum Ausprobieren gibt es immer die **Testfassung**. In ihr steckt das Editor-Programm, das jeden Skriptfehler prüft: Das Spiel
   läuft weiter, der Bericht nennt Datei, Zeile und Aufrufkette. Die **Verkaufsfassung** (`tools/bauen.sh verkauf`) ist kleiner und prüft nichts: Ein

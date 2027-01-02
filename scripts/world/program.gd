@@ -27,7 +27,7 @@ static func start(tree: SceneTree) -> void:
 	minute.timeout.connect(brake.reopen)
 	_node.process_mode = Node.PROCESS_MODE_ALWAYS  # auch im Esc-Menü
 	_node.add_child(minute)
-	note("Age of Blockcraft, Version %s" % version())
+	note("%s, Version %s" % [title(), version()])
 	note("%s %s, Grafikkarte: %s (%s)" % [OS.get_name(), OS.get_version_alias(), RenderingServer.get_video_adapter_name(),
 		RenderingServer.get_video_adapter_api_version()])
 	crash_report = unfinished_report(String(ProjectSettings.get_setting("debug/file_logging/log_path")).get_base_dir())
@@ -41,11 +41,16 @@ static func start(tree: SceneTree) -> void:
 ## erst ans Fenster, dann an diesen Knoten.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED:
-		DisplayServer.window_set_title(ProjectSettings.get_setting("application/config/name"))
+		DisplayServer.window_set_title(title())
 
 
 func _exit_tree() -> void:
 	note(FINISHED)
+
+
+## Name des Spiels. Er steht nur in project.godot, auch Programmdatei und Anleitung bekommen ihn von dort (tools/bauen.sh).
+static func title() -> String:
+	return ProjectSettings.get_setting("application/config/name")
 
 
 ## Aus project.godot; tools/bauen.sh setzt Datum und Kennung des Commits ein, z. B. „0.1 vom 24.12.2026 (9de1bfc)“.

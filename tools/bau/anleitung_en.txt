@@ -1,4 +1,4 @@
-AGE OF BLOCKCRAFT – PLAYER'S GUIDE
+@NAME_GROSS@ – PLAYER'S GUIDE
 ==================================
 Diese Anleitung auf Deutsch: LIESMICH.txt
 
@@ -6,7 +6,7 @@ Diese Anleitung auf Deutsch: LIESMICH.txt
 ------------------
 1. Unzip the file: right-click it and choose "Extract All...". Don't start the
    game from inside the ZIP file.
-2. In the extracted folder, double-click "AgeOfBlockcraft.exe".
+2. In the extracted folder, double-click "@DATEI@.exe".
 3. If Windows says "Windows protected your PC", click "More info", then "Run
    anyway". You see this because the file isn't signed.
 4. Click "New Game" and choose a game mode, a difficulty, and a class. A click
@@ -371,7 +371,7 @@ with one of these weapons in your hand: Choose another slot first.
   also save at any time: Esc, then "Save".
 - There are three slots. Each one also keeps the previous game ("Load Previous
   Game"). Deleted and replaced games stay here as files:
-    %APPDATA%\Godot\app_userdata\Age of Blockcraft\saves
+    %APPDATA%\Godot\app_userdata\@NAME@\saves
   To get one back, close the game and name the file after an empty slot, for
   example "slot_2.sav".
 - Under "Settings", you set the language, interface size, volume, brightness,
@@ -396,6 +396,6 @@ the land: Rebuild them once.
   report along when you report the problem.
 - SOMETHING IS WRONG: Quit the game and send "bericht.log" along. To find the
   folder, paste this into the address bar of File Explorer:
-    %APPDATA%\Godot\app_userdata\Age of Blockcraft\berichte
+    %APPDATA%\Godot\app_userdata\@NAME@\berichte
 - The game never sends anything on its own. A report is plain text. If it shows
   your Windows name, you can delete that before you send it.

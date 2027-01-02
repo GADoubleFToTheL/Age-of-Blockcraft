@@ -167,7 +167,7 @@ static func backdrop() -> Control:
 
 static func title() -> Label:
 	var label := Label.new()
-	label.text = ProjectSettings.get_setting("application/config/name")
+	label.text = Program.title()
 	label.theme_type_variation = &"TitleLabel"
 	label.add_theme_font_size_override("font_size", 44)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

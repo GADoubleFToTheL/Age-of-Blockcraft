@@ -134,3 +134,19 @@ func test_version_in_the_pause_menu() -> void:
 	menu.visibility_changed.emit()
 	GameSession.world_seed = 0
 	assert_bool(_has_text(menu, "Label", "Version %s\nWelt 483921" % Program.version())).is_true()
+
+
+## Der Name des Spiels steht nur in project.godot: Nur so ist er an einer Stelle geändert, auch in Programmdatei und Anleitung.
+func test_the_name_of_the_game_stands_in_one_place() -> void:
+	var places: Array[String] = []
+	var folders: Array[String] = ["res://scripts", "res://scenes", "res://data", "res://assets", "res://tests", "res://tools"]
+	while not folders.is_empty():
+		var folder: String = folders.pop_back()
+		for inner: String in DirAccess.get_directories_at(folder):
+			folders.append(folder.path_join(inner))
+		for file: String in DirAccess.get_files_at(folder):
+			if file.get_extension() in ["gd", "tscn", "tres", "json", "po", "txt", "cfg", "sh", "bat", "py", "gdshader", "gdshaderinc"]:
+				var text: String = FileAccess.get_file_as_string(folder.path_join(file))
+				if text.containsn(Program.title()) or text.containsn(Program.title().replace(" ", "")):
+					places.append(folder.path_join(file))
+	assert_array(places).is_empty()

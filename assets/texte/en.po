@@ -1190,8 +1190,8 @@ msgstr "Performance test, scene %d of 3: %s\nPlease don’t touch anything. Pres
 
 #. Satz
 #. scripts/world/benchmark.gd: report
-msgid "AGE OF BLOCKCRAFT – LEISTUNGS-PROBE"
-msgstr "AGE OF BLOCKCRAFT – PERFORMANCE TEST"
+msgid "%s – LEISTUNGS-PROBE"
+msgstr "%s – PERFORMANCE TEST"
 
 #. Wort
 #. scripts/world/benchmark.gd: report

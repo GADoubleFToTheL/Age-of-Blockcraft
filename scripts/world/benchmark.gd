@@ -208,7 +208,7 @@ static func _rate(frames: PackedInt64Array) -> float:
 
 ## Der Text für die Datei. computer: Zeilen über den PC, z. B. {"Grafikkarte": "…"}.
 static func report(scenes: Array[Dictionary], computer: Dictionary) -> String:
-	var lines: Array[String] = [GameData.say("AGE OF BLOCKCRAFT – LEISTUNGS-PROBE"), "", GameData.say("ERGEBNIS: %s") % verdict(scenes), "",
+	var lines: Array[String] = [GameData.say("%s – LEISTUNGS-PROBE") % Program.title().to_upper(), "", GameData.say("ERGEBNIS: %s") % verdict(scenes), "",
 		"%-34s%12s%22s" % [GameData.say("Bilder je Sekunde"), GameData.say("im Mittel"), GameData.say("langsamste Momente")]]
 	for scene: Dictionary in scenes:
 		lines.append("%-34s%12d%22d" % [scene["title"], roundi(scene["mean"]), roundi(scene["low"])])

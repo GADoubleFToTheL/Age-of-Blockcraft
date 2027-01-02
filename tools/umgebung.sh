@@ -5,6 +5,13 @@ T=${AOB_ARBEIT:-${TMPDIR:-/tmp}/aob}; mkdir -p "$T"
 export GODOT_PATH=${GODOT_PATH:-/opt/godot/godot}
 SPIELDATEIEN="data scripts scenes assets tests project.godot"
 
+# Der Name des Spiels steht nur in project.godot. DATEI: derselbe ohne Leer- und Sonderzeichen, so heißen Programm und ZIP.
+# EINSETZEN: für sed, setzt beide in Anleitung, Vorlage und Batch-Datei ein.
+name_aus() { # <projektordner>
+	NAME=$(sed -n 's/^config\/name="\(.*\)"$/\1/p' "$1/project.godot"); DATEI=$(LC_ALL=C sed -E 's/(^| )(.)/\U\2/g; s/[^A-Za-z0-9]//g' <<< "$NAME")
+	local n=${NAME//&/\\&}; EINSETZEN="s#@NAME@#$n#g; s#@NAME_GROSS@#\U$n\E#g; s#@DATEI@#$DATEI#g"; }
+name_aus "$P"
+
 # Zahl der Fehlerzeilen in einer Godot-Ausgabe. „still in use at exit“ zählt nicht: Das ist die Musik, die beim Beenden gerade lief.
 fehler_in() { grep -aE '^ERROR|SCRIPT ERROR|Parse Error|Segmentation fault' "$1" | grep -acv 'resources still in use at exit'; }
 

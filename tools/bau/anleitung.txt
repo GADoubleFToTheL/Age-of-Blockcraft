@@ -1,4 +1,4 @@
-AGE OF BLOCKCRAFT – SPIELANLEITUNG
+@NAME_GROSS@ – SPIELANLEITUNG
 ==================================
 This guide in English: README_EN.txt
 
@@ -6,7 +6,7 @@ This guide in English: README_EN.txt
 ----------
 1. Entpacke die ZIP-Datei: Rechtsklick, "Alle extrahieren...". Starte das
    Spiel nicht direkt aus der ZIP heraus.
-2. Klicke im entpackten Ordner doppelt auf "AgeOfBlockcraft.exe".
+2. Klicke im entpackten Ordner doppelt auf "@DATEI@.exe".
 3. Meldet Windows "Der Computer wurde durch Windows geschützt", klicke auf
    "Weitere Informationen", dann auf "Trotzdem ausführen". Die Meldung kommt,
    weil die Datei nicht signiert ist.
@@ -399,7 +399,7 @@ Waffe in der Hand kannst du nichts abbauen: Wähle dafür ein anderes Feld.
   speicherst du mit Esc, "Speichern".
 - Es gibt drei Plätze. Jeder behält auch das vorige Spiel ("Voriges Spiel
   laden"). Gelöschte und ersetzte Spiele bleiben als Datei hier liegen:
-    %APPDATA%\Godot\app_userdata\Age of Blockcraft\saves
+    %APPDATA%\Godot\app_userdata\@NAME@\saves
   Zurückholen: Spiel beenden und die Datei wie einen leeren Platz nennen, zum
   Beispiel "slot_2.sav".
 - Unter "Einstellungen" stellst du Sprache, Größe der Oberfläche, Lautstärke,
@@ -424,6 +424,6 @@ Leute für Gelände: Setz sie einmal neu.
   den markierten Bericht mit, wenn du den Fehler meldest.
 - ETWAS STIMMT NICHT: Beende das Spiel und schick "bericht.log" mit. Den Ordner
   findest du, wenn du das in die Adresszeile des Explorers kopierst:
-    %APPDATA%\Godot\app_userdata\Age of Blockcraft\berichte
+    %APPDATA%\Godot\app_userdata\@NAME@\berichte
 - Von selbst verschickt das Spiel nichts. Ein Bericht ist reiner Text. Steht
   dein Windows-Name darin, kannst du ihn vor dem Schicken herauslöschen.
