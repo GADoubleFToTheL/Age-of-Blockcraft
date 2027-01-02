@@ -27,6 +27,9 @@ schritt windows --export-release Windows "$W/$DATEI.exe"
 anhaengen() { local pck=${1%.*}.pck; truncate -s %8 "$1" && cat "$pck" >> "$1" &&
 	python3 -c 'import os, struct, sys; sys.stdout.buffer.write(struct.pack("<Q4s", os.path.getsize(sys.argv[1]), b"GDPC"))' "$pck" >> "$1" && rm "$pck" || rot=1; }
 [ $EINBETTEN = false ] && { anhaengen "$B/linux/$DATEI.x86_64"; anhaengen "$W/$DATEI.exe"; }
+# Name, Version und Symbol in die Windows-Datei schreiben und zur Probe wieder herauslesen. Erst jetzt: Danach ändert sich die Datei nicht mehr.
+if grep -q '^config/windows_native_icon' project.godot; then python3 "$P/tools/bau/exe_angaben.py" "$W/$DATEI.exe" . && python3 "$P/tools/bau/pruefe_exe.py" "$W/$DATEI.exe" . || rot=1
+else echo "Hinweis: ein Stand von vor dem eigenen Symbol"; fi
 win() { sed "$PROBEZEILEN; $EINSETZEN; s/\r*\$/\r/" "$P/$1" > "$W/$2"; }  # Zeilenenden für Windows
 win tools/bau/anleitung.txt LIESMICH.txt; win tools/bau/anleitung_en.txt README_EN.txt; win assets/lizenzen.txt LIZENZEN.txt; win tools/bau/leistung_testen.bat Leistung_testen.bat
 cd "$B" && zip -qr "${ORDNER}_Windows.zip" "$ORDNER" && unzip -tq "${ORDNER}_Windows.zip" || rot=1

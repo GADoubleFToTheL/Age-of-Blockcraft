@@ -281,8 +281,8 @@ def _studio(r):
     return np.clip(sky * 0.75 + lamp * 0.55 + line + floor - 0.12, 0, 1.25)
 
 
-def photo(model, path=None, size=256, yaw=-28.0, pitch=16.0, roll=0.0, zoom=1.0, shift=(0, 0), outline=0.016, shadow=0.35, aa=2):
-    """model: Liste (Teil, Material). Dreht den Gegenstand (roll, dann pitch, dann yaw) und fotografiert ihn. Ergebnis: Pillow-Bild RGBA."""
+def photo(model, path=None, size=256, yaw=-28.0, pitch=16.0, roll=0.0, zoom=1.0, shift=(0, 0), outline=0.016, shadow=0.35, aa=2, cool=1.0):
+    """model: Liste (Teil, Material). Dreht den Gegenstand (roll, dann pitch, dann yaw) und fotografiert ihn. cool: Stärke des kühlen Kantenlichts. Ergebnis: Pillow-Bild RGBA."""
     n = size * aa; m = matrix(yaw, pitch, roll); u = ((np.arange(n) + 0.5) / n * 2 - 1) * 1.12 / zoom
     x, y = np.meshgrid(u - shift[0], -u - shift[1]); far = 7.0
     eye = _vec((0, 0, far)); aim = np.stack([x, y, np.zeros_like(x)], -1).reshape(-1, 3).astype(F); ray = _unit(aim - eye)
@@ -309,7 +309,7 @@ def photo(model, path=None, size=256, yaw=-28.0, pitch=16.0, roll=0.0, zoom=1.0,
     q = p @ m; which = np.argmin(np.stack([part(q) for part, _ in model]), 0); view = -ray[h]
     nl = normal @ KEY; wrap = np.clip((nl + 0.25) / 1.25, 0, 1) * (0.30 + 0.70 * lit); up = normal[:, 1] * 0.5 + 0.5
     bounce = 2 * (normal * view).sum(-1, keepdims=True) * normal - view; shine = np.clip(((_unit(KEY + view)) * normal).sum(-1), 0, 1)
-    rim = np.clip(1 - (normal * view).sum(-1), 0, 1) ** 2.5 * np.clip(normal @ BACK + 0.35, 0, 1)
+    rim = cool * np.clip(1 - (normal * view).sum(-1), 0, 1) ** 2.5 * np.clip(normal @ BACK + 0.35, 0, 1)
     lab = np.zeros((len(h), 3)); glow = np.zeros(len(h))
     for i, (_, mat) in enumerate(model):
         s = which == i

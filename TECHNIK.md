@@ -316,10 +316,12 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/malen/werkbank.py [ordner/] [namen]` | Platte zum Herstellen, Regal im Lager, Nische der Figur, Bühne der Klassen, Runenplatte, Fassung, den Stein des Kristallschreins, Tafel und Brett der Ziele nach `assets/ui/` malen. Maße in `MASSE`, dieselben Zahlen stehen in `inventory_window.gd`, `enchant_window.gd` und `convert_window.gd` |
 | `python3 tools/malen/aufnahme.py [buildings/hut units/leader …]` | Bilder der Gebäude, Einheiten und Klassen für die Fenster nach `assets/icons/`, aufgenommen aus ihren Modellen. Ohne Namen alle. Nach jedem neuen Modell laufen lassen, danach `--import` |
 | `python3 tools/malen/karten.py [namen]` | Bilder der Spielmodi und Schwierigkeitsgrade nach `assets/icons/`: stellt die Szenen im laufenden Spiel (`karten.gd`), fotografiert und verkleinert sie, alle acht in rund zehn Minuten. Nach großen Änderungen an Blöcken, Häusern, Leuten oder Licht neu starten, danach `--import` |
+| `python3 tools/malen/symbol.py [feuerstein\|turm\|banner]` | Programm-Symbol (`icon.png`, `icon.ico` mit sieben Größen) und Startbild nach `assets/icon/`, zwei bis fünf Minuten. Eingebaut ist `banner`, ein anderes Motiv ist ein Aufruf. `--tafeln <ordner>` zeigt alle drei in allen Größen, ohne etwas zu ändern. Stil in `tools/malen/STIL_BILDER.md` |
 | `python3 tools/bau/welt/karten.py 1 2 3` | Landkarten der Welten 1, 2 und 3 ohne das Spiel, dieselbe Rechnung wie `LandGenerator`, nur ohne Fels am steilen Hang, ausgefranste Stufen und zugeschüttete Pfützen. Rot ist die erste Richtung des Gegners. Taugt sie nicht, wohnt er im Spiel woanders (`find_enemy`) |
 | `python3 tools/malen/messen.py [namen]` | Kontrast, Wiederholung und Ränder der Block-Bilder in Zahlen |
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
 | `tools/bauen.sh [verkauf] [probe] [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer. Ohne `verkauf` wird es eine Testfassung (siehe „Berichte und Beenden“), mit `probe` die kostenlose Probefassung. Jeder Bau ersetzt den vorigen: Wer beide Fassungen braucht, nimmt die erste ZIP vorher heraus |
+| `python3 tools/bau/pruefe_exe.py <spiel.exe> [projektordner]` | liest Name, Beschreibung, Version und alle Symbole aus einer gebauten Windows-Datei und vergleicht sie mit `project.godot` und `icon.ico`, prüft auch, ob die Spieldaten am Ende hängen. Letzte Zeile FERTIG oder FEHLER. `bauen.sh` ruft es auf, `exe_angaben.py` schreibt die Angaben vorher hinein |
 | `<Spiel> … -- --leistung` | Leistungs-Probe (`scripts/world/benchmark.gd`, in der ZIP über `Leistung_testen.bat`): drei feste Szenen, zwei bis fünf Minuten, Ergebnis als Textdatei neben dem Spiel. Geprüft mit `tools/bau/bedienen_leistung.txt` |
 | `tools/bedienen.sh <name> <schritte.txt>` | die gebaute Fassung mit Maus und Tasten bedienen (Schritte in `tools/bau/`), `STAND=<datei.sav>` legt vorher einen Spielstand auf Platz 1, für `bedienen_probe.txt` `tests/saves/probefassung.sav`. `bedienen_absturz.txt` schießt das Spiel ab und prüft den Hinweis danach |
 
@@ -379,6 +381,13 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Fehler wird stumm übergangen oder beendet das Spiel, die Skriptzeile steht nirgends. Vor dem Verkauf muss deshalb mit ihr noch einmal alles bedient werden.
   Beide gibt es auch als Probefassung (`probe`, siehe „Aufbau“): Im Bericht steht das hinter der Version, auf dem Startbildschirm auch. Ordner und ZIP heißen
   `<Name>_Demo`, das Programm darin wie immer. In ihr stecken alle Dateien des vollen Spiels, nur der Schalter ist anders.
+- **Angaben der Windows-Datei:** `tools/bau/exe_angaben.py` schreibt Name, Beschreibung, Version (`0.1.0.0`, daneben der ganze Text mit Datum und Commit) und
+  die sieben Symbole in die fertige EXE, in beiden Fassungen. Es ersetzt nur den Abschnitt mit den Ressourcen, an Ort und Stelle: Länge und Aufbau der
+  Datei bleiben, die Daten dahinter verrutschen nicht. Godots eigener Schalter (`application/modify_resources`) bleibt aus: Er lässt 24 x 24 weg und gibt
+  dem Symbol einen leeren Namen, die Engine sucht es beim Start aber als `GODOT_ICON`. Firma und Urheber stehen nirgends, bis der Besitzer entscheidet.
+  Wird die Datei später unterschrieben (Signatur), dann erst nach diesem Schritt.
+- **Symbol und Startbild** liegen unverändert in den Spieldaten: Die Engine liest `icon.png`, `icon.ico` und `splash.png` selbst, bevor es Ressourcen gibt.
+  Die beiden PNG stehen deshalb auf `importer="skip"`, sonst lägen sie doppelt darin. Die `.ico` kommt nur mit, weil sie im `include_filter` der Bau-Vorlage steht.
 - **Anleitung:** In der ZIP liegen `LIESMICH.txt` (`tools/bau/anleitung.txt`) und `README_EN.txt` (`tools/bau/anleitung_en.txt`), gleich gegliedert,
   höchstens 430 Zeilen zu 80 Zeichen. Was neu ist, steht nur in der deutschen, dort nur in Abschnitt 2: Er wird mit jeder Fassung ersetzt, nicht verlängert.
   Preise, Zeiten und Namen sind aus `data/` abgeschrieben. Wer sie dort ändert, ändert beide Anleitungen. Zeilen mit `@PROBE@` davor kommen nur in die Probefassung.

@@ -34,7 +34,7 @@ für das Spiel auf Englisch `assets/texte/lizenzen_en.txt` mit denselben Angaben
 |---|---|
 | Programm, Zahlen und Regeln in `data/` | Ja. Geschrieben von einem KI-Programm nach den Vorgaben und Entscheidungen des Besitzers. |
 | Alle Texte im Spiel, Anleitung | Ja, ebenso. |
-| Blöcke, Gegenstände, Fähigkeiten, Figuren, Gebäude, Rauch, Himmel, Fenster („Eigene Grafiken“) | Ja. Die KI schrieb die Skripte, die jedes Bild und Modell berechnen. Kein Bildgenerator. |
+| Blöcke, Gegenstände, Fähigkeiten, Figuren, Gebäude, Rauch, Himmel, Fenster, Programm-Symbol („Eigene Grafiken“) | Ja. Die KI schrieb die Skripte, die jedes Bild und Modell berechnen. Kein Bildgenerator. |
 | Grafiken von Kenney | Nein. Umgefärbt und gedreht mit Hilfe der KI. |
 | Töne aus Aufnahmen | Nein, soweit die Quellen es sagen. Geschnitten und gemischt mit Hilfe der KI. |
 | Selbst berechnete Töne (in `assets/sounds/quellen.txt` als eigene Arbeit genannt) | Ja, auf dieselbe Art wie die Bilder. |
@@ -62,6 +62,7 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 - `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/buildings/nations/` und `assets/icons/nations/`: Aufsteckteile und Fahnenzeichen der Gegner-Völker, `voelkerhaeuser.py`. `assets/effects/smoke.png` aus `rauch.py`,
   `cracks.png`, `notch.png` und `crumbs.png` daneben (so bricht ein Block auf) aus `risse.py`, `swing.png` (Bogen an der Klinge) aus `hieb.py`.
 - `assets/icons/`: Gebäude, Einheiten und Klassen, mit `aufnahme.py` aus den eigenen Modellen aufgenommen. Spielmodi und Schwierigkeitsgrade (`modes/`, `difficulties/`): `karten.py`, im laufenden Spiel aus eigenen Modellen und Blöcken gestellt und fotografiert.
+- `assets/icon/`: Programm-Symbol und Startbild, `symbol.py`, mit Holz, Schnur und Feuerstein aus `werkstoffe.py` und `rohstoffe.py`.
 - Rahmen, Bretterwand, Knöpfe, Felder und Zeichen der Fenster in `assets/ui/`: `oberflaeche.py`, mit Holz, Seil und Tuch aus `hausblatt.py`. Die Platte zum Herstellen mit der Stickerei auf dem Tuch, die Nische der Figur, die Bühne der
   Klassen, die Runenplatte, die Fassung für Runen, das Regal im Lager, der Stein des Kristallschreins, die Tafel und das Brett für die Ziele (`bench`, `bench_small`, `cloth_mark`, `niche`, `stage`, `stage_light`, `rune_slab`,
   `socket`, `rack`, `shrine_slab`, `goal_card`, `shelf`): `werkbank.py`. Feuer und Kranz über der Hand der Klassen (`stage_fireball`, `stage_healing_ring`): `faehigkeiten.py`. Die Zeichen auf der Runenplatte sind frei erfunden.

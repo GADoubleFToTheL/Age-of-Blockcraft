@@ -150,3 +150,34 @@ func test_the_name_of_the_game_stands_in_one_place() -> void:
 				if text.containsn(Program.title()) or text.containsn(Program.title().replace(" ", "")):
 					places.append(folder.path_join(file))
 	assert_array(places).is_empty()
+
+
+func _icon_file(setting: String) -> PackedByteArray:
+	return FileAccess.get_file_as_bytes(str(ProjectSettings.get_setting("application/" + setting)))
+
+
+## Windows nimmt an jeder Stelle eine andere Größe (24 in der Taskleiste, 256 als Kachel). Fehlt eine, sieht man dort eine verwaschene.
+func test_the_symbol_comes_in_every_size() -> void:
+	var file: PackedByteArray = _icon_file("config/windows_native_icon")
+	var sizes: Array[int] = []
+	for at: int in range(6, 6 + 16 * file.decode_u16(4), 16):
+		var start: int = file.decode_u32(at + 12)
+		var picture := Image.new()
+		assert_int(picture.load_png_from_buffer(file.slice(start, start + file.decode_u32(at + 8)))).is_equal(OK)
+		sizes.append(picture.get_width())
+	assert_array(sizes).contains_exactly([16, 24, 32, 48, 64, 128, 256])
+	var big := Image.new()
+	assert_int(big.load_png_from_buffer(_icon_file("config/icon"))).is_equal(OK)
+	assert_int(big.get_width()).is_equal(512)
+
+
+## Vom Startbild zum Hauptmenü darf es nicht blitzen: dieselben Farben oben, unten und in den Balken daneben.
+func test_the_boot_picture_has_the_colours_of_the_menu() -> void:
+	var boot := Image.new()
+	assert_int(boot.load_png_from_buffer(_icon_file("boot_splash/image"))).is_equal(OK)
+	var menu: TextureRect = auto_free(MainMenu.backdrop())
+	var fade: Gradient = (menu.texture as GradientTexture2D).gradient
+	var edge: float = 0.5 - 0.5 * boot.get_height() / boot.get_width()  # Der Verlauf ist quadratisch und füllt das breite Fenster: Zu sehen ist nur die Mitte
+	var ground: Color = ProjectSettings.get_setting("application/boot_splash/bg_color")
+	for pair: Array in [[boot.get_pixel(0, 0), fade.sample(edge)], [boot.get_pixel(boot.get_width() - 1, boot.get_height() - 1), fade.sample(1.0 - edge)], [ground, fade.sample(0.5)]]:
+		assert_bool(absf(pair[0].r - pair[1].r) + absf(pair[0].g - pair[1].g) + absf(pair[0].b - pair[1].b) < 0.02).override_failure_message("%s statt %s" % pair).is_true()
