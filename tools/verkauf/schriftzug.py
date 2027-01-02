@@ -157,7 +157,8 @@ def setzen(name=None, hoch=300, fein=1.0, lage=0.12, seed=7):
         if text:
             c, m = band(text, hoch * 0.50, r)
             if unten: m = m[:len(m) - m[::-1].any(1).argmax()]; c = c[:len(m)]  # ohne leeren Rand, sonst schwebt der ganze Schriftzug
-            tuecher.append((c, m, (mb - m.shape[1]) * (1 - lage if unten else lage), nr.shape[0] - grund + hoch * 0.02 - m.any(1).argmax() if unten else -hoch * 1.52 - m.shape[0] / 2))  # unten: knapp unter dem tiefsten Punkt des großen Worts, auch wenn darin ein g oder y hängt
+            x = (mb - m.shape[1]) * (1 - lage if unten else lage); tiefster = np.flatnonzero(nr[:, max(int(x), 0):int(x) + m.shape[1]].any(1))[-1]  # auch ein g oder y über dem Band zählt
+            tuecher.append((c, m, x, tiefster - grund + hoch * 0.12 - m.any(1).argmax() if unten else -hoch * 1.52 - m.shape[0] / 2))
     rand = int(hoch * 0.22); kasten = [(0, -grund, mb, nr.shape[0] - grund)] + [(x, y, x + m.shape[1], y + m.shape[0]) for _, m, x, y in tuecher]
     l, o = min(k[0] for k in kasten) - rand, min(k[1] for k in kasten) - rand; b, h = int(max(k[2] for k in kasten) + rand - l), int(max(k[3] for k in kasten) + rand * 1.3 - o)
     farbe = np.zeros((h, b, 3), np.float32); vorn = np.zeros((h, b), bool); tief = np.full((h, b), 9.0, np.float32); stoff = np.zeros((h, b), bool)

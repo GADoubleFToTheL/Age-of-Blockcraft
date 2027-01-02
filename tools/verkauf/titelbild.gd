@@ -53,7 +53,7 @@ class Driver extends "res://_schau/helfer.gd":
 			"fahnen": [[5.6, 13.9, 3.6, 172.0, BLAU], [9.0, 13.0, 3.6, 168.0, BLAU], [-7.9, 13.0, 3.6, 150.0, "#a3201c"]]},
 		"hoch": {"groesse": Vector2i(1900, 2270), "kamera": [5.2, 50.0], "burg": [6.9, 36.0, 10.0, 0.9], "himmel": [0.97, 12.0], "dunst": [60.0, 200.0], "hang": [-0.9, 0.5, 5.2, 6.4, 1.0], "held": [0.0, 3.35, 8.0, "hoch"], "anfuehrer": [-1.72, 5.6, -24.0, 0.0],
 			"rote": [["clubman", -2.95, 8.2, -30.0, "fackel"], ["spearman", -2.2, 8.8, -26.0, "speer"], ["spearman", -3.7, 9.8, -34.0, "speer"], ["clubman", -2.7, 10.6, -28.0, "fackel"], ["swordsman", -4.1, 11.4, -30.0, "ruft"], ["spearman", -3.3, 12.6, -30.0, "speer"]],
-			"volk": [["gatherer", 1.76, 6.2, -2.0, "ruft", "iron_shovel"], ["rocketeer", 1.06, 8.0, 0.0, "geht"], ["knight", 2.15, 8.3, 0.0, "geht"], ["mage", 2.98, 8.6, 0.0, "ruft"], ["spearman", 1.40, 9.0, 2.0, "speer"], ["spearman", 3.86, 10.6, 0.0, "speer"], ["spearman", 4.48, 10.2, 0.0, "speer"]],
+			"volk": [["gatherer", 1.76, 6.2, -2.0, "winkt", "iron_shovel"], ["rocketeer", 1.06, 8.0, 0.0, "geht"], ["knight", 2.27, 8.3, 0.0, "geht", ""], ["mage", 3.08, 8.6, 0.0, "geht"], ["spearman", 1.40, 9.0, 2.0, "speer"]],
 			"fahnen": [[-4.0, 10.8, 3.3, 160.0, "#a3201c"]]},
 		"tal": {"groesse": Vector2i(2880, 1620), "kamera": [3.0, 34.0], "burg": [-7.0, 36.0, 3.0, 0.15], "himmel": [0.14, -12.0], "dunst": [34.0, 140.0], "hang": [-99.0, 99.0, 9.0, 9.0, 0.0], "rote": [], "volk": [], "fahnen": []},
 	}
@@ -206,6 +206,7 @@ class Driver extends "res://_schau/helfer.gd":
 				_haltung(f, {"arm-right": Vector3(-146.0 + 24.0 * z, 0, -16.0 - 8.0 * z)})
 				if f._weapon != null: _klinge(f, Vector3(-0.15 + 0.5 * z, 1, 0.15))
 			"speer": _haltung(f, {"arm-right": Vector3(-38, 0, -16)}); _klinge(f, Vector3(0.10 * z - 0.05, 1, 0.05), 0.3)
+			"winkt": _haltung(f, {"arm-right": Vector3(-152, 0, -3)}); _klinge(f, Vector3(-0.08, 1, 0.15))  # Arm dicht am Kopf: Die Schaufel bleibt neben dem Ellbogen des Helden frei
 			"wache": _haltung(f, {"arm-right": Vector3(-38, 0, -6)}); _klinge(f, Vector3(0.10 * z - 0.05, 1, 0.05), 0.3)
 			"fackel": _haltung(f, {"arm-left": Vector3(-156.0 + 20.0 * z, 0, 18)}); _fackel(f)
 

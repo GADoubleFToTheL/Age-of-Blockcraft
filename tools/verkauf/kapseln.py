@@ -28,7 +28,7 @@ BILDER = {
     "kopf": {"groesse": (920, 430), "szene": "quer", "ausschnitt": (0.0, 0.0, 1.0), "glut": (0.32, 0.52, 0.55, 0.30), "schrift": (0.60, 0.012, 0.985), "gesicht": (0.715, 0.36), "boden": (0.55, 0.85, 0.45), "funken": (0.17, 0.30, 0.46, 0.02, 30), "band_unten": {"schrift": (0.55, 0.015, 0.99)}},
     "klein": {"groesse": (462, 174), "szene": "quer", "ausschnitt": (0.366, 0.240, 0.448), "ebenen": ("himmel", "ferne", "land", "held"), "schub": {"himmel": (0.02, 0.14, 0.60), "land": (0.02, 0.14, 0.60)}, "glut": (0.52, 0.40, 0.60, 0.5), "schrift": (0.95, 0.022, 0.995), "gesicht": (0.79, 0.26), "boden": (0.40, 0.0, 0.9), "links": 0.60,
         "band_unten": {"ausschnitt": (0.147, 0.14, 0.646), "schrift": (0.765, -0.005, 1.0), "gesicht": (0.875, 0.42), "boden": (0.9, 0.0, 0.0), "links": 0.745}},
-    "haupt": {"groesse": (1232, 706), "szene": "quer", "ausschnitt": (0.0, 0.0, 1.0), "glut": (0.32, 0.43, 0.50, 0.30), "schrift": (0.60, 0.015, 0.975), "gesicht": (0.715, 0.30), "boden": (0.50, 0.85, 0.65), "funken": (0.17, 0.22, 0.46, 0.02, 30), "band_unten": {"schrift": (0.56, 0.015, 0.985)}},
+    "haupt": {"groesse": (1232, 706), "szene": "quer", "ausschnitt": (0.0, 0.0, 1.0), "glut": (0.32, 0.43, 0.50, 0.30), "schrift": (0.63, 0.010, 0.98), "gesicht": (0.715, 0.30), "boden": (0.50, 0.85, 0.65), "funken": (0.17, 0.22, 0.46, 0.02, 30), "band_unten": {"schrift": (0.56, 0.015, 0.985)}},
     "hoch": {"groesse": (748, 896), "szene": "hoch", "ausschnitt": (0.0, 0.0, 1.0), "glut": (0.74, 0.27, 0.30, 0.35), "schrift": (0.94, 0.03, 0.975), "gesicht": (0.49, 0.38), "boden": (0.52, 0.85, 0.85), "funken": (0.10, 0.34, 0.30, 0.02, 22)},
     "hintergrund": {"groesse": (1438, 810), "szene": "tal", "ausschnitt": (0.0, 0.0, 1.0), "ebenen": ("himmel", "ferne", "land"), "glut": (0.34, 0.40, 0.50, 0.30), "boden": (0.52, 0.85, 0.85), "ruhig": 0.5},
     "bibliothek": {"groesse": (600, 900), "szene": "hoch", "ausschnitt": (0.10, 0.0, 0.797), "schub": {"held": (0.086, 0.0, 0.797), "volk": (0.14, 0.0, 0.797), "rote": (0.055, 0.0, 0.797)}, "glut": (0.80, 0.27, 0.28, 0.35), "schrift": (0.96, 0.02, 0.965), "gesicht": (0.49, 0.38), "boden": (0.52, 0.85, 0.85), "funken": (0.06, 0.34, 0.26, 0.02, 20)},
@@ -100,6 +100,7 @@ def malen(was, mass):
     gx, gy, weit, kraft = was["glut"]; glut = np.exp(-(((u - gx) * b / h / weit) ** 2 + ((v - gy) / weit) ** 2))[..., None]
     bild = weich(e["himmel"][..., :3], s * 0.15) * (1 + glut * 0.35) + glut * kraft * licht("#ff8a30")
     fern = weich(e["ferne"], s * 0.08); bild = bild * (1 - fern[..., 3:]) + fern[..., :3] * 0.92
+    bild = bild * (1 - stufe(np.hypot((u - gx) * b / h, v - gy), 0.45, 1.25)[..., None] * np.array([0.42, 0.44, 0.30], np.float32))  # weit weg von der Sonne ist der Abend tiefer: Davor leuchtet das Gesicht
     land = weich(e["land"], s * 0.08); land[..., :3] *= 0.46 * (1 - glut * np.array([0.30, 0.38, 0.30], np.float32))
     dunst = glut * 0.10 * (1 - stufe(v, ab - 0.05, ab + 0.08))[..., None]; bild = bild * (1 - land[..., 3:]) + land[..., :3] * (1 - dunst) + land[..., 3:] * dunst * licht("#ff9a50") * 1.1
     bild = bild * (1 - grund * np.array([0.88, 0.84, 0.66], np.float32)) + grund * licht("#3a2f78") * 0.14
@@ -144,11 +145,11 @@ def sichern(bild, groesse, datei):
 
 
 def symbole(ziel):
-    """Verknüpfung und Programm-Symbol kommen aus dem Symbol des Spiels, das JPG kennt kein Durchsichtig und bekommt Abendlicht als Grund."""
+    """Verknüpfung und Programm-Symbol kommen aus dem Symbol des Spiels, das JPG kennt kein Durchsichtig und bekommt das Abendrot des Titelbilds als Grund."""
     quelle = os.path.join(WURZEL, "assets", "icon", "icon.png")
     if not os.path.exists(quelle): print(f"FEHLT: {quelle}, darum keine verknuepfung.png, verknuepfung.ico und programm.jpg"); return
     bild = Image.open(quelle).convert("RGBA"); bild.resize((256, 256), Image.LANCZOS).save(os.path.join(ziel, "verknuepfung.png"), optimize=True); shutil.copy(quelle[:-3] + "ico", os.path.join(ziel, "verknuepfung.ico"))
-    y, x = np.mgrid[0:736, 0:736] / 736; k = np.clip(np.hypot(x - 0.42, y - 0.36) / 0.78, 0, 1)[..., None]; grund = licht("#ffb56a") * (1 - k) ** 1.6 + licht("#3a1f52") * k
+    y, x = np.mgrid[0:736, 0:736] / 736; k = np.clip(np.hypot(x - 0.42, y - 0.36) / 0.78, 0, 1)[..., None]; grund = licht("#c0607a") * (1 - k) ** 1.6 + licht("#24133a") * k
     grund = Image.fromarray((np.clip(anzeige(grund), 0, 1) * 255 + 0.5).astype(np.uint8)).convert("RGBA"); grund.alpha_composite(bild.resize((672, 672), Image.LANCZOS), (32, 32)); grund.convert("RGB").resize((184, 184), Image.LANCZOS).save(os.path.join(ziel, "programm.jpg"), quality=95, subsampling=0)
 
 
