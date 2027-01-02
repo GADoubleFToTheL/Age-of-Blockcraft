@@ -377,7 +377,7 @@ with one of these weapons in your hand: Choose another slot first.
   also save at any time: Esc, then "Save".
 - There are three slots. Each one also keeps the previous game ("Load Previous
   Game"). Deleted and replaced games stay here as files:
-    %APPDATA%\Godot\app_userdata\@NAME@\saves
+    %APPDATA%\@SPEICHER@\saves
   To get one back, close the game and name the file after an empty slot, for
   example "slot_2.sav".
 - Under "Settings", you set the language, interface size, volume, brightness,
@@ -402,6 +402,6 @@ the land: Rebuild them once.
   report along when you report the problem.
 - SOMETHING IS WRONG: Quit the game and send "bericht.log" along. To find the
   folder, paste this into the address bar of File Explorer:
-    %APPDATA%\Godot\app_userdata\@NAME@\berichte
+    %APPDATA%\@SPEICHER@\berichte
 - The game never sends anything on its own. A report is plain text. If it shows
   your Windows name, you can delete that before you send it.
