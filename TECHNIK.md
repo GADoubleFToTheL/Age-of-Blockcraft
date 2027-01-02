@@ -208,7 +208,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `Village.changed` meldet auch neue und gefallene Einheiten.
 - **Satz zum Gebäude:** `"description"` in `data/buildings.json`. Zahlen stehen darin als Platzhalter (`{places}`, `{people}`, `{points}`, `{range}`, `{input}`,
   `{output}`, `{keep}`, `{seconds}`), denn manche ändert der Spielmodus. `Hud.about_text` setzt sie ein. In der Karte steht er mit Name, Preis und dem,
-  was fehlt, im Kasten über dem Brett (`BuildBoard.about`), nicht in `tooltip_text`: Godots Kästchen verdeckt die Meldungen und schluckt das erste Esc.
+  was fehlt, im Kasten über dem Brett (`BuildBoard.about`), nicht in `tooltip_text`: Godots Kästchen verdeckt die Meldungen und schluckt außerhalb der Fenster das erste Esc.
   Auf welchem Reiter es steht, sagt `"group"`; ohne `"group"` kommt es in den ersten. Reiter und Kacheln folgen der Reihenfolge der Datei. Ein Reiter ohne
   baubares Gebäude ist weg, ein einzelner auch. Verschiebt sich etwas, `data/guide.json` ansehen: Vier Schritte nennen den Reiter beim Namen.
 - **Türme:** Jedes Haus mit `"ranged"` in `data/buildings.json` schießt (`Building.tick_tower`), dazu gehören `"damage"`, `"attack_range"` (ab der Mitte des Hauses),
@@ -525,6 +525,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
       („Zurück“) links davor ein dunkler Knopf (`back`). Was weiterführt, kommt rechts in `actions`. Für eine Rückfrage gibt es `ask("Ja, löschen", "Nein, behalten")`: rot das Ja, ganz rechts und blau die sichere Antwort (`back`), links an ihr die Esc-Taste.
       Im Startbildschirm stehen dort auch Meldungen (`MainMenu._say`).
     - Schließen: Kreuz und „Zurück“ schicken die Eingabe `release_mouse`. Ein Fenster muss nur auf sie hören, dann stimmt auch der Ton.
+      Ist gerade ein Tipp offen (`tooltip_text`), nimmt Esc ihn mit (`WindowFrame._input`): Godot schlösse sonst erst nur ihn und gäbe die Taste nicht weiter. In Tests
+      zeigt sich das nur mit einer echten Taste (`InputEventKey` mit `keycode`), ein `InputEventAction` geht daran vorbei.
     - Tastatur: Beim Öffnen ist nichts gewählt, sonst drückte die Leertaste (Springen) etwas. Die erste Pfeiltaste wählt `first` oder das erste Teil mit `FOCUS_ALL`, ein Mausklick nimmt die Wahl wieder weg. Im
       Startbildschirm bleibt sie (`keeps_choice`). Kacheln (`PictureButton`) machen erst mit, wenn das Fenster ihnen `FOCUS_ALL` gibt.
   - `SaveCard`: Karte eines Speicherplatzes (Liste, Löschen, Überschreiben). `add_save` legt eine Reihe je Spiel an und gibt den Platz für ihre Knöpfe zurück, der wichtigste kommt zuletzt und steht damit ganz rechts.
