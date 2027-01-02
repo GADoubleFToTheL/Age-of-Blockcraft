@@ -176,7 +176,8 @@ func test_the_boot_picture_has_the_colours_of_the_menu() -> void:
 	var boot := Image.new()
 	assert_int(boot.load_png_from_buffer(_icon_file("boot_splash/image"))).is_equal(OK)
 	var menu: TextureRect = auto_free(MainMenu.backdrop())
-	var fade: PackedColorArray = (menu.texture as GradientTexture2D).gradient.colors
+	var fade: Gradient = (menu.texture as GradientTexture2D).gradient
+	var edge: float = 0.5 - 0.5 * boot.get_height() / boot.get_width()  # Der Verlauf ist quadratisch und füllt das breite Fenster: Zu sehen ist nur die Mitte
 	var ground: Color = ProjectSettings.get_setting("application/boot_splash/bg_color")
-	for pair: Array in [[boot.get_pixel(0, 0), fade[0]], [boot.get_pixel(boot.get_width() - 1, boot.get_height() - 1), fade[1]], [ground, fade[0].lerp(fade[1], 0.5)]]:
+	for pair: Array in [[boot.get_pixel(0, 0), fade.sample(edge)], [boot.get_pixel(boot.get_width() - 1, boot.get_height() - 1), fade.sample(1.0 - edge)], [ground, fade.sample(0.5)]]:
 		assert_bool(absf(pair[0].r - pair[1].r) + absf(pair[0].g - pair[1].g) + absf(pair[0].b - pair[1].b) < 0.02).override_failure_message("%s statt %s" % pair).is_true()

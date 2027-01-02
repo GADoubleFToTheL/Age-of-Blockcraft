@@ -201,7 +201,7 @@ def fassungen(name, gross):
 def startbild(gross, breit=2560, hoch=1440):
     """Motiv in warmem Schein vor dem Verlauf des Hauptmenüs. Ein festes 8x8-Muster verteilt die Rundung, sonst sieht man im Dunkeln Streifen.
     2560 x 1440, weil die Engine ohne Zwischengrößen verkleinert: Aus 3840 x 2160 würden auf einem 1280er-Bildschirm Treppchen."""
-    x, y = np.arange(breit) + 0.5, (np.arange(hoch) + 0.5)[:, None]; oben, unten = np.array(rgb(OBEN)), np.array(rgb(UNTEN)); c = oben + (unten - oben) * (y / hoch)[..., None]
+    x, y = np.arange(breit) + 0.5, (np.arange(hoch) + 0.5)[:, None]; oben, unten = np.array(rgb(OBEN)), np.array(rgb(UNTEN)); c = oben + (unten - oben) * (0.5 + (y - hoch / 2) / breit)[..., None]  # nur die Mitte: Im Menü füllt ein quadratischer Verlauf das breite Fenster
     weg = np.hypot(x - breit / 2, (y - hoch / 2) * 1.1) / hoch; c = c + (np.array(rgb("#c9793a")) - c) * (0.34 * np.exp(-(weg / 0.27) ** 2))[..., None]
     m = np.zeros((1, 1))
     for _ in range(3): m = np.block([[4 * m, 4 * m + 2], [4 * m + 3, 4 * m + 1]])
