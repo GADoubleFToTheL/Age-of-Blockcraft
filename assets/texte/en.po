@@ -1732,6 +1732,16 @@ msgstr "Furnaces, market 50% faster"
 msgid "Schmelze, Rennofen, Pulvermühle und Markt in deinem Dorf arbeiten 50 % schneller, als am Bauknopf steht."
 msgstr "Your smelters, bloomeries, powder mills, and markets work 50% faster than their build buttons say."
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.mage.tree.hot_ovens.demo.brief
+msgid "Schmelze 50 % schneller"
+msgstr "Smelter works 50% faster"
+
+#. Satz
+#. data/classes.json: classes.mage.tree.hot_ovens.demo.description
+msgid "Deine Schmelzen arbeiten 50 % schneller, als am Bauknopf steht."
+msgstr "Your smelters work 50% faster than their build button says."
+
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.mage.tree.molten_rock.name
 msgid "Gesteinsglut"
@@ -2339,6 +2349,11 @@ msgstr "Shoots far\nand dodges"
 msgid "Macht mit Bogen und Schusswaffen mehr Schaden und weicht aus. Startet mit Bogen und Pfeilen."
 msgstr "Deals more damage with bows and firearms. Leaps out of danger. Starts with a bow and arrows."
 
+#. Satz
+#. data/classes.json: classes.archer.demo.description
+msgid "Macht mit dem Bogen mehr Schaden und weicht aus. Startet mit Bogen und Pfeilen."
+msgstr "Deals more damage with bows. Leaps out of danger. Starts with a bow and arrows."
+
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.archer.tree.dodge.name
 msgid "Ausweichsprung"
@@ -2459,6 +2474,11 @@ msgstr "Ready to shoot 25% faster"
 msgid "Bogen und Schusswaffen sind 25 % schneller wieder schussbereit. (Hilft nur im Kampf)"
 msgstr "Bows and firearms are ready to fire again 25% sooner. (Only helps in combat)"
 
+#. Satz
+#. data/classes.json: classes.archer.tree.quick_hands.demo.description
+msgid "Der Bogen ist 25 % schneller wieder schussbereit. (Hilft nur im Kampf)"
+msgstr "Your bow is ready to fire again 25% sooner. (Only helps in combat)"
+
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.archer.tree.cloudburst.name
 msgid "Wolkenbruch"
@@ -2488,6 +2508,11 @@ msgstr "Shots: 30% more damage"
 #. data/classes.json: classes.archer.tree.master_archer.description
 msgid "Bogen und Schusswaffen machen 30 % mehr Schaden. (Hilft nur im Kampf)"
 msgstr "Bows and firearms deal 30% more damage. (Only helps in combat)"
+
+#. Satz
+#. data/classes.json: classes.archer.tree.master_archer.demo.description
+msgid "Der Bogen macht 30 % mehr Schaden. (Hilft nur im Kampf)"
+msgstr "Your bow deals 30% more damage. (Only helps in combat)"
 
 #. Satz
 #. scripts/player/abilities.gd: use
@@ -3532,6 +3557,11 @@ msgstr "Scribes"
 msgid "Denkerhütte und Schreibstube bringen ein Drittel mehr Forschungspunkte."
 msgstr "The thinkers’ hut and scriptorium earn a third more research points."
 
+#. Satz
+#. data/techs.json: scribes.demo.description
+msgid "Die Denkerhütte bringt ein Drittel mehr Forschungspunkte."
+msgstr "The thinkers’ hut earns a third more research points."
+
 #. Name · Forschung: mehrere Leute · höchstens 18 Zeichen
 #. data/techs.json: overseers.name
 msgid "Vorarbeiter"
@@ -4196,6 +4226,11 @@ msgstr "{%s} or {release_mouse}: close"
 
 #. Satz
 #. scripts/ui/research_tree.gd: setup
+msgid "Forschungspunkte bringen Denkerhütte, Ziele\nund Bronze im Dorf-Vorrat"
+msgstr "Research points come from the thinkers’ hut, goals,\nand bronze in your stockpile"
+
+#. Satz
+#. scripts/ui/research_tree.gd: setup
 msgid "Forschungspunkte bringen Denkerhütte, Schreibstube, Ziele\nund seltene Rohstoffe im Dorf-Vorrat (%s)"
 msgstr "Research points come from the thinkers’ hut, scriptorium, goals,\nand rare resources in your stockpile (%s)"
 
@@ -4319,6 +4354,11 @@ msgstr "Advance to the %s"
 #. scripts/ui/research_tree.gd: _describe
 msgid "Hier endet die Demo. Im vollen Spiel geht es mit diesem Spielstand weiter."
 msgstr "This is where the demo ends. In the full game, you can continue with this save."
+
+#. Satz
+#. scripts/ui/research_tree.gd: _describe
+msgid "Hier endet die Demo."
+msgstr "The demo ends here."
 
 #. Satz
 #. scripts/ui/research_tree.gd: _describe
@@ -5734,6 +5774,11 @@ msgstr "Bronze"
 msgid "Eisen"
 msgstr "Iron"
 
+#. Satz
+#. data/items.json: iron.demo.source
+msgid "Eisen gibt es nur in Kisten"
+msgstr "iron is only found in chests"
+
 #. Name · höchstens 17 Zeichen
 #. data/items.json: crystal.name
 #. data/items.json: crystal.counted.0
@@ -6241,14 +6286,14 @@ msgstr " – get some at the storehouse"
 
 #. Wort
 #. scripts/ui/inventory_window.gd: _show_lock
-msgid "Gebäude"
-msgstr "Building"
-
-#. Wort
-#. scripts/ui/inventory_window.gd: _show_lock
 #. scripts/ui/research_tree.gd: _build
 msgid "Im vollen Spiel"
 msgstr "In the Full Game"
+
+#. Wort
+#. scripts/ui/inventory_window.gd: _show_lock
+msgid "Gebäude"
+msgstr "Building"
 
 #. Wort
 #. scripts/ui/inventory_window.gd: _show_lock

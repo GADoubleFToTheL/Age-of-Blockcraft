@@ -232,7 +232,11 @@ func _close() -> void:
 
 
 ## Die Maus nimmt weg, was mit den Pfeiltasten gewählt war, aber erst beim Loslassen: Beim Drücken bräche das den Klick ab.
+## Esc nimmt einen offenen Tipp gleich mit: Sonst schlösse Godot erst nur ihn und gäbe die Taste nicht weiter (Viewport::_gui_input_event).
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and is_visible_in_tree():
+		for tip: Window in get_window().get_embedded_subwindows():
+			tip.free()
 	var click := event as InputEventMouseButton
 	if click != null and not click.pressed and not keeps_choice and is_visible_in_tree() and not get_viewport().gui_get_focus_owner() is LineEdit:
 		get_viewport().gui_release_focus.call_deferred()

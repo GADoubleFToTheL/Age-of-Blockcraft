@@ -146,7 +146,7 @@ static func tooltip(slot: Dictionary, items: Dictionary, enchantments: Dictionar
 		var points: float = float(data.get("research_value", 0.0))
 		return text if points <= 0.0 else text + "\n" + GameData.say("Im Dorf-Vorrat je Stück %s %s") % [
 			GameData.decimal(("%.2f" % points).trim_suffix("0")), GameData.say(BuildMode.POINTS["counted"][0 if points == 1.0 else 1])]
-	var places: int = int(equipment.get("enchant_slots", 0))
+	var places: int = 0 if Program.demo else int(equipment.get("enchant_slots", 0))  # Verzaubern gibt es erst im vollen Spiel
 	text += " (" + GameData.say(Equipment.SLOT_NAMES.get(equipment.get("slot", ""), "?"))
 	if places > 0:
 		text += ", " + (GameData.say("Platz für 1 Verzauberung") if places == 1 else GameData.say("Platz für %d Verzauberungen") % places)

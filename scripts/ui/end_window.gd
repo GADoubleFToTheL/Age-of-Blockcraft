@@ -1,9 +1,11 @@
 class_name EndWindow
 extends Control
 ## Spielende: „Gewonnen!“ oder „Verloren“, der Grund und die Bilanz dieser Partie. Esc schließt das Fenster, dann geht das Spiel
-## einfach weiter. Ebenso am Ende der Probefassung: Dort steht statt der Bilanz, was im vollen Spiel kommt.
+## einfach weiter. Ebenso am Ende der Probefassung: Dort steht statt der Bilanz, was im vollen Spiel kommt. Da gibt niemand auf, also
+## hält dieses Fenster das Spiel an wie das Esc-Menü.
 
 signal menu_requested(action: String)  ## "again" = noch eine Partie, "menu" = zum Startbildschirm (vorher wird gespeichert)
+signal resumed  ## Esc am Ende der Probefassung: Die Figur ist angehalten und hört die Taste nicht
 
 const WIDTH: float = 620.0
 const BUTTON := Vector2(380, 44)
@@ -23,6 +25,7 @@ var _frame: WindowFrame
 
 func _ready() -> void:
 	visible = false
+	process_mode = Node.PROCESS_MODE_ALWAYS  # am Ende der Probefassung steht das Spiel
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame = WindowFrame.open_in(self, "")  # ohne Tuch: „Gewonnen!“ steht groß in der Mitte
@@ -39,6 +42,7 @@ func _ready() -> void:
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_summary.add_child(column)
 		_columns.append(column)
+	_ages.visible = false
 	_ages.alignment = BoxContainer.ALIGNMENT_CENTER
 	_ages.add_theme_constant_override("separation", 12)
 	_frame.body.add_child(_ages)
@@ -92,7 +96,7 @@ func show_demo_end(research: Research) -> void:
 		if not research.age_data(number).is_empty():
 			_ages.add_child(_age_field(research.age_data(number)))
 	_note.text = "Im vollen Spiel machst du mit diesem Spielstand genau hier weiter."
-	_note.visible = true
+	_note.visible = GameSession.slot > 0
 	_show_parts(true)
 
 
@@ -128,6 +132,7 @@ func _age_field(age: Dictionary) -> PanelContainer:
 ## Der Sieg fällt mitten im Kampf: Wie im OverwriteWindow soll der nächste Klick daraus noch keine Antwort sein.
 func open() -> void:
 	visible = true
+	get_tree().paused = _ages.visible
 	for button: Button in [_again, _to_menu, _frame.back]:
 		button.disabled = true
 		get_tree().create_timer(OverwriteWindow.lock_seconds).timeout.connect(button.set_disabled.bind(false))
@@ -135,6 +140,12 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
+	get_tree().paused = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _ages.is_visible_in_tree() and event.is_action_pressed("release_mouse"):
+		resumed.emit()
 
 
 func _add_line(box: VBoxContainer, type: StringName) -> Label:

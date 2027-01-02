@@ -107,6 +107,18 @@ func _look() -> void:
 	OS.delay_msec(MainMenu.FRESH)
 
 
+## Die Maus ruht darauf, bis Godots Tipp aufgeht.
+func _wait_for_tip(at: Control) -> void:
+	await _look()
+	var motion := InputEventMouseMotion.new()
+	motion.position = get_viewport().get_final_transform() * at.get_global_rect().get_center()
+	motion.global_position = motion.position
+	get_viewport().notification(NOTIFICATION_VP_MOUSE_ENTER)  # ohne Bildschirm sagt das sonst niemand
+	Input.parse_input_event(motion)
+	await get_tree().create_timer(0.7).timeout
+	assert_array(get_window().get_embedded_subwindows()).override_failure_message("kein Tipp auf %s" % at).has_size(1)
+
+
 ## Alles, was gerade zu lesen ist.
 func _texts() -> Array:
 	return (_menu.find_children("*", "Label", true, false) + _buttons()).filter(func(node: Control) -> bool: return node.is_visible_in_tree()) \
@@ -137,6 +149,26 @@ func test_esc_and_back_lead_to_the_page_before() -> void:
 				assert_array(_texts()).override_failure_message("%s, mit Esc: %s" % [way.slice(0, pages.size()), by_key]).is_equal(pages[-1])
 	await _press(KEY_ESCAPE)
 	assert_bool(_menu._home.visible and _texts().has("Beenden")).is_true()
+
+
+## Ist gerade ein Tipp offen oder steht der Cursor im Zahlenfeld, führt Esc ebenfalls genau eine Seite zurück, und der Tipp geht mit.
+func test_one_esc_goes_one_page_back() -> void:
+	SaveGame.write(1, HEADER.duplicate(), {"wood": 1})
+	_open()
+	await get_tree().process_frame
+	_click("Spielstände")
+	for step: Array in [[["Löschen"], "Spielstände"], [["Neues Spiel", "Weiter mit „Normal“"], "Spielmodus"], [[], "Spielstände"], [[], ""]]:
+		for text: String in step[0]:
+			_click(text)
+		await get_tree().process_frame  # die Seite davor ist jetzt wirklich weg
+		var field := _menu.find_child("WorldNumber", true, false) as LineEdit
+		if field != null:
+			field.grab_focus()
+		await _wait_for_tip(_menu._panel.cross)
+		await _press(KEY_ESCAPE)
+		assert_array(get_window().get_embedded_subwindows()).is_empty()
+		assert_str(_menu._panel.title.text if _menu._panel.visible else "").is_equal(step[1])
+	assert_bool(_menu._home.visible and SaveGame.exists(1)).is_true()
 
 
 ## Ein Klick wählt nur: Kachel, Text darunter und blauer Knopf sagen dasselbe, auch wenn die Maus dann auf eine andere zeigt. Wer blättert,

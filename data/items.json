@@ -112,7 +112,10 @@
 		"stack_size": 64,
 		"color": "#a7adb4",
 		"icon": "items/iron",
-		"research_value": 0.5
+		"research_value": 0.5,
+		"demo": {
+			"source": "Eisen gibt es nur in Kisten"
+		}
 	},
 	"crystal": {
 		"name": "Kristall",

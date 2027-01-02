@@ -1,6 +1,8 @@
 extends GdUnitTestSuite
-## Was jedes Fenster vom gemeinsamen Rahmen hat: Kreuz und „Zurück“ schließen wie Esc, die Pfeiltasten wählen aus, ein Mausklick lässt nichts
-## gewählt zurück, und eine lange Hilfe bricht um, statt das Fenster breiter zu machen.
+## Was jedes Fenster vom gemeinsamen Rahmen hat: Kreuz und „Zurück“ schließen wie Esc, auch wenn gerade ein Tipp offen ist, die Pfeiltasten
+## wählen aus, ein Mausklick lässt nichts gewählt zurück, und eine lange Hilfe bricht um, statt das Fenster breiter zu machen.
+
+const WORLD: PackedScene = preload("res://scenes/world.tscn")
 
 
 class Page extends Control:
@@ -55,6 +57,29 @@ func _click(at: Control) -> void:
 	await get_tree().process_frame
 
 
+## Die Maus ruht auf etwas, bis Godots Tipp aufgeht, und dann kommt Esc, beides wie vom Betriebssystem. Ein InputEventAction geht an dem Tipp vorbei.
+func _esc_over(at: Control) -> void:
+	for i: int in 3:
+		await get_tree().process_frame  # bis jedes Fenster seine Größe hat
+	get_viewport().notification(NOTIFICATION_VP_MOUSE_ENTER)  # ohne Bildschirm sagt das sonst niemand
+	for spot: Vector2 in [Vector2.ONE, at.get_global_rect().get_center()]:  # erst weg davon: Wo er schon offen war, kommt er nur nach einer Bewegung wieder
+		var motion := InputEventMouseMotion.new()
+		motion.position = get_viewport().get_final_transform() * spot
+		motion.global_position = motion.position
+		Input.parse_input_event(motion)
+		await get_tree().process_frame
+	await get_tree().create_timer(0.7).timeout
+	assert_array(get_window().get_embedded_subwindows()).override_failure_message("kein Tipp auf %s" % at).has_size(1)
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_ESCAPE
+		event.physical_keycode = KEY_ESCAPE
+		event.pressed = down
+		Input.parse_input_event(event)
+		await get_tree().process_frame
+	assert_array(get_window().get_embedded_subwindows()).override_failure_message("der Tipp auf %s ist noch da" % at).is_empty()
+
+
 func test_cross_and_back_close_like_esc() -> void:
 	await _click(_frame.cross)
 	assert_int(_page.closed).is_equal(1)
@@ -62,6 +87,55 @@ func test_cross_and_back_close_like_esc() -> void:
 	assert_int(_page.closed).is_equal(2)
 	_frame.show_help("")
 	assert_bool(_frame.back.visible).is_false()
+
+
+## Ein Esc schließt Tipp und Fenster zusammen. Godot schloss sonst erst nur den Tipp, und im Inventar liegt die Maus fast immer auf einem Feld.
+func test_one_esc_closes_hint_and_window() -> void:
+	GameSession.load_save = false
+	GameSession.class_id = "mage"
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	GameSession.class_id = ""
+	world._terrain.set_process(false)  # hier braucht niemand Boden
+	var player: Player = world._player
+	var hud: Hud = player._hud
+	for window: Control in [hud.inventory_window, hud.stock_window, hud.research_tree, hud.magic_tree, hud.class_tree, player._goals, hud.train_window,
+			hud.convert_window, hud.enchant_window, hud.pause_menu]:
+		player._set_window(window, "release_mouse")
+		if window.get("_frame").title.text.is_empty():
+			window.get("_frame").show_title("Ein Haus")
+		await _esc_over(window.get("_frame").cross)
+		assert_bool(window.visible or get_tree().paused or player._window != null).override_failure_message(window.name + " ist noch offen").is_false()
+	# Hängt etwas am Mauszeiger, kommt es dabei ins Inventar zurück.
+	player.inventory.add("wood", 3)
+	player.inventory.add("stone", 5)
+	player._set_window(hud.inventory_window, "inventory")
+	hud.inventory_window.click_slot(0)
+	assert_dict(player.inventory.hand).is_not_empty()
+	await _esc_over(hud.inventory_window._slots[1])
+	assert_object(player._window).is_null()
+	assert_array([player.inventory.hand, player.inventory.count("wood"), player.inventory.count("stone")]).is_equal([{}, 3, 5])
+	# Einstellungen über dem Esc-Menü: Wartet eine Taste, bricht Esc nur das ab, danach geht es Seite für Seite zurück.
+	player._set_window(hud.pause_menu, "release_mouse")
+	(hud.pause_menu.find_children("*", "Button", true, false).filter(func(button: Button) -> bool: return button.text == "Einstellungen")[0] as Button).pressed.emit()
+	var settings: SettingsWindow = hud.pause_menu.find_children("*", "SettingsWindow", true, false)[0]
+	settings._show_page("controls")
+	settings._wait_for("jump")
+	await _esc_over(settings._frame.cross)
+	assert_str(settings._waiting).is_empty()
+	assert_bool(settings.is_queued_for_deletion()).is_false()
+	await _esc_over(settings._frame.cross)
+	assert_bool(is_instance_valid(settings)).is_false()
+	assert_bool(get_tree().paused and hud.pause_menu.visible).is_true()
+	await _esc_over(hud.pause_menu._difficulty)
+	assert_bool(get_tree().paused or hud.pause_menu.visible).is_false()
+	# Die Frage vor dem Überschreiben: Esc ist auch hier die vorsichtige Antwort.
+	var answers: Array = []
+	(func() -> void: answers.append(await OverwriteWindow.ask(self, {"mode": "normal", "block_names": [], "class": "mage"}, false, false))).call()
+	await get_tree().create_timer(OverwriteWindow.lock_seconds + 0.1).timeout
+	await _esc_over(find_children("*", "OverwriteWindow", false, false)[0]._frame.cross)
+	assert_array(answers).is_equal(["back"])
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 ## „Zurück“ steht links, die sichere Antwort auf eine Frage rechts, auch wenn sich danach die Hilfe ändert. Esc steht direkt bei ihr, der rote

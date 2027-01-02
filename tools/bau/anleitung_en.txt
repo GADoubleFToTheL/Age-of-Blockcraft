@@ -335,6 +335,7 @@ Bandit Camp          11         3, with clubs           16 bronze, 6 iron
 Miners' Camp         28         none                    12 iron, 4 crystal
 Bandit Gang          52         7, some with bows       20 iron, 20 gunpowder
 Ancient Portal       78         5, knights, crossbows   12 crystal, 60 mana
+@PROBE@In the demo: 24, 40, and 60 bronze instead of crystal, gunpowder, and mana.
 The Bandit Gang also gives 30 research points, the Ancient Portal 100. Minutes
 and points are for "Normal". In "Quick", everything comes in half the time, in
 "Long" in one and a half times. A guarded chest opens only after all the bandits

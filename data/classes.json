@@ -58,6 +58,7 @@
 					"level": 1, "row": 2,
 					"brief": "Öfen und Markt 50 % schneller",
 					"description": "Schmelze, Rennofen, Pulvermühle und Markt in deinem Dorf arbeiten 50 % schneller, als am Bauknopf steht.",
+					"demo": { "brief": "Schmelze 50 % schneller", "description": "Deine Schmelzen arbeiten 50 % schneller, als am Bauknopf steht." },
 					"effects": [
 						{ "stat": "recipe_speed", "op": "mul", "value": 1.5 }
 					]
@@ -568,6 +569,7 @@
 			"icon": "icons/classes/archer",
 			"brief": "Schießt weit und\nweicht aus",
 			"description": "Macht mit Bogen und Schusswaffen mehr Schaden und weicht aus. Startet mit Bogen und Pfeilen.",
+			"demo": { "description": "Macht mit dem Bogen mehr Schaden und weicht aus. Startet mit Bogen und Pfeilen." },
 			"start_items": { "bow": 1, "arrow": 32 },
 			"weapon": "bow",
 			"model": "marksman",
@@ -665,6 +667,7 @@
 					"level": 4, "row": 3,
 					"brief": "25 % schneller schussbereit",
 					"description": "Bogen und Schusswaffen sind 25 % schneller wieder schussbereit. (Hilft nur im Kampf)",
+					"demo": { "description": "Der Bogen ist 25 % schneller wieder schussbereit. (Hilft nur im Kampf)" },
 					"effects": [
 						{ "stat": "ranged_cooldown", "op": "mul", "value": 0.75 }
 					]
@@ -687,6 +690,7 @@
 					"level": 6, "row": 1,
 					"brief": "Schüsse: 30 % mehr Schaden",
 					"description": "Bogen und Schusswaffen machen 30 % mehr Schaden. (Hilft nur im Kampf)",
+					"demo": { "description": "Der Bogen macht 30 % mehr Schaden. (Hilft nur im Kampf)" },
 					"effects": [
 						{ "stat": "ranged_damage", "op": "mul", "value": 1.3 }
 					]

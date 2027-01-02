@@ -128,12 +128,14 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   von Hand, in Drehbüchern mit `FASSUNG=probe` vor `tools/schauen.sh`. Das letzte spielbare Zeitalter trägt `"demo_ends"` in `data/ages.json`, sonst steht die Grenze nirgends.
   `Research.is_full_only(nummer)` sagt, ob man ein Zeitalter hier nie erreicht, `from_age` nennt es dem Spieler („Ab Eisenzeit, im vollen Spiel“). `advance` lehnt dort ab, ohne
   etwas abzuziehen, `ResearchTree` meldet `demo_ended`, und `EndWindow.show_demo_end` zeigt je späterem Zeitalter drei kurze Zeilen mit Bild (`"outlook"` in `ages.json`).
+  Solange es offen ist, steht das Spiel wie im Esc-Menü (`EndWindow.open`), anders als hinter „Gewonnen!“: Hier gibt der Nachbar nicht auf.
   - Was ein Eintrag in `data/` dort anders sagt, steht bei ihm unter `"demo"`, zum Beispiel ein Modus ohne das Große Portal: `GameData.load_json` legt es darüber.
-    Nennt ein neuer Text etwas Späteres, braucht er das auch.
+    Nennt ein neuer Text etwas Späteres oder kostet etwas Offenes einen späteren Rohstoff, wird `tests/test_demo.gd` rot.
   - Ziele, die nie zu schaffen wären, lässt `GoalsWindow.setup` weg, Schritte des Gegners `AiVillage.configure`: Für einen offenen Schritt legt er alles zurück, er baute
     sonst nie mehr etwas. Soldaten als Ersatz hängt `"plan_more"` beim Volk unter `"demo"` an. `tests/test_demo.gd` spielt jeden Plan auf jeder Stufe durch.
   - Beide Fassungen benutzen denselben Ordner und dieselben drei Plätze, darum findet das volle Spiel die Stände von selbst. Ein Stand mit späterem Zeitalter läuft auch
-    in der Probefassung weiter, nur höher geht es dort nicht. `tests/saves/probefassung.sav` ist ein echter von dort.
+    in der Probefassung weiter, nur höher geht es dort nicht. Seine Seite „Ziele“ und der Plan des Gegners sind dort kürzer (beide entstehen, bevor der Stand geladen
+    ist), im Stand selbst geht nichts verloren. `tests/saves/probefassung.sav` ist ein echter von dort.
   „Noch eine Partie auf …“ gibt Modus und Schwierigkeitsgrad (`World._next_grade`) über `GameSession.next` an den Startbildschirm, der dann gleich nach der Klasse fragt.
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
 - **Boden laden:** vier Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes eigene Lager und die
@@ -206,7 +208,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `Village.changed` meldet auch neue und gefallene Einheiten.
 - **Satz zum Gebäude:** `"description"` in `data/buildings.json`. Zahlen stehen darin als Platzhalter (`{places}`, `{people}`, `{points}`, `{range}`, `{input}`,
   `{output}`, `{keep}`, `{seconds}`), denn manche ändert der Spielmodus. `Hud.about_text` setzt sie ein. In der Karte steht er mit Name, Preis und dem,
-  was fehlt, im Kasten über dem Brett (`BuildBoard.about`), nicht in `tooltip_text`: Godots Kästchen verdeckt die Meldungen und schluckt das erste Esc.
+  was fehlt, im Kasten über dem Brett (`BuildBoard.about`), nicht in `tooltip_text`: Godots Kästchen verdeckt die Meldungen und schluckt außerhalb der Fenster das erste Esc.
   Auf welchem Reiter es steht, sagt `"group"`; ohne `"group"` kommt es in den ersten. Reiter und Kacheln folgen der Reihenfolge der Datei. Ein Reiter ohne
   baubares Gebäude ist weg, ein einzelner auch. Verschiebt sich etwas, `data/guide.json` ansehen: Vier Schritte nennen den Reiter beim Namen.
 - **Türme:** Jedes Haus mit `"ranged"` in `data/buildings.json` schießt (`Building.tick_tower`), dazu gehören `"damage"`, `"attack_range"` (ab der Mitte des Hauses),
@@ -551,6 +553,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
       („Zurück“) links davor ein dunkler Knopf (`back`). Was weiterführt, kommt rechts in `actions`. Für eine Rückfrage gibt es `ask("Ja, löschen", "Nein, behalten")`: rot das Ja, ganz rechts und blau die sichere Antwort (`back`), links an ihr die Esc-Taste.
       Im Startbildschirm stehen dort auch Meldungen (`MainMenu._say`).
     - Schließen: Kreuz und „Zurück“ schicken die Eingabe `release_mouse`. Ein Fenster muss nur auf sie hören, dann stimmt auch der Ton.
+      Ist gerade ein Tipp offen (`tooltip_text`), nimmt Esc ihn mit (`WindowFrame._input`): Godot schlösse sonst erst nur ihn und gäbe die Taste nicht weiter. In Tests
+      zeigt sich das nur mit einer echten Taste (`InputEventKey` mit `keycode`), ein `InputEventAction` geht daran vorbei.
     - Tastatur: Beim Öffnen ist nichts gewählt, sonst drückte die Leertaste (Springen) etwas. Die erste Pfeiltaste wählt `first` oder das erste Teil mit `FOCUS_ALL`, ein Mausklick nimmt die Wahl wieder weg. Im
       Startbildschirm bleibt sie (`keeps_choice`). Kacheln (`PictureButton`) machen erst mit, wenn das Fenster ihnen `FOCUS_ALL` gibt.
   - `SaveCard`: Karte eines Speicherplatzes (Liste, Löschen, Überschreiben). `add_save` legt eine Reihe je Spiel an und gibt den Platz für ihre Knöpfe zurück, der wichtigste kommt zuletzt und steht damit ganz rechts.
