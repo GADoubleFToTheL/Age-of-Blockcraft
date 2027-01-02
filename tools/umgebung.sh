@@ -6,10 +6,17 @@ export GODOT_PATH=${GODOT_PATH:-/opt/godot/godot}
 SPIELDATEIEN="data scripts scenes assets tests project.godot"
 
 # Der Name des Spiels steht nur in project.godot. DATEI: derselbe ohne Leer- und Sonderzeichen, so heißen Programm und ZIP.
-# EINSETZEN: für sed, setzt beide in Anleitung, Vorlage und Batch-Datei ein.
+# SPEICHER: Ordner mit Spielständen und Berichten, hier in XDG_DATA_HOME, unter Windows in %APPDATA%. FRUEHER: der nach dem früheren Namen
+# (former_name), sonst leer. Steht in project.godot kein fester Ordner, benennt ihn Godot nach dem Spiel (Program.folder_of).
+# EINSETZEN: für sed, setzt Name, Datei und Speicherordner in Anleitung, Vorlage und Batch-Datei ein.
 name_aus() { # <projektordner>
-	NAME=$(sed -n 's/^config\/name="\(.*\)"$/\1/p' "$1/project.godot"); DATEI=$(LC_ALL=C sed -E 's/(^| )(.)/\U\2/g; s/[^A-Za-z0-9]//g' <<< "$NAME")
-	local n=${NAME//&/\\&}; EINSETZEN="s#@NAME@#$n#g; s#@NAME_GROSS@#\U$n\E#g; s#@DATEI@#$DATEI#g"; }
+	wert() { sed -n 's/^config\/'"$1"'="\(.*\)"$/\1/p' "$2/project.godot"; }
+	ordner() { sed -E 's#[:*?"<>|/\\]#-#g; s#\.+$##; s#^.#godot/app_userdata/&#'; }
+	NAME=$(wert name "$1"); DATEI=$(LC_ALL=C sed -E 's/(^| )(.)/\U\2/g; s/[^A-Za-z0-9]//g' <<< "$NAME")
+	FRUEHER=$(wert former_name "$1" | ordner); SPEICHER=$(ordner <<< "$NAME")
+	grep -q '^config/use_custom_user_dir=true$' "$1/project.godot" && SPEICHER=$(wert custom_user_dir_name "$1")
+	local n=${NAME//&/\\&} s; s=$(sed 's#^godot/#Godot/#; s#/#\\#g; s/[\\&#]/\\&/g' <<< "$SPEICHER")  # Windows schreibt „Godot“ groß und \ statt /
+	EINSETZEN="s#@NAME@#$n#g; s#@NAME_GROSS@#\U$n\E#g; s#@DATEI@#$DATEI#g; s#@SPEICHER@#$s#g"; }
 name_aus "$P"
 
 # Zahl der Fehlerzeilen in einer Godot-Ausgabe. „still in use at exit“ zählt nicht: Das ist die Musik, die beim Beenden gerade lief.

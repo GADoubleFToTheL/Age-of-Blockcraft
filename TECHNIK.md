@@ -314,6 +314,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/schauen.sh <name> tools/schau/tageszeit.gd 1500` | ein Dorf zu jeder Zeile aus `data/daylight.json`: aus der Figur, zu Sonne oder Mond und aus der Karte. Dazu gemessen: ausgefressen, zugelaufen und Spanne je Bild, Abstand zwischen den Zeiten, nachts auch, wie weit sich Leute und Angreifer vom Boden abheben. Einzelne Zeiten mit `ZEITEN="Morgen Abend Nacht"` |
 | `tools/film/aufnehmen.sh <szene> [klein\|ohne]` | eine Szene aus `tools/film/dreh/` filmen, Full HD mit Ton. `klein` = schnelle Vorschau mit Bildtafel, `ohne` = nur auf Fehler prüfen. Jedes Bild wird einzeln gerechnet, der Film läuft trotzdem in normalem Tempo |
 | `tools/film/schneiden.py <ziel.mp4>` | die aufgenommenen Szenen überblenden, Musik aus dem Spiel darunterlegen, Lautstärke angleichen. Reihenfolge und Musik stehen oben in der Datei |
+| `python3 tools/verkauf/held.py`, dann `PATCH=$AOB_ARBEIT/verkauf/patch tools/schauen.sh titelbild tools/verkauf/titelbild.gd 900` | Titelbild der Verkaufsseite: den Helden nur fürs Bild feiner und mit festem Blick malen (rund sechs Minuten), dann vier Szenen stellen und in Ebenen aufnehmen, nach `$AOB_ARBEIT/verkauf/ebenen/`. Einzelne Szene mit `NUR=hoch`, zum Ausprobieren `KLEIN=0.5` |
+| `python3 tools/verkauf/kapseln.py [name]` | daraus alle Bilder mit Schriftzug in den Größen des Ladens, rund zwei Minuten, nach `$AOB_ARBEIT/verkauf/kapseln/`, dazu `verkauf/tafeln/` zum Beurteilen. Der Name kommt aus `project.godot`, ein anderer als Angabe ist nur zum Ausprobieren (`verkauf/proben/`). Ändert sich der Name, genügt dieser eine Aufruf |
 | `python3 tools/malen/oberflaeche.py [namen]` | Rahmen, Knöpfe, Felder und Zeichen der Fenster nach `assets/ui/` malen, alle zusammen in rund zwei Minuten. Feste Ränder je Bild in `TEILE`. Stil in `tools/malen/STIL.md`, „Bedienteile“ |
 | `python3 tools/malen/werkbank.py [ordner/] [namen]` | Platte zum Herstellen, Regal im Lager, Nische der Figur, Bühne der Klassen, Runenplatte, Fassung, den Stein des Kristallschreins, Tafel und Brett der Ziele nach `assets/ui/` malen. Maße in `MASSE`, dieselben Zahlen stehen in `inventory_window.gd`, `enchant_window.gd` und `convert_window.gd` |
 | `python3 tools/malen/aufnahme.py [buildings/hut units/leader …]` | Bilder der Gebäude, Einheiten und Klassen für die Fenster nach `assets/icons/`, aufgenommen aus ihren Modellen. Ohne Namen alle. Nach jedem neuen Modell laufen lassen, danach `--import` |
@@ -325,7 +327,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/bauen.sh [verkauf] [probe] [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer. Ohne `verkauf` wird es eine Testfassung (siehe „Berichte und Beenden“), mit `probe` die kostenlose Probefassung. Jeder Bau ersetzt den vorigen: Wer beide Fassungen braucht, nimmt die erste ZIP vorher heraus |
 | `python3 tools/bau/pruefe_exe.py <spiel.exe> [projektordner]` | liest Name, Beschreibung, Version und alle Symbole aus einer gebauten Windows-Datei und vergleicht sie mit `project.godot` und `icon.ico`, prüft auch, ob die Spieldaten am Ende hängen. Letzte Zeile FERTIG oder FEHLER. `bauen.sh` ruft es auf, `exe_angaben.py` schreibt die Angaben vorher hinein |
 | `<Spiel> … -- --leistung` | Leistungs-Probe (`scripts/world/benchmark.gd`, in der ZIP über `Leistung_testen.bat`): drei feste Szenen, zwei bis fünf Minuten, Ergebnis als Textdatei neben dem Spiel. Geprüft mit `tools/bau/bedienen_leistung.txt` |
-| `tools/bedienen.sh <name> <schritte.txt>` | die gebaute Fassung mit Maus und Tasten bedienen (Schritte in `tools/bau/`), `STAND=<datei.sav>` legt vorher einen Spielstand auf Platz 1, für `bedienen_probe.txt` `tests/saves/probefassung.sav`. `bedienen_absturz.txt` schießt das Spiel ab und prüft den Hinweis danach |
+| `tools/bedienen.sh <name> <schritte.txt>` | die gebaute Fassung mit Maus und Tasten bedienen (Schritte in `tools/bau/`), `STAND=<datei.sav>` legt vorher einen Spielstand auf Platz 1, für `bedienen_probe.txt` `tests/saves/probefassung.sav`. `ALTER_STAND=<datei.sav>` legt ihn in den Speicherordner nach dem früheren Namen, für `bedienen_umzug.txt`. `bedienen_absturz.txt` schießt das Spiel ab und prüft den Hinweis danach. `WINDOWS=1` davor nimmt die Windows-Datei aus demselben Bau |
+| `tools/wine.sh [<programm.exe>] [schalter]` | startet ein Windows-Programm unter Linux, mit Wine (`apt-get install --no-install-recommends wine64`). Ohne `.exe` vorn läuft die Windows-Fassung der Engine: `GODOT_PATH=$PWD/tools/wine.sh tools/test.sh save options` prüft Testreihen unter „Windows“ (was dort rot bleiben darf: „Berichte und Beenden“) |
+| `python3 tools/verkauf/alles.py` | sammelt alles für die Verkaufsseite (Texte, Spielbilder, Film, Schleifen, Bilder mit Schriftzug) in `$T/verkauf/<Name>_Verkaufsseite.zip`, mit eingesetztem Namen und `Vorschau.html` zum Anklicken, und prüft die Regeln des Ladens und die Zahlen in den Texten. Was wohin kommt, steht in `tools/verkauf/LADENSEITE.md` |
 
 ## Fallen
 **Spielstände**
@@ -372,11 +376,12 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Beim Laden zählt die Reihenfolge: erst Klasse, dann Inventar, dann Leben (sonst wird das Leben am falschen Höchstwert gekappt).
 
 **Berichte und Beenden**
-- Je Start ein Bericht in `user://berichte/` (Windows: `%APPDATA%\Godot\app_userdata\<Name des Spiels>\berichte`): `bericht.log` ist der laufende,
+- Je Start ein Bericht in `user://berichte/` (Windows: `%APPDATA%\Godot\app_userdata\<Name des Spiels>\berichte`, mit festem Speicherordner
+  `%APPDATA%\<Ordner>\berichte`): `bericht.log` ist der laufende,
   die älteren tragen Datum und Uhrzeit des nächsten Starts im Namen. `Program.note("…")` schreibt eine Zeile. Was `Hud.show_hint` zeigt, steht von selbst drin.
 - Der Name des Spiels steht nur in `project.godot` (`config/name`, Test `program`). Im Spiel heißt er `Program.title()`, in Anleitung, Vorlage und Batch-Datei
-  steht `@NAME@` oder `@DATEI@` (ohne Leerzeichen, so heißen Programm und ZIP), und `tools/bauen.sh` setzt ihn ein. Achtung: Windows legt die Spielstände
-  in einen Ordner mit diesem Namen. Wer ihn ändert, muss zugleich den Ordner festlegen und alte Stände hinüberholen (Fahrplan 8.3).
+  steht `@NAME@` oder `@DATEI@` (ohne Leerzeichen, so heißen Programm und ZIP), für den Speicherordner `@SPEICHER@`, und `tools/bauen.sh` setzt alles ein.
+  Achtung: Auch der Speicherordner heißt wie das Spiel. Wer den Namen ändert, hält sich an den nächsten Abschnitt.
 - Die Kennung in der Versionsnummer ist der Commit: `git show <Kennung>` zeigt ihn, `tools/bauen.sh <Kennung>` baut dieselbe Fassung noch einmal.
 - **Zwei Fassungen:** Zum Ausprobieren gibt es immer die **Testfassung**. In ihr steckt das Editor-Programm, das jeden Skriptfehler prüft: Das Spiel
   läuft weiter, der Bericht nennt Datei, Zeile und Aufrufkette. Die **Verkaufsfassung** (`tools/bauen.sh verkauf`) ist kleiner und prüft nichts: Ein
@@ -388,17 +393,40 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Datei bleiben, die Daten dahinter verrutschen nicht. Godots eigener Schalter (`application/modify_resources`) bleibt aus: Er lässt 24 x 24 weg und gibt
   dem Symbol einen leeren Namen, die Engine sucht es beim Start aber als `GODOT_ICON`. Firma und Urheber stehen nirgends, bis der Besitzer entscheidet.
   Wird die Datei später unterschrieben (Signatur), dann erst nach diesem Schritt.
+- **Windows nachgebaut:** Mit Wine läuft die echte Windows-Datei auch unter Linux, mit Bild, Maus und Tasten: `tools/wine.sh`, `WINDOWS=1` vor
+  `tools/bedienen.sh`. Am 02.01.2027 liefen so der Demo-Plan, die Leistungs-Probe samt Batch-Datei und alle 65 Testreihen. Rot werden dort nur Tests, die selbst
+  ein Linux-Werkzeug aufrufen: drei in `language` (`python3`), `test_the_guide_names_the_folder_of_the_game` in `program` (`bash`) und je einer in `options`
+  und `program`, der das Speichern mit einem Verweis nach `/proc` scheitern lässt. `save_world` braucht dort länger als die zwei Minuten von `tools/test.sh`.
+  Ein echtes Windows ersetzt das nicht: Grafiktreiber, Ton, Vollbild, zweiter Bildschirm und Virenscanner sieht hier niemand.
 - **Symbol und Startbild** liegen unverändert in den Spieldaten: Die Engine liest `icon.png`, `icon.ico` und `splash.png` selbst, bevor es Ressourcen gibt.
   Die beiden PNG stehen deshalb auf `importer="skip"`, sonst lägen sie doppelt darin. Die `.ico` kommt nur mit, weil sie im `include_filter` der Bau-Vorlage steht.
 - **Anleitung:** In der ZIP liegen `LIESMICH.txt` (`tools/bau/anleitung.txt`) und `README_EN.txt` (`tools/bau/anleitung_en.txt`), gleich gegliedert,
   höchstens 430 Zeilen zu 80 Zeichen. Was neu ist, steht nur in der deutschen, dort nur in Abschnitt 2: Er wird mit jeder Fassung ersetzt, nicht verlängert.
   Preise, Zeiten und Namen sind aus `data/` abgeschrieben. Wer sie dort ändert, ändert beide Anleitungen. Zeilen mit `@PROBE@` davor kommen nur in die Probefassung.
+- Das Zeichen `"\ufeff"` (BOM) am Anfang eines Textes im Code geht beim Bauen verloren, im Editor und in den Tests ist es da: Dafür `char(0xFEFF)` nehmen.
 - Mehr als 300 Fehlermeldungen je Minute nimmt der Bericht nicht auf, nur noch Notizen (`Program.Brake`), sonst schriebe ein Fehler in jedem Bild etliche
   GB in der Stunde.
 - Tritt beim Laden ein Skriptfehler auf (`Program.script_errors`), wird die Partie nie gespeichert: Es fehlt womöglich ein Teil, und das zweite Speichern
   verdrängte auch den vorigen Stand. In der Verkaufsfassung greift das nicht, sie meldet keine Skriptfehler.
 - Beenden nur mit `Program.quit`, nie mit `get_tree().quit()`: Die Voxel-Engine arbeitet offene Aufgaben (`VoxelEngine.get_stats()["tasks"]`) sonst
   erst ab, wenn der Zeichner schon weg ist, und stürzt ab (mit 5064 offenen `main_thread`-Aufgaben nachgestellt).
+
+**So bekommt das Spiel einen neuen Namen**
+- Vier Zeilen in `project.godot` unter `[application]`, alle im selben Commit. Mit der ersten allein lägen neue Stände in einem dritten Ordner:
+
+      config/name="<neuer Name>"
+      config/use_custom_user_dir=true
+      config/custom_user_dir_name="<fester Ordnername>"
+      config/former_name="<alter Name>"
+
+- Die drei unteren ändert danach niemand mehr, auch wenn das Spiel noch einmal anders heißt. Im festen Ordner (Windows: `%APPDATA%\<fester Ordnername>`, nur
+  Buchstaben und Ziffern) liegt dann alles, was die Spieler haben. `former_name` sagt nur, wo die Stände von früher sind (`Program.former_dir`).
+- **Von selbst** steht der neue Name auf Startbildschirm, Fenster, Programm, ZIP, im Bericht, in beiden Anleitungen und den Verkaufstexten. Beim ersten Start
+  holt `Program.take_over` Spielstände, Einstellungen und Siege aus dem alten Ordner, nur als Kopie und nur einmal: Gibt es im neuen Ordner `saves`, ist es
+  erledigt. Was nicht klappt, steht im Bericht und kommt beim nächsten Start. Solange etwas fehlt, liegt neben `saves` der Ordner `umzug`.
+- **Von Hand** bleibt: `tools/pruefen.sh` (die Testreihe `program` nennt jede Datei in Spiel und Werkzeugen, in der der alte Name noch steht), bauen
+  und mit `bedienen_umzug.txt` durchspielen, den Schriftzug im Startbildschirm ansehen, in beiden Anleitungen den Strich unter der Überschrift auf die neue Länge
+  bringen und in der deutschen in Abschnitt 2 einen Satz zum neuen Namen schreiben, die Bilder mit Schriftzug für die Verkaufsseite neu machen.
 
 **Zeit und Pause**
 - Das Esc-Menü hält das Spiel an, es öffnet sich auch, sobald ein anderes Programm vorne ist. Wartezeiten mit `delta` zählen, nicht mit `create_timer` (läuft in der Pause weiter).

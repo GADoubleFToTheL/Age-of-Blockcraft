@@ -30,7 +30,8 @@ anhaengen() { local pck=${1%.*}.pck; truncate -s %8 "$1" && cat "$pck" >> "$1" &
 # Name, Version und Symbol in die Windows-Datei schreiben und zur Probe wieder herauslesen. Erst jetzt: Danach ändert sich die Datei nicht mehr.
 if grep -q '^config/windows_native_icon' project.godot; then python3 "$P/tools/bau/exe_angaben.py" "$W/$DATEI.exe" . && python3 "$P/tools/bau/pruefe_exe.py" "$W/$DATEI.exe" . || rot=1
 else echo "Hinweis: ein Stand von vor dem eigenen Symbol"; fi
-win() { sed "$PROBEZEILEN; $EINSETZEN; s/\r*\$/\r/" "$P/$1" > "$W/$2"; }  # Zeilenenden für Windows
+# Zeilenenden für Windows, Texte mit der Kennung für UTF-8 (BOM): Ein älterer Editor zeigt sonst kaputte Umlaute
+win() { { [[ $2 == *.txt ]] && printf '\xEF\xBB\xBF'; sed "$PROBEZEILEN; $EINSETZEN; s/\r*\$/\r/" "$P/$1"; } > "$W/$2"; }
 win tools/bau/anleitung.txt LIESMICH.txt; win tools/bau/anleitung_en.txt README_EN.txt; win assets/lizenzen.txt LIZENZEN.txt; win tools/bau/leistung_testen.bat Leistung_testen.bat
 cd "$B" && zip -qr "${ORDNER}_Windows.zip" "$ORDNER" && unzip -tq "${ORDNER}_Windows.zip" || rot=1
 ls -la "$B"/*.zip "$B"/linux | awk '{print $5, $9}'; [ $rot = 0 ] && echo FERTIG || { echo FEHLER; exit 1; }

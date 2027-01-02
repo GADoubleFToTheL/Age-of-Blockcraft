@@ -256,7 +256,8 @@ func _write(text: String) -> String:
 	for folder: String in [OS.get_executable_path().get_base_dir(), OS.get_user_data_dir()]:
 		var file := FileAccess.open(folder.path_join(file_name), FileAccess.WRITE)
 		if file != null:
-			file.store_string("\ufeff" + text.replace("\n", "\r\n"))  # so zeigt auch ein älterer Windows-Editor Umlaute und Zeilen richtig
+			# So zeigt auch ein älterer Windows-Editor Umlaute und Zeilen richtig. Als Text in Anführungszeichen ginge das Zeichen beim Bauen verloren.
+			file.store_string(char(0xFEFF) + text.replace("\n", "\r\n"))
 			file.close()
 			Program.note("Gespeichert: " + file_name)
 			return folder.path_join(file_name)

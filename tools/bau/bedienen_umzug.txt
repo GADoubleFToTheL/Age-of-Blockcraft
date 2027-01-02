@@ -1,0 +1,24 @@
+# Umzug in den neuen Speicherordner: Schon beim ersten Start ist „Weiterspielen“ da und der Stand von früher lädt. Beim zweiten Start kommt nichts noch einmal.
+# ALTER_STAND=tests/saves/mit_klasse_44min.sav tools/bedienen.sh umzug tools/bau/bedienen_umzug.txt (erst, wenn in project.godot ein former_name steht)
+start
+steht Spielstände und Einstellungen aus dem früheren Speicherordner geholt
+steht Startbildschirm
+steht Das Dorf ist nach
+bild 1_start
+klick 276 198
+steht Welt bereit: Platz 1, gespeichert
+steht Ladebild zu
+warte 12
+bild 2_geladen
+taste Escape
+steht Fenster: PauseMenu
+warte 2
+klick 640 463
+ende
+start
+steht Startbildschirm
+steht Das Dorf ist nach
+fehlt aus dem früheren Speicherordner
+bild 3_zweiter_start
+klick 388 472
+ende
