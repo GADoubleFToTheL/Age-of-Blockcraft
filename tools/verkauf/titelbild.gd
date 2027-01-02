@@ -1,5 +1,6 @@
-## Drehbuch der Titelbilder: stellt die Szene aus Figuren, Häusern, Land und Licht des Spiels und nimmt sie in Ebenen auf.
-## Starten: tools/schauen.sh titelbild tools/verkauf/titelbild.gd 900 (NUR=hoch: nur diese Szene, KLEIN=0.5: halbe Größe zum Ausprobieren).
+## Drehbuch der Titelbilder: stellt die Szenen aus Figuren, Häusern, Land und Licht des Spiels und nimmt sie in Ebenen auf.
+## Starten: erst tools/verkauf/held.py (malt dem Helden das entschlossene Gesicht), dann PATCH=$AOB_ARBEIT/verkauf/patch tools/schauen.sh titelbild tools/verkauf/titelbild.gd 900
+## (NUR=hoch: nur diese Szene, KLEIN=0.5: halbe Größe zum Ausprobieren).
 ## Die Ebenen kommen nach $AOB_ARBEIT/verkauf/ebenen/<szene>_<ebene>.png, daraus setzt tools/verkauf/kapseln.py alle Bilder zusammen.
 ## Maße: Die Kamera steht im Nullpunkt, einen Block über dem Boden, und schaut nach Norden. s = Blöcke nach rechts, d = Blöcke voraus.
 ## Blick einer Figur: 0 = in die Kamera, + = nach links im Bild.
@@ -35,24 +36,26 @@ class Driver extends "res://_schau/helfer.gd":
 	const ROT := "#d8392c"
 	const WASSER := -6  # so hoch steht der Fluss
 	## Jede Gruppe liegt auf ihrer eigenen Ebene: So bekommt sie ihr eigenes Licht und ihr eigenes Foto.
+	const WEIT := 52.0  # ab so vielen Blöcken ist das Land „ferne“: Sie bleibt zart im Dunst, wenn kapseln.py das nahe Land abdunkelt
 	const ALLES := 0xFFFFF  # Ein Licht gilt nur, wenn die Kamera auch seine eigene Ebene sieht: ohne das hier stünde jede Gruppe im Dunkeln
-	const EBENEN := {"himmel": 0, "land": 1 << 12, "volk": 1 << 11, "rote": 1 << 10, "held": 1 << 9}
+	const EBENEN := {"himmel": 0, "ferne": 1 << 12, "land": 1 << 12, "volk": 1 << 11, "rote": 1 << 10, "held": 1 << 9}
 
 	## Szenen. kamera: [Neigung nach oben, Blickfeld (Grad hoch)], burg: [s, d, Höhe ihres Hügels, so viel warmes Licht von vorn], himmel: [Stand der Wolken (0 bis 1), dort steht die Glut (Grad nach rechts)], dunst: [ab, bis], hang: [ab so viel s steigt er links, rechts an, ab so viel d links, rechts, höchstens so hoch rechts], held: [s, d, blick, Schwert vor oder hoch], anfuehrer: [s, d, blick, um so viel angehoben],
-	## rote und volk: [Figur, s, d, blick, was sie tut (siehe _stelle)], fahnen: [s, d, Länge der Stange, weht nach (180 = links), Farbe]
+	## rote und volk: [Figur, s, d, blick, was sie tut (siehe _stelle), was sie hält (ohne Angabe ihre Waffe aus dem Spiel, "" = nichts)], fahnen: [s, d, Länge der Stange, weht nach (180 = links), Farbe]
 	const SZENEN := {
-		"quer": {"groesse": Vector2i(3840, 2200), "kamera": [4.8, 36.5], "burg": [-7.5, 36.0, 3.0, 0.15], "himmel": [0.36, -14.0], "dunst": [34.0, 140.0], "hang": [-2.5, 1.3, 5.2, 5.2, 3.0], "held": [0.88, 3.45, 20.0, "vor"], "anfuehrer": [-2.30, 5.2, -40.0, 0.34],
-			"rote": [["clubman", -3.75, 8.0, -46.0, "fackel"], ["spearman", -3.15, 8.8, -40.0, "speer"], ["spearman", -5.0, 9.6, -50.0, "speer"], ["clubman", -4.2, 10.4, -44.0, "fackel"], ["swordsman", -5.7, 11.0, -44.0, "ruft"], ["spearman", -4.5, 12.4, -44.0, "speer"], ["clubman", -6.0, 13.0, -44.0, "fackel"], ["spearman", -7.0, 13.4, -44.0, "speer"]],
-			"volk": [["gatherer", 2.90, 6.9, 14.0, "ruft"], ["spearman", 3.70, 7.3, 12.0, "speer"], ["rocketeer", 4.45, 9.6, 12.0, "geht"], ["knight", 3.45, 9.4, 14.0, "ruft"], ["mage", 5.45, 9.9, 14.0, "ruft"], ["archer", 4.75, 12.1, 14.0, "ruft"], ["clubman", 6.0, 12.3, 14.0, "ruft"], ["builder", 3.95, 12.4, 14.0, "ruft"], ["spearman", 7.0, 12.6, 14.0, "speer"]],
+		"quer": {"groesse": Vector2i(3840, 2200), "kamera": [4.8, 36.5], "burg": [-7.5, 36.0, 3.0, 0.15], "himmel": [0.36, -14.0], "dunst": [34.0, 140.0], "hang": [-2.5, 1.3, 5.2, 5.0, 3.0], "held": [0.88, 3.45, 20.0, "vor"], "anfuehrer": [-2.30, 5.2, -40.0, 0.34],
+			"rote": [["spearman", -3.15, 8.8, -40.0, "geht", ""], ["spearman", -5.0, 9.6, -50.0, "geht", ""], ["spearman", -4.98, 12.4, -44.0, "speer"], ["clubman", -4.33, 12.6, -44.0, "fackel", ""]],
+			"volk": [["gatherer", 2.82, 6.9, 14.0, "geht", ""], ["spearman", 3.66, 7.0, 12.0, "wache"], ["knight", 3.01, 8.5, 14.0, "geht", ""], ["rocketeer", 3.56, 8.6, 12.0, "geht"], ["mage", 4.29, 8.6, 14.0, "geht"], ["archer", 4.88, 8.7, 14.0, "geht", ""], ["swordsman", 4.20, 12.3, 14.0, "ruft"]],
 			"fahnen": [[6.9, 12.9, 3.5, 172.0, BLAU], [-5.6, 12.0, 3.4, 150.0, "#a3201c"]]},
 		"breit": {"groesse": Vector2i(3840, 1400), "kamera": [5.4, 29.0], "burg": [-10.3, 36.0, 3.0, 0.15], "himmel": [0.14, -14.0], "dunst": [34.0, 140.0], "hang": [-4.8, 2.3, 7.0, 7.0, 3.0], "held": [0.38, 4.2, 12.0, "vor"], "anfuehrer": [-4.45, 7.8, -40.0, 0.0],
-			"rote": [["clubman", -6.2, 9.4, -46.0, "fackel"], ["spearman", -5.75, 10.2, -40.0, "speer"], ["spearman", -7.2, 10.6, -50.0, "speer"], ["swordsman", -8.3, 11.4, -44.0, "ruft"], ["clubman", -6.95, 12.4, -44.0, "fackel"], ["spearman", -7.7, 13.2, -44.0, "speer"], ["clubman", -9.2, 13.6, -44.0, "fackel"], ["spearman", -8.0, 14.4, -44.0, "speer"], ["spearman", -10.3, 14.2, -44.0, "speer"]],
-			"volk": [["gatherer", 3.0, 7.8, 14.0, "ruft"], ["knight", 4.0, 8.2, 14.0, "ruft"], ["spearman", 4.95, 8.6, 12.0, "speer"], ["rocketeer", 6.0, 9.4, 14.0, "geht"], ["mage", 3.95, 10.6, 14.0, "ruft"], ["archer", 5.5, 11.0, 14.0, "ruft"], ["builder", 3.2, 10.9, 14.0, "ruft"], ["clubman", 6.8, 11.4, 14.0, "ruft"], ["pistoleer", 8.0, 11.9, 16.0, "ruft"], ["spearman", 5.6, 13.4, 14.0, "speer"], ["swordsman", 6.5, 13.7, 14.0, "ruft"], ["healer", 7.8, 14.0, 14.0, "geht"], ["spearman", 9.3, 14.2, 16.0, "speer"]],
+			"rote": [["clubman", -6.05, 9.9, -46.0, "geht"], ["spearman", -7.2, 10.6, -50.0, "geht"], ["clubman", -6.95, 12.4, -44.0, "fackel"], ["spearman", -7.7, 13.2, -44.0, "geht", ""]],
+			"volk": [["gatherer", 3.0, 7.8, 14.0, "ruft", "iron_shovel"], ["mage", 3.03, 8.4, 14.0, "geht"], ["knight", 4.05, 8.4, 14.0, "wache"], ["spearman", 4.97, 8.4, 12.0, "wache"], ["rocketeer", 5.68, 8.5, 14.0, "geht"], ["archer", 4.27, 10.1, 14.0, "geht"], ["pistoleer", 5.07, 10.15, 14.0, "geht"], ["healer", 5.80, 10.1, 14.0, "geht"], ["clubman", 6.50, 10.1, 14.0, "geht", ""], ["spearman", 6.70, 13.2, 14.0, "speer"], ["spearman", 8.65, 13.2, 14.0, "speer"], ["spearman", 9.62, 13.2, 14.0, "speer"]],
 			"fahnen": [[5.6, 13.9, 3.6, 172.0, BLAU], [9.0, 13.0, 3.6, 168.0, BLAU], [-7.9, 13.0, 3.6, 150.0, "#a3201c"]]},
 		"hoch": {"groesse": Vector2i(1900, 2270), "kamera": [5.2, 50.0], "burg": [6.9, 36.0, 10.0, 0.9], "himmel": [0.97, 12.0], "dunst": [60.0, 200.0], "hang": [-0.9, 0.5, 5.2, 6.4, 1.0], "held": [0.0, 3.35, 8.0, "hoch"], "anfuehrer": [-1.72, 5.6, -24.0, 0.0],
 			"rote": [["clubman", -2.95, 8.2, -30.0, "fackel"], ["spearman", -2.2, 8.8, -26.0, "speer"], ["spearman", -3.7, 9.8, -34.0, "speer"], ["clubman", -2.7, 10.6, -28.0, "fackel"], ["swordsman", -4.1, 11.4, -30.0, "ruft"], ["spearman", -3.3, 12.6, -30.0, "speer"]],
-			"volk": [["gatherer", 1.72, 6.2, -2.0, "ruft"], ["rocketeer", 1.30, 8.0, 0.0, "geht"], ["knight", 2.25, 8.3, 0.0, "ruft"], ["spearman", 0.98, 9.0, 2.0, "speer"], ["mage", 2.85, 8.6, 0.0, "ruft"], ["archer", 1.62, 9.3, 0.0, "ruft"], ["builder", 2.55, 9.8, 0.0, "ruft"], ["clubman", 3.4, 10.0, 0.0, "ruft"]],
+			"volk": [["gatherer", 1.76, 6.2, -2.0, "ruft", "iron_shovel"], ["rocketeer", 1.06, 8.0, 0.0, "geht"], ["knight", 2.15, 8.3, 0.0, "geht"], ["mage", 2.98, 8.6, 0.0, "ruft"], ["spearman", 1.40, 9.0, 2.0, "speer"], ["spearman", 3.86, 10.6, 0.0, "speer"], ["spearman", 4.48, 10.2, 0.0, "speer"]],
 			"fahnen": [[-4.0, 10.8, 3.3, 160.0, "#a3201c"]]},
+		"tal": {"groesse": Vector2i(2880, 1620), "kamera": [3.0, 34.0], "burg": [-7.0, 36.0, 3.0, 0.15], "himmel": [0.14, -12.0], "dunst": [34.0, 140.0], "hang": [-99.0, 99.0, 9.0, 9.0, 0.0], "rote": [], "volk": [], "fahnen": []},
 	}
 
 	var _b: SubViewport
@@ -81,17 +84,19 @@ class Driver extends "res://_schau/helfer.gd":
 		var t: int = Time.get_ticks_msec(); _burg = Vector2(s["burg"][0], s["burg"][1]); _hang = s["hang"]; _huegel = s["burg"][2]; _buehne(); _land(); _dorf()
 		for n: Node in _b.get_children(): if n is Node3D: _gruppe(n, "land")
 		_licht(s["himmel"], s["dunst"]); _strahler(Vector2(225, 24), "#ffc07a", s["burg"][3], EBENEN["land"])
-		var held: Figure = _figur("warrior", s["held"][0], s["held"][1], s["held"][2], BLAU, "", "iron_sword", 1.95)
-		_haltung(held, {"arm-left": Vector3(-80, -26, 0), "leg-left": Vector3(-16, 0, 0), "leg-right": Vector3(14, 0, 0), "torso": Vector3(2, 6, 0), "head": Vector3(3, -4, 2)})  # die freie Faust geballt vor der Brust
-		if s["held"][3] == "vor": _haltung(held, {"arm-right": Vector3(-64, 0, -44)}); _klinge(held, Vector3(-0.38, 1.0, 0.1))
-		else: _haltung(held, {"arm-right": Vector3(-158, 0, -20)}); _klinge(held, Vector3(-0.35, 1.0, 0.0))
-		_gruppe(held, "held")
-		var eber: Figure = _figur("clubman", s["anfuehrer"][0], s["anfuehrer"][1], s["anfuehrer"][2], ROT, "boar_lord", "club", 1.98); eber.position.y += s["anfuehrer"][3]
-		_haltung(eber, {"arm-right": Vector3(-118, 0, -18), "waffe": -30.0, "arm-left": Vector3(-20, 0, 16), "leg-left": Vector3(-14, 0, 0), "head": Vector3(4, 6, 0)}); _gruppe(eber, "rote")
+		if s.has("held"):
+			var held: Figure = _figur("warrior", s["held"][0], s["held"][1], s["held"][2], BLAU, "", "iron_sword", 1.95)
+			_haltung(held, {"arm-left": Vector3(-80, -26, 0), "leg-left": Vector3(-16, 0, 0), "leg-right": Vector3(14, 0, 0), "torso": Vector3(2, 6, 0), "head": Vector3(3, -4, 2)})  # die freie Faust geballt vor der Brust
+			if s["held"][3] == "vor": _haltung(held, {"arm-right": Vector3(-64, 0, -44)}); _klinge(held, Vector3(-0.38, 1.0, 0.1))
+			else: _haltung(held, {"arm-right": Vector3(-158, 0, -20)}); _klinge(held, Vector3(-0.35, 1.0, 0.0))
+			_gruppe(held, "held")
+		if s.has("anfuehrer"):
+			var eber: Figure = _figur("clubman", s["anfuehrer"][0], s["anfuehrer"][1], s["anfuehrer"][2], ROT, "boar_lord", "club", 1.98); eber.position.y += s["anfuehrer"][3]
+			_haltung(eber, {"arm-right": Vector3(-118, 0, -18), "waffe": -30.0, "arm-left": Vector3(-20, 0, 16), "leg-left": Vector3(-14, 0, 0), "head": Vector3(4, 6, 0)}); _gruppe(eber, "rote")
 		var i: int = 0
 		for seite: String in ["rote", "volk"]:
 			for p: Array in s[seite]:
-				var f: Figure = _figur(p[0], p[1], p[2], p[3], ROT if seite == "rote" else BLAU, "boar_pelt" if seite == "rote" else "", "-" if p[0] != "gatherer" else "iron_pickaxe"); i += 1
+				var f: Figure = _figur(p[0], p[1], p[2], p[3], ROT if seite == "rote" else BLAU, "boar_pelt" if seite == "rote" else "", p[5] if p.size() > 5 else "iron_pickaxe" if p[0] == "gatherer" else "-"); i += 1
 				_stelle(f, p[4], i); _gruppe(f, seite)
 		for p: Array in s["fahnen"]: _gruppe(_fahne(Vector3(p[0], _oben(p[0], p[1]), -p[1]), p[2], p[3], p[4], i), "volk" if p[4] == BLAU else "rote"); i += 1
 		await _aufnehmen(name_, Vector2i(Vector2(s["groesse"]) * (float(OS.get_environment("KLEIN")) if OS.get_environment("KLEIN") != "" else 1.0)), s["kamera"])
@@ -100,7 +105,7 @@ class Driver extends "res://_schau/helfer.gd":
 	# --- Bühne und Licht ----------------------------------------------------------------------------------------------
 	func _buehne() -> void:
 		if _b != null: _b.free()
-		_b = SubViewport.new(); _b.own_world_3d = true; _b.msaa_3d = Viewport.MSAA_4X; _b.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA; _b.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(_b)
+		_b = SubViewport.new(); _b.own_world_3d = true; _b.msaa_3d = Viewport.MSAA_4X; _b.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(_b)
 		_sonne = DirectionalLight3D.new(); _sonne.shadow_enabled = true; _sonne.shadow_blur = 1.5; _sonne.directional_shadow_max_distance = 90.0; _sonne.layers = ALLES; _b.add_child(_sonne)
 		RenderingServer.directional_shadow_atlas_set_size(8192, true)
 		var w := WorldEnvironment.new(); w.environment = load("res://assets/sky/environment.tres").duplicate(true); _b.add_child(w); _welt = w.environment; _welt.fog_enabled = true
@@ -201,6 +206,7 @@ class Driver extends "res://_schau/helfer.gd":
 				_haltung(f, {"arm-right": Vector3(-146.0 + 24.0 * z, 0, -16.0 - 8.0 * z)})
 				if f._weapon != null: _klinge(f, Vector3(-0.15 + 0.5 * z, 1, 0.15))
 			"speer": _haltung(f, {"arm-right": Vector3(-38, 0, -16)}); _klinge(f, Vector3(0.10 * z - 0.05, 1, 0.05), 0.3)
+			"wache": _haltung(f, {"arm-right": Vector3(-38, 0, -6)}); _klinge(f, Vector3(0.10 * z - 0.05, 1, 0.05), 0.3)
 			"fackel": _haltung(f, {"arm-left": Vector3(-156.0 + 20.0 * z, 0, 18)}); _fackel(f)
 
 	## Richtet die Klinge im Bild aus: wohin sie zeigt, die flache Seite zur Kamera; rutsch = so tief steckt der Griff in der Faust.
@@ -231,7 +237,7 @@ class Driver extends "res://_schau/helfer.gd":
 		for i: int in nx:
 			for j: int in ny: for n: int in [0, ny + 1, 1, 1, ny + 1, ny + 2]: st.add_index(i * (ny + 1) + j + n)
 		st.generate_normals(); var tuch := MeshInstance3D.new(); tuch.mesh = st.commit(); var stoff := StandardMaterial3D.new(); stoff.albedo_color = Color.html(farbe); stoff.cull_mode = BaseMaterial3D.CULL_DISABLED; stoff.roughness = 0.95
-		stoff.specular_mode = BaseMaterial3D.SPECULAR_DISABLED; stoff.backlight_enabled = true; stoff.backlight = Color.html(farbe) * 0.45; tuch.material_override = stoff; k.add_child(tuch); return k
+		stoff.specular_mode = BaseMaterial3D.SPECULAR_DISABLED; stoff.backlight_enabled = true; stoff.backlight = Color.html(farbe) * 0.45; tuch.material_override = stoff; tuch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; k.add_child(tuch); return k
 
 	# --- Aufnehmen ----------------------------------------------------------------------------------------------------
 	func _gruppe(n: Node3D, name_: String) -> void:
@@ -244,7 +250,6 @@ class Driver extends "res://_schau/helfer.gd":
 		_b.size = groesse; _kamera.fov = kamera[1]; _kamera.position = Vector3(0, 2, 0); _kamera.rotation_degrees.x = kamera[0]; _welt.tonemap_exposure = 0.6; RenderingServer.global_shader_parameter_set("exposure", 0.6)
 		var leer: Environment = _welt.duplicate(); leer.background_mode = Environment.BG_CLEAR_COLOR
 		for e: String in EBENEN:
-			_b.transparent_bg = e != "himmel"; _kamera.environment = leer if e != "himmel" else null; _kamera.cull_mask = EBENEN[e]
-			_kamera.far = _welt.fog_depth_end * 0.55 if e == "land" else 900.0  # dahinter ist das Land ganz im Dunst, übrig blieben nur feine dunkle Umrisse
+			_b.transparent_bg = e != "himmel"; _kamera.environment = leer if e != "himmel" else null; _kamera.cull_mask = EBENEN[e]; _kamera.near = WEIT if e == "ferne" else 0.05; _kamera.far = WEIT if e == "land" else 900.0
 			for i: int in 2: _b.render_target_update_mode = SubViewport.UPDATE_ONCE; RenderingServer.force_draw(); await get_tree().process_frame
 			_b.get_texture().get_image().save_png("%s/%s_%s.png" % [ziel, name_, e])

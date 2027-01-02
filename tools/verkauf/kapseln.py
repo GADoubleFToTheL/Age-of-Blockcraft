@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Alle Bilder mit Schriftzug, die der Laden verlangt. kapseln.py [name]
 
-Nimmt die Ebenen aus $AOB_ARBEIT/verkauf/ebenen/ (macht: tools/schauen.sh titelbild tools/verkauf/titelbild.gd 900) und den Namen aus project.godot.
-Ein anderer Name als Angabe ist zum Ausprobieren da und landet in einem eigenen Ordner. Ergebnis: $AOB_ARBEIT/verkauf/kapseln/, dazu zwei Tafeln zum
-Beurteilen: tafel.png (alle Bilder) und blinzeln.png (so klein, wie der Laden sie zeigt). Nichts davon gehört ins Git."""
+Der ganze Weg (rund eine Viertelstunde, nur nötig, wenn sich Figuren, Häuser oder Licht ändern):
+  python3 tools/verkauf/held.py                                                                  der Held mit entschlossenem Gesicht
+  PATCH=$AOB_ARBEIT/verkauf/patch tools/schauen.sh titelbild tools/verkauf/titelbild.gd 900      die Ebenen, Bild für Bild aus dem Spiel
+  python3 tools/verkauf/kapseln.py                                                               alle Größen (rund zwei Minuten)
+Der Name kommt aus project.godot. Ein anderer Name als Angabe ist zum Ausprobieren da und landet in verkauf/proben/. NUR=kopf,klein rechnet nur diese.
+Ergebnis: $AOB_ARBEIT/verkauf/kapseln/, zum Beurteilen dazu drei Tafeln in verkauf/tafeln/: tafel.png (alle Bilder), blinzeln.png (so klein, wie der
+Laden sie zeigt) und bibliothek_ansicht.png (Schriftzug über dem breiten Kopf). Nichts davon gehört ins Git."""
 import os, shutil, sys, time
 import numpy as np
 from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from schriftzug import WURZEL, name_des_spiels, rgb, setzen, stufe  # noqa: E402
+from schriftzug import WURZEL, name_des_spiels, rgb, setzen, stufe, zeilen  # noqa: E402
 
 ARBEIT = os.path.join(os.environ.get("AOB_ARBEIT") or os.path.join(os.environ.get("TMPDIR") or "/tmp", "aob"), "verkauf")
 EBENEN = os.path.join(ARBEIT, "ebenen")
@@ -18,16 +22,18 @@ BELICHTET = 0.6  # so viel dunkler nimmt das Drehbuch auf
 # Je Bild: Datei, Größe, Szene, Ausschnitt [links, oben, Breite] in Anteilen der Szene, Schriftzug [Breite, links, unten] in Anteilen des Bilds.
 # schub: eigener Ausschnitt einer Ebene, so rückt jede Gruppe für sich dorthin, wo das Bild sie braucht.
 # links: bis hierhin von links ist nur ruhiger, dunkler Himmel (für das kleine Bild, das fast nur aus Schrift besteht).
+# band_unten: gilt statt dessen, wenn nach dem großen Wort noch etwas kommt: Dann steht das große Wort oben und träfe sonst die Augen.
 # glut: [Ort der Abendsonne, Größe, Stärke], sie wird im Himmel nachgemalt. gesicht: Mitte des Kopfs im Bild, dort liegt das hellste Licht. boden: ab dieser Höhe wird es nach unten hin ruhig und dunkel, links so stark, rechts so stark.
 BILDER = {
-    "kopf": {"groesse": (920, 430), "szene": "quer", "ausschnitt": (0.0, 0.0, 1.0), "glut": (0.32, 0.52, 0.55, 0.30), "schrift": (0.60, 0.012, 0.985), "gesicht": (0.715, 0.36), "boden": (0.55, 0.85, 0.45)},
-    "klein": {"groesse": (462, 174), "szene": "quer", "ausschnitt": (0.366, 0.230, 0.448), "ebenen": ("himmel", "land", "held"), "schub": {"himmel": (0.02, 0.14, 0.60), "land": (0.02, 0.14, 0.60)}, "glut": (0.52, 0.40, 0.60, 0.5), "schrift": (0.95, 0.022, 0.995), "gesicht": (0.79, 0.26), "boden": (0.40, 0.0, 0.9), "links": 0.60},
-    "haupt": {"groesse": (1232, 706), "szene": "quer", "ausschnitt": (0.0, 0.0, 1.0), "glut": (0.32, 0.43, 0.50, 0.30), "schrift": (0.60, 0.015, 0.975), "gesicht": (0.715, 0.30), "boden": (0.50, 0.85, 0.45)},
-    "hoch": {"groesse": (748, 896), "szene": "hoch", "ausschnitt": (0.0, 0.0, 1.0), "glut": (0.74, 0.27, 0.30, 0.35), "schrift": (0.94, 0.03, 0.975), "gesicht": (0.49, 0.38), "boden": (0.52, 0.85, 0.85)},
-    "hintergrund": {"groesse": (1438, 810), "szene": "quer", "ausschnitt": (0.0, 0.0, 1.0), "ebenen": ("himmel", "land"), "glut": (0.32, 0.43, 0.50, 0.25), "boden": (0.45, 0.8, 0.8), "ruhig": 0.55},
-    "bibliothek": {"groesse": (600, 900), "szene": "hoch", "ausschnitt": (0.10, 0.0, 0.797), "schub": {"volk": (0.14, 0.0, 0.797), "rote": (0.055, 0.0, 0.797)}, "glut": (0.80, 0.27, 0.28, 0.35), "schrift": (0.96, 0.02, 0.965), "gesicht": (0.49, 0.38), "boden": (0.52, 0.85, 0.85)},
+    "kopf": {"groesse": (920, 430), "szene": "quer", "ausschnitt": (0.0, 0.0, 1.0), "glut": (0.32, 0.52, 0.55, 0.30), "schrift": (0.60, 0.012, 0.985), "gesicht": (0.715, 0.36), "boden": (0.55, 0.85, 0.45), "funken": (0.17, 0.30, 0.46, 0.02, 30), "band_unten": {"schrift": (0.55, 0.015, 0.99)}},
+    "klein": {"groesse": (462, 174), "szene": "quer", "ausschnitt": (0.366, 0.240, 0.448), "ebenen": ("himmel", "ferne", "land", "held"), "schub": {"himmel": (0.02, 0.14, 0.60), "land": (0.02, 0.14, 0.60)}, "glut": (0.52, 0.40, 0.60, 0.5), "schrift": (0.95, 0.022, 0.995), "gesicht": (0.79, 0.26), "boden": (0.40, 0.0, 0.9), "links": 0.60,
+        "band_unten": {"ausschnitt": (0.147, 0.14, 0.646), "schrift": (0.765, -0.005, 1.0), "gesicht": (0.875, 0.42), "boden": (0.9, 0.0, 0.0), "links": 0.745}},
+    "haupt": {"groesse": (1232, 706), "szene": "quer", "ausschnitt": (0.0, 0.0, 1.0), "glut": (0.32, 0.43, 0.50, 0.30), "schrift": (0.60, 0.015, 0.975), "gesicht": (0.715, 0.30), "boden": (0.50, 0.85, 0.65), "funken": (0.17, 0.22, 0.46, 0.02, 30), "band_unten": {"schrift": (0.56, 0.015, 0.985)}},
+    "hoch": {"groesse": (748, 896), "szene": "hoch", "ausschnitt": (0.0, 0.0, 1.0), "glut": (0.74, 0.27, 0.30, 0.35), "schrift": (0.94, 0.03, 0.975), "gesicht": (0.49, 0.38), "boden": (0.52, 0.85, 0.85), "funken": (0.10, 0.34, 0.30, 0.02, 22)},
+    "hintergrund": {"groesse": (1438, 810), "szene": "tal", "ausschnitt": (0.0, 0.0, 1.0), "ebenen": ("himmel", "ferne", "land"), "glut": (0.34, 0.40, 0.50, 0.30), "boden": (0.52, 0.85, 0.85), "ruhig": 0.5},
+    "bibliothek": {"groesse": (600, 900), "szene": "hoch", "ausschnitt": (0.10, 0.0, 0.797), "schub": {"held": (0.086, 0.0, 0.797), "volk": (0.14, 0.0, 0.797), "rote": (0.055, 0.0, 0.797)}, "glut": (0.80, 0.27, 0.28, 0.35), "schrift": (0.96, 0.02, 0.965), "gesicht": (0.49, 0.38), "boden": (0.52, 0.85, 0.85), "funken": (0.06, 0.34, 0.26, 0.02, 20)},
     "bibliothek_kopf": {"groesse": (920, 430), "wie": "kopf"},
-    "bibliothek_breit": {"groesse": (3840, 1240), "szene": "breit", "ausschnitt": (0.0, 0.02, 1.0), "glut": (0.31, 0.50, 0.60, 0.30), "gesicht": (0.555, 0.42), "boden": (0.56, 0.85, 0.6)},
+    "bibliothek_breit": {"groesse": (3840, 1240), "szene": "breit", "ausschnitt": (0.0, 0.02, 1.0), "glut": (0.31, 0.50, 0.60, 0.30), "gesicht": (0.555, 0.42), "boden": (0.56, 0.85, 0.6), "funken": (0.10, 0.34, 0.32, 0.02, 34)},
 }
 
 
@@ -85,21 +91,24 @@ def funken(h, b, r, feld, zahl, gross):
 # --- Ein Bild ---------------------------------------------------------------------------------------------------------
 def malen(was, mass):
     """Setzt die Ebenen zusammen und malt Licht, Dunst und Farbe darüber. mass = so viel größer als verlangt wird gerechnet."""
-    b, h = (int(v * mass) for v in was["groesse"]); y, x = np.mgrid[0:h, 0:b].astype(np.float32); u, v = x / b, y / h; e = {n: ebene(was["szene"], n, was.get("schub", {}).get(n, was["ausschnitt"]), (b, h)) for n in was.get("ebenen", ("himmel", "land", "volk", "rote", "held"))}
+    b, h = (int(v * mass) for v in was["groesse"]); y, x = np.mgrid[0:h, 0:b].astype(np.float32); u, v = x / b, y / h; e = {n: ebene(was["szene"], n, was.get("schub", {}).get(n.replace("ferne", "land"), was["ausschnitt"]), (b, h)) for n in was.get("ebenen", ("himmel", "ferne", "land", "volk", "rote", "held"))}
     s = h * 0.01  # alle Maße in Hundertsteln der Bildhöhe
     if "links" in was:  # links dunkler, ruhiger Himmel für die Schrift, der Held nur als Kopf am Rand
         e["held"] *= stufe(u, was["links"] - 0.05, was["links"])[..., None]; dunkel = (1 - stufe(u, 0.30, 0.66))[..., None] * 0.86
-        e["himmel"][..., :3] = e["himmel"][..., :3] * (1 - dunkel) + dunkel * licht("#2c1c58") * 0.55; e["land"] *= stufe(u, 0.30, 0.50)[..., None]
+        e["himmel"][..., :3] = e["himmel"][..., :3] * (1 - dunkel) + dunkel * licht("#2c1c58") * 0.55; e["land"] *= stufe(u, 0.30, 0.50)[..., None]; e["ferne"] *= stufe(u, 0.30, 0.50)[..., None]
     ab, links, rechts = was["boden"]; grund = (stufe(v, ab, min(ab + 0.38, 1.0)) * (links + (rechts - links) * stufe(u, 0.5, 0.85)))[..., None]
     gx, gy, weit, kraft = was["glut"]; glut = np.exp(-(((u - gx) * b / h / weit) ** 2 + ((v - gy) / weit) ** 2))[..., None]
     bild = weich(e["himmel"][..., :3], s * 0.15) * (1 + glut * 0.35) + glut * kraft * licht("#ff8a30")
-    land = weich(e["land"], s * 0.08); land[..., :3] *= 0.46 * (1 - glut * np.array([0.30, 0.38, 0.30], np.float32)); dunst = glut * 0.10 * (1 - stufe(v, ab - 0.05, ab + 0.08))[..., None]; bild = bild * (1 - land[..., 3:]) + land[..., :3] * (1 - dunst) + land[..., 3:] * dunst * licht("#ff9a50") * 1.1
+    fern = weich(e["ferne"], s * 0.08); bild = bild * (1 - fern[..., 3:]) + fern[..., :3] * 0.92
+    land = weich(e["land"], s * 0.08); land[..., :3] *= 0.46 * (1 - glut * np.array([0.30, 0.38, 0.30], np.float32))
+    dunst = glut * 0.10 * (1 - stufe(v, ab - 0.05, ab + 0.08))[..., None]; bild = bild * (1 - land[..., 3:]) + land[..., :3] * (1 - dunst) + land[..., 3:] * dunst * licht("#ff9a50") * 1.1
     bild = bild * (1 - grund * np.array([0.88, 0.84, 0.66], np.float32)) + grund * licht("#3a2f78") * 0.14
     zur = -1 if gx < was.get("gesicht", (1,))[0] else 1  # auf dieser Seite des Helden steht die Abendsonne
     for n, rand, kraft, farbe in (("volk", (zur * 0.9, -0.5), 0.9, "#ffb46a"), ("rote", (0.75, -0.6), 0.8, "#ff7a30")):
         if n not in e: continue
         a = e[n]; f = a[..., :3]; k = rand_zum(a[..., 3], rand, s * 0.9); f = 0.52 * f * (1 + k * kraft * 1.8) + k * licht(farbe) * kraft * 0.35; f = f * (1 - grund * 0.75)
         bild = bild * (1 - 0.45 * weich(a[..., 3], s * 1.6)[..., None] * (1 - a[..., 3:])) * (1 - a[..., 3:]) + f
+    if "funken" in was: bild = bild + funken(h, b, np.random.default_rng(4), was["funken"][:4], was["funken"][4], s * 0.34)
     if "held" in e:
         a = e["held"]; f = a[..., :3]; gx, gy = was["gesicht"]; nah = np.exp(-(((u - gx) * b / h / 0.34) ** 2 + ((v - gy) / 0.34) ** 2))[..., None]
         k = rand_zum(a[..., 3], (zur * 0.9, -0.45), s * 0.8); k2 = rand_zum(a[..., 3], (-zur * 0.95, -0.1), s * 0.6)
@@ -187,6 +196,7 @@ def main():
         if nur and id_ not in nur: continue
         t = time.time(); datei = os.path.join(ziel, id_ + ".png")
         if "wie" in was: shutil.copy(os.path.join(ziel, was["wie"] + ".png"), datei); continue
+        if zeilen(name)[2]: was = {**was, **was.get("band_unten", {})}
         bild = malen(was, 1 if was["groesse"][0] > 2000 else 2)
         if "schrift" in was: bild = beschriften(bild, was, name)
         sichern(bild, was["groesse"], datei); print(f"* {id_} {time.time() - t:.1f} s", flush=True)

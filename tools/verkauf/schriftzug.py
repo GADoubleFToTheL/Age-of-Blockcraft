@@ -2,9 +2,9 @@
 """Der Schriftzug: der Name des Spiels aus behauenem Stein. schriftzug.py [name] [ziel.png]
 
 Der Name steht nur in project.godot; ein anderer Name als Angabe ist zum Ausprobieren da. Schrift ist die des Startbildschirms (Grenze ExtraBold).
-Aufbau wie von einem Steinmetz: jeder Buchstabe einzeln gesetzt und ein wenig verdreht, aus drei Lagen Stein mit versetzten Fugen, Kanten von Hand
-gebrochen, Licht von links oben, unten dran die Tiefe des Steins und ein dunkler Saum. Das längste Wort steht groß, alle anderen stehen auf einem
-Band in der Farbe des eigenen Volks. Zufall bestimmt nur, wo gezeichnete Formen sitzen, und ist fest."""
+Aufbau wie von einem Steinmetz: jeder Buchstabe einzeln gesetzt und ein wenig verdreht, aus zwei Steinen mit einer Fuge auf immer anderer Höhe, Kanten
+von Hand gebrochen, Licht von links oben, unten dran die Tiefe des Steins und ein dunkler Saum. Das längste Wort steht groß, was davor oder danach kommt,
+steht auf einem Band in der Farbe des eigenen Volks darüber oder darunter. Zufall bestimmt nur, wo gezeichnete Formen sitzen, und ist fest."""
 import os, re, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -155,7 +155,9 @@ def setzen(name=None, hoch=300, fein=1.0, lage=0.12, seed=7):
     nr, grund, fugen = zeile(wort, hoch, r, fein); mb = nr.shape[1]; tuecher = []
     for text, unten in ((davor, False), (danach, True)):
         if text:
-            c, m = band(text, hoch * 0.50, r); tuecher.append((c, m, (mb - m.shape[1]) * (1 - lage if unten else lage), hoch * 0.55 if unten else -hoch * 1.52 - m.shape[0] / 2))
+            c, m = band(text, hoch * 0.50, r)
+            if unten: m = m[:len(m) - m[::-1].any(1).argmax()]; c = c[:len(m)]  # ohne leeren Rand, sonst schwebt der ganze Schriftzug
+            tuecher.append((c, m, (mb - m.shape[1]) * (1 - lage if unten else lage), nr.shape[0] - grund + hoch * 0.02 - m.any(1).argmax() if unten else -hoch * 1.52 - m.shape[0] / 2))  # unten: knapp unter dem tiefsten Punkt des großen Worts, auch wenn darin ein g oder y hängt
     rand = int(hoch * 0.22); kasten = [(0, -grund, mb, nr.shape[0] - grund)] + [(x, y, x + m.shape[1], y + m.shape[0]) for _, m, x, y in tuecher]
     l, o = min(k[0] for k in kasten) - rand, min(k[1] for k in kasten) - rand; b, h = int(max(k[2] for k in kasten) + rand - l), int(max(k[3] for k in kasten) + rand * 1.3 - o)
     farbe = np.zeros((h, b, 3), np.float32); vorn = np.zeros((h, b), bool); tief = np.full((h, b), 9.0, np.float32); stoff = np.zeros((h, b), bool)

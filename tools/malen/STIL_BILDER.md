@@ -64,6 +64,15 @@ Spielmodi und Schwierigkeitsgrade, 960 × 540: echte Szenen aus dem laufenden Sp
 - **Licht** ist nur das des Spiels: Die Szene dreht sich zur Sonne, nicht umgekehrt. Nachts leuchten Fackeln in den Händen, der Mond steht dafür im Bild. Wolken kann man schieben (`himmel()`): keine hinter einem Kopf.
 - Danach nur verkleinern, wenig schärfen, Farben eine Spur kräftiger. Nichts dazumalen.
 
+## Titelbild und Bilder für den Laden
+`tools/verkauf/titelbild.gd` stellt die Szene aus Modellen, Häusern und Licht des Spiels und nimmt sie in sechs Ebenen auf (Himmel, Ferne, Land, Volk, Rote, Held). `kapseln.py` setzt daraus jede Größe eigens zusammen, keine ist nur ein Ausschnitt einer anderen.
+- **Was man sieht:** Du stehst vorn, rechts hinter dir dein Volk aus allen Zeitaltern in Blau, links kommen die Roten mit Fackeln, dazwischen die Burg in der Abendglut. **Ein** Blickpunkt: das Gesicht des Helden. In 184 × 69 zählen nur dieses Gesicht und der Name.
+- **Gesicht** frei und im warmen Licht. Entschlossen heißt: Das Lid fällt zur Nase hin, die Brauen sind innen tief, der Mund ist zu. Runde Augen und offener Mund wirken erschrocken. Die Klinge zeigt zu den Angreifern, die freie Faust ist vor der Brust geballt. Ein Arm, der nur wegsteht, sieht nach Puppe aus.
+- **Helligkeit** in vier Stufen: Held und Schrift, Abendhimmel, Leute halb so hell, Land noch dunkler. Unter der Schrift ist der Boden ruhig und dunkel. Die Ferne (ab 52 Blöcken) wird nicht mit abgedunkelt, sonst stehen harte dunkle Klötze im Dunst.
+- **Leute** machen kleine Schritte: Ein hoch gehobenes Bein zeigt von unten nur eine schwarze Sohle. Sie stehen wie auf einer Tribüne: jede Reihe einen Block höher und höchstens zwei Blöcke weiter hinten, dann ist jedes Gesicht ganz zu sehen. Speere, Schwert und Fackel gehören in die Lücken zwischen den Köpfen. Genau über einem Kopf wird ein Speer zum Hörnchen, eine Keule zum Dutt. Was vor einem Gesicht läge, bleibt weg (leere Hand). Vorn winkt der Sammler mit der Schaufel: Die Hacke ist so breit, dass sie immer jemanden verdeckt.
+- **Schriftzug** (`schriftzug.py`): das größte Wort aus behauenem Kalkstein, fetter als die Überschriften im Spiel, je Buchstabe eine Fuge, pflaumenfarbene Tiefe, dunkler Saum. Die übrigen Wörter stehen auf einem blauen Band: was vor dem großen Wort kommt, darüber, was danach kommt, knapp darunter. Unter 450 Punkten Breite ohne Fugen und heller.
+- **Nicht:** Grasblock im Vordergrund, gekreuzte Werkzeuge, Helm im Schild, König mit Krone, goldene Schrift.
+
 ## Zwei Rezepte, ein Gegenstand
 Jedes Rezept nennt dann sein eigenes Bild (`"icon"` in `recipes.json`): hinten das Ergebnis, vorn links die Zutat (`glas_aus()` in `rohstoffe.py`). Unten rechts steht die Stückzahl.
 
@@ -80,6 +89,7 @@ Verläufe über Kanten hinweg · Zufallsrauschen als Oberfläche · gerade Reihe
 ## Häufige Fehler
 | Man sieht | Ursache | Abhilfe |
 |---|---|---|
+| Figuren im Titelbild flach und dunkel | Jede Ebene hat ihre eigene Kameramaske, und ein Licht gilt nur, wenn die Kamera auch die Ebene des Lichts sieht | `layers` am Licht setzen (`ALLES` in `titelbild.gd`) |
 | Stein wie Kartoffel oder Orangenhaut | `rau` zu groß, zu viele Splitter | `rau=0.003`, `flaechen` 10 bis 14, `schalen` 7 bis 16 |
 | Kästchen oder Gitter im Leder | `noise()` als Beule benutzt | `waves()` für die Form, `noise()` nur für Farbe |
 | Rüstung wie Leder oder Haut | Platten so dunkel wie die Riemen, weicher Glanz | Platten heller, harte Himmelskante oder schräge Lichtbahn (`BRONZE_GUSS`, `glanz()`), Riemen deutlich dunkler |
