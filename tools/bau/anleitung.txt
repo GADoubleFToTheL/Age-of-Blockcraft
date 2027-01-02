@@ -405,7 +405,7 @@ Waffe in der Hand kannst du nichts abbauen: Wähle dafür ein anderes Feld.
   speicherst du mit Esc, "Speichern".
 - Es gibt drei Plätze. Jeder behält auch das vorige Spiel ("Voriges Spiel
   laden"). Gelöschte und ersetzte Spiele bleiben als Datei hier liegen:
-    %APPDATA%\Godot\app_userdata\@NAME@\saves
+    %APPDATA%\@SPEICHER@\saves
   Zurückholen: Spiel beenden und die Datei wie einen leeren Platz nennen, zum
   Beispiel "slot_2.sav".
 - Unter "Einstellungen" stellst du Sprache, Größe der Oberfläche, Lautstärke,
@@ -430,6 +430,6 @@ Leute für Gelände: Setz sie einmal neu.
   den markierten Bericht mit, wenn du den Fehler meldest.
 - ETWAS STIMMT NICHT: Beende das Spiel und schick "bericht.log" mit. Den Ordner
   findest du, wenn du das in die Adresszeile des Explorers kopierst:
-    %APPDATA%\Godot\app_userdata\@NAME@\berichte
+    %APPDATA%\@SPEICHER@\berichte
 - Von selbst verschickt das Spiel nichts. Ein Bericht ist reiner Text. Steht
   dein Windows-Name darin, kannst du ihn vor dem Schicken herauslöschen.

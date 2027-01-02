@@ -302,6 +302,18 @@ func test_the_former_folder_is_the_one_godot_made() -> void:
 		assert_str(Program.folder_of(game)).is_equal(folder)
 
 
+## Anleitung und Werkzeuge (tools/umgebung.sh) nennen den Ordner, in dem das Spiel wirklich speichert, und den früheren.
+func test_the_guide_names_the_folder_of_the_game() -> void:
+	var question: String = NEW.path_join("frage.sh")  # als Datei: Was in der Befehlszeile steht, wertet sonst erst noch eine zweite Shell aus
+	_put(question, ". \"$1\"; echo \"$SPEICHER\"; echo \"$FRUEHER\"; echo @SPEICHER@ | sed \"$EINSETZEN\"".to_utf8_buffer())
+	var output: Array = []
+	OS.execute("bash", [question, "res://tools/umgebung.sh"].map(ProjectSettings.globalize_path), output)
+	var lines: PackedStringArray = String(output[0]).split("\n")
+	assert_str(OS.get_data_dir().path_join(lines[0])).is_equal(OS.get_user_data_dir())
+	assert_str(lines[1]).is_equal(_former_dir.trim_prefix(OS.get_data_dir() + "/"))
+	assert_str(lines[2]).is_equal(lines[0].replace("godot/", "Godot/").replace("/", "\\"))  # so heißt er unter Windows
+
+
 ## Der Name des Spiels steht nur in project.godot: Nur so ist er an einer Stelle geändert, auch in Programmdatei und Anleitung. Der frühere auch.
 func test_the_name_of_the_game_stands_in_one_place() -> void:
 	var names: Array = [Program.title(), ProjectSettings.get_setting("application/config/former_name", "")]

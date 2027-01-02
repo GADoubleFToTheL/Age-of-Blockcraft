@@ -321,7 +321,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
 | `tools/bauen.sh [verkauf] [probe] [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer. Ohne `verkauf` wird es eine Testfassung (siehe „Berichte und Beenden“), mit `probe` die kostenlose Probefassung. Jeder Bau ersetzt den vorigen: Wer beide Fassungen braucht, nimmt die erste ZIP vorher heraus |
 | `<Spiel> … -- --leistung` | Leistungs-Probe (`scripts/world/benchmark.gd`, in der ZIP über `Leistung_testen.bat`): drei feste Szenen, zwei bis fünf Minuten, Ergebnis als Textdatei neben dem Spiel. Geprüft mit `tools/bau/bedienen_leistung.txt` |
-| `tools/bedienen.sh <name> <schritte.txt>` | die gebaute Fassung mit Maus und Tasten bedienen (Schritte in `tools/bau/`), `STAND=<datei.sav>` legt vorher einen Spielstand auf Platz 1, für `bedienen_probe.txt` `tests/saves/probefassung.sav`. `bedienen_absturz.txt` schießt das Spiel ab und prüft den Hinweis danach |
+| `tools/bedienen.sh <name> <schritte.txt>` | die gebaute Fassung mit Maus und Tasten bedienen (Schritte in `tools/bau/`), `STAND=<datei.sav>` legt vorher einen Spielstand auf Platz 1, für `bedienen_probe.txt` `tests/saves/probefassung.sav`. `ALTER_STAND=<datei.sav>` legt ihn in den Speicherordner nach dem früheren Namen, für `bedienen_umzug.txt`. `bedienen_absturz.txt` schießt das Spiel ab und prüft den Hinweis danach |
 
 ## Fallen
 **Spielstände**
@@ -368,11 +368,12 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Beim Laden zählt die Reihenfolge: erst Klasse, dann Inventar, dann Leben (sonst wird das Leben am falschen Höchstwert gekappt).
 
 **Berichte und Beenden**
-- Je Start ein Bericht in `user://berichte/` (Windows: `%APPDATA%\Godot\app_userdata\<Name des Spiels>\berichte`): `bericht.log` ist der laufende,
+- Je Start ein Bericht in `user://berichte/` (Windows: `%APPDATA%\Godot\app_userdata\<Name des Spiels>\berichte`, mit festem Speicherordner
+  `%APPDATA%\<Ordner>\berichte`): `bericht.log` ist der laufende,
   die älteren tragen Datum und Uhrzeit des nächsten Starts im Namen. `Program.note("…")` schreibt eine Zeile. Was `Hud.show_hint` zeigt, steht von selbst drin.
 - Der Name des Spiels steht nur in `project.godot` (`config/name`, Test `program`). Im Spiel heißt er `Program.title()`, in Anleitung, Vorlage und Batch-Datei
-  steht `@NAME@` oder `@DATEI@` (ohne Leerzeichen, so heißen Programm und ZIP), und `tools/bauen.sh` setzt ihn ein. Achtung: Windows legt die Spielstände
-  in einen Ordner mit diesem Namen. Wer ihn ändert, muss zugleich den Ordner festlegen und alte Stände hinüberholen (Fahrplan 8.3).
+  steht `@NAME@` oder `@DATEI@` (ohne Leerzeichen, so heißen Programm und ZIP), für den Speicherordner `@SPEICHER@`, und `tools/bauen.sh` setzt alles ein.
+  Achtung: Auch der Speicherordner heißt wie das Spiel. Wer den Namen ändert, hält sich an den nächsten Abschnitt.
 - Die Kennung in der Versionsnummer ist der Commit: `git show <Kennung>` zeigt ihn, `tools/bauen.sh <Kennung>` baut dieselbe Fassung noch einmal.
 - **Zwei Fassungen:** Zum Ausprobieren gibt es immer die **Testfassung**. In ihr steckt das Editor-Programm, das jeden Skriptfehler prüft: Das Spiel
   läuft weiter, der Bericht nennt Datei, Zeile und Aufrufkette. Die **Verkaufsfassung** (`tools/bauen.sh verkauf`) ist kleiner und prüft nichts: Ein
@@ -388,6 +389,23 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   verdrängte auch den vorigen Stand. In der Verkaufsfassung greift das nicht, sie meldet keine Skriptfehler.
 - Beenden nur mit `Program.quit`, nie mit `get_tree().quit()`: Die Voxel-Engine arbeitet offene Aufgaben (`VoxelEngine.get_stats()["tasks"]`) sonst
   erst ab, wenn der Zeichner schon weg ist, und stürzt ab (mit 5064 offenen `main_thread`-Aufgaben nachgestellt).
+
+**So bekommt das Spiel einen neuen Namen**
+- Vier Zeilen in `project.godot` unter `[application]`, alle im selben Commit. Mit der ersten allein lägen neue Stände in einem dritten Ordner:
+
+      config/name="<neuer Name>"
+      config/use_custom_user_dir=true
+      config/custom_user_dir_name="<fester Ordnername>"
+      config/former_name="<alter Name>"
+
+- Die drei unteren ändert danach niemand mehr, auch wenn das Spiel noch einmal anders heißt. Im festen Ordner (Windows: `%APPDATA%\<fester Ordnername>`, nur
+  Buchstaben und Ziffern) liegt dann alles, was die Spieler haben. `former_name` sagt nur, wo die Stände von früher sind (`Program.former_dir`).
+- **Von selbst** steht der neue Name auf Startbildschirm, Fenster, Programm, ZIP, im Bericht, in beiden Anleitungen und den Verkaufstexten. Beim ersten Start
+  holt `Program.take_over` Spielstände, Einstellungen und Siege aus dem alten Ordner, nur als Kopie und nur einmal: Gibt es im neuen Ordner `saves`, ist es
+  erledigt. Was nicht klappt, steht im Bericht und kommt beim nächsten Start. Solange etwas fehlt, liegt neben `saves` der Ordner `umzug`.
+- **Von Hand** bleibt: `tools/pruefen.sh` (die Testreihe `program` nennt jede Datei, in der der alte Name noch steht), bauen und mit
+  `bedienen_umzug.txt` durchspielen, den Schriftzug im Startbildschirm ansehen, in beiden Anleitungen den Strich unter der Überschrift auf die neue Länge
+  bringen und in der deutschen in Abschnitt 2 einen Satz zum neuen Namen schreiben, die Bilder mit Schriftzug für die Verkaufsseite neu machen.
 
 **Zeit und Pause**
 - Das Esc-Menü hält das Spiel an, es öffnet sich auch, sobald ein anderes Programm vorne ist. Wartezeiten mit `delta` zählen, nicht mit `create_timer` (läuft in der Pause weiter).
