@@ -11,16 +11,20 @@ from werkstoffe import *
 import rohstoffe as r
 from malkasten import tone
 from PIL import ImageChops, ImageDraw
+from formen import _norm, _unit, _vec
 
 ORDNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/icon")
 GROESSEN = (16, 24, 32, 48, 64, 128, 256)
 GROSS = 512  # so groß wird das volle Modell gemalt und steht es im Startbild; 256 und 128 werden daraus verkleinert
 OBEN, UNTEN = "#3b2c22", "#120c08"  # Verlauf des Hauptmenüs (MainMenu.backdrop), damit der Wechsel vom Startbild nicht blitzt
 
-TUCH = mit(Material(["#808080"] * 5, gloss=0.04, edge=0.7), labs=np.array([tone("#3f74d8", *s) for s in ((-0.28, 0.9, -14), (-0.14, 1.0, -7), (0.0, 1.0, 0), (0.09, 1.0, 4), (0.24, 0.75, 8))]))  # das Blau des Spielers aus player.json
+def blau(*stufen): return mit(Material(["#808080"] * 5, gloss=0.04, edge=0.7), labs=np.array([tone("#3f74d8", *s) for s in stufen]))  # das Blau des Spielers aus player.json
+TUCH = blau((-0.28, 0.9, -14), (-0.14, 1.0, -7), (0.0, 1.0, 0), (0.09, 1.0, 4), (0.24, 0.75, 8))
+TUCH_BANNER = blau((-0.28, 0.9, -14), (-0.14, 1.0, -7), (0.0, 1.0, 0), (0.09, 1.0, -2), (0.22, 0.75, -6))  # auf großer Fläche würde das Licht sonst violett
 KLINGE = mit(FEUERSTEIN, labs=Material(["#121a28", "#34475b", "#74899b", "#c9d6dc", "#fffef8"]).labs, edge=0.9)  # heller als im Rucksack: Das Symbol lebt vom Gegensatz Stein zu Blau
+SPITZE = mit(FEUERSTEIN, labs=Material(["#262733", "#545963", "#8f959b", "#e0dcd2", "#fbf8f0"]).labs, metal=0.0, gloss=0.04, tight=10, edge=0.55, dirt=0.5)  # matt und warm: Mit Glanz sieht geschlagener Stein aus wie Blech
 RISSE = [(-0.58, -0.06, 0.832), (0.10, 0.62, 0.776), (-0.30, 0.02, 0.742)]  # Trockenrisse im Querholz: von x, bis x, auf Höhe y
-QUERHOLZ = mit(HOLZ_HELL, grain=lambda p: HOLZ_HELL.grain(p[:, [1, 0, 2]]) - sum(np.sin(np.pi * np.clip((p[:, 0] - a) / (b - a), 0, 1)) * np.exp(-((p[:, 1] - y - 0.008 * np.sin(p[:, 0] * 9 + y * 50)) / 0.007) ** 2) for a, b, y in RISSE) - 0.6 * np.clip((p[:, 0] - 0.95) / 0.03, 0, 1))  # Hirnholz dunkler, sonst schimmert das Ende rosa
+QUERHOLZ = mit(HOLZ_HELL, grain=lambda p: HOLZ_HELL.grain(p[:, [1, 0, 2]]) - sum(np.sin(np.pi * np.clip((p[:, 0] - a) / (b - a), 0, 1)) * np.exp(-((p[:, 1] - y - 0.008 * np.sin(p[:, 0] * 9 + y * 50)) / 0.007) ** 2) for a, b, y in RISSE) - 0.6 * np.clip((p[:, 0] - 0.95) / 0.03, 0, 1))  # das Stirnholz am Ende dunkler
 KLASSEN["symbol"] = ("#12245e", "#2855b0", "#5a95f0")
 
 
@@ -51,9 +55,25 @@ def turm(einfach=False):
     return [(dreh(cut(mauer, tor)), STEIN_GRAU), (dreh(krone), STEIN_GRAU), (dreh(box((0, -0.68, 0.34), (0.23, 0.36, 0.02), 0.005)), mit(GLUT, glow=1.0)), (rod((0, 0.3, 0), (0, 1.40, 0), 0.045), HOLZ_DUNKEL), (fahne, TUCH)], dict(yaw=0, pitch=16, roll=0), dict(fuelle=0.94)
 
 
-PFEIL = [(0.0, 0.70), (0.12, 0.52), (0.27, 0.24), (0.44, -0.08), (0.55, -0.36), (0.50, -0.42), (0.36, -0.30), (0.17, -0.20), (0.15, -0.34), (0.20, -0.58), (0.12, -0.68),
-         (-0.12, -0.68), (-0.20, -0.57), (-0.15, -0.34), (-0.17, -0.20), (-0.35, -0.31), (-0.51, -0.43), (-0.55, -0.35), (-0.45, -0.07), (-0.28, 0.23), (-0.12, 0.50)]
+PFEIL = [(0.0, 0.70), (0.13, 0.50), (0.28, 0.23), (0.44, -0.08), (0.55, -0.36), (0.50, -0.43), (0.35, -0.31), (0.22, -0.215), (0.15, -0.245), (0.14, -0.34), (0.15, -0.60),
+         (-0.15, -0.60), (-0.14, -0.34), (-0.155, -0.25), (-0.23, -0.22), (-0.36, -0.32), (-0.51, -0.43), (-0.55, -0.35), (-0.45, -0.07), (-0.29, 0.24), (-0.13, 0.49)]
+LINKS = [(0.17, 0.12, 20), (0.38, 0.16, 6), (0.62, 0.19, -24), (0.88, 0.14, -10)]  # Abschläge: Lage auf der Schneide (0 Spitze, 1 Widerhaken), halbe Breite, Drehung in Grad
+RECHTS = [(0.20, 0.14, -16), (0.46, 0.19, 20), (0.70, 0.15, -10), (0.90, 0.12, 4)]
 TUCHRAND = [(-0.79, 0.86), (0.79, 0.86), (0.79, -0.98), (0.41, -0.66), (0.0, -1.06), (-0.41, -0.66), (-0.79, -0.98)]
+
+
+def geschlagen(umriss, schneiden, tief, steil=0.85):
+    """Spitze aus Feuerstein: ein Dach mit einem Grat, an den Schneiden wenige große, muschelig gebogene Mulden herausgeschlagen. schneiden: [(Punkte von der Spitze zum Widerhaken, Abschläge), …]"""
+    o = type("Fein", (Outline,), {"GRID": 1600})(umriss); weit = np.linspace(0, 0.5, 101); mulden = []  # feiner als sonst, sonst laufen Strahlen aus den Achseln
+    for punkte, orte in schneiden:
+        s = np.array(punkte); l = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(s, axis=0).T))])
+        for t, breit, dreh in orte:
+            x, y = (np.interp(t * l[-1], l, s[:, i]) for i in (0, 1)); m = -np.array([o(x + np.array([0.01]), np.array([y]))[0] - o(x - np.array([0.01]), np.array([y]))[0], o(np.array([x]), y + np.array([0.01]))[0] - o(np.array([x]), y - np.array([0.01]))[0]]); m /= np.hypot(*m)
+            lang = weit[np.argmax(-o(x + m[0] * weit, y + m[1] * weit))] * np.hypot(1, steil); k = np.sqrt(1 - (1 - tief / 0.10) ** 2); w = np.radians(dreh)  # lang: von der Schneide den Hang hinauf bis zum Grat
+            hang, oben = _unit(_vec((*m, steil))), _unit(_vec((*-m * steil, 1))); quer = np.cross(hang, oben); a, b = quer * np.cos(w) - hang * np.sin(w), hang * np.cos(w) + quer * np.sin(w); r_ = (breit / k, max(0.72 * lang, breit) / k, 0.10)
+            mulden.append((_vec((x, y, 0)) + b * lang * 0.52 + oben * (0.10 - tief), np.stack([a, b, oben]) / _vec(r_)[:, None], min(r_)))
+    def dach(p): d = o(p[:, 0], p[:, 1]); return np.maximum((np.abs(p[:, 2]) + d * steil) / np.hypot(1, steil), d)
+    return lambda p: -melt(0.003, lambda q: -dach(q), lambda q: np.min([(_norm((q - c) @ m.T) - 1) * k for c, m, k in mulden], 0))(p)
 
 
 def banner(einfach=False):
@@ -66,13 +86,12 @@ def banner(einfach=False):
         return v if einfach else v - 0.15 * np.clip(1 - np.abs(d - 0.088) / 0.014, 0, 1)
     balken = cylinder((-1.0, 0.80, 0), (1.0, 0.80, 0), 0.128, 0.112, 0.03); dick = 0.060 if einfach else 0.042
     enden = union(*[lash(balken, (x, 0.80, 0), (1, 0, 0), dick, 2 if einfach else 3, seed=i) for i, x in enumerate((-0.84, 0.84))])
-    lage = lambda teil: move(scale(teil, 1.02), (0, -0.07, 0.22)); mitte = (0, -0.52, 0.22)
-    schlag = lambda *wie: r.abschlaege(PFEIL, [(0.0, -0.62), (0.03, -0.15), (-0.02, 0.25), (0.0, 0.66)], *wie)
-    spitze = lage(blade(PFEIL, 0.46, 0.9) if einfach else union(common(schlag(0.46, 0.20, 0.04, 8), schlag(0.54, 0.13, -0.02, 4)), uneven(blade(PFEIL, 0.5, 0.35), lambda p: facets(p, 0.13, 3), 0.012)))  # große Abschläge, kleinere darin, dazu Ausbrüche am Rand
-    bund = lash(lage(box((0, -0.46, 0), (0.150, 0.20, 0.20), 0.06)), mitte, (0, 1, 0), 0.050 if einfach else 0.036, 2 if einfach else 3, strands=24, seed=4)
-    def seiten(p):  # links vom Grat hell, rechts dunkel, dazu kleine Flächen im Ton verschieden
-        grat = 0 if einfach else np.interp(p[:, 1], (-0.70, -0.22, 0.18, 0.60), (0.0, 0.03, -0.02, 0.0)); return 0.42 + 0.27 * stufe(grat - p[:, 0], -0.02, 0.02) + (0 if einfach else 0.10 * (facets(p, 0.15, 5) - 0.5))
-    return [(tuch, mit(TUCH, grain=bemalt, grain_by=0.9)), (balken, QUERHOLZ), (near(enden, (-0.84, 0.8, 0), (0.84, 0.8, 0), 0.24), SCHNUR), (spitze, mit(KLINGE, grain=seiten, grain_by=1.0)), (near(bund, mitte, radius=0.32), SCHNUR)], dict(yaw=0 if einfach else -10, pitch=6, roll=0), dict(fuelle=0.95)
+    lage = lambda teil: move(scale(teil, 0.94), (0, -0.07, 0.22)); mitte = (0, -0.51, 0.22)
+    links, rechts = [PFEIL[0], *PFEIL[:16:-1]], PFEIL[:5]
+    spitze = near(lage(geschlagen(PFEIL, [(links, LINKS[1:3] if einfach else LINKS), (rechts, RECHTS[:2] if einfach else RECHTS)], 0.020 if einfach else 0.028)), (0, 0, 0.22), radius=0.72)
+    schaft = cylinder((0, -0.40, 0.22), (0, -0.87, 0.22), 0.080, 0.074, 0.02); bund = lash(lage(box((0, -0.46, 0), (0.150, 0.20, 0.13), 0.06)), mitte, (0, 1, 0), 0.050 if einfach else 0.036, 2 if einfach else 3, strands=24, seed=4)
+    def seiten(p): return (0.42 if einfach else 0.38) + (0.18 if einfach else 0.10) * stufe(-p[:, 0], -0.02, 0.02)  # links vom Grat hell, rechts grau; klein stärker, sonst wirkt der Stein stumpf
+    return [(tuch, mit(TUCH_BANNER, grain=bemalt, grain_by=0.9)), (balken, QUERHOLZ), (near(enden, (-0.84, 0.8, 0), (0.84, 0.8, 0), 0.24), SCHNUR), (spitze, mit(SPITZE, grain=seiten, grain_by=1.0)), (schaft, HOLZ_HELL), (near(bund, mitte, radius=0.32), SCHNUR)], dict(yaw=0, pitch=6, roll=0), dict(fuelle=0.95)
 
 
 MOTIVE = {"feuerstein": feuerstein, "turm": turm, "banner": banner}
@@ -91,8 +110,9 @@ def funke(a, b, dick, spitz=1.0):
 
 NACHT, WEISS, GRAU, DUNKEL, TIEF, RINDE = "#0b1536", "#f8fbfa", "#a9bac6", "#6c8294", "#435669", "#ecd8b4"
 ORANGE, GELB = "#ff8a1e", "#ffe88a"
-TINTE, BLAU, BLAU_DUNKEL, BLAU_HELL = "#121a40", "#3f78e4", "#2a55b8", "#76a5f8"
-RUSS, HOLZ_A, HOLZ_B, HOLZ_C, BAST, BAST_DUNKEL = "#2a1712", "#f0bd72", "#cf9753", "#a8723f", "#f3d6a0", "#a07a48"
+TINTE, BLAU, BLAU_DUNKEL, BLAU_HELL, BLAU_MITTE, BLAU_TIEF = "#121a40", "#3f78e4", "#2a55b8", "#76a5f8", "#2f63cc", "#1f3980"
+HOLZ_RAND, HOLZ_RITZE, HOLZ_A, HOLZ_B, HOLZ_C, BAST, BAST_DUNKEL = "#8a5a30", "#5e3a20", "#f0bd72", "#cf9753", "#a8723f", "#f3d6a0", "#a07a48"
+STEIN_A, STEIN_B, STEIN_C = "#faf8f1", "#a9b0b7", "#747d88"
 FUGE, KALK, KALK_B, FELS, FELS_B = "#221f2b", "#e2ded4", "#b9b4ad", "#85818a", "#625f6b"
 
 
@@ -126,20 +146,21 @@ def klein_turm(n):
 
 
 def klein_banner(n):
-    if n == 16:  # kein Umriss um die Spitze: Weiß auf Blau reicht, und es bleibt mehr Blau übrig
-        spitze = [(7.3, 4.6), (8.7, 4.6), (12, 10), (12, 12), (11, 12), (9, 10), (9, 13), (7, 13), (7, 10), (5, 12), (4, 12), (4, 10)]
-        return [(TINTE, [(2, 3), (14, 3), (14, 16), (12.6, 16), (10.5, 13.9), (8.4, 16), (7.6, 16), (5.5, 13.9), (3.4, 16), (2, 16)]), (BLAU, [(3, 3), (13, 3), (13, 15), (10.5, 12.5), (8, 15), (5.5, 12.5), (3, 15)]), (BLAU_DUNKEL, [(11, 3), (13, 3), (13, 15), (11, 13)]),
-            (BLAU_HELL, block(3, 4, 4, 14)), (BLAU_DUNKEL, [(x + 1, y + 1) for x, y in spitze[:5]]), (WEISS, spitze), (GRAU, [(8, 4.6), *spitze[1:7], (8, 13)]), (HOLZ_B, block(7, 11, 9, 12)), (RUSS, block(0, 0, 16, 4)), (HOLZ_A, block(1, 1, 15, 2)), (HOLZ_C, block(1, 2, 15, 3))]
-    if n == 24: return [(TINTE, [(3, 4), (21, 4), (21, 24), (19.6, 24), (16, 20.4), (12.4, 24), (11.6, 24), (8, 20.4), (4.4, 24), (3, 24)]), (BLAU, [(4, 4), (20, 4), (20, 23), (16, 19), (12, 23), (8, 19), (4, 23)]), (BLAU_DUNKEL, [(17, 4), (20, 4), (20, 23), (17, 20)]),
-        (BLAU_HELL, block(4, 6, 5, 21)), (BLAU_DUNKEL, block(4, 5, 20, 6)), (TINTE, [(11, 5.4), (13, 5.4), (19, 14.4), (19, 17.4), (16, 17.4), (14.6, 16.2), (14.6, 20), (9.4, 20), (9.4, 16.2), (8, 17.4), (5, 17.4), (5, 14.4)]),
-        (WEISS, [(11.3, 7), (12.7, 7), (17.6, 14.6), (17.6, 16), (16.4, 16), (13.5, 14), (13.5, 19), (10.5, 19), (10.5, 14), (7.6, 16), (6.4, 16), (6.4, 14.6)]), (GRAU, [(12, 7), (12.7, 7), (17.6, 14.6), (17.6, 16), (16.4, 16), (13.5, 14), (13.5, 19), (12, 19)]),
-        (DUNKEL, [(12, 12), (17.6, 14.6), (17.6, 16), (16.4, 16), (13.5, 14), (12, 14)]), (BAST, block(10, 16, 14, 17)), (BAST_DUNKEL, block(10, 17, 14, 18)), (RUSS, block(0, 0, 24, 5)), (HOLZ_A, block(1, 1, 23, 2)), (HOLZ_B, block(1, 2, 23, 3)), (HOLZ_C, block(1, 3, 23, 4)),
-        *[(f, block(x, 1, x + 1, 4)) for x, f in ((1, BAST), (2, BAST_DUNKEL), (3, BAST), (4, RUSS), (19, RUSS), (20, BAST), (21, BAST_DUNKEL), (22, BAST))]]
-    return [(TINTE, [(4, 5), (28, 5), (28, 32), (26.6, 32), (21.5, 26.9), (16.4, 32), (15.6, 32), (10.5, 26.9), (5.4, 32), (4, 32)]), (BLAU, [(5, 5), (27, 5), (27, 31), (21.5, 25.5), (16, 31), (10.5, 25.5), (5, 31)]), (BLAU_DUNKEL, [(23, 5), (27, 5), (27, 31), (23, 27)]),
-        (BLAU_HELL, block(5, 8, 7, 28)), (BLAU_DUNKEL, block(5, 7, 27, 8)), (TINTE, [(15, 7.4), (17, 7.4), (25, 19.4), (25, 23.4), (21.8, 23.4), (19.2, 21.6), (19.2, 27.2), (12.8, 27.2), (12.8, 21.6), (10.2, 23.4), (7, 23.4), (7, 19.4)]),
-        (WEISS, [(15.2, 9), (16.8, 9), (23.6, 19.6), (23.6, 22), (22.2, 22), (18, 19), (18, 26), (14, 26), (14, 19), (9.8, 22), (8.4, 22), (8.4, 19.6)]), (GRAU, [(16, 9), (16.8, 9), (23.6, 19.6), (23.6, 22), (22.2, 22), (18, 19), (18, 26), (16, 26)]),
-        (DUNKEL, [(16, 15.5), (23.6, 19.6), (23.6, 22), (22.2, 22), (18, 19), (16, 19)]), ("#d5e0e5", [(16, 15.5), (8.4, 19.6), (8.4, 22), (9.8, 22), (14, 19), (16, 19)]), *[(BAST if y % 2 else BAST_DUNKEL, block(13, y, 19, y + 1)) for y in range(21, 25)],
-        (RUSS, block(0, 0, 32, 7)), ("#f8d596", block(1, 1, 31, 2)), (HOLZ_A, block(1, 2, 31, 3)), (HOLZ_B, block(1, 3, 31, 5)), (HOLZ_C, block(1, 5, 31, 6)), *[(BAST if x % 2 else BAST_DUNKEL, block(x, 1, x + 1, 6)) for x in (*range(1, 7), *range(25, 31))], (RUSS, block(7, 1, 8, 6)), (RUSS, block(24, 1, 25, 6))]
+    """Die Außenkante ist mittelhell statt schwarz: So hebt sie sich von einer hellen und von einer dunklen Taskleiste ab."""
+    if n == 16:  # kein Umriss um die Spitze und kein Schaft: Hell auf dunklem Blau reicht, mit Schaft sieht sie aus wie eine Rakete oder ein Tannenbaum
+        spitze = [(7.4, 5), (8.6, 5), (12, 10), (12, 12), (11, 12), (9, 10), (9, 13), (7, 13), (7, 10), (5, 12), (4, 12), (4, 10)]
+        return [(BLAU, [(2, 3), (14, 3), (14, 16), (12.6, 16), (10.5, 13), (8.9, 16), (7.1, 16), (5.5, 13), (3.4, 16), (2, 16)]), (BLAU_DUNKEL, [(3, 3), (13, 3), (13, 14), (11.5, 12), (9.5, 12), (8, 14), (6.5, 12), (4.5, 12), (3, 14)]), (BLAU_TIEF, block(3, 3, 13, 4)),
+            (STEIN_A, spitze), ("#c6d0d6", [(8, 5), *spitze[1:7], (8, 13)]), (HOLZ_RAND, block(0, 0, 16, 3)), (HOLZ_A, block(1, 1, 15, 2)), (HOLZ_C, block(1, 2, 15, 3))]
+    if n == 24: return [(BLAU, [(3, 4), (21, 4), (21, 24), (19.8, 24), (16, 20), (12.6, 24), (11.4, 24), (8, 20), (4.2, 24), (3, 24)]), (BLAU_MITTE, [(4, 4), (20, 4), (20, 22.4), (16, 18.6), (12, 22.8), (8, 18.6), (4, 22.4)]), (BLAU_DUNKEL, [(17, 4), (20, 4), (20, 22.4), (17, 19.5)]),
+        (BLAU_HELL, block(4, 6, 5, 20)), (BLAU_TIEF, block(4, 5, 20, 6)), (TINTE, [(11, 6), (13, 6), (19, 14.4), (19, 17), (16, 17), (14, 15.5), (14, 21), (10, 21), (10, 15.5), (8, 17), (5, 17), (5, 14.4)]),
+        (STEIN_A, [(11.4, 7), (12.6, 7), (18, 14.6), (18, 16), (16.6, 16), (13, 13.5), (13, 17), (11, 17), (11, 13.5), (7.4, 16), (6, 16), (6, 14.6)]), (STEIN_B, [(12, 7), (12.6, 7), (18, 14.6), (18, 16), (16.6, 16), (13, 13.5), (13, 17), (12, 17)]),
+        (STEIN_C, [(12, 12), (13, 12), (17, 14.9), (18, 16), (16.6, 16), (13, 13.5), (13, 16), (12, 16)]), (HOLZ_A, block(11, 18, 12, 21)), (HOLZ_C, block(12, 18, 13, 21)), (BAST, block(10, 16, 14, 17)), (BAST_DUNKEL, block(10, 17, 14, 18)),
+        (HOLZ_RAND, block(0, 0, 24, 5)), (HOLZ_A, block(1, 1, 23, 2)), (HOLZ_B, block(1, 2, 23, 3)), (HOLZ_C, block(1, 3, 23, 4)), *[(f, block(x, 1, x + 1, 4)) for x, f in ((1, BAST), (2, BAST_DUNKEL), (3, BAST), (4, HOLZ_RITZE), (19, HOLZ_RITZE), (20, BAST), (21, BAST_DUNKEL), (22, BAST))]]
+    return [(BLAU, [(4, 5), (28, 5), (28, 32), (26.8, 32), (21.5, 26.5), (16.6, 32), (15.4, 32), (10.5, 26.5), (5.2, 32), (4, 32)]), (BLAU_MITTE, [(5, 5), (27, 5), (27, 30.4), (21.5, 24.8), (16, 30.8), (10.5, 24.8), (5, 30.4)]), (BLAU_DUNKEL, [(23, 5), (27, 5), (27, 30.4), (23, 26.3)]),
+        (BLAU_HELL, block(5, 8, 6, 28)), (BLAU_TIEF, block(5, 7, 27, 8)), (TINTE, [(15, 8.4), (17, 8.4), (25, 19.4), (25, 23), (21.8, 23), (19.5, 21.2), (19.5, 25), (18, 25), (18, 30), (14, 30), (14, 25), (12.5, 25), (12.5, 21.2), (10.2, 23), (7, 23), (7, 19.4)]),
+        (STEIN_A, [(15.3, 10), (16.7, 10), (23.6, 19.8), (23.6, 21.8), (22.2, 21.8), (18, 19), (18, 23), (14, 23), (14, 19), (9.8, 21.8), (8.4, 21.8), (8.4, 19.8)]), (STEIN_B, [(16, 10), (16.7, 10), (23.6, 19.8), (23.6, 21.8), (22.2, 21.8), (18, 19), (18, 23), (16, 23)]),
+        (STEIN_C, [(16, 16), (23.6, 19.8), (23.6, 21.8), (22.2, 21.8), (18, 19), (16, 19)]), ("#c9c9c6", [(16, 16), (8.4, 19.8), (8.4, 21.8), (9.8, 21.8), (14, 19), (16, 19)]), (HOLZ_A, block(15, 25, 16, 30)), (HOLZ_C, block(16, 25, 17, 30)), *[(BAST if y % 2 else BAST_DUNKEL, block(13, y, 19, y + 1)) for y in range(21, 25)],
+        (HOLZ_RAND, block(0, 0, 32, 7)), ("#f8d596", block(1, 1, 31, 2)), (HOLZ_A, block(1, 2, 31, 3)), (HOLZ_B, block(1, 3, 31, 5)), (HOLZ_C, block(1, 5, 31, 6)), *[(BAST if x % 2 else BAST_DUNKEL, block(x, 1, x + 1, 6)) for x in (*range(1, 7), *range(25, 31))], (HOLZ_RITZE, block(7, 1, 8, 6)), (HOLZ_RITZE, block(24, 1, 25, 6))]
 
 
 def innen(ecken, x, y):
@@ -171,11 +192,20 @@ def verkleinern(b, n):
 # --- Große Fassungen und Zusammenbau -------------------------------------------------------------------------------------
 
 def gegenstand(name, n, aa=1, einfach=False):
-    """Das Motiv allein, ohne Feld, mit Umriss und Schatten."""
+    """Das Motiv allein, ohne Feld, mit Umriss."""
     teile, kamera, lage = MOTIVE[name](einfach); e = einpassen(teile, kamera, lage["fuelle"]); s = 1.12 / e["zoom"]; e["shift"] = tuple(v + m * s for v, m in zip(e["shift"], lage.get("mitte", (0, 0))))
-    f, a = entwickeln(photo(teile, None, n, outline=0, shadow=0, aa=aa, **kamera, **e), kontrast=0.25); b = finish(f, a, None, n, 0.024 if einfach else 0.017, 0.12 if einfach else 0.30)
+    fest = name == "banner"; roh = photo(teile, None, n, outline=0, shadow=0, aa=aa, cool=1 - fest, **kamera, **e)  # das kühle Kantenlicht macht Holz und Seil am Rand lila
+    if fest: return fester_rand(*entwickeln(roh, kante=0, rand_hell=0, kontrast=0.25), (0.020 if einfach else 0.011) * n)
+    b = finish(*entwickeln(roh, kontrast=0.25), None, n, 0.024 if einfach else 0.017, 0.12 if einfach else 0.30)
     k = np.arange(n) + 0.5; k = np.clip(np.minimum(k, n - k) / (0.02 * n), 0, 1); b.putalpha(Image.fromarray((np.asarray(b.getchannel("A")) * np.minimum.outer(k, k)).astype(np.uint8)))  # der Schatten läuft vor dem Bildrand aus
     return Image.alpha_composite(b, funken(n)) if name == "feuerstein" else b
+
+
+def fester_rand(f, a, breit):
+    """Überall gleich breiter Rand in der dunklen Eigenfarbe, kein Schatten. Der weiche Saum aus finish() sieht auf heller Leiste aus wie schlecht ausgeschnitten."""
+    w = range(-int(breit) - 1, int(breit) + 2); aussen = np.max([np.roll(a, (y, x), (0, 1)) * np.clip(breit + 0.5 - np.hypot(x, y), 0, 1) for y in w for x in w if np.hypot(x, y) < breit + 0.5], 0)
+    lab = oklab(np.clip(np.stack([weich(to_srgb(f[..., i]) * a, breit * 1.5) for i in range(3)], -1) / (weich(a, breit * 1.5)[..., None] + 0.02), 0, 1)); lab[..., 0] *= 0.42; lab[..., 1] += 0.25 * np.clip(lab[..., 2], 0, None)  # dunkles Gelb wird sonst oliv
+    return finish(f * a[..., None] + to_linear(from_oklab(lab)) * (1 - a[..., None]), aussen, None, len(a), 0, 0)
 
 
 SPRUNG = [(0.44, 0.50, 0.060, 0.86, 0.84), (0.62, 0.16, 0.046, 0.92, 0.22), (0.20, 0.74, 0.042, 0.34, 0.94), (0.70, -0.16, 0.034, 0.86, -0.24), (0.80, 0.52, 0.026, 0.93, 0.58)]  # Funken: von x, y, Dicke nach x, y
