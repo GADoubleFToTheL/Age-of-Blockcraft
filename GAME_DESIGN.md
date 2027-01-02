@@ -332,6 +332,8 @@ Teilen.
 - **Endlose Welt:** die eigene Welt bleibt gespeichert, das Spiel ist nie „aus“
 
 **Stand Etappe 10 (umgesetzt):**
+- **Programm-Symbol und Startbild:** ein blaues Banner, darauf gebunden eine Pfeilspitze aus Feuerstein, ohne Schrift. So sieht die Programmdatei aus, und so
+  steht es die ersten Sekunden auf dem dunklen Braun, aus dem dann der Startbildschirm wird.
 - **Startbildschirm:** Dahinter lebt ein Dorf im Abendlicht, die Kamera umkreist es langsam (`data/menu.json`: Lage, Häuser, Leute, Bäume, Kamera). Bei
   Grafik „Niedrig“ und auf einem PC, der nicht mitkommt, ist es ein stehendes Bild.
   - „Weiterspielen“ lädt mit einem Klick den jüngsten Stand, der sich laden lässt; welcher das ist, steht darunter. „Neues Spiel“ nimmt den ersten leeren
