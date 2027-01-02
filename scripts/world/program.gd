@@ -28,7 +28,7 @@ static func start(tree: SceneTree) -> void:
 	minute.timeout.connect(brake.reopen)
 	_node.process_mode = Node.PROCESS_MODE_ALWAYS  # auch im Esc-Menü
 	_node.add_child(minute)
-	note("%s, Version %s%s" % [title(), version(), ", Probefassung" if demo else ""])
+	note("%s, Version %s%s" % [title(), version(), ", Demo" if demo else ""])
 	note("%s %s, Grafikkarte: %s (%s)" % [OS.get_name(), OS.get_version_alias(), RenderingServer.get_video_adapter_name(),
 		RenderingServer.get_video_adapter_api_version()])
 	crash_report = unfinished_report(String(ProjectSettings.get_setting("debug/file_logging/log_path")).get_base_dir())
@@ -62,7 +62,7 @@ static func version() -> String:
 ## Dasselbe für den Spieler, in seiner Sprache. Im Bericht und im Spielstand steht version().
 static func shown_version() -> String:
 	return GameData.dated(version().replace(" vom ", GameData.say(" vom ")).replace("(Entwicklung)", GameData.say("(Entwicklung)"))) \
-		+ (GameData.say(" · Probefassung") if demo else "")
+		+ (GameData.say(" · Demo") if demo else "")
 
 
 ## Eine Zeile mit Datum und Uhrzeit in den Bericht.

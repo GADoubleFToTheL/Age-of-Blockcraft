@@ -84,7 +84,7 @@ func show_result(result: String, text: String, rows: Array, note: String, again:
 func show_demo_end(research: Research) -> void:
 	_title.text = "Geschafft!"
 	_title.add_theme_color_override("font_color", WindowFrame.GOLD)
-	_text.text = GameData.say("%s gemeistert: Dein Dorf ist bereit für das nächste Zeitalter.\nHier endet die Probefassung. Das kommt im vollen Spiel:") \
+	_text.text = GameData.say("%s gemeistert: Dein Dorf ist bereit für das nächste Zeitalter.\nHier endet die Demo. Das kommt im vollen Spiel:") \
 		% Research.listed(range(1, research.age + 1).map(research.age_name))
 	for child: Node in _ages.get_children():
 		child.free()

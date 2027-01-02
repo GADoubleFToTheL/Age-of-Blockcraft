@@ -2,7 +2,7 @@
 ==================================
 This guide in English: README_EN.txt
 
-@PROBE@DAS IST DIE PROBEFASSUNG
+@PROBE@DAS IST DIE DEMO
 @PROBE@Steinzeit und Bronzezeit sind ganz dabei: alle Klassen, alle Spielmodi, kein
 @PROBE@Zeitlimit. Vor der Eisenzeit ist hier Schluss. Was diese Anleitung über die
 @PROBE@Eisenzeit und alles danach erzählt, gibt es im vollen Spiel. Es findet deine

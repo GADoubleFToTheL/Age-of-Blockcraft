@@ -393,7 +393,7 @@ msgstr "Defeat"
 
 #. Satz
 #. scripts/ui/end_window.gd: show_demo_end
-msgid "%s gemeistert: Dein Dorf ist bereit für das nächste Zeitalter.\nHier endet die Probefassung. Das kommt im vollen Spiel:"
+msgid "%s gemeistert: Dein Dorf ist bereit für das nächste Zeitalter.\nHier endet die Demo. Das kommt im vollen Spiel:"
 msgstr "%s mastered: Your village is ready for the next age.\nThis is where the demo ends. Here’s what’s waiting in the full game:"
 
 #. Satz
@@ -582,7 +582,7 @@ msgstr "Version %s"
 
 #. Wort
 #. scripts/ui/main_menu.gd: _add_demo_sign
-msgid "Probefassung"
+msgid "Demo"
 msgstr "Demo"
 
 #. Satz
@@ -1387,7 +1387,7 @@ msgstr "(development)"
 
 #. Wort
 #. scripts/world/program.gd: shown_version
-msgid " · Probefassung"
+msgid " · Demo"
 msgstr " · Demo"
 
 #. Wort
@@ -4317,7 +4317,7 @@ msgstr "Advance to the %s"
 
 #. Satz
 #. scripts/ui/research_tree.gd: _describe
-msgid "Hier endet die Probefassung. Im vollen Spiel geht es mit diesem Spielstand weiter."
+msgid "Hier endet die Demo. Im vollen Spiel geht es mit diesem Spielstand weiter."
 msgstr "This is where the demo ends. In the full game, you can continue with this save."
 
 #. Satz

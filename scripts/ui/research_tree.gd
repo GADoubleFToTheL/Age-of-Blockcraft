@@ -692,7 +692,7 @@ func _describe() -> void:
 		var next: Dictionary = _research.next_age()
 		picture = ItemSlot.icon_of(next)
 		named = GameData.say("Aufsteigen: %s") % next.get("name", "?")
-		text = GameData.say("Hier endet die Probefassung. Im vollen Spiel geht es mit diesem Spielstand weiter.") if _research.is_full_only(_next) \
+		text = GameData.say("Hier endet die Demo. Im vollen Spiel geht es mit diesem Spielstand weiter.") if _research.is_full_only(_next) \
 			else " ".join(next.get("news", []).map(func(entry: Dictionary) -> String: return entry["text"]))
 		problem = _research.advance_problem(_village, _inventory)
 	elif at == RESPEC:

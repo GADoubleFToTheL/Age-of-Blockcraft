@@ -2,7 +2,7 @@
 # STAND=tests/saves/probefassung.sav tools/bedienen.sh probe tools/bau/bedienen_probe.txt
 # „warte 8“: Die Knöpfe im Endfenster gehen erst nach einer Sekunde Spielzeit, das dauert ohne Grafikkarte länger.
 start
-steht , Probefassung
+steht , Demo
 steht Startbildschirm
 steht Das Dorf ist nach
 bild 1_start

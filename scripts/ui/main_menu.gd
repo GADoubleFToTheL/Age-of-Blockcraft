@@ -314,7 +314,7 @@ func _show_home() -> void:
 ## Probefassung: ein Fähnchen in der Mitte des Zierseils, und über den Knöpfen steht, was drin ist.
 func _add_demo_sign(ornament: Control, column: Control) -> void:
 	var ribbon := Label.new()
-	ribbon.text = "Probefassung"
+	ribbon.text = "Demo"
 	ribbon.theme_type_variation = &"Ribbon"
 	ribbon.add_theme_font_size_override("font_size", 20)
 	ornament.add_child(ribbon)

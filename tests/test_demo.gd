@@ -246,7 +246,7 @@ func test_the_demo_ends_in_a_window_and_its_save_goes_on_in_the_full_game() -> v
 		await _advance(world)
 		assert_bool(window.visible).is_true()
 		assert_bool(world._player._hud.research_tree.visible).is_false()
-		assert_str(_words(window)).contains("Geschafft!").contains("Steinzeit und Bronzezeit gemeistert").contains("Hier endet die Probefassung") \
+		assert_str(_words(window)).contains("Geschafft!").contains("Steinzeit und Bronzezeit gemeistert").contains("Hier endet die Demo") \
 			.contains("Eisenzeit").contains("Mittelalter").contains("Pulverzeit").not_contains("Spielzeit")
 		assert_bool(window._again.is_visible_in_tree()).is_false()
 		assert_str(window._to_menu.text).is_equal("Speichern und zum Startbildschirm")
@@ -261,7 +261,7 @@ func test_the_demo_ends_in_a_window_and_its_save_goes_on_in_the_full_game() -> v
 			assert_object(world._player._window).is_null()
 			assert_bool(get_tree().paused).is_false()
 	world._player.show_end("won", "Sieg", [[["Spielzeit", "1 min"]], []], "", ["Noch eine Partie", ""])  # danach gewonnen: wieder das gewohnte Fenster
-	assert_str(_words(window)).contains("Gewonnen!").contains("Spielzeit").not_contains("Probefassung").not_contains("Eisenzeit")
+	assert_str(_words(window)).contains("Gewonnen!").contains("Spielzeit").not_contains("Demo").not_contains("Eisenzeit")
 	assert_bool(window._again.is_visible_in_tree()).is_true()
 	assert_bool(await world.save_game("leave")).is_true()
 	world.free()

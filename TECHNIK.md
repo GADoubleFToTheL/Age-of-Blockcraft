@@ -378,7 +378,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   läuft weiter, der Bericht nennt Datei, Zeile und Aufrufkette. Die **Verkaufsfassung** (`tools/bauen.sh verkauf`) ist kleiner und prüft nichts: Ein
   Fehler wird stumm übergangen oder beendet das Spiel, die Skriptzeile steht nirgends. Vor dem Verkauf muss deshalb mit ihr noch einmal alles bedient werden.
   Beide gibt es auch als Probefassung (`probe`, siehe „Aufbau“): Im Bericht steht das hinter der Version, auf dem Startbildschirm auch. Ordner und ZIP heißen
-  `<Name>_Probe`, das Programm darin wie immer. In ihr stecken alle Dateien des vollen Spiels, nur der Schalter ist anders.
+  `<Name>_Demo`, das Programm darin wie immer. In ihr stecken alle Dateien des vollen Spiels, nur der Schalter ist anders.
 - **Anleitung:** In der ZIP liegen `LIESMICH.txt` (`tools/bau/anleitung.txt`) und `README_EN.txt` (`tools/bau/anleitung_en.txt`), gleich gegliedert,
   höchstens 430 Zeilen zu 80 Zeichen. Was neu ist, steht nur in der deutschen, dort nur in Abschnitt 2: Er wird mit jeder Fassung ersetzt, nicht verlängert.
   Preise, Zeiten und Namen sind aus `data/` abgeschrieben. Wer sie dort ändert, ändert beide Anleitungen. Zeilen mit `@PROBE@` davor kommen nur in die Probefassung.
