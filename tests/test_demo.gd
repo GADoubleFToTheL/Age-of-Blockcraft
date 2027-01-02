@@ -97,7 +97,26 @@ func test_later_things_say_so() -> void:
 		assert_dict(GameData.load_json(path)).is_equal(JSON.parse_string(FileAccess.get_file_as_string(path)))
 
 
-## Auch beim Herstellen: Die Zeile sagt „Im vollen Spiel“ statt „Forschung“, und die Tafel sagt es leise. Orange hieße: Das fehlt dir noch.
+## Die Seite „Magie“ gibt es hier nur zum Ansehen: Das Schild sagt es, und nichts darauf steht golden als Nächstes da. Ein Stand aus dem vollen
+## Spiel, der schon so weit ist, sieht sie wie dort.
+func test_the_magic_page_is_only_to_look_at() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	for case: Array in [[true, LAST, "Runenkunde", "Ab Eisenzeit, im vollen Spiel"], [true, LAST + 1, "Als Nächstes: Runenkunde", "Braucht Eisenwerkzeug"], [false, LAST, "Als Nächstes: Runenkunde", "Ab Eisenzeit"]]:
+		Program.demo = case[0]
+		var tree: ResearchTree = auto_free(ResearchTree.new())
+		tree.magic = true
+		add_child(tree)
+		tree.setup(_village(case[1]), Inventory.new(items, 9, 18), items)
+		tree.open()
+		await get_tree().process_frame
+		var only_to_look: bool = not case[2].begins_with("Als")
+		assert_str(tree._explain.title.text).is_equal(case[2])
+		assert_str(tree._explain.state.text).is_equal(case[3])
+		assert_bool(tree._next_mark.visible).is_equal(not only_to_look)
+		assert_bool(tree._full_sign.is_visible_in_tree()).is_equal(only_to_look)
+
+
+## Auch beim Herstellen: Die Kachel sagt „Im vollen Spiel“ statt der Forschung, und die Tafel sagt es leise. Orange hieße: Das fehlt dir noch.
 func test_recipes_of_the_full_game_say_so() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	for demo: bool in [true, false]:
@@ -115,6 +134,10 @@ func test_recipes_of_the_full_game_say_so() -> void:
 				.is_equal(WindowFrame.QUIET if demo and recipe == "iron_armor" else WindowFrame.MISSING)
 		assert_str((window._locks["iron_armor"].get_child(1).get_child(0) as Label).text).is_equal("Im vollen Spiel" if demo else "Forschung")
 		assert_str((window._locks["bronze_armor"].get_child(1).get_child(0) as Label).text).is_equal("Forschung")
+		assert_str(window._tiles["iron_armor"].note.text).is_equal("Eisenwerkzeug")  # die breite sagt beides
+		for lock: Array in [["iron_sword", "Eisenwerkzeug"], ["pistol", "Schusswaffen"], ["iron_pickaxe", "Eisenwerkzeug"]]:
+			assert_str(window._tiles[lock[0]].note.text).is_equal("Im vollen Spiel" if demo else lock[1])
+		assert_str(window._tiles["bronze_sword"].note.text).is_equal("Bronzewerkzeug")
 
 
 ## Das Große Portal kommt erst nach dem Ende: Kein Spielmodus darf es hier als Weg zum Sieg nennen.
@@ -318,6 +341,15 @@ func test_the_demo_ends_in_a_window_and_its_save_goes_on_in_the_full_game() -> v
 			assert_bool(window.visible).is_false()
 			assert_object(world._player._window).is_null()
 			assert_bool(get_tree().paused).is_false()
+	assert_bool(window._note.visible).is_true()
+	var slot: int = GameSession.slot
+	GameSession.slot = 0  # diese Partie wird nicht gespeichert, also geht auch nichts weiter
+	window.show_demo_end(village.research)
+	world._player._hud.research_tree._describe()
+	assert_bool(window._note.visible).is_false()
+	assert_str(window._to_menu.text).is_equal("Zum Startbildschirm")
+	assert_str(world._player._hud.research_tree._explain.text.text).is_equal("Hier endet die Demo.")
+	GameSession.slot = slot
 	world._player.show_end("won", "Sieg", [[["Spielzeit", "1 min"]], []], "", ["Noch eine Partie", ""])  # danach gewonnen: wieder das gewohnte Fenster
 	assert_str(_words(window)).contains("Gewonnen!").contains("Spielzeit").not_contains("Demo").not_contains("Eisenzeit")
 	assert_bool(window._again.is_visible_in_tree()).is_true()
@@ -409,9 +441,10 @@ func test_everything_new_fits_the_smallest_screen(language: String, _test_parame
 	screen.size = Vector2i(1152, 648)
 	add_child(screen)
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
-	for age: int in [1, LAST]:
-		var village: Village = _village(age)
+	for page: Array in [[1, false], [LAST, false], [LAST, true]]:
+		var village: Village = _village(page[0])
 		var tree := ResearchTree.new()
+		tree.magic = page[1]
 		tree.theme = WindowFrame.look()
 		tree.set_anchors_preset(Control.PRESET_FULL_RECT)
 		screen.add_child(tree)
@@ -420,11 +453,11 @@ func test_everything_new_fits_the_smallest_screen(language: String, _test_parame
 		await get_tree().process_frame
 		var sign: Label = tree._full_sign
 		assert_bool(sign.visible).is_true()
-		assert_bool(tree._canvas.get_global_rect().encloses(sign.get_global_rect())).is_true()
+		assert_bool((tree._frame.body if tree.magic else tree._canvas).get_global_rect().encloses(sign.get_global_rect())).is_true()
 		assert_float(sign.size.x).is_greater_equal(sign.get_minimum_size().x)
 		for part: Control in tree._tiles.values() + tree._advances.values():
 			assert_bool(part.visible and part.get_global_rect().intersects(sign.get_global_rect())).override_failure_message("%s liegt auf dem Schild" % part).is_false()
-		tree._point_at("firearms")
+		tree._point_at("rune_mastery" if tree.magic else "firearms")
 		assert_str(tree._explain.state.text).is_equal("Ab Pulverzeit, im vollen Spiel" if language == "de" else "Gunpowder Age, in the full game")
 		tree.free()
 	var window := EndWindow.new()

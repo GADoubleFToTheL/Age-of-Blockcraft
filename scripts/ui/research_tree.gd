@@ -382,7 +382,7 @@ func _refresh() -> void:
 		_refresh_hero()
 	_refresh_stones()
 	_up = _next_up()
-	_next_mark.visible = _hero == null and _tiles.has(_up)
+	_next_mark.visible = _hero == null and _tiles.has(_up) and not _is_full_only(_up)
 	if _next_mark.visible:
 		_next_mark.position = _tiles[_up].position
 		_next_mark.size = _tiles[_up].size
@@ -496,9 +496,9 @@ func _arrange() -> void:
 			_signs[id].position = rect.end + Vector2(-SIGN_FROM_RIGHT, GAP.y / 2.0) - SIGN / 2.0
 	for number: int in _advances:
 		_advances[number].visible = number == _next
-	var later: Array = range(_ages.size()).filter(func(column: int) -> bool: return page() == "research" and _research.is_full_only(_ages[column]))
-	_full_sign.visible = not later.is_empty()
-	if _full_sign.visible:
+	var later: Array = range(_ages.size()).filter(func(column: int) -> bool: return _research.is_full_only(_ages[column]))
+	_full_sign.visible = later.size() == _ages.size() if magic else not later.is_empty()
+	if _full_sign.visible and not magic:
 		var last_row: Rect2 = node_rect(Vector3i(later[0], 6, 0), _ages.size(), _tile).merge(node_rect(Vector3i(later[-1], 6, 0), _ages.size(), _tile))
 		_full_sign.size = Vector2(last_row.size.x, 26.0)
 		_full_sign.position = last_row.get_center() - _full_sign.size / 2.0
@@ -571,6 +571,11 @@ func _is_closed(id: String) -> bool:
 ## Gilt schon die andere Seite der Wahl? Dann geht es nie mehr.
 func _is_lost(id: String) -> bool:
 	return _research.rivals(id).any(func(rival: String) -> bool: return _research.researched.has(rival))
+
+
+## Probefassung: Gibt es diese Forschung nur im vollen Spiel?
+func _is_full_only(id: String) -> bool:
+	return _research.is_full_only(int(_techs[id].get("age", 1)))
 
 
 ## Golden nur, wenn der Klick etwas tut. Fehlt eine Forschung, hängt ein Schloss daran, und statt des Preises steht da, welche zuerst: Mit Sammeln
@@ -692,8 +697,8 @@ func _describe() -> void:
 		var next: Dictionary = _research.next_age()
 		picture = ItemSlot.icon_of(next)
 		named = GameData.say("Aufsteigen: %s") % next.get("name", "?")
-		text = GameData.say("Hier endet die Demo. Im vollen Spiel geht es mit diesem Spielstand weiter.") if _research.is_full_only(_next) \
-			else " ".join(next.get("news", []).map(func(entry: Dictionary) -> String: return entry["text"]))
+		text = GameData.say("Hier endet die Demo. Im vollen Spiel geht es mit diesem Spielstand weiter." if GameSession.slot > 0 else "Hier endet die Demo.") \
+			if _research.is_full_only(_next) else " ".join(next.get("news", []).map(func(entry: Dictionary) -> String: return entry["text"]))
 		problem = _research.advance_problem(_village, _inventory)
 	elif at == RESPEC:
 		named = GameData.say("Punkte neu verteilen")
@@ -727,9 +732,9 @@ func _describe() -> void:
 		problem = GameData.say("bereit zum Aufstieg") if at == ADVANCE else "" if at == RESPEC \
 			else GameData.say("Kästchen anklicken: %s") % GameData.say("erforschen" if _hero == null else "lernen")
 		color = WindowFrame.GOLD
-	elif _techs.has(at) and _research.is_full_only(int(_techs[at].get("age", 1))):
+	elif _techs.has(at) and _is_full_only(at):
 		color = WindowFrame.QUIET  # Orange hieße: Das fehlt dir noch
-	if _pointed.is_empty() and not at in ["", ADVANCE]:
+	if _pointed.is_empty() and not at in ["", ADVANCE] and not _is_full_only(at):
 		named = GameData.say("Als Nächstes: %s") % named
 	_explain.tell(picture, named, text, problem, color)
 
@@ -800,6 +805,8 @@ func _add_enchantments(enchantments: Dictionary) -> void:
 	_frame.body.add_child(heading)
 	_add_text(heading, 0, &"ColumnLabel", "Verzauberungen")
 	_add_text(heading, 0, &"QuietLabel", "Damit verzauberst du deine Ausrüstung am Runentisch.")
+	_full_sign.reparent(heading, false)  # unter den Kacheln ist hier keine Zeile frei, rechts neben diesem Satz schon
+	_full_sign.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", int(GAP.x - BEFORE - MARGIN))  # wie zwischen den Feldern darüber
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL  # so steht die Zeile unten auf allen Seiten gleich hoch

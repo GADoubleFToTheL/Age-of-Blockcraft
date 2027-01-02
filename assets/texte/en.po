@@ -4352,6 +4352,11 @@ msgstr "This is where the demo ends. In the full game, you can continue with thi
 
 #. Satz
 #. scripts/ui/research_tree.gd: _describe
+msgid "Hier endet die Demo."
+msgstr "The demo ends here."
+
+#. Satz
+#. scripts/ui/research_tree.gd: _describe
 msgid "Alle Klassenpunkte sind wieder frei, die Rohstoffe sind weg."
 msgstr "All your class points are free again. The resources are spent."
 
@@ -6271,14 +6276,14 @@ msgstr " – get some at the storehouse"
 
 #. Wort
 #. scripts/ui/inventory_window.gd: _show_lock
-msgid "Gebäude"
-msgstr "Building"
-
-#. Wort
-#. scripts/ui/inventory_window.gd: _show_lock
 #. scripts/ui/research_tree.gd: _build
 msgid "Im vollen Spiel"
 msgstr "In the Full Game"
+
+#. Wort
+#. scripts/ui/inventory_window.gd: _show_lock
+msgid "Gebäude"
+msgstr "Building"
 
 #. Wort
 #. scripts/ui/inventory_window.gd: _show_lock

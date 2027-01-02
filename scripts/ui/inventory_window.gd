@@ -474,13 +474,14 @@ func _is_full_only(recipe_id: String) -> bool:
 	return _research != null and _research.is_full_only(int(_research.get_techs().get(_research.missing_tech(_recipes.get(recipe_id, {})), {}).get("age", 1)))
 
 
-## Dasselbe kurz für die Kachel: welche Forschung fehlt, sonst welches Gebäude. Der ganze Satz steht beim Zeigen auf der Tafel.
+## Dasselbe kurz für die Kachel: welche Forschung fehlt, sonst welches Gebäude. Eine schmale hat in der Probefassung nur Platz für „Im vollen
+## Spiel“. Der ganze Satz steht beim Zeigen auf der Tafel.
 func _show_lock(recipe_id: String) -> void:
 	var recipe: Dictionary = _recipes[recipe_id]
 	var tech: String = "" if _research == null else _research.missing_tech(recipe)
 	var lacking: Dictionary = _research.get_techs()[tech] if not tech.is_empty() \
 		else _buildings[recipe["at"]] if recipe.has("at") else Crafting.bench(_buildings)
-	_tiles[recipe_id].show_note(String(lacking.get("name", "?")))
+	_tiles[recipe_id].show_note("Im vollen Spiel" if _is_full_only(recipe_id) and not _locks.has(recipe_id) else String(lacking.get("name", "?")))
 	if _locks.has(recipe_id):
 		# nicht das eigene Bild der Forschung: „Fackel“ mit einer Fackel daneben läse sich, als koste sie eine
 		(_locks[recipe_id].get_child(0) as TextureRect).texture = ItemSlot.icon_of(lacking) if tech.is_empty() else load("res://assets/ui/points.png")

@@ -96,7 +96,7 @@ func show_demo_end(research: Research) -> void:
 		if not research.age_data(number).is_empty():
 			_ages.add_child(_age_field(research.age_data(number)))
 	_note.text = "Im vollen Spiel machst du mit diesem Spielstand genau hier weiter."
-	_note.visible = true
+	_note.visible = GameSession.slot > 0
 	_show_parts(true)
 
 
