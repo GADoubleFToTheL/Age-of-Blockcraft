@@ -9,6 +9,7 @@ extends Control
 
 signal page_chosen(id: String)  ## Klick auf einen anderen Reiter (PAGES)
 signal advanced  ## Klick auf „Aufsteigen“ hat geklappt; Research.changed war schon
+signal demo_ended  ## … und alles dafür war da, aber hier endet die Probefassung
 
 const PAGES: Dictionary[String, String] = {"research": "Forschung", "magic": "Magie", "class_tree": "Klasse", "goals": "Ziele"}  ## Ziele: GoalsWindow
 const WINDOW := Vector2(1128, 624)  ## mehr passt nicht in 1152 × 648 Punkte
@@ -62,6 +63,7 @@ var _energies: Dictionary[String, Label] = {}  ## Fähigkeit -> ihre Energie, da
 var _signs: Dictionary[String, Label] = {}  ## obere Seite einer Wahl -> ihr Schild „oder“
 var _buys: Dictionary[String, Label] = {}  ## nur auf der Seite „Klasse“: Feld -> sein Schild „1 Punkt“, zu sehen, solange man es lernen kann
 var _advances: Dictionary[int, PictureButton] = {}  ## Zeitalter -> „Aufsteigen“ in seiner Spalte; zu sehen ist nur das nächste
+var _full_sign: Label  ## Probefassung: „Im vollen Spiel“, quer über die Spalten, die man hier nie erreicht
 var _ready_signs: Dictionary[int, Label] = {}  ## Zeitalter -> das Schild „bereit“ über seiner Spalte, dort, wo sonst das Schloss hängt
 var _abouts: Dictionary[String, Label] = {}  ## nur auf der Seite „Magie“: Forschung -> der Satz auf ihrer Kachel, was sie bringt
 var _stones: Array[Array] = []  ## nur dort: je Verzauberung [Runenstein, Schloss darauf, Name, Stufen], je Stufe [nötige Forschung, Haken, Nummer, Wirkung]
@@ -392,6 +394,10 @@ func _refresh() -> void:
 ## Nur einmal: Ein Neubau mitten im Klick (z. B. weil gerade ein Dorfbewohner abliefert) würde ihn verschlucken. Danach ändert _refresh nur
 ## Lage, Zahlen und Farben.
 func _build() -> void:
+	_full_sign = _add_text(_canvas, 15, &"SignLabel", GameData.say("Im vollen Spiel"))  # vor den Kacheln: Wird eine Spalte so lang, verdecken sie es
+	_full_sign.self_modulate = WindowFrame.QUIET
+	_full_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_full_sign.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	for column: int in _ages.size():
 		var top: Rect2 = node_rect(Vector3i(column, 0, 0), _ages.size(), _tile)
 		var header := Label.new()
@@ -490,6 +496,12 @@ func _arrange() -> void:
 			_signs[id].position = rect.end + Vector2(-SIGN_FROM_RIGHT, GAP.y / 2.0) - SIGN / 2.0
 	for number: int in _advances:
 		_advances[number].visible = number == _next
+	var later: Array = range(_ages.size()).filter(func(column: int) -> bool: return page() == "research" and _research.is_full_only(_ages[column]))
+	_full_sign.visible = not later.is_empty()
+	if _full_sign.visible:
+		var last_row: Rect2 = node_rect(Vector3i(later[0], 6, 0), _ages.size(), _tile).merge(node_rect(Vector3i(later[-1], 6, 0), _ages.size(), _tile))
+		_full_sign.size = Vector2(last_row.size.x, 26.0)
+		_full_sign.position = last_row.get_center() - _full_sign.size / 2.0
 
 
 ## Das laufende Zeitalter ist gold, frühere sind hell, künftige leise mit Schloss; kann man aufsteigen, fällt es ab, und dort steht „bereit“.
@@ -680,7 +692,8 @@ func _describe() -> void:
 		var next: Dictionary = _research.next_age()
 		picture = ItemSlot.icon_of(next)
 		named = GameData.say("Aufsteigen: %s") % next.get("name", "?")
-		text = " ".join(next.get("news", []).map(func(entry: Dictionary) -> String: return entry["text"]))
+		text = GameData.say("Hier endet die Probefassung. Im vollen Spiel geht es mit diesem Spielstand weiter.") if _research.is_full_only(_next) \
+			else " ".join(next.get("news", []).map(func(entry: Dictionary) -> String: return entry["text"]))
 		problem = _research.advance_problem(_village, _inventory)
 	elif at == RESPEC:
 		named = GameData.say("Punkte neu verteilen")
@@ -714,6 +727,8 @@ func _describe() -> void:
 		problem = GameData.say("bereit zum Aufstieg") if at == ADVANCE else "" if at == RESPEC \
 			else GameData.say("Kästchen anklicken: %s") % GameData.say("erforschen" if _hero == null else "lernen")
 		color = WindowFrame.GOLD
+	elif _techs.has(at) and _research.is_full_only(int(_techs[at].get("age", 1))):
+		color = WindowFrame.QUIET  # Orange hieße: Das fehlt dir noch
 	if _pointed.is_empty() and not at in ["", ADVANCE]:
 		named = GameData.say("Als Nächstes: %s") % named
 	_explain.tell(picture, named, text, problem, color)
@@ -865,5 +880,7 @@ func _add_goal(number: int, place: Rect2) -> PictureButton:
 	board.pressed.connect(func() -> void:
 		if _research.advance(_village, _inventory):
 			Sounds.ui("new_age")
-			advanced.emit())
+			advanced.emit()
+		elif _research.is_full_only(number):
+			demo_ended.emit())
 	return board

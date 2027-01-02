@@ -90,6 +90,16 @@ msgstr "Normal speed. You win by destroying the enemy’s main storehouse or hol
 msgid "Ziel: Zerstöre das Hauptlager des Gegners. Sein Anführer bewacht es. Oder halte später das Große Portal fünf Minuten."
 msgstr "Goal: Destroy the enemy’s main storehouse, guarded by their chief. Or build a Great Portal later and hold it for five minutes."
 
+#. Satz
+#. data/modes.json: normal.demo.description
+msgid "Normales Tempo. Gewonnen hast du, wenn das Hauptlager des Gegners zerstört ist."
+msgstr "Normal speed. You win by destroying the enemy’s main storehouse."
+
+#. Satz
+#. data/modes.json: normal.demo.goal_text
+msgid "Ziel: Zerstöre das Hauptlager des Gegners. Sein Anführer bewacht es."
+msgstr "Goal: Destroy the enemy’s main storehouse, guarded by their chief."
+
 #. Name · Spielmodus: lange Partie · höchstens 23 Zeichen
 #. data/modes.json: long.name
 msgid "Lang"
@@ -109,6 +119,16 @@ msgstr "A long game. Building, training, and research take longer, and the enemy
 #. data/modes.json: long.goal_text
 msgid "Ziel: Zerstöre alle Gebäude des Gegners. Sein Anführer bewacht sie. Oder halte später das Große Portal fünf Minuten."
 msgstr "Goal: Destroy all enemy buildings, guarded by the enemy chief. Or build a Great Portal later and hold it for five minutes."
+
+#. Satz
+#. data/modes.json: long.demo.description
+msgid "Lange Partie: Bauen, Ausbilden und Forschen dauern länger, der Gegner lässt dir mehr Zeit. Gewonnen hast du, wenn alle seine Gebäude zerstört sind."
+msgstr "A long game. Building, training, and research take longer, and the enemy gives you more time. You win by destroying all enemy buildings."
+
+#. Satz
+#. data/modes.json: long.demo.goal_text
+msgid "Ziel: Zerstöre alle Gebäude des Gegners. Sein Anführer bewacht sie."
+msgstr "Goal: Destroy all enemy buildings, guarded by the enemy chief."
 
 #. Name · höchstens 23 Zeichen
 #. data/modes.json: endless.name
@@ -372,13 +392,23 @@ msgid "Verloren"
 msgstr "Defeat"
 
 #. Satz
-#. scripts/ui/end_window.gd: show_result
+#. scripts/ui/end_window.gd: show_demo_end
+msgid "%s gemeistert: Dein Dorf ist bereit für das nächste Zeitalter.\nHier endet die Probefassung. Das kommt im vollen Spiel:"
+msgstr "%s mastered: Your village is ready for the next age.\nThis is where the demo ends. Here’s what’s waiting in the full game:"
+
+#. Satz
+#. scripts/ui/end_window.gd: show_demo_end
+msgid "Im vollen Spiel machst du mit diesem Spielstand genau hier weiter."
+msgstr "In the full game, you can pick up right here with this same save."
+
+#. Satz
+#. scripts/ui/end_window.gd: _show_parts
 #. scripts/ui/pause_menu.gd: _show_saving
 msgid "Speichern und zum Startbildschirm"
 msgstr "Save and Exit to Main Menu"
 
 #. Wort
-#. scripts/ui/end_window.gd: show_result
+#. scripts/ui/end_window.gd: _show_parts
 #. scripts/ui/pause_menu.gd: _show_saving
 msgid "Zum Startbildschirm"
 msgstr "Exit to Main Menu"
@@ -549,6 +579,16 @@ msgstr "Slot %s: The latest saved game won’t load. See “Saved Games” for m
 #. scripts/ui/pause_menu.gd: _show_saving
 msgid "Version %s"
 msgstr "Version %s"
+
+#. Wort
+#. scripts/ui/main_menu.gd: _add_demo_sign
+msgid "Probefassung"
+msgstr "Demo"
+
+#. Satz
+#. scripts/ui/main_menu.gd: _add_demo_sign
+msgid "Mit dabei: %s.\nDeine Spielstände laufen im vollen Spiel weiter."
+msgstr "Includes the %s.\nYour saves carry over to the full game."
 
 #. Titel
 #. scripts/ui/main_menu.gd: _add_wins
@@ -1188,12 +1228,12 @@ msgstr "Battle, %d against %d"
 msgid "Leistungs-Probe, Szene %d von 3: %s\nBitte nichts anfassen. Esc bricht ab."
 msgstr "Performance test, scene %d of 3: %s\nPlease don’t touch anything. Press Esc to cancel."
 
-#. Satz
+#. Wort
 #. scripts/world/benchmark.gd: report
 msgid "%s – LEISTUNGS-PROBE"
 msgstr "%s – PERFORMANCE TEST"
 
-#. Wort
+#. Titel
 #. scripts/world/benchmark.gd: report
 msgid "ERGEBNIS: %s"
 msgstr "RESULT: %s"
@@ -1344,6 +1384,11 @@ msgstr " from "
 #. scripts/world/program.gd: shown_version
 msgid "(Entwicklung)"
 msgstr "(development)"
+
+#. Wort
+#. scripts/world/program.gd: shown_version
+msgid " · Probefassung"
+msgstr " · Demo"
 
 #. Wort
 #. scripts/world/save_game.gd: oben
@@ -2549,6 +2594,21 @@ msgstr "Ironworking unlocks the bloomery and archers."
 msgid "„Eisenwerkzeug“: Schwertkämpfer, dann Kristalle und Magie."
 msgstr "Iron Tools unlock swordsmen, then crystals and magic."
 
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: iron_age.outlook.0.text
+msgid "Schwertkämpfer, Bogenschützen"
+msgstr "Swordsmen and archers"
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: iron_age.outlook.1.text
+msgid "Steinhäuser für mehr Leute"
+msgstr "Stone houses for more people"
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: iron_age.outlook.2.text
+msgid "Kristalle und Verzauberungen"
+msgstr "Crystals and enchantments"
+
 #. Name · höchstens 11 Zeichen
 #. data/ages.json: medieval_age.name
 msgid "Mittelalter"
@@ -2569,6 +2629,21 @@ msgstr "Crossbows punch through any armor."
 msgid "„Handel“: Der Markt macht aus Stein Holz oder Eisen."
 msgstr "Trade unlocks a market that turns stone into wood or iron."
 
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: medieval_age.outlook.0.text
+msgid "Ritter aus der eigenen Burg"
+msgstr "Knights from your own castle"
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: medieval_age.outlook.1.text
+msgid "Armbrüste gegen jede Rüstung"
+msgstr "Crossbows that pierce armor"
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: medieval_age.outlook.2.text
+msgid "Ein Markt zum Tauschen"
+msgstr "A market for trading"
+
 #. Name · höchstens 11 Zeichen
 #. data/ages.json: powder_age.name
 msgid "Pulverzeit"
@@ -2588,6 +2663,21 @@ msgstr "Firearms unlock powder mills, pistols, then cannon towers."
 #. data/ages.json: powder_age.news.2.text
 msgid "Auf der Seite „Magie“: der Weg zum Großen Portal."
 msgstr "The Magic page shows the way to the Great Portal."
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: powder_age.outlook.0.text
+msgid "Pistolen und Raketenwerfer"
+msgstr "Pistols and rocket launchers"
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: powder_age.outlook.1.text
+msgid "Geschütztürme für dein Dorf"
+msgstr "Cannon towers for your village"
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: powder_age.outlook.2.text
+msgid "Sieg durch das Große Portal"
+msgstr "Victory by the Great Portal"
 
 #. Name
 #. data/ai.json: nations.boar.name
@@ -2618,6 +2708,11 @@ msgstr "Charcoal Folk"
 #. data/ai.json: nations.charcoal.hello
 msgid "Deine Nachbarn sind die Köhlerleute. Sie bleiben lange ruhig, haben aber als Erste Schusswaffen: Greif früh an oder rüste dich."
 msgstr "Your neighbors are the Charcoal Folk. They stay quiet for a long time but get firearms first. Attack early or arm yourself."
+
+#. Satz
+#. data/ai.json: nations.charcoal.demo.hello
+msgid "Deine Nachbarn sind die Köhlerleute. Sie bleiben lange ruhig und kommen dann mit immer mehr Leuten: Greif früh an oder rüste dich."
+msgstr "Your neighbors are the Charcoal Folk. They stay quiet for a long time, then come in ever greater numbers. Attack early or arm yourself."
 
 #. Name · höchstens 15 Zeichen
 #. data/buildings.json: hut.name
@@ -2741,6 +2836,11 @@ msgstr "Smithy"
 msgid "Für Werkzeug, Waffen und Rüstung: erst aus Bronze, später aus Eisen.\nMit der passenden Forschung auch Schusswaffen und Munition."
 msgstr "Craft tools, weapons, and armor here, first from bronze, later from iron.\nWith the right research, firearms and ammo too."
 
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: smithy.demo.description
+msgid "Für Werkzeug, Waffen und Rüstung aus Bronze."
+msgstr "Craft tools, weapons, and armor from bronze here."
+
 #. Name · höchstens 15 Zeichen
 #. data/buildings.json: powder_mill.name
 msgid "Pulvermühle"
@@ -2848,6 +2948,7 @@ msgstr "Next Step"
 
 #. Satz
 #. data/guide.json: done
+#. scripts/ui/end_window.gd: show_demo_end
 msgid "Geschafft!"
 msgstr "Well done!"
 
@@ -3985,6 +4086,16 @@ msgstr "No room (%d of %d)"
 msgid "Zeitalter %d"
 msgstr "Age %d"
 
+#. Satz
+#. scripts/research/research.gd: from_age
+msgid "Ab %s, im vollen Spiel"
+msgstr "%s, in the full game"
+
+#. Wort · %s = ein Zeitalter, davor geht es noch nicht
+#. scripts/research/research.gd: from_age
+msgid "Ab %s"
+msgstr "Needs %s"
+
 #. Wort
 #. scripts/research/research.gd: research_problem
 msgid "Unbekannte Forschung"
@@ -3999,13 +4110,6 @@ msgstr "Already researched"
 #. scripts/research/research.gd: research_problem
 msgid "Du hast „%s“ gewählt"
 msgstr "You chose “%s”"
-
-#. Wort · %s = ein Zeitalter, davor geht es noch nicht
-#. scripts/research/research.gd: research_problem
-#. scripts/research/research.gd: mine_problem
-#. scripts/research/research.gd: building_problem
-msgid "Ab %s"
-msgstr "Needs %s"
 
 #. Wort
 #. scripts/research/research.gd: advance_problem
@@ -4210,6 +4314,11 @@ msgstr "Everything researched"
 #. scripts/ui/research_tree.gd: _describe
 msgid "Aufsteigen: %s"
 msgstr "Advance to the %s"
+
+#. Satz
+#. scripts/ui/research_tree.gd: _describe
+msgid "Hier endet die Probefassung. Im vollen Spiel geht es mit diesem Spielstand weiter."
+msgstr "This is where the demo ends. In the full game, you can continue with this save."
 
 #. Satz
 #. scripts/ui/research_tree.gd: _describe
@@ -6134,6 +6243,12 @@ msgstr " – get some at the storehouse"
 #. scripts/ui/inventory_window.gd: _show_lock
 msgid "Gebäude"
 msgstr "Building"
+
+#. Wort
+#. scripts/ui/inventory_window.gd: _show_lock
+#. scripts/ui/research_tree.gd: _build
+msgid "Im vollen Spiel"
+msgstr "In the Full Game"
 
 #. Wort
 #. scripts/ui/inventory_window.gd: _show_lock

@@ -13,6 +13,7 @@
 		"number": 2,
 		"advance_cost": { "wood": 100, "stone": 60, "flint": 5 },
 		"required_techs": ["stone_tools", "fire"],
+		"demo_ends": true,
 		"news": [
 			{ "icon": "items/copper_ore", "text": "Kupfer und Zinn abbauen. Die Stein-Spitzhacke reicht." },
 			{ "icon": "icons/buildings/smithy", "text": "„Schmelzen“, „Bronzewerkzeug“: Schmiede, Speerträger." },
@@ -29,6 +30,11 @@
 			{ "icon": "items/iron_ore", "text": "Eisenerz abbauen. Dazu brauchst du die Bronze-Spitzhacke." },
 			{ "icon": "icons/buildings/bloomery", "text": "„Eisenverhüttung“: Rennofen und Bogenschützen." },
 			{ "icon": "items/crystal", "text": "„Eisenwerkzeug“: Schwertkämpfer, dann Kristalle und Magie." }
+		],
+		"outlook": [
+			{ "icon": "icons/units/swordsman", "text": "Schwertkämpfer, Bogenschützen" },
+			{ "icon": "icons/buildings/stone_house", "text": "Steinhäuser für mehr Leute" },
+			{ "icon": "items/crystal", "text": "Kristalle und Verzauberungen" }
 		]
 	},
 	"medieval_age": {
@@ -41,6 +47,11 @@
 			{ "icon": "icons/buildings/castle", "text": "„Burgenbau“: eine Burg, die schießt, und Ritter." },
 			{ "icon": "items/crossbow", "text": "„Armbrüste“ schlagen durch jede Rüstung." },
 			{ "icon": "icons/buildings/market", "text": "„Handel“: Der Markt macht aus Stein Holz oder Eisen." }
+		],
+		"outlook": [
+			{ "icon": "icons/units/knight", "text": "Ritter aus der eigenen Burg" },
+			{ "icon": "icons/units/crossbowman", "text": "Armbrüste gegen jede Rüstung" },
+			{ "icon": "icons/buildings/market", "text": "Ein Markt zum Tauschen" }
 		]
 	},
 	"powder_age": {
@@ -53,6 +64,11 @@
 			{ "icon": "items/sulfur", "text": "Schwefel abbauen. Die Bronze-Spitzhacke reicht." },
 			{ "icon": "icons/buildings/powder_mill", "text": "„Schusswaffen“: Pulvermühle, Pistolen, dann Geschütztürme." },
 			{ "icon": "icons/buildings/great_portal", "text": "Auf der Seite „Magie“: der Weg zum Großen Portal." }
+		],
+		"outlook": [
+			{ "icon": "icons/units/rocketeer", "text": "Pistolen und Raketenwerfer" },
+			{ "icon": "icons/buildings/cannon_tower", "text": "Geschütztürme für dein Dorf" },
+			{ "icon": "icons/buildings/great_portal", "text": "Sieg durch das Große Portal" }
 		]
 	}
 }

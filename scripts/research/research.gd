@@ -102,6 +102,18 @@ func next_age() -> Dictionary:
 	return age_data(age + 1)
 
 
+## Probefassung: Kommt man hier nie in dieses Zeitalter? Ihr letztes trägt "demo_ends" in ages.json. Wer mit einem Stand aus dem vollen Spiel
+## schon weiter ist, behält seins.
+func is_full_only(number: int) -> bool:
+	return Program.demo and number > age and _ages.values().any(func(entry: Dictionary) -> bool:
+		return entry.get("demo_ends", false) and number > int(entry["number"]))
+
+
+## „Ab Eisenzeit“: warum etwas aus einem späteren Zeitalter noch nicht geht.
+func from_age(number: int) -> String:
+	return GameData.say("Ab %s, im vollen Spiel" if is_full_only(number) else "Ab %s") % age_name(number)
+
+
 ## Die anderen Seiten derselben Wahl ("choice" in techs.json: alle Seiten nennen denselben Namen). Von ihnen geht nur eine, und die gilt für
 ## immer. Leer = keine Wahl.
 func rivals(id: String) -> Array:
@@ -121,7 +133,7 @@ func research_problem(id: String, village: Village, inventory: Inventory) -> Str
 		if researched.has(rival):
 			return GameData.say("Du hast „%s“ gewählt") % _tech_name(rival)
 	if int(tech.get("age", 1)) > age:
-		return GameData.say("Ab %s") % age_name(int(tech.get("age", 1)))
+		return from_age(int(tech.get("age", 1)))
 	var required: String = _requires_problem(tech.get("requires", []))
 	return required if not required.is_empty() else _price_problem(tech, village, inventory)
 
@@ -147,8 +159,9 @@ func advance_problem(village: Village, inventory: Inventory) -> String:
 		.filter(func(problem: String) -> bool: return not problem.is_empty()))
 
 
+## false, wenn es nicht geht, auch am Ende der Probefassung (is_full_only). Bezahlt ist dann nichts.
 func advance(village: Village, inventory: Inventory) -> bool:
-	if not advance_problem(village, inventory).is_empty():
+	if is_full_only(age + 1) or not advance_problem(village, inventory).is_empty():
 		return false
 	village.pay(next_age().get("advance_cost", {}), inventory)
 	age += 1
@@ -217,7 +230,7 @@ func base_population() -> int:
 func mine_problem(block_data: Dictionary, needs_tech: bool = true) -> String:
 	var block_age: int = int(block_data.get("age", 1))
 	if block_age > age:
-		return GameData.say("Ab %s") % age_name(block_age)
+		return from_age(block_age)
 	var tool: String = String(block_data.get("required_tool", "none"))
 	if needs_tech and tool != "none" and not researched.has(tool):
 		return _tech_problem(tool)
@@ -228,7 +241,7 @@ func mine_problem(block_data: Dictionary, needs_tech: bool = true) -> String:
 func building_problem(building_data: Dictionary) -> String:
 	var building_age: int = int(building_data.get("age", 1))
 	if building_age > age:
-		return GameData.say("Ab %s") % age_name(building_age)
+		return from_age(building_age)
 	var tech: String = String(building_data.get("requires_tech", ""))
 	if not tech.is_empty() and not researched.has(tech):
 		return _tech_problem(tech)
@@ -237,6 +250,9 @@ func building_problem(building_data: Dictionary) -> String:
 
 ## Außerhalb des Forschungsfensters: Hier muss man sehen, dass eine Forschung gemeint ist und mit welcher Taste man hinkommt (Magie hat ihr eigenes Fenster).
 func _tech_problem(id: String) -> String:
+	var tech_age: int = int(_techs.get(id, {}).get("age", 1))
+	if is_full_only(tech_age):
+		return from_age(tech_age)
 	var text: String = GameData.say("Braucht die Forschung „%s“ ({research})") % _tech_name(id)
 	return Controls.fill(text.replace("{research}", "{magic}") if String(_techs.get(id, {}).get("category", "")) == "magic" else text)
 

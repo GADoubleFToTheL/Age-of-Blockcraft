@@ -271,6 +271,7 @@
 		"icon": "icons/buildings/smithy",
 		"group": "Werkstätten",
 		"description": "Für Werkzeug, Waffen und Rüstung: erst aus Bronze, später aus Eisen.\nMit der passenden Forschung auch Schusswaffen und Munition.",
+		"demo": { "description": "Für Werkzeug, Waffen und Rüstung aus Bronze." },
 		"age": 2,
 		"requires_tech": "bronze_tools",
 		"cost": {

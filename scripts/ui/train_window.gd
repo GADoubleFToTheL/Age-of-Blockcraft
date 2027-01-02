@@ -376,7 +376,8 @@ func _refresh_tiles() -> void:
 		if locked.is_empty():
 			tile.show_cost(_units[unit_id].get("cost", {}), CostRow.stock_of(_village, _inventory))
 		else:
-			tile.show_note(locked, true)
+			var later: bool = _village.research.is_full_only(int(_units[unit_id].get("age", 1)))
+			tile.show_note(locked.replace(", ", ",\n") if later else locked, not later)  # „Ab Eisenzeit,“ und darunter „im vollen Spiel“
 		if unit_id == _pointed:
 			reason = problem if locked.is_empty() else ""
 	_use.text = String(_units.get(_pointed, {}).get("description", "Zum Ausbilden auf ein Bild klicken." if reason.is_empty() else ""))

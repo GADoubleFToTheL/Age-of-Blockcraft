@@ -59,6 +59,8 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 			continue  # in der friedlichen Welt ist niemand zu besiegen
 		if goals[id]["trigger"]["type"] == "find" and GameSession.world_seed == 0:
 			continue  # in der Welt von früher gibt es nichts zu entdecken
+		if village.research.is_full_only(_needs[id] + int(goals[id]["trigger"]["type"] == "age")):
+			continue  # die Probefassung endet vorher
 		_goals[id] = goals[id]
 		_groups.get_or_add(goals[id].get("group", ""), []).append(id)
 		_pictures[id] = AtlasTexture.new()

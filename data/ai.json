@@ -192,7 +192,15 @@
 				{ "train": "machine_gunner", "count": 3 },
 				{ "research": "elite" },
 				{ "train": "knight", "count": 2 }
-			]
+			],
+			"demo": {
+				"plan_more": [
+					{ "train": "slinger", "count": 8 },
+					{ "train": "spearman", "count": 4 },
+					{ "train": "slinger", "count": 10 },
+					{ "train": "spearman", "count": 6 }
+				]
+			}
 		},
 		"charcoal": {
 			"name": "Köhlerleute",
@@ -278,7 +286,16 @@
 				{ "build": "stone_house", "count": 3 },
 				{ "research": "plate_armor" },
 				{ "research": "elite" }
-			]
+			],
+			"demo": {
+				"hello": "Deine Nachbarn sind die Köhlerleute. Sie bleiben lange ruhig und kommen dann mit immer mehr Leuten: Greif früh an oder rüste dich.",
+				"plan_more": [
+					{ "train": "clubman", "count": 8 },
+					{ "train": "spearman", "count": 6 },
+					{ "train": "clubman", "count": 10 },
+					{ "train": "spearman", "count": 8 }
+				]
+			}
 		}
 	}
 }

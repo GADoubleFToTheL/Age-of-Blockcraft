@@ -479,7 +479,8 @@ func _show_lock(recipe_id: String) -> void:
 	if _locks.has(recipe_id):
 		# nicht das eigene Bild der Forschung: „Fackel“ mit einer Fackel daneben läse sich, als koste sie eine
 		(_locks[recipe_id].get_child(0) as TextureRect).texture = ItemSlot.icon_of(lacking) if tech.is_empty() else load("res://assets/ui/points.png")
-		(_locks[recipe_id].get_child(1).get_child(0) as Label).text = "Gebäude" if tech.is_empty() else "Forschung"
+		(_locks[recipe_id].get_child(1).get_child(0) as Label).text = "Gebäude" if tech.is_empty() \
+			else "Im vollen Spiel" if _research.is_full_only(int(lacking.get("age", 1))) else "Forschung"
 
 
 ## Was gerade geht, steht vorn, dann, wofür nur Zutaten fehlen, zuletzt das Gesperrte. Nur beim Öffnen und Blättern: Sonst wanderten die Kacheln

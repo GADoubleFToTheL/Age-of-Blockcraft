@@ -150,6 +150,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 		if _window == _hud.research_tree:  # endet das Spiel mit dem Aufstieg, steht schon „Gewonnen!“ da
 			_set_window(null)
 			_hud.show_age(village.research.age_data(village.research.age)))
+	_hud.research_tree.demo_ended.connect(_show_demo_end)
 	_goals = GoalsWindow.new()
 	_hud.add_child(_goals)
 	_goals.setup(village, GameData.load_game(GameData.MILESTONES_PATH), not hero.class_id.is_empty())
@@ -601,6 +602,13 @@ func show_message(text: String, seconds: float, sound: String = "") -> void:
 func show_end(result: String, text: String, rows: Array, note: String, again: Array) -> void:
 	Sounds.ui(result)
 	_hud.end_window.show_result(result, text, rows, note, again)
+	_set_window(_hud.end_window, "release_mouse")
+
+
+## Ende der Probefassung: Statt des Aufstiegs steht da, was im vollen Spiel noch kommt. Bezahlt ist nichts, mit Esc geht es hier weiter.
+func _show_demo_end() -> void:
+	Sounds.ui("new_age")
+	_hud.end_window.show_demo_end(village.research)
 	_set_window(_hud.end_window, "release_mouse")
 
 

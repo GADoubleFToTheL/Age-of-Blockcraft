@@ -1,16 +1,19 @@
 class_name EndWindow
 extends Control
 ## Spielende: „Gewonnen!“ oder „Verloren“, der Grund und die Bilanz dieser Partie. Esc schließt das Fenster, dann geht das Spiel
-## einfach weiter.
+## einfach weiter. Ebenso am Ende der Probefassung: Dort steht statt der Bilanz, was im vollen Spiel kommt.
 
 signal menu_requested(action: String)  ## "again" = noch eine Partie, "menu" = zum Startbildschirm (vorher wird gespeichert)
 
 const WIDTH: float = 620.0
 const BUTTON := Vector2(380, 44)
+const AGE := Vector2(322, 0)  ## so breit ist am Ende der Probefassung das Feld eines Zeitalters; drei passen nebeneinander
 
 var _title: Label
 var _text: Label
+var _summary := HBoxContainer.new()
 var _columns: Array[GridContainer] = []  ## Bilanz links und rechts, je Zeile Name und Wert
+var _ages := HBoxContainer.new()  ## nur am Ende der Probefassung: je Zeitalter, das noch kommt, ein Feld
 var _note: Label
 var _again: Button  ## „Noch eine Partie“ …
 var _again_line: Label  ## … und in welchem Modus auf welchem Grad
@@ -28,15 +31,17 @@ func _ready() -> void:
 	_title = _add_line(_frame.body, &"TitleLabel")
 	_title.add_theme_font_size_override("font_size", 52)
 	_text = _add_line(_frame.body, &"")
-	var summary := HBoxContainer.new()
-	summary.add_theme_constant_override("separation", 40)
-	_frame.body.add_child(summary)
+	_summary.add_theme_constant_override("separation", 40)
+	_frame.body.add_child(_summary)
 	for side: int in 2:
 		var column := GridContainer.new()
 		column.columns = 2
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		summary.add_child(column)
+		_summary.add_child(column)
 		_columns.append(column)
+	_ages.alignment = BoxContainer.ALIGNMENT_CENTER
+	_ages.add_theme_constant_override("separation", 12)
+	_frame.body.add_child(_ages)
 	_note = _add_line(_frame.body, &"QuietLabel")
 	var pair := VBoxContainer.new()
 	pair.add_theme_constant_override("separation", 0)
@@ -72,7 +77,53 @@ func show_result(result: String, text: String, rows: Array, note: String, again:
 	_note.visible = not note.is_empty()
 	_again.text = again[0]
 	_again_line.text = again[1]
+	_show_parts(false)
+
+
+## Ende der Probefassung: die Leistung, und was im vollen Spiel noch kommt, je Zeitalter ein Feld.
+func show_demo_end(research: Research) -> void:
+	_title.text = "Geschafft!"
+	_title.add_theme_color_override("font_color", WindowFrame.GOLD)
+	_text.text = GameData.say("%s gemeistert: Dein Dorf ist bereit für das nächste Zeitalter.\nHier endet die Probefassung. Das kommt im vollen Spiel:") \
+		% Research.listed(range(1, research.age + 1).map(research.age_name))
+	for child: Node in _ages.get_children():
+		child.free()
+	var number: int = research.age + 1
+	while not research.age_data(number).is_empty():
+		_ages.add_child(_age_field(research.age_data(number)))
+		number += 1
+	_note.text = "Im vollen Spiel machst du mit diesem Spielstand genau hier weiter."
+	_note.visible = true
+	_show_parts(true)
+
+
+func _show_parts(demo: bool) -> void:
+	_ages.visible = demo
+	_summary.visible = not demo
+	(_again.get_parent() as Control).visible = not demo
 	_to_menu.text = "Speichern und zum Startbildschirm" if GameSession.slot > 0 else "Zum Startbildschirm"
+
+
+## Bild und Name eines Zeitalters, darunter, worauf man sich dort freuen kann ("outlook" in ages.json). Die "news" vom Banner sind dafür zu
+## genau: Sie sagen, was zu tun ist.
+func _age_field(age: Dictionary) -> PanelContainer:
+	var field := PanelContainer.new()
+	field.theme_type_variation = &"SaveCard"
+	field.custom_minimum_size = AGE
+	var lines := VBoxContainer.new()
+	field.add_child(lines)
+	var head := HBoxContainer.new()
+	head.add_child(WindowFrame.image(ItemSlot.icon_of(age), 44.0))
+	lines.add_child(head)
+	var name_of := Label.new()
+	name_of.text = age["name"]
+	name_of.theme_type_variation = &"ColumnLabel"
+	head.add_child(name_of)
+	for entry: Dictionary in age.get("outlook", []):
+		var line: HBoxContainer = AgeBanner.news_line(entry)
+		(line.get_child(0) as Control).custom_minimum_size = Vector2(40, 40)
+		lines.add_child(line)
+	return field
 
 
 ## Der Sieg fällt mitten im Kampf: Wie im OverwriteWindow soll der nächste Klick daraus noch keine Antwort sein.

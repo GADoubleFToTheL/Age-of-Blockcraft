@@ -253,6 +253,8 @@ func _show_home() -> void:
 	column.position = Vector2(LEFT, 176)
 	column.add_theme_constant_override("separation", 8)
 	_home.add_child(column)
+	if Program.demo:
+		_add_demo_sign(ornament, column)
 	var slot: int = _newest()
 	if slot > 0:
 		var header: Dictionary = SaveGame.read_header(slot)
@@ -307,6 +309,23 @@ func _show_home() -> void:
 		_add_crash_hint()
 	_home.show()
 	_focus_first(_home)
+
+
+## Probefassung: ein Fähnchen in der Mitte des Zierseils, und über den Knöpfen steht, was drin ist.
+func _add_demo_sign(ornament: Control, column: Control) -> void:
+	var ribbon := Label.new()
+	ribbon.text = "Probefassung"
+	ribbon.theme_type_variation = &"Ribbon"
+	ribbon.add_theme_font_size_override("font_size", 20)
+	ornament.add_child(ribbon)
+	ribbon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	ribbon.position.y += 2.0  # sonst schaut darunter die Sonne des Zierseils hervor
+	var ages: Array = []
+	for age: Dictionary in GameData.load_json(GameData.AGES_PATH).values():
+		ages.append(age["name"])
+		if age.get("demo_ends", false):
+			break
+	_add_note(column, GameData.say("Mit dabei: %s.\nDeine Spielstände laufen im vollen Spiel weiter.") % Research.listed(ages), WindowFrame.TEXT)
 
 
 func _add_home_button(column: Control, text: String, action: Callable) -> void:

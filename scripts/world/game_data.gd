@@ -29,9 +29,19 @@ const MENU_PATH: String = "res://data/menu.json"
 static func load_json(path: String) -> Dictionary:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if data is Dictionary:
+		if Program.demo:
+			_lay_demo_over(data)
 		return data if TranslationServer.get_locale().begins_with("de") else _translated(data, path.get_file().get_basename())
 	push_error("Datei fehlt oder ist kein gültiges JSON-Objekt: %s" % path)
 	return {}
+
+
+## In der Probefassung gilt, was ein Eintrag unter "demo" anders sagt, zum Beispiel ohne das Große Portal (modes.json).
+static func _lay_demo_over(entry: Dictionary) -> void:
+	for inner: Variant in entry.values():
+		if inner is Dictionary:
+			_lay_demo_over(inner)
+	entry.merge(entry.get("demo", {}), true)
 
 
 ## Ein Text in der Sprache des Spielers. Steht er für sich allein in einem Label oder Knopf, übersetzt Godot ihn selbst. Nötig ist say,
@@ -85,6 +95,7 @@ static func load_game(path: String, mode_id: String = GameSession.mode_id, diffi
 		var nation: Dictionary = data["nations"].get(mode.get("nation", GameSession.nation), data["nations"][GameSession.DEFAULT_NATION])
 		nation["attack"].merge(data["attack"])
 		data.merge(nation, true)
+		data["plan"] += data.get("plan_more", [])  # nur in der Probefassung: Ersatz für die Soldaten späterer Zeitalter
 	for chosen: Dictionary in [mode, load_json(DIFFICULTIES_PATH).get(difficulty_id, {})]:
 		data = GameMode.scaled(path, data, chosen.get("factors", {}))
 	return Options.over(data) if path == SETTINGS_PATH else data

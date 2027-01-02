@@ -61,6 +61,8 @@ func configure(ai_village: Village, config: Dictionary, buildings: Dictionary, u
 	_distance = float(config.get("distance", 160.0))
 	_direction = float(config.get("direction_degrees", 90.0))
 	_plan = config.get("plan", [])
+	if Program.demo:  # was es hier nie gibt, bliebe offen: Das Dorf legte dafür alles zurück (_work_on) und baute nichts mehr
+		_plan = _plan.filter(func(step: Dictionary) -> bool: return not village.research.is_full_only(_age_of(step)))
 	_attack = config.get("attack", {})
 	_help = config.get("help_per_minute", {})
 	_leader = config.get("leader", {})
@@ -400,6 +402,13 @@ func _with_room(step: Dictionary) -> Dictionary:
 			or village.buildings.any(func(b: Building) -> bool: return b.building_id == house and not b.is_finished()):
 		return {}
 	return {"build": house}
+
+
+## Das Zeitalter, das dieser Schritt braucht.
+func _age_of(step: Dictionary) -> int:
+	var techs: Dictionary = village.research.get_techs()
+	var what: Dictionary = _buildings.get(step.get("build", ""), _units.get(step.get("train", ""), techs.get(step.get("research", ""), {})))
+	return int(step.get("advance", what.get("age", 1)))
 
 
 func _cost_of(step: Dictionary) -> Dictionary:
