@@ -1,5 +1,6 @@
 # Probefassung (bauen.sh probe): kurz vor der Eisenzeit „Aufsteigen“ drücken, im Endfenster weiterspielen, noch einmal, zum Startbildschirm
 # STAND=tests/saves/probefassung.sav tools/bedienen.sh probe tools/bau/bedienen_probe.txt
+# „warte 8“: Die Knöpfe im Endfenster gehen erst nach einer Sekunde Spielzeit, das dauert ohne Grafikkarte länger.
 start
 steht , Probefassung
 steht Startbildschirm
@@ -15,7 +16,7 @@ warte 2
 bild 2_forschung
 klick 640 162
 steht Fenster: EndWindow
-warte 2
+warte 8
 bild 3_ende
 taste Escape
 warte 2
@@ -25,7 +26,7 @@ steht Fenster: ResearchTree
 warte 2
 klick 640 162
 steht Fenster: EndWindow
-warte 2
+warte 8
 klick 640 532
 steht Startbildschirm
 warte 2
