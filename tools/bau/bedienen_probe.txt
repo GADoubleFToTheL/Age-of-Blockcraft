@@ -31,5 +31,5 @@ klick 640 532
 steht Startbildschirm
 warte 2
 bild 5_wieder_start
-klick 388 538
+klick 388 520
 ende
