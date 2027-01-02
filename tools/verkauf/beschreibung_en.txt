@@ -1,0 +1,33 @@
+@NAME@ is a village-building strategy game you play on foot.
+
+[Bild: karte.gif]
+
+[h2]One key, and you see it all from above[/h2]
+Press Tab and your village lies below you. From here, you place buildings and send your soldiers out. Down there, life goes on. Press Tab again and you’re back among them, sword in hand.
+
+[h2]Your people know what to do[/h2]
+Place a hut, and two villagers come build it. They see what’s running low and go get it. Over time, their feet wear paths into the grass.
+
+[h2]You build the wall block by block[/h2]
+Or a house with a view. Deeper down, every better pickaxe you craft gets you an ore the last one couldn’t.
+
+[h2]Your neighbors dig their way in[/h2]
+Next door, someone else is building a village too. They never get free resources, not even on Hard. Sooner or later, the alarm bell rings while you’re deep in a tunnel. Take command from above, or drop everything and run home. They’ll smash the gate or dig straight through the wall.
+
+[Bild: kampf.gif]
+
+[h2]Five ages, two ways to win[/h2]
+Your first soldier swings a club. Later ones fire rockets. In between: 32 technologies and three choices you can’t take back.
+
+To win in Normal mode, destroy your neighbors’ main storehouse. Or build the Great Portal, a stone ring that shoots light into the sky, and hold it for five minutes against every soldier they have.
+
+[Bild: portal.gif]
+
+[h2]Features[/h2]
+[list]
+[*]Three different neighbors: one fights up close, one from afar, one gets guns first
+[*]Five classes, including a mage who throws fireballs
+[*]A new landscape every game, where smoke in the sky marks a chest
+[*]Quick 15-minute games, or a peaceful world if you just want to build
+[*]Single-player in first or third person, with guided first steps
+[/list]
