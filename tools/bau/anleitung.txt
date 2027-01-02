@@ -364,6 +364,7 @@ Räuberlager          11         3, mit Keulen         16 Bronze, 6 Eisen
 Lager der Bergleute  28         keine                 12 Eisen, 4 Kristall
 Räuberbande          52         7, auch mit Bogen     20 Eisen, 20 Schießpulver
 Altes Portal         78         5, Ritter, Armbrust   12 Kristall, 60 Mana
+@PROBE@In der Demo liegen statt Kristall, Schießpulver und Mana 24, 40 und 60 Bronze.
 Die Räuberbande bringt dazu 30, das Alte Portal 100 Forschungspunkte. Minuten
 und Punkte gelten für "Normal". Bei "Schnell" kommt alles nach der halben Zeit,
 bei "Lang" nach der anderthalbfachen. Eine bewachte Kiste geht erst auf, wenn

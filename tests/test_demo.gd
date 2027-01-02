@@ -93,7 +93,8 @@ func test_later_things_say_so() -> void:
 	village.research.age = 1
 	assert_array(said.call().slice(0, 3)).is_equal(["Ab Eisenzeit", "Ab Eisenzeit", "Ab Eisenzeit"])
 	assert_str(said.call()[3]).starts_with("Braucht die Forschung „Eisenwerkzeug“")
-	for path: String in [GameData.MODES_PATH, GameData.BUILDINGS_PATH, GameData.AI_PATH]:  # ohne den Schalter gilt, was in den Daten steht
+	for path: String in [GameData.MODES_PATH, GameData.BUILDINGS_PATH, GameData.AI_PATH, GameData.CLASSES_PATH, GameData.TECHS_PATH, GameData.ITEMS_PATH,
+			GameData.WORLD_PATH]:  # ohne den Schalter gilt, was in den Daten steht
 		assert_dict(GameData.load_json(path)).is_equal(JSON.parse_string(FileAccess.get_file_as_string(path)))
 
 
@@ -200,6 +201,44 @@ func test_no_text_names_what_never_comes() -> void:
 				assert_str(text).override_failure_message("%s nennt „%s“: %s" % [path, name, text]).not_contains(name)
 
 
+## Auch nicht beim Zeigen auf die Forschungspunkte oder auf Ausrüstung. Im vollen Spiel steht es da.
+func test_hints_name_nothing_that_never_comes() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	for demo: bool in [true, false]:
+		Program.demo = demo
+		var tree: ResearchTree = auto_free(ResearchTree.new())
+		add_child(tree)
+		tree.setup(_village(), Inventory.new(items, 9, 18), items)
+		assert_str((tree._points.get_parent() as Control).tooltip_text).is_equal("Forschungspunkte bringen Denkerhütte, Ziele\nund Bronze im Dorf-Vorrat" if demo
+			else "Forschungspunkte bringen Denkerhütte, Schreibstube, Ziele\nund seltene Rohstoffe im Dorf-Vorrat (Bronze, Eisen, Kristall)")
+		assert_str(ItemSlot.tooltip({"item": "bronze_pickaxe", "count": 1}, items)).starts_with("Bronze-Spitzhacke (Werkzeug)" if demo
+			else "Bronze-Spitzhacke (Werkzeug, Platz für 1 Verzauberung)")
+
+
+## Was hier offen ist, lässt sich auch bezahlen: mit dem, was man bis zur Bronzezeit gewinnen kann. Nur das Eisen für die Laterne liegt allein
+## in Kisten, und die Tafel sagt es. In keiner Kiste liegt etwas, das hier niemand braucht.
+func test_everything_open_can_be_paid() -> void:
+	var made: Array = _makeable()
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	var lacking: Dictionary = {}
+	for path: String in [GameData.TECHS_PATH, GameData.BUILDINGS_PATH, GameData.UNITS_PATH, GameData.RECIPES_PATH, GameData.AGES_PATH]:
+		var entries: Dictionary = GameData.load_json(path)
+		for id: String in entries:
+			var entry: Dictionary = entries[id]
+			var age: int = maxi(int(entry.get("age", 1)), int(techs.get(entry.get("requires_tech", ""), {}).get("age", 1)))
+			if int(entry.get("number", age + 1)) > LAST + 1 or age > LAST:  # der letzte Aufstieg beendet die Demo, auch ihn bezahlt man
+				continue
+			for item_id: String in entry.get("cost", {}).keys() + entry.get("advance_cost", {}).keys() + entry.get("key", {}).values():
+				if not item_id in made:
+					lacking.get_or_add(id, []).append(item_id)
+	assert_dict(lacking).is_equal({"lantern": ["iron"]})
+	assert_str(GameData.load_json(GameData.ITEMS_PATH)["iron"].get("source", "")).is_equal("Eisen gibt es nur in Kisten")
+	var loot: Dictionary = {}
+	for find: Dictionary in GameData.load_json(GameData.WORLD_PATH)["finds"].values():
+		loot.merge(find["loot"])
+	assert_array(loot.keys().filter(func(item_id: String) -> bool: return not item_id in made)).is_equal(["iron"])
+
+
 ## Jedes Ziel auf der Seite ist zu schaffen, und keins fehlt ohne Grund.
 func test_every_goal_can_be_reached() -> void:
 	var goals: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
@@ -220,6 +259,7 @@ func test_every_nation_finishes_its_plan() -> void:
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameData.AI_PATH))["nations"]
+	var made: Array = _makeable()  # anderes bekommt auch er nie
 	for nation: String in written:
 		GameSession.nation = nation
 		for grade: String in GameData.load_json(GameData.DIFFICULTIES_PATH):
@@ -229,7 +269,7 @@ func test_every_nation_finishes_its_plan() -> void:
 				var village: Village = _village()
 				var brain: AiVillage = auto_free(AiVillage.new())
 				brain.configure(village, config, buildings, units, items)
-				for item_id: String in items:
+				for item_id: String in made:
 					village.add_stock(item_id, 99999)
 				village.research.points = 99999.0
 				var people: Dictionary = {}
@@ -423,14 +463,20 @@ func test_a_later_save_keeps_everything() -> void:
 	assert_dict(after_save["reached"]).contains_keys(before_load["reached"].keys())
 
 
-## Wer nur die Anleitung liest, erfährt es ganz oben. tools/bauen.sh setzt die Zeilen mit @PROBE@ nur in die Probefassung.
+## Wer nur die Anleitung liest, erfährt es ganz oben, und unter der Tabelle der Kisten steht, was hier anders darin liegt. tools/bauen.sh setzt
+## die Zeilen mit @PROBE@ nur in die Probefassung.
 func test_the_guides_say_it_first() -> void:
+	var loot: Array = GameData.load_json(GameData.WORLD_PATH)["finds"].values().slice(2).map(func(find: Dictionary) -> String: return str(int(find["loot"].get("bronze", 0))))
 	for guide: String in ["anleitung", "anleitung_en"]:
 		var lines: PackedStringArray = FileAccess.get_file_as_string("res://tools/bau/%s.txt" % guide).split("\n")
 		var marked: Array = range(lines.size()).filter(func(i: int) -> bool: return lines[i].begins_with("@PROBE@"))
+		assert_int(lines.size() - 1 - marked.size()).override_failure_message(guide + ": zu lang").is_less_equal(430)
+		var chests: int = marked.pop_back()
+		assert_str(lines[chests - 1]).starts_with("Altes Portal  " if guide == "anleitung" else "Ancient Portal  ")
+		assert_array(RegEx.create_from_string("\\d+").search_all(lines[chests]).map(func(hit: RegExMatch) -> String: return hit.get_string())).is_equal(loot)
 		assert_array(marked).override_failure_message(guide + ": nicht unter dem Titel").is_equal(range(4, 4 + marked.size()))
 		assert_int(marked.size()).is_greater(2)
-		for i: int in marked:
+		for i: int in marked + [chests]:
 			assert_int(lines[i].trim_prefix("@PROBE@").length()).override_failure_message("%s: zu lang: %s" % [guide, lines[i]]).is_less_equal(80)
 
 
@@ -460,6 +506,19 @@ func test_everything_new_fits_the_smallest_screen(language: String, _test_parame
 		tree._point_at("rune_mastery" if tree.magic else "firearms")
 		assert_str(tree._explain.state.text).is_equal("Ab Pulverzeit, im vollen Spiel" if language == "de" else "Gunpowder Age, in the full game")
 		tree.free()
+	var bag := InventoryWindow.new()
+	bag.theme = WindowFrame.look()
+	screen.add_child(bag)
+	bag.setup(Inventory.new(items, 9, 18), items)
+	bag.setup_crafting(GameData.load_json(GameData.RECIPES_PATH), GameData.load_json(GameData.BUILDINGS_PATH), _village(LAST).research)
+	bag._research.researched["fire"] = true
+	bag.open()
+	bag._pointed = "lantern"
+	bag._describe()
+	await _frames(3)
+	assert_str(bag._problem.text).ends_with(" – Eisen gibt es nur in Kisten" if language == "de" else " – iron is only found in chests")
+	assert_float((bag._problem.get_parent() as Control).size.y).override_failure_message("die Tafel schneidet den Grund ab").is_less_equal(InventoryWindow.SLATE.size.y)
+	bag.free()
 	var window := EndWindow.new()
 	window.theme = WindowFrame.look()
 	screen.add_child(window)

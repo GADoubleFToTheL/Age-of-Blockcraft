@@ -130,11 +130,12 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   etwas abzuziehen, `ResearchTree` meldet `demo_ended`, und `EndWindow.show_demo_end` zeigt je späterem Zeitalter drei kurze Zeilen mit Bild (`"outlook"` in `ages.json`).
   Solange es offen ist, steht das Spiel wie im Esc-Menü (`EndWindow.open`), anders als hinter „Gewonnen!“: Hier gibt der Nachbar nicht auf.
   - Was ein Eintrag in `data/` dort anders sagt, steht bei ihm unter `"demo"`, zum Beispiel ein Modus ohne das Große Portal: `GameData.load_json` legt es darüber.
-    Nennt ein neuer Text etwas Späteres, braucht er das auch.
+    Nennt ein neuer Text etwas Späteres oder kostet etwas Offenes einen späteren Rohstoff, wird `tests/test_demo.gd` rot.
   - Ziele, die nie zu schaffen wären, lässt `GoalsWindow.setup` weg, Schritte des Gegners `AiVillage.configure`: Für einen offenen Schritt legt er alles zurück, er baute
     sonst nie mehr etwas. Soldaten als Ersatz hängt `"plan_more"` beim Volk unter `"demo"` an. `tests/test_demo.gd` spielt jeden Plan auf jeder Stufe durch.
   - Beide Fassungen benutzen denselben Ordner und dieselben drei Plätze, darum findet das volle Spiel die Stände von selbst. Ein Stand mit späterem Zeitalter läuft auch
-    in der Probefassung weiter, nur höher geht es dort nicht. `tests/saves/probefassung.sav` ist ein echter von dort.
+    in der Probefassung weiter, nur höher geht es dort nicht. Seine Seite „Ziele“ und der Plan des Gegners sind dort kürzer (beide entstehen, bevor der Stand geladen
+    ist), im Stand selbst geht nichts verloren. `tests/saves/probefassung.sav` ist ein echter von dort.
   „Noch eine Partie auf …“ gibt Modus und Schwierigkeitsgrad (`World._next_grade`) über `GameSession.next` an den Startbildschirm, der dann gleich nach der Klasse fragt.
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
 - **Boden laden:** vier Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes eigene Lager und die

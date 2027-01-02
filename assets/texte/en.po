@@ -4226,6 +4226,11 @@ msgstr "{%s} or {release_mouse}: close"
 
 #. Satz
 #. scripts/ui/research_tree.gd: setup
+msgid "Forschungspunkte bringen Denkerhütte, Ziele\nund Bronze im Dorf-Vorrat"
+msgstr "Research points come from the thinkers’ hut, goals,\nand bronze in your stockpile"
+
+#. Satz
+#. scripts/ui/research_tree.gd: setup
 msgid "Forschungspunkte bringen Denkerhütte, Schreibstube, Ziele\nund seltene Rohstoffe im Dorf-Vorrat (%s)"
 msgstr "Research points come from the thinkers’ hut, scriptorium, goals,\nand rare resources in your stockpile (%s)"
 
@@ -5768,6 +5773,11 @@ msgstr "Bronze"
 #. data/items.json: iron.name
 msgid "Eisen"
 msgstr "Iron"
+
+#. Satz
+#. data/items.json: iron.demo.source
+msgid "Eisen gibt es nur in Kisten"
+msgstr "iron is only found in chests"
 
 #. Name · höchstens 17 Zeichen
 #. data/items.json: crystal.name
