@@ -131,6 +131,7 @@
 		"requires": [],
 		"choice": "bronze",
 		"description": "Denkerhütte und Schreibstube bringen ein Drittel mehr Forschungspunkte.",
+		"demo": { "description": "Die Denkerhütte bringt ein Drittel mehr Forschungspunkte." },
 		"effects": [
 			{ "stat": "research_speed", "op": "mul", "value": 1.33 }
 		]

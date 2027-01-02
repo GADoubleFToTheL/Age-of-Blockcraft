@@ -127,6 +127,56 @@ func test_no_mode_promises_what_never_comes() -> void:
 	assert_str(modes["long"]["description"]).contains("Gewonnen hast du, wenn alle seine Gebäude")
 
 
+## Was man bis zur Bronzezeit abbauen, schmelzen oder herstellen kann, als Gegenstände. Kisten zählen nicht: Sie sind irgendwann leer.
+func _makeable() -> Array:
+	var recipes: Array = GameData.load_json(GameData.RECIPES_PATH).values()
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	var crafted: Array = recipes.map(func(recipe: Dictionary) -> String: return recipe["result"]["item"])
+	var made: Array = GameData.load_json(GameData.BLOCKS_PATH).values().filter(func(block: Dictionary) -> bool:
+		return int(block["age"]) <= LAST and block["drop"] != null and not block["drop"]["item"] in crafted).map(func(block: Dictionary) -> String: return block["drop"]["item"])
+	var ways: Array = recipes.filter(func(recipe: Dictionary) -> bool: return int(techs.get(recipe.get("requires_tech", ""), {}).get("age", 1)) <= LAST) \
+		.map(func(recipe: Dictionary) -> Array: return [recipe["key"].values(), recipe["result"]["item"]])
+	for building: Dictionary in GameData.load_json(GameData.BUILDINGS_PATH).values():
+		if int(building["age"]) <= LAST and building.has("recipe"):
+			ways.append([building["recipe"]["input"].keys(), building["recipe"]["output"].keys()[0]])
+	for i: int in ways.size():  # jede Runde kommt mindestens ein Gegenstand dazu, oder es ist Schluss
+		for way: Array in ways:
+			if not way[1] in made and way[0].all(func(item_id: String) -> bool: return item_id in made):
+				made.append(way[1])
+	return made
+
+
+## Alle Texte eines Eintrags aus data/, ohne das, was es erst in späteren Zeitaltern gibt.
+func _texts(entry: Variant) -> Array:
+	if entry is String:
+		return [entry]
+	if entry is Array:
+		return entry.reduce(func(all: Array, part: Variant) -> Array: return all + _texts(part), [])
+	if not entry is Dictionary or int(entry.get("age", 1)) > LAST:
+		return []
+	return _texts(entry.keys().filter(func(key: String) -> bool: return key != "demo").map(func(key: String) -> Variant: return entry[key]))
+
+
+## Kein Text nennt beim Namen, was es hier nie gibt: keine Klasse verspricht Schusswaffen, keine Forschung die Schreibstube.
+func test_no_text_names_what_never_comes() -> void:
+	var made: Array = _makeable()
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var never: Array = items.keys().filter(func(id: String) -> bool: return not id in made).map(func(id: String) -> String: return items[id]["name"])
+	for path: String in [GameData.AGES_PATH, GameData.TECHS_PATH, GameData.BUILDINGS_PATH, GameData.UNITS_PATH]:
+		for entry: Dictionary in GameData.load_json(path).values():
+			if int(entry.get("number", entry.get("age", 1))) > LAST:
+				never.append(entry["name"])
+	never.erase("Wächter")  # so heißt auch der Mann im Wachturm
+	assert_array(never).contains(["Eisen", "Mana", "Markt", "Ritter", "Schusswaffen", "Eisenzeit"])
+	for path: String in [GameData.CLASSES_PATH, GameData.TECHS_PATH, GameData.BUILDINGS_PATH, GameData.UNITS_PATH, GameData.MODES_PATH, GameData.DIFFICULTIES_PATH,
+			GameData.GUIDE_PATH, GameData.AI_PATH]:
+		var texts: Array = _texts(GameData.load_json(path))
+		assert_int(texts.size()).is_greater(5)
+		for text: String in texts:
+			for name: String in never:
+				assert_str(text).override_failure_message("%s nennt „%s“: %s" % [path, name, text]).not_contains(name)
+
+
 ## Jedes Ziel auf der Seite ist zu schaffen, und keins fehlt ohne Grund.
 func test_every_goal_can_be_reached() -> void:
 	var goals: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
