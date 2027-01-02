@@ -94,6 +94,8 @@ class Driver extends "res://_schau/helfer.gd":
 			building.free()
 		world._play_time = 4980.0; world._village.counts = {"enemy": 54, "lost": 12, "block": 1240}
 		player.show_end("won", world._end_text("won"), world._summary(), world._summary_note(), world._again_text("won")); await _page("16_ende")
+		if Program.demo:  # FASSUNG=probe
+			world._village.research.age = 2; player._show_demo_end(); await _page("16_probefassung")
 		player._set_window(null)
 		GameSession.slot = 1
 		var question := OverwriteWindow.new()

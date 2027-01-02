@@ -839,3 +839,11 @@ Schwer:	Minute 28 5,8 / 5,5 von 8, Minute 36 6,4 / 6,5 von 9
 ## Es gilt nur das Verhältnis der beiden Werte eines Paars. Gewünscht: nicht mehr als in der ausgelieferten Fassung vom 25.12. (8ead168)
 Nur das Dorf des Gegners (Minute 74, 31 Leute):	8ead168 / 4c63f81 3,36 / 4,27 (27 % mehr), 8ead168 / nachher 2,93 / 3,33 (14 % mehr)
 Beide Dörfer (Minute 68, 69 Leute):	4c63f81 / nachher 7,30 / 6,22 (15 % weniger). 8ead168 kann diesen Stand nicht laden
+
+# Kostenlose Probefassung (Fahrplan 8.6, 02.01.2027)
+## dorf.gd FASSUNG=probe VOLK=charcoal, Normal, Mittel, RAID=tot, 60 min, LEICHT=1, ein Lauf. Gewünscht: bleibt in der Bronzezeit, baut zu Ende, greift weiter an, und nie mit mehr
+## Leuten als die Eberleute im vollen Spiel zur selben Zeit (34:10 39:12 46:14 52:16 58:15, oben)
+Köhlerleute:	Zeitalter 2 nach 15,0 min, dabei bleibt es. Plan fertig vor Minute 25, danach kommt nur Ersatz für Gefallene. Angriffe 30:4 36:7 41:10 47:13 52:15 58:15, nur Keulen und Speere
+  Im vollen Spiel sind es bei ihnen 30:4 36:6 41:6 47:6 58:8, dann aber mit Pistolen. Ab Minute 25 fehlt ihnen an keiner Fünf-Minuten-Marke etwas für den nächsten Schritt. Was liegen
+  bleibt (Minute 60: 8500 Stein, 1000 Holz, 150 Bronze), ist kein Sparen: Der Stein fällt beim Graben nach Erz an, und was ihn bräuchte, kommt erst im nächsten Zeitalter
+Gerechnet, nicht gemessen:	Eberleute höchstens 15 Angreifer (12 Keulen, 6 Speere), Falkenleute höchstens 16 (4 Keulen, 10 Schleuderer, 6 Speere)

@@ -259,7 +259,6 @@ func _build_bench(parent: Control) -> void:
 	_name = _add_line(about, &"ColumnLabel")
 	_needs = _add_line(about, &"QuietLabel")
 	_problem = _add_line(about, &"QuietLabel")
-	_problem.add_theme_color_override("font_color", WindowFrame.MISSING)
 
 
 func _add_line(parent: Control, kind: StringName) -> Label:
@@ -445,6 +444,7 @@ func _describe() -> void:
 	var recipe_id: String = _pointed if not _pointed.is_empty() \
 		else _laid if _chosen.is_empty() or not _problem_of(_laid).is_empty() else _chosen
 	_name.visible = not recipe_id.is_empty()
+	_problem.add_theme_color_override("font_color", WindowFrame.QUIET if _is_full_only(recipe_id) else WindowFrame.MISSING)  # Orange hieße: Das fehlt dir noch
 	if recipe_id.is_empty():
 		_needs.text = GameData.say(HOW) + ("" if _grid_slots.back().visible else "\n\n" + GameData.say(MORE))
 		_problem.text = ""
@@ -469,6 +469,11 @@ func _problem_of(recipe_id: String) -> String:
 	return "" if recipe_id.is_empty() else Crafting.problem(_recipes[recipe_id], _station, _research, _buildings)
 
 
+## Probefassung: Braucht es eine Forschung, die es hier nie gibt?
+func _is_full_only(recipe_id: String) -> bool:
+	return _research != null and _research.is_full_only(int(_research.get_techs().get(_research.missing_tech(_recipes.get(recipe_id, {})), {}).get("age", 1)))
+
+
 ## Dasselbe kurz für die Kachel: welche Forschung fehlt, sonst welches Gebäude. Der ganze Satz steht beim Zeigen auf der Tafel.
 func _show_lock(recipe_id: String) -> void:
 	var recipe: Dictionary = _recipes[recipe_id]
@@ -480,7 +485,7 @@ func _show_lock(recipe_id: String) -> void:
 		# nicht das eigene Bild der Forschung: „Fackel“ mit einer Fackel daneben läse sich, als koste sie eine
 		(_locks[recipe_id].get_child(0) as TextureRect).texture = ItemSlot.icon_of(lacking) if tech.is_empty() else load("res://assets/ui/points.png")
 		(_locks[recipe_id].get_child(1).get_child(0) as Label).text = "Gebäude" if tech.is_empty() \
-			else "Im vollen Spiel" if _research.is_full_only(int(lacking.get("age", 1))) else "Forschung"
+			else "Im vollen Spiel" if _is_full_only(recipe_id) else "Forschung"
 
 
 ## Was gerade geht, steht vorn, dann, wofür nur Zutaten fehlen, zuletzt das Gesperrte. Nur beim Öffnen und Blättern: Sonst wanderten die Kacheln

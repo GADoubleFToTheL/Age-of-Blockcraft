@@ -7,7 +7,7 @@ signal menu_requested(action: String)  ## "again" = noch eine Partie, "menu" = z
 
 const WIDTH: float = 620.0
 const BUTTON := Vector2(380, 44)
-const AGE := Vector2(322, 0)  ## so breit ist am Ende der Probefassung das Feld eines Zeitalters; drei passen nebeneinander
+const AGE := Vector2(322, 0)  ## so breit ist am Ende der Probefassung das Feld eines Zeitalters
 
 var _title: Label
 var _text: Label
@@ -88,10 +88,9 @@ func show_demo_end(research: Research) -> void:
 		% Research.listed(range(1, research.age + 1).map(research.age_name))
 	for child: Node in _ages.get_children():
 		child.free()
-	var number: int = research.age + 1
-	while not research.age_data(number).is_empty():
-		_ages.add_child(_age_field(research.age_data(number)))
-		number += 1
+	for number: int in range(research.age + 1, research.age + 4):  # mehr als drei passen nicht nebeneinander
+		if not research.age_data(number).is_empty():
+			_ages.add_child(_age_field(research.age_data(number)))
 	_note.text = "Im vollen Spiel machst du mit diesem Spielstand genau hier weiter."
 	_note.visible = true
 	_show_parts(true)

@@ -2677,7 +2677,7 @@ msgstr "Cannon towers for your village"
 #. Satz · höchstens 58 Zeichen
 #. data/ages.json: powder_age.outlook.2.text
 msgid "Sieg durch das Große Portal"
-msgstr "Victory by the Great Portal"
+msgstr "Victory through the Great Portal"
 
 #. Name
 #. data/ai.json: nations.boar.name

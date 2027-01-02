@@ -96,6 +96,26 @@ func test_later_things_say_so() -> void:
 		assert_dict(GameData.load_json(path)).is_equal(JSON.parse_string(FileAccess.get_file_as_string(path)))
 
 
+## Auch beim Herstellen: Die Zeile sagt „Im vollen Spiel“ statt „Forschung“, und die Tafel sagt es leise. Orange hieße: Das fehlt dir noch.
+func test_recipes_of_the_full_game_say_so() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	for demo: bool in [true, false]:
+		Program.demo = demo
+		var window: InventoryWindow = auto_free(InventoryWindow.new())
+		add_child(window)
+		window.setup(Inventory.new(items, 9, 18), items)
+		window.setup_crafting(GameData.load_json(GameData.RECIPES_PATH), GameData.load_json(GameData.BUILDINGS_PATH), _village(LAST).research)
+		window.show_station("smithy")
+		window.open()
+		for recipe: String in ["iron_armor", "bronze_armor", ""]:
+			window._pointed = recipe
+			window._describe()
+			assert_object(window._problem.get_theme_color("font_color")).override_failure_message("%s, Probefassung: %s" % [recipe, demo]) \
+				.is_equal(WindowFrame.QUIET if demo and recipe == "iron_armor" else WindowFrame.MISSING)
+		assert_str((window._locks["iron_armor"].get_child(1).get_child(0) as Label).text).is_equal("Im vollen Spiel" if demo else "Forschung")
+		assert_str((window._locks["bronze_armor"].get_child(1).get_child(0) as Label).text).is_equal("Forschung")
+
+
 ## Das Große Portal kommt erst nach dem Ende: Kein Spielmodus darf es hier als Weg zum Sieg nennen.
 func test_no_mode_promises_what_never_comes() -> void:
 	var modes: Dictionary = GameData.load_json(GameData.MODES_PATH)
@@ -321,7 +341,7 @@ func test_everything_new_fits_the_smallest_screen(language: String, _test_parame
 		await get_tree().process_frame
 	assert_bool(screen.get_visible_rect().encloses(window._frame.get_global_rect())).override_failure_message("Endfenster: %s" % window._frame.get_global_rect()).is_true()
 	assert_int(window._ages.get_child_count()).is_equal(3)
-	assert_str(_words(window)).contains("Sieg durch das Große Portal" if language == "de" else "Victory by the Great Portal")
+	assert_str(_words(window)).contains("Sieg durch das Große Portal" if language == "de" else "Victory through the Great Portal")
 	window.free()
 	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
 	screen.add_child(menu)
