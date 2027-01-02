@@ -403,8 +403,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - **Von selbst** steht der neue Name auf Startbildschirm, Fenster, Programm, ZIP, im Bericht, in beiden Anleitungen und den Verkaufstexten. Beim ersten Start
   holt `Program.take_over` Spielstände, Einstellungen und Siege aus dem alten Ordner, nur als Kopie und nur einmal: Gibt es im neuen Ordner `saves`, ist es
   erledigt. Was nicht klappt, steht im Bericht und kommt beim nächsten Start. Solange etwas fehlt, liegt neben `saves` der Ordner `umzug`.
-- **Von Hand** bleibt: `tools/pruefen.sh` (die Testreihe `program` nennt jede Datei, in der der alte Name noch steht), bauen und mit
-  `bedienen_umzug.txt` durchspielen, den Schriftzug im Startbildschirm ansehen, in beiden Anleitungen den Strich unter der Überschrift auf die neue Länge
+- **Von Hand** bleibt: `tools/pruefen.sh` (die Testreihe `program` nennt jede Datei in Spiel und Werkzeugen, in der der alte Name noch steht), bauen
+  und mit `bedienen_umzug.txt` durchspielen, den Schriftzug im Startbildschirm ansehen, in beiden Anleitungen den Strich unter der Überschrift auf die neue Länge
   bringen und in der deutschen in Abschnitt 2 einen Satz zum neuen Namen schreiben, die Bilder mit Schriftzug für die Verkaufsseite neu machen.
 
 **Zeit und Pause**
