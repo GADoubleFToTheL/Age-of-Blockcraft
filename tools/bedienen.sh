@@ -9,9 +9,11 @@ export LANG=${LANG:-de_DE.UTF-8}  # Sprache des PCs, die zählt in der Verkaufsf
 export XDG_DATA_HOME=$O/nutzer; lege() { mkdir -p "$O/nutzer/$2/saves"; cp "$1" "$O/nutzer/$2/saves/slot_1.sav"; }
 [ -n "$STAND" ] && lege "$STAND" "$SPEICHER"  # STAND=<datei>: vorhandener Spielstand, ALTER_STAND=<datei>: einer von früher, als das Spiel noch anders hieß
 [ -n "$ALTER_STAND" ] && lege "$ALTER_STAND" "${FRUEHER:?In project.godot steht kein former_name}"
-cd "$T/bau/linux" || exit 1; x() { python3 "$P/tools/xctl.py" "$@"; }; n=0; rot=0
+cd "$T/bau/linux" || exit 1; PROG=(./*.x86_64)
+[ -n "$WINDOWS" ] && PROG=("$P/tools/wine.sh" "$(ls "$T"/bau/*/"$DATEI.exe")")  # WINDOWS=1: die Windows-Datei aus demselben Bau
+x() { python3 "$P/tools/xctl.py" "$@"; }; n=0; rot=0
 while read -r wort a b; do case $wort in
-	start) n=$((n+1)); m=0; ./*.x86_64 --windowed --resolution 1280x720 $a $b > "$O/lauf$n.log" 2>&1 & G=$!; sleep 14; x click 60 60; sleep 1;;
+	start) n=$((n+1)); m=0; "${PROG[@]}" --windowed --resolution 1280x720 $a $b > "$O/lauf$n.log" 2>&1 & G=$!; sleep 14; x click 60 60; sleep 1;;
 	klick) x click "$a" "$b"; sleep 1;; taste) x key "$a"; sleep 1;; halten) x hold "$a";; warte) sleep "$a";; zu) x close;;
 	bild) import -window root "$O/$a.png";; hart) kill -9 $G; wait $G 2>/dev/null; echo "Lauf $n: abgeschossen";;
 	ende) for _ in $(seq 40); do kill -0 $G 2>/dev/null || break; sleep 0.5; done
