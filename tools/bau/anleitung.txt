@@ -45,8 +45,8 @@ INHALT
 - Nebenan wohnt eines von drei Völkern, jedes sieht anders aus (Abschnitt 9).
   So siehst du es: Nimm als Zahl der Welt 1, 2 oder 3 und geh im Spiel dem
   Zeichen im Kompass nach, 160 Blöcke weit.
-- Deine eigene Hand ist neu gemalt, mit Fingern, Nähten und Falten.
-  So siehst du es: Wähle in der Schnellleiste ein leeres Feld.
+- Das Programm hat ein eigenes Zeichen: ein blaues Banner mit Pfeilspitze.
+  So siehst du es: Sieh im Ordner auf die Programmdatei, dann in die Taskleiste.
 - Abends gehen die Laternen an, nachts leuchten die Fenster der Schreibstube
   und des Steinhauses (ab Eisenzeit). Deine Leute behalten nachts ihre Farbe.
   So siehst du es: Zehn Minuten nach dem Start ist Abend, nach zwölf ist Nacht.

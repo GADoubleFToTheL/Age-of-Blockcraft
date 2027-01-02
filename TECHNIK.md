@@ -391,6 +391,11 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Datei bleiben, die Daten dahinter verrutschen nicht. Godots eigener Schalter (`application/modify_resources`) bleibt aus: Er lässt 24 x 24 weg und gibt
   dem Symbol einen leeren Namen, die Engine sucht es beim Start aber als `GODOT_ICON`. Firma und Urheber stehen nirgends, bis der Besitzer entscheidet.
   Wird die Datei später unterschrieben (Signatur), dann erst nach diesem Schritt.
+- **Windows nachgebaut:** Mit Wine läuft die echte Windows-Datei auch unter Linux, mit Bild, Maus und Tasten: `tools/wine.sh`, `WINDOWS=1` vor
+  `tools/bedienen.sh`. Am 02.01.2027 liefen so der Demo-Plan, die Leistungs-Probe samt Batch-Datei und alle 65 Testreihen. Rot werden dort nur Tests, die selbst
+  ein Linux-Werkzeug aufrufen: drei in `language` (`python3`), `test_the_guide_names_the_folder_of_the_game` in `program` (`bash`) und je einer in `options`
+  und `program`, der das Speichern mit einem Verweis nach `/proc` scheitern lässt. `save_world` braucht dort länger als die zwei Minuten von `tools/test.sh`.
+  Ein echtes Windows ersetzt das nicht: Grafiktreiber, Ton, Vollbild, zweiter Bildschirm und Virenscanner sieht hier niemand.
 - **Symbol und Startbild** liegen unverändert in den Spieldaten: Die Engine liest `icon.png`, `icon.ico` und `splash.png` selbst, bevor es Ressourcen gibt.
   Die beiden PNG stehen deshalb auf `importer="skip"`, sonst lägen sie doppelt darin. Die `.ico` kommt nur mit, weil sie im `include_filter` der Bau-Vorlage steht.
 - **Anleitung:** In der ZIP liegen `LIESMICH.txt` (`tools/bau/anleitung.txt`) und `README_EN.txt` (`tools/bau/anleitung_en.txt`), gleich gegliedert,
