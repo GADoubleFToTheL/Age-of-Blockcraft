@@ -1,7 +1,7 @@
 """Programm-Symbol und Startbild malen. Drei Motive stehen zur Wahl, eingebaut ist das Banner.
 
     python3 tools/malen/symbol.py                  malt das Banner nach assets/icon/ (zwei bis fünf Minuten)
-    python3 tools/malen/symbol.py turm             baut ein anderes Motiv ein: feuerstein, turm oder banner. Danach Godot mit --import starten
+    python3 tools/malen/symbol.py turm             baut ein anderes Motiv ein: feuerstein, turm oder banner
     python3 tools/malen/symbol.py --tafeln ORDNER  ändert nichts am Spiel: alle Motive in allen Größen und die Blindprobe zum Ansehen
 
 16, 24 und 32 sind von Hand auf die Bildpunkte gesetzt, 48 und 64 zeigen ein vereinfachtes Modell mit dickerem Umriss, ab 128 das volle.
