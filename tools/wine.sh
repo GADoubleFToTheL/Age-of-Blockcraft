@@ -2,6 +2,7 @@
 # wine.sh [<programm.exe>] [schalter …]: ein Windows-Programm unter Linux starten. Einmal nötig: apt-get install --no-install-recommends wine64
 # Steht vorn keine .exe, läuft die Windows-Fassung der Engine. So prüfen die Testreihen unter „Windows“:
 #   GODOT_PATH=$PWD/tools/wine.sh tools/test.sh save options
+# Sprache des PCs: LANG=de_AT.UTF-8 davor. Dafür, und für Umlaute in Ordnernamen, einmal nötig: localedef -i de_AT -f UTF-8 de_AT.UTF-8
 # Jeder XDG_DATA_HOME ist ein eigener PC, %APPDATA% liegt genau dort. Die 700 MB Windows-Dateien in $T/wine teilen sich alle.
 # Wine 9 stürzt mit unserer vollen Umgebung ab, und mit dinput8 (Gamepads), sobald Godot es lädt: darum „env -i“ und „dinput8=“.
 . "$(dirname "$0")/umgebung.sh"; G=$T/wine; N=${XDG_DATA_HOME:=$T/wine_nutzer}; PC=$N/wine; ICH=drive_c/users/$(id -un)
