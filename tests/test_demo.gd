@@ -102,7 +102,8 @@ func test_later_things_say_so() -> void:
 ## Spiel, der schon so weit ist, sieht sie wie dort.
 func test_the_magic_page_is_only_to_look_at() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
-	for case: Array in [[true, LAST, "Runenkunde", "Ab Eisenzeit, im vollen Spiel"], [true, LAST + 1, "Als Nächstes: Runenkunde", "Braucht Eisenwerkzeug"], [false, LAST, "Als Nächstes: Runenkunde", "Ab Eisenzeit"]]:
+	for case: Array in [[true, LAST, "Runenkunde", "Ab Eisenzeit, im vollen Spiel"], [true, LAST + 1, "Als Nächstes: Runenkunde", "Braucht Eisenwerkzeug"],
+			[false, LAST, "Als Nächstes: Runenkunde", "Ab Eisenzeit"]]:
 		Program.demo = case[0]
 		var tree: ResearchTree = auto_free(ResearchTree.new())
 		tree.magic = true
