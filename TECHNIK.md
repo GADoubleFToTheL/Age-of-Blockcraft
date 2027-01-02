@@ -422,7 +422,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - `fog_aerial_perspective` hilft nicht gegen Hügel, die vor dem Himmel stehen: Es nimmt ein unscharfes Bild des ganzen Himmels, sie bleiben als hellere Umrisse stehen.
 - `source_color` wirkt bei globalen Shader-Werten nicht. Farben also schon umgerechnet hineingeben: `color.srgb_to_linear()`.
 - Umgebungslicht ist eine feste Farbe, nicht der Himmel: Sonst ist Stein im Schatten hellblau. Was nur ohne Sonne dunkler sein soll, gehört im Shader in
-  `AO` (so die festen Seitenhelligkeiten der Blöcke, `side_light` in `assets/blocks/patches.gdshaderinc`; beim Laub gehen sie über 1, denn dort scheint der Himmel durch, und an zwei Seiten jedes Stamms, sonst sieht man im Schatten der Krone seine Kante nicht; in der Karte nachts an allen Seiten der Bäume). Das trifft allein das Umgebungslicht, Sonne und Lampen zeichnen ihre Kanten selbst.
+  `AO` (so die festen Seitenhelligkeiten der Blöcke, `side_light` in `assets/blocks/patches.gdshaderinc`; beim Laub gehen sie über 1, denn dort scheint der Himmel durch, und an zwei Seiten jedes Stamms, sonst sieht man im Schatten der Krone seine Kante nicht). Das trifft allein das Umgebungslicht, Sonne und Lampen zeichnen ihre Kanten selbst.
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Jedes Bild hat eine gerade Zahl
   von Fassungen oder genau eine, zusammen höchstens 256 (`variants[256]` in `assets/blocks/blocks.gdshader`), belegt sind 157.
   `water.png` und `glass.png` zählen nicht mit: Sie sind durchsichtig,
@@ -456,6 +456,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   rundum in zwei Bilder (`roof_image` und `tree_image` in `block_library.gd`), und eine zweite Fassung der Shader für Blöcke und Blattballen (`#ifdef MAP`,
   `map.gdshaderinc`) sieht nach, ob hinter dem Baum eines steht. Entschieden wird je Baum und nicht je Bildpunkt, sonst bleiben Fetzen und Stummel stehen. Das geht, weil jeder Baum der
   Welt in seinem eigenen 8×8-Feld steht; selbst gesetzte Stämme und Blätter bleiben sichtbar. Zwei Fassungen, damit die Figur dafür nichts bezahlt.
+  Nachts bekommt ein Baum dort sein Mondlicht ohne Rücksicht auf Schatten und Neigung (`tree_light`, `light()`): oben voll, an den Seiten gut die Hälfte. Im eigenen Schatten wäre er schwarz.
   Was ein Baum ist, sagt `"plant"` in `data/blocks.json`; ein Klick geht durch alle diese Blöcke hindurch (`through_trees` bei `raycast`).
 - Bilder der Gegenstände und Fähigkeiten: 256 breit, gezeigt mit 20 bis 80 Punkten. Darum brauchen neue Bilder in ihrer `.import`-Datei
   `mipmaps/generate=true`, sonst flimmern feine Linien (Test `data`, auch für `assets/ui/`). Für Bilder auf Modellen gilt dasselbe (Test `models`): Godot liest neue ohne ein.

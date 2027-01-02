@@ -7,6 +7,9 @@ uniform vec2 roofs_corner; // Blocksäule des ersten Bildpunkts
 global uniform float map_lamp; // so viel heller als nachts steht die Karte in der Dämmerung
 
 varying vec3 ground; // das Blau an dieser Stelle, setzt fragment()
+varying vec2 tree_by_night; // rechts: 1 = Stamm oder Laub bei Nacht, oben: 1 = dort eine Oberseite, setzt fragment() mit tree_light()
+
+vec2 tree_light(vec3 side) { return vec2(smoothstep(0.42, 0.55, night_grey), step(0.5, side.y)); } // erst wenn der Mond scheint: Unter der tiefen Abendsonne glühten die Kronen
 
 // cube: Mitte eines Blocks von Stamm oder Krone, eye: die Kamera. Entschieden wird je Baum: Er ist ganz da oder ganz weg, auch sein Schatten. Je Bildpunkt blieben Fetzen und Stummel stehen
 bool in_the_way(vec3 cube, vec3 eye) {
@@ -42,5 +45,9 @@ vec3 blue_of(vec3 paint) {
 // Fackeln warme Inseln in der Nacht
 void light() {
 	vec3 own = LIGHT_IS_DIRECTIONAL ? sqrt(ground) : pow(ground, vec3(1.25)) * map_lamp;
-	DIFFUSE_LIGHT += max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION * LIGHT_COLOR / PI / own;
+	float lit = max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION;
+	if (LIGHT_IS_DIRECTIONAL) { // im eigenen Schatten wäre eine Krone ein schwarzes Loch in der Wiese und oben so hell wie diese
+		lit = mix(lit, mix(0.56 + 0.25 * dot(NORMAL, LIGHT), 1.0, tree_by_night.y), tree_by_night.x);
+	}
+	DIFFUSE_LIGHT += lit * LIGHT_COLOR / PI / own;
 }

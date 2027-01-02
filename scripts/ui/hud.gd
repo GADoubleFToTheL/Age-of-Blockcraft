@@ -12,6 +12,7 @@ const NEWS_SECONDS: float = 4.0  ## ab so lang ist eine Meldung eine Nachricht u
 const HELLO_SECONDS: float = 10.0  ## so lange steht die Begrüßung des Volks nebenan
 const LEVEL_SECONDS: float = 5.0  ## so lange hängt das Tuch zum Aufstieg, dann blendet es aus
 const CAMP_SECONDS: float = 3.0  ## so lange nach einem Treffer gilt dein Hauptlager als angegriffen
+const HERE: int = 10  ## näher sind Angreifer schon da, dann sagt eine Entfernung nichts mehr
 const HOME: float = 40.0  ## erst ab so vielen Blöcken zeigt der Kompass zu ihm: Näher siehst du es selbst
 const CLOCK_SIZE: int = 20  ## Schrift der Uhr eines Portals …
 const CLOCK_GROWS: Array[int] = [36, 28]  ## … und so groß wird sie zum Schluss, die eigene und die des Gegners
@@ -407,7 +408,7 @@ static func _nearest_raider(raid: Array[Node3D], from: Vector3) -> Node3D:
 	return Combat.nearest(raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier)), from, INF)
 
 
-## Hängt da, solange Angreifer unterwegs sind: wie viele noch leben und wie weit der nächste weg ist. Schlagen sie auf dein Hauptlager ein, steht
+## Hängt da, solange Angreifer unterwegs sind: wie viele noch leben und wie weit der nächste weg ist, bis er da ist. Schlagen sie auf dein Hauptlager ein, steht
 ## statt der Zahl das da, denn fällt es, ist oft das Spiel verloren. Die Alarmglocke läutet, wenn das Tuch erscheint (auch nach dem Laden mitten in
 ## einem Angriff), und noch einmal beim ersten Treffer am Hauptlager.
 func _warn_of_raid(raid: Array[Node3D], from: Vector3) -> void:
@@ -419,10 +420,10 @@ func _warn_of_raid(raid: Array[Node3D], from: Vector3) -> void:
 		var is_hit: bool = is_instance_valid(camp) and camp.health < camp.max_health and camp.calm < CAMP_SECONDS
 		_raid_cloth.say(GameData.say("Hauptlager in Gefahr!") if is_hit
 			else GameData.say("Angriff! %d %s") % [count, GameData.say("Soldat" if count == 1 else "Soldaten")],
-			"%d %s" % [blocks, GameData.say("Block" if blocks == 1 else "Blöcke")])
+			"" if blocks < HERE else "%d %s" % [blocks, GameData.say("Blöcke")])
 		if not _raid_cloth.visible or is_hit and not _camp_was_hit:
 			Sounds.ui("raid")
-			Program.note("%s, %s" % [_raid_cloth.text, _raid_cloth.number.text])
+			Program.note("%s (%d)" % [_raid_cloth.text, blocks])
 		_camp_was_hit = _camp_was_hit or is_hit
 	else:
 		_camp_was_hit = false

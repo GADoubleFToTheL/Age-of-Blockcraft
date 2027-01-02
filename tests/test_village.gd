@@ -111,6 +111,9 @@ func test_the_compass_points_where_you_look() -> void:
 	at.call(Vector3.ZERO, north, [Vector3(80, 0, -9), Vector3(3, 0, 80), Vector3(9, 0, 80), Vector3(80, 0, -8)])  # am Rand drängeln sich vier
 	var places: Array = compass.places().map(func(place: Dictionary) -> float: return place["x"])
 	assert_float(places.max() + Compass.SIGN / 2.0).is_less_equal(compass.size.x)
+	var last: Dictionary = compass.places().filter(func(place: Dictionary) -> bool: return place["side"] == 1)[0]  # Ein Buchstabe unter seinem Pfeil fehlt, gleich daneben steht er
+	assert_array([0.0, 30.0, 39.0, 41.0, -23.0, -25.0].map(func(beside: float) -> bool: return Compass.covers(last, last["x"] + beside))) \
+		.is_equal([true, true, true, false, true, false])
 	places.sort()
 	for i: int in 3:
 		assert_float(places[i + 1] - places[i]).is_greater(Compass.SIGN)

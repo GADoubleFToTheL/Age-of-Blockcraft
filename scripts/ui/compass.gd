@@ -90,6 +90,11 @@ func _free_place(x: float, side: int, taken: Array[Dictionary]) -> float:
 	return x
 
 
+## Läge ein Buchstabe bei x unter diesem Zeichen? Am Rand gehört sein Pfeil dazu.
+static func covers(place: Dictionary, x: float) -> bool:
+	return absf(place["x"] + place["side"] * 8.0 - x) < 24.0 + absf(place["side"]) * 8.0
+
+
 func _x_of(angle: float) -> float:
 	return size.x / 2.0 + angle / VIEW * (size.x / 2.0 - EDGE)
 
@@ -105,7 +110,7 @@ func _draw() -> void:
 			continue
 		var color := Color(WindowFrame.QUIET, fade * (0.9 if i % 6 == 0 else 0.55))
 		draw_rect(Rect2(x - 1.0, 5.0, 2.0, 7.0 if i % 6 == 0 else 4.0), color)
-		if i % 6 == 0 and not all.any(func(place: Dictionary) -> bool: return absf(place["x"] - x) < 24.0):
+		if i % 6 == 0 and not all.any(func(place: Dictionary) -> bool: return covers(place, x)):
 			_write(letters[i / 6], Vector2(x, 27.0), &"ColumnLabel", 18, Color(WindowFrame.TEXT, fade))
 	var taken: Array[Vector2] = []  # von wo bis wo unten schon etwas steht; wer später kommt, lässt seine Zahl weg
 	for place: Dictionary in all:

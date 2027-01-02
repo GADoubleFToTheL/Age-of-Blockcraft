@@ -395,6 +395,11 @@ func test_player_is_warned_while_a_raid_is_on() -> void:
 		hud._camp_was_hit = false
 		hud._process(0.0)
 		assert_bool(warning.text == "Hauptlager in Gefahr!").is_equal(calm == 1.0)
+	for away: int in [10, 9]:  # Sind sie da, steht keine Entfernung mehr dabei
+		focus.global_position = far.global_position + Vector3(away, 0, 0)
+		hud._process(0.0)
+		assert_bool(warning.number.visible).is_equal(away == 10)
+	focus.global_position = Vector3(200, 0, 0)
 	far.take_damage(999.0)
 	hud._process(0.0)
 	assert_bool(warning.visible).is_false()

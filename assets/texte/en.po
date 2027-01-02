@@ -433,11 +433,6 @@ msgstr "soldier"
 msgid "Soldaten"
 msgstr "soldiers"
 
-#. Wort · Entfernung: „1 Block“
-#. scripts/ui/hud.gd: _warn_of_raid
-msgid "Block"
-msgstr "block"
-
 #. Wort · Entfernung: „12 Blöcke“
 #. scripts/ui/hud.gd: _warn_of_raid
 msgid "Blöcke"

@@ -92,10 +92,11 @@ void fragment() {
 			vec3 earth = textureGrad(pictures, earth_at, dx, dy).rgb;
 			earth *= corner * patch_tint(patch, earth) * luck;
 			earth *= mix(0.78, 1.0, smoothstep(0.5, 0.72, wear)) * (0.88 + 0.24 * spot); // am Rand steht das Gras höher als die Erde
-			paint *= mix(vec3(1.0), vec3(1.10, 0.92, 0.76), smoothstep(0.10, 0.45, wear)); // vorher legen sich die Halme und werden gelb
+			float tired = smoothstep(0.10, 0.45, wear);
+			paint *= mix(vec3(1.0), vec3(1.10, 0.92, 0.76), tired); // vorher legen sich die Halme und werden gelb
 			paint = mix(paint, earth, bare);
 			relief = mix(relief, textureGrad(reliefs, earth_at, dx, dy), bare);
-			trodden = mix(trodden, EARTH_AT_NIGHT, bare * smoothstep(0.1, 0.45, night_grey));
+			trodden = mix(trodden, EARTH_AT_NIGHT, tired * smoothstep(0.1, 0.45, night_grey)); // schon ab den gelben Halmen, sonst liegt um jede Erde ein roter Saum
 		}
 	}
 #ifdef MAP
@@ -121,6 +122,8 @@ void fragment() {
 	SPECULAR = 0.3;
 	FOG = haze(place - CAMERA_POSITION_WORLD);
 #ifdef MAP
+	AO = max(AO, 0.6); // von oben wäre jede Grube sonst ein schwarzes Loch
+	tree_by_night = plants[first] > 0 ? tree_light(side) : vec2(0.0);
 	ground = blue_of(clean);
 	ALBEDO *= ground;
 	ground *= pow(trodden, vec3(0.4)); // im Schein der Lampen nur halb: ganz ohne Rot wäre die Erde dort so grün wie das Gras

@@ -86,6 +86,7 @@ void fragment() {
 		vec3 color = paint.rgb * patch_tint(patch, paint.rgb);
 #ifdef MAP
 		ground = blue_of(color);
+		tree_by_night = tree_light(leaf);
 		ALBEDO = block_by_night(color) * ground;
 #else
 		ALBEDO = by_night(color);
