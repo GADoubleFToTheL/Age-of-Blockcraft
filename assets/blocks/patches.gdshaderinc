@@ -10,11 +10,14 @@ float patch_at(vec3 at) {
 // So hell ist eine Seite im Umgebungslicht; Sonne und Lampen zeichnen ihre Kanten selbst. Durch Laub scheint der Himmel: Seine Seiten sind heller und einander
 // ähnlicher, sonst wäre eine Krone im Schatten eine einzige dunkle Masse und in der Sonne ein Schachbrett. In der Karte bleibt sie dunkel, dort zählen die Häuser
 float side_light(vec3 side, int plant) {
-#ifndef MAP
+	float usual = abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0;
+#ifdef MAP
+	if (plant > 0 && side.y < 0.5) { return mix(usual, 1.6, 1.8 * night_grey); } // nachts klafften sonst schwarze Löcher in den Kronen
+#else
 	if (plant == 1 && abs(side.z) > 0.5) { return 1.25; } // im Schatten der Krone lägen sonst beide Seiten eines Stamms gleich dunkel da, wie ein Brett
 	if (plant == 2) { return side.y > 0.5 ? 1.4 : side.y < -0.5 ? 0.85 : 1.3; }
 #endif
-	return abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0;
+	return usual;
 }
 
 // So weit draußen sucht Laub nach Schatten (LIGHT_VERTEX). Sonst verdunkelt jeder vorstehende Block den daneben, und die Krone zerfällt in ein Schachbrett
