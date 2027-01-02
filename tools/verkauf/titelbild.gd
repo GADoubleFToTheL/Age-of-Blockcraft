@@ -35,6 +35,7 @@ class Driver extends "res://_schau/helfer.gd":
 	const ROT := "#d8392c"
 	const WASSER := -6  # so hoch steht der Fluss
 	## Jede Gruppe liegt auf ihrer eigenen Ebene: So bekommt sie ihr eigenes Licht und ihr eigenes Foto.
+	const ALLES := 0xFFFFF  # Ein Licht gilt nur, wenn die Kamera auch seine eigene Ebene sieht: ohne das hier stünde jede Gruppe im Dunkeln
 	const EBENEN := {"himmel": 0, "land": 1 << 12, "volk": 1 << 11, "rote": 1 << 10, "held": 1 << 9}
 
 	## Szenen. kamera: [Neigung nach oben, Blickfeld (Grad hoch)], burg: [s, d, Höhe ihres Hügels, so viel warmes Licht von vorn], himmel: [Stand der Wolken (0 bis 1), dort steht die Glut (Grad nach rechts)], dunst: [ab, bis], hang: [ab so viel s steigt er links, rechts an, ab so viel d links, rechts, höchstens so hoch rechts], held: [s, d, blick, Schwert vor oder hoch], anfuehrer: [s, d, blick, um so viel angehoben],
@@ -81,7 +82,7 @@ class Driver extends "res://_schau/helfer.gd":
 		for n: Node in _b.get_children(): if n is Node3D: _gruppe(n, "land")
 		_licht(s["himmel"], s["dunst"]); _strahler(Vector2(225, 24), "#ffc07a", s["burg"][3], EBENEN["land"])
 		var held: Figure = _figur("warrior", s["held"][0], s["held"][1], s["held"][2], BLAU, "", "iron_sword", 1.95)
-		_haltung(held, {"arm-left": Vector3(-20, 0, 18), "leg-left": Vector3(-16, 0, 0), "leg-right": Vector3(14, 0, 0), "torso": Vector3(2, 6, 0), "head": Vector3(3, -4, 2)})
+		_haltung(held, {"arm-left": Vector3(-80, -26, 0), "leg-left": Vector3(-16, 0, 0), "leg-right": Vector3(14, 0, 0), "torso": Vector3(2, 6, 0), "head": Vector3(3, -4, 2)})  # die freie Faust geballt vor der Brust
 		if s["held"][3] == "vor": _haltung(held, {"arm-right": Vector3(-64, 0, -44)}); _klinge(held, Vector3(-0.38, 1.0, 0.1))
 		else: _haltung(held, {"arm-right": Vector3(-158, 0, -20)}); _klinge(held, Vector3(-0.35, 1.0, 0.0))
 		_gruppe(held, "held")
@@ -100,7 +101,7 @@ class Driver extends "res://_schau/helfer.gd":
 	func _buehne() -> void:
 		if _b != null: _b.free()
 		_b = SubViewport.new(); _b.own_world_3d = true; _b.msaa_3d = Viewport.MSAA_4X; _b.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA; _b.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(_b)
-		_sonne = DirectionalLight3D.new(); _sonne.shadow_enabled = true; _sonne.shadow_blur = 1.5; _sonne.directional_shadow_max_distance = 90.0; _b.add_child(_sonne)
+		_sonne = DirectionalLight3D.new(); _sonne.shadow_enabled = true; _sonne.shadow_blur = 1.5; _sonne.directional_shadow_max_distance = 90.0; _sonne.layers = ALLES; _b.add_child(_sonne)
 		RenderingServer.directional_shadow_atlas_set_size(8192, true)
 		var w := WorldEnvironment.new(); w.environment = load("res://assets/sky/environment.tres").duplicate(true); _b.add_child(w); _welt = w.environment; _welt.fog_enabled = true
 		_kamera = Camera3D.new(); _kamera.far = 900.0; _b.add_child(_kamera); _kamera.current = true
@@ -115,11 +116,11 @@ class Driver extends "res://_schau/helfer.gd":
 			var c: Color = Color.html(w[1]).srgb_to_linear(); RenderingServer.global_shader_parameter_set(w[0], Vector3(c.r, c.g, c.b))
 		for w: Array in [["sun_glow", Color("#ffa64a").srgb_to_linear()], ["sun_glow_size", 0.38], ["sun_place", Daylight.direction(Vector2(himmel[1], 2.0))], ["cave_light", 1.0], ["cloud_drift", Vector2(himmel[0], 0.0)]]:
 			RenderingServer.global_shader_parameter_set(w[0], w[1])
-		_strahler(Vector2(70, 30), "#8f9cff", 0.55, EBENEN["held"] | EBENEN["volk"]); _strahler(Vector2(205, 30), "#ffe2c0", 0.35, EBENEN["held"])
+		_strahler(Vector2(70, 30), "#8f9cff", 0.55, EBENEN["held"] | EBENEN["volk"]); _strahler(Vector2(205, 26), "#ffd3a0", 0.6, EBENEN["held"])
 		_strahler(Vector2(335, 24), "#ff8a3c", 1.5, EBENEN["rote"]); _strahler(Vector2(200, 40), "#b9a0e0", 0.15, EBENEN["rote"]); _strahler(Vector2(325, 22), "#ffb060", 0.9, EBENEN["volk"])
 
 	func _strahler(richtung: Vector2, farbe: String, kraft: float, maske: int) -> void:
-		var l := DirectionalLight3D.new(); l.light_color = Color.html(farbe); l.light_energy = kraft; l.light_cull_mask = maske; l.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+		var l := DirectionalLight3D.new(); l.light_color = Color.html(farbe); l.light_energy = kraft; l.light_cull_mask = maske; l.layers = maske; l.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 		_b.add_child(l); l.basis = Basis.looking_at(-Daylight.direction(richtung))
 
 	# --- Land und Dorf ------------------------------------------------------------------------------------------------
@@ -194,6 +195,7 @@ class Driver extends "res://_schau/helfer.gd":
 	## Was eine Figur aus der Menge tut; die Nummer sorgt dafür, dass nicht alle gleich stehen.
 	func _stelle(f: Figure, was: String, nummer: int) -> void:
 		var z: float = fmod(nummer * 0.618, 1.0) - 0.5; _spiele(f, "walk", 0.1 + 0.35 * (z + 0.5)); (f.find_child("head", true, false) as Node3D).rotation_degrees += Vector3(-3.0, 10.0 * z, 4.0 * z)
+		var bein: Array = ["leg-left", "leg-right"] if nummer % 2 == 0 else ["leg-right", "leg-left"]; _haltung(f, {bein[0]: Vector3(13.0 + 8.0 * z, 0, 0), bein[1]: Vector3(-3, 0, 0)})  # kleiner Schritt: Ein hoch gehobenes Bein zeigt von unten nur eine schwarze Sohle
 		match was:
 			"ruft":
 				_haltung(f, {"arm-right": Vector3(-146.0 + 24.0 * z, 0, -16.0 - 8.0 * z)})
@@ -234,6 +236,7 @@ class Driver extends "res://_schau/helfer.gd":
 	# --- Aufnehmen ----------------------------------------------------------------------------------------------------
 	func _gruppe(n: Node3D, name_: String) -> void:
 		for x: Node in [n] + n.find_children("*", "GeometryInstance3D", true, false): if x is GeometryInstance3D: x.layers = 1 | EBENEN[name_] | (x.layers & Figure.GROUND_LAYER)
+		for x: Node in n.find_children("*", "Light3D", true, false): x.layers = ALLES
 
 	## Alles außer dem Himmel wird ohne Himmel aufgenommen (durchsichtiger Grund), alles eine Stufe dunkler: So bleiben die Lichter heil, kapseln.py hellt wieder auf.
 	func _aufnehmen(name_: String, groesse: Vector2i, kamera: Array) -> void:
@@ -242,5 +245,6 @@ class Driver extends "res://_schau/helfer.gd":
 		var leer: Environment = _welt.duplicate(); leer.background_mode = Environment.BG_CLEAR_COLOR
 		for e: String in EBENEN:
 			_b.transparent_bg = e != "himmel"; _kamera.environment = leer if e != "himmel" else null; _kamera.cull_mask = EBENEN[e]
+			_kamera.far = _welt.fog_depth_end * 0.55 if e == "land" else 900.0  # dahinter ist das Land ganz im Dunst, übrig blieben nur feine dunkle Umrisse
 			for i: int in 2: _b.render_target_update_mode = SubViewport.UPDATE_ONCE; RenderingServer.force_draw(); await get_tree().process_frame
 			_b.get_texture().get_image().save_png("%s/%s_%s.png" % [ziel, name_, e])
