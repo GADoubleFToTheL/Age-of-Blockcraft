@@ -2,6 +2,12 @@
 ==================================
 Diese Anleitung auf Deutsch: LIESMICH.txt
 
+@PROBE@THIS IS THE DEMO
+@PROBE@You get the complete Stone Age and Bronze Age: every class, every game mode,
+@PROBE@and no time limit. The demo ends before the Iron Age. Whatever this guide
+@PROBE@says about the Iron Age and beyond is in the full game. The full game finds
+@PROBE@your saves on the same PC by itself, and you pick up right where you left off.
+@PROBE@
 1. GETTING STARTED
 ------------------
 1. Unzip the file: right-click it and choose "Extract All...". Don't start the

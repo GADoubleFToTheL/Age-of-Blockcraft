@@ -484,7 +484,10 @@ func test_every_page_of_the_menu_fits_the_smallest_screen(language: String, _tes
 	assert_vector(get_window().min_size).is_equal(MainMenu.SMALLEST_WINDOW)
 	menu._show_home()  # jetzt mit dem Hinweis
 	assert_int(menu._home.find_children("*", "Button", true, false).size()).is_equal(7)
-	await _check_home(menu)
+	for demo: bool in [true, false]:  # in der Probefassung stehen zwei Zeilen mehr da
+		Program.demo = demo
+		menu._show_home()
+		await _check_home(menu)
 	var hint: Label = menu._home.find_children("*", "Label", true, false).filter(func(label: Label) -> bool: return label.text.contains("in einem Bericht"))[0]
 	hint.text = "Der Bericht vom letzten Mal: bericht.log"  # wie nach „Bericht-Ordner öffnen“: Die Tafel wird so klein wie ihr Text
 	for i: int in 2:

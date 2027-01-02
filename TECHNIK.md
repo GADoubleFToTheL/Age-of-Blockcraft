@@ -124,6 +124,16 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Für den Sieg zählt der leichteste Schwierigkeitsgrad, auf dem die Partie lief (`_easiest`, im Stand unter `end`). `Wins` merkt sich je Klasse die gewonnenen in
   `user://siege.cfg`, unabhängig von den Spielständen; ein gewonnener Stand trägt sich beim Laden nach. Tests setzen `Wins.path`. In den Kopfdaten
   steht dann `"won"`, damit schon das Ladebild kein Ziel mehr nennt (`GameMode.goal_text`).
+- **Probefassung:** dasselbe Spiel, das vor einem Zeitalter endet. `Program.demo` ist der eine Schalter, gesetzt vom Bau (Merkmal `probe`, `tools/bauen.sh probe`), in Tests
+  von Hand, in Drehbüchern mit `FASSUNG=probe` vor `tools/schauen.sh`. Das letzte spielbare Zeitalter trägt `"demo_ends"` in `data/ages.json`, sonst steht die Grenze nirgends.
+  `Research.is_full_only(nummer)` sagt, ob man ein Zeitalter hier nie erreicht, `from_age` nennt es dem Spieler („Ab Eisenzeit, im vollen Spiel“). `advance` lehnt dort ab, ohne
+  etwas abzuziehen, `ResearchTree` meldet `demo_ended`, und `EndWindow.show_demo_end` zeigt je späterem Zeitalter drei kurze Zeilen mit Bild (`"outlook"` in `ages.json`).
+  - Was ein Eintrag in `data/` dort anders sagt, steht bei ihm unter `"demo"`, zum Beispiel ein Modus ohne das Große Portal: `GameData.load_json` legt es darüber.
+    Nennt ein neuer Text etwas Späteres, braucht er das auch.
+  - Ziele, die nie zu schaffen wären, lässt `GoalsWindow.setup` weg, Schritte des Gegners `AiVillage.configure`: Für einen offenen Schritt legt er alles zurück, er baute
+    sonst nie mehr etwas. Soldaten als Ersatz hängt `"plan_more"` beim Volk unter `"demo"` an. `tests/test_demo.gd` spielt jeden Plan auf jeder Stufe durch.
+  - Beide Fassungen benutzen denselben Ordner und dieselben drei Plätze, darum findet das volle Spiel die Stände von selbst. Ein Stand mit späterem Zeitalter läuft auch
+    in der Probefassung weiter, nur höher geht es dort nicht. `tests/saves/probefassung.sav` ist ein echter von dort.
   „Noch eine Partie auf …“ gibt Modus und Schwierigkeitsgrad (`World._next_grade`) über `GameSession.next` an den Startbildschirm, der dann gleich nach der Klasse fragt.
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
 - **Boden laden:** vier Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes eigene Lager und die
@@ -280,7 +290,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/einrichten.sh [bau]` | holt Godot, mit `bau` auch die Bau-Vorlagen |
 | `tools/test.sh data research` | einzelne Testreihen, wenige Sekunden |
 | `tools/pruefen.sh` | alles: einlesen, alle Tests, Spielstart. Letzte Zeile GRÜN oder ROT |
-| `tools/schauen.sh <name> <treiber.gd>` | das Spiel mit einem kleinen Treiber starten und Bilder machen (Vorlage `tools/schau/beispiel.gd`). Höchstens drei Läufe mit Bild gleichzeitig, weitere warten von selbst: Jeder braucht zwei Gigabyte |
+| `tools/schauen.sh <name> <treiber.gd>` | das Spiel mit einem kleinen Treiber starten und Bilder machen (Vorlage `tools/schau/beispiel.gd`), mit `FASSUNG=probe` davor wie in der Probefassung. Höchstens drei Läufe mit Bild gleichzeitig, weitere warten von selbst: Jeder braucht zwei Gigabyte |
 | `ORTE="wiese,-144,-160,120,-8" tools/schauen.sh <name> tools/schau/land.gd 900` | Landschaft ohne Spiel: Stellen (x, z, Blick, Neigung, Höhe) einer Welt (`ZAHL`) zu mehreren Zeiten (`ZEITEN="0.35 0.67 0.86"`), aus Augenhöhe oder wie in der Karte |
 | `tools/schauen.sh <name> tools/schau/bloecke.gd` | acht feste Blicke auf die Block-Bilder (Landschaft, nah, Musterwand, Grube, Wald, Karte, Flächen, Dorf), einzelne mit `BLICKE="2 3"` |
 | `EXTRA="--language en" tools/schauen.sh <name> tools/schau/sprache.gd 900` | jede Seite und jedes Fenster einmal auf Englisch, mit `PROBE=1` in der Probe-Übersetzung. Nennt, was ohne Übersetzung dasteht („OHNE KLAMMERN“) und was über seinen Knopf oder sein Fenster ragt („ZU LANG“). Einzelne Bilder mit `BLICKE="13 18"` |
@@ -309,9 +319,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/bau/welt/karten.py 1 2 3` | Landkarten der Welten 1, 2 und 3 ohne das Spiel, dieselbe Rechnung wie `LandGenerator`, nur ohne Fels am steilen Hang, ausgefranste Stufen und zugeschüttete Pfützen. Rot ist die erste Richtung des Gegners. Taugt sie nicht, wohnt er im Spiel woanders (`find_enemy`) |
 | `python3 tools/malen/messen.py [namen]` | Kontrast, Wiederholung und Ränder der Block-Bilder in Zahlen |
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
-| `tools/bauen.sh [verkauf] [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer. Ohne `verkauf` wird es eine Testfassung (siehe „Berichte und Beenden“) |
+| `tools/bauen.sh [verkauf] [probe] [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer. Ohne `verkauf` wird es eine Testfassung (siehe „Berichte und Beenden“), mit `probe` die kostenlose Probefassung. Jeder Bau ersetzt den vorigen: Wer beide Fassungen braucht, nimmt die erste ZIP vorher heraus |
 | `<Spiel> … -- --leistung` | Leistungs-Probe (`scripts/world/benchmark.gd`, in der ZIP über `Leistung_testen.bat`): drei feste Szenen, zwei bis fünf Minuten, Ergebnis als Textdatei neben dem Spiel. Geprüft mit `tools/bau/bedienen_leistung.txt` |
-| `tools/bedienen.sh <name> <schritte.txt>` | die gebaute Fassung mit Maus und Tasten bedienen (Schritte in `tools/bau/`), `STAND=<datei.sav>` legt vorher einen Spielstand auf Platz 1. `bedienen_absturz.txt` schießt das Spiel ab und prüft den Hinweis danach |
+| `tools/bedienen.sh <name> <schritte.txt>` | die gebaute Fassung mit Maus und Tasten bedienen (Schritte in `tools/bau/`), `STAND=<datei.sav>` legt vorher einen Spielstand auf Platz 1, für `bedienen_probe.txt` `tests/saves/probefassung.sav`. `bedienen_absturz.txt` schießt das Spiel ab und prüft den Hinweis danach |
 
 ## Fallen
 **Spielstände**
@@ -367,9 +377,11 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - **Zwei Fassungen:** Zum Ausprobieren gibt es immer die **Testfassung**. In ihr steckt das Editor-Programm, das jeden Skriptfehler prüft: Das Spiel
   läuft weiter, der Bericht nennt Datei, Zeile und Aufrufkette. Die **Verkaufsfassung** (`tools/bauen.sh verkauf`) ist kleiner und prüft nichts: Ein
   Fehler wird stumm übergangen oder beendet das Spiel, die Skriptzeile steht nirgends. Vor dem Verkauf muss deshalb mit ihr noch einmal alles bedient werden.
+  Beide gibt es auch als Probefassung (`probe`, siehe „Aufbau“): Im Bericht steht das hinter der Version, auf dem Startbildschirm auch. Ordner und ZIP heißen
+  `<Name>_Probe`, das Programm darin wie immer. In ihr stecken alle Dateien des vollen Spiels, nur der Schalter ist anders.
 - **Anleitung:** In der ZIP liegen `LIESMICH.txt` (`tools/bau/anleitung.txt`) und `README_EN.txt` (`tools/bau/anleitung_en.txt`), gleich gegliedert,
   höchstens 430 Zeilen zu 80 Zeichen. Was neu ist, steht nur in der deutschen, dort nur in Abschnitt 2: Er wird mit jeder Fassung ersetzt, nicht verlängert.
-  Preise, Zeiten und Namen sind aus `data/` abgeschrieben. Wer sie dort ändert, ändert beide Anleitungen.
+  Preise, Zeiten und Namen sind aus `data/` abgeschrieben. Wer sie dort ändert, ändert beide Anleitungen. Zeilen mit `@PROBE@` davor kommen nur in die Probefassung.
 - Mehr als 300 Fehlermeldungen je Minute nimmt der Bericht nicht auf, nur noch Notizen (`Program.Brake`), sonst schriebe ein Fehler in jedem Bild etliche
   GB in der Stunde.
 - Tritt beim Laden ein Skriptfehler auf (`Program.script_errors`), wird die Partie nie gespeichert: Es fehlt womöglich ein Teil, und das zweite Speichern
@@ -517,7 +529,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     `show_locked` macht sie dunkler mit Schloss, aber drückbar. `ActionCard`: große Karte mit Satz, Preis und hellem Knopf, für bis zu zwei Einheiten (`TrainWindow.FEW`) und jede Verzauberung. `show_facts` stellt Dauer und Bestand davor, wo beides sonst nirgends steht.
     Kacheln nur neu bauen, wenn andere da sein müssen (`BuildBoard.rebuild`, `TrainWindow._rebuild`): Ein Neubau mitten im Klick verschluckt ihn. Was fehlt, steht daneben immer auch in Worten.
   - `SharpBox` zeichnet die dreifach feinen Bilder aus `assets/ui/` als Neun-Felder-Rahmen, scharf bis 4K. Mit `ground` liegt unter seiner durchsichtigen Mitte ein zweites Bild, gekachelt statt gestreckt: die Bretterwand aller Fenster (`frame_ground`). Innenabstände stehen immer in `theme.tres`. Weitere Typen dort: `BigButton` (dazu `BigButton2` und `BigButton3`, dasselbe Brett mit anderen Kerben, `WindowFrame.mix_boards` verteilt sie auf eine Spalte), `ChoiceButton` (dunkles Holz, gewählt =
-    blau), `TabButton` (auf dem Tuch), `CloseButton`, `TileButton`, `DoneTile`, `LockedTile` (flach, aber drückbar), `ChosenTile` (gewählt aus einer Reihe, siehe `PictureButton.show_chosen`), `DangerButton` (rot, zerstört etwas), `BlueButton` (die eine Hauptsache einer Seite), `QuietButton` (dunkles Holz, Nebensache), `KeyButton`, `Slot…` für Felder, `SaveCard` (Feld mit mehr Rand), `Ribbon` (Label als Fähnchen, „Empfohlen“), `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
+    blau), `TabButton` (auf dem Tuch), `CloseButton`, `TileButton`, `DoneTile`, `LockedTile` (flach, aber drückbar), `ChosenTile` (gewählt aus einer Reihe, siehe `PictureButton.show_chosen`), `DangerButton` (rot, zerstört etwas), `BlueButton` (die eine Hauptsache einer Seite), `QuietButton` (dunkles Holz, Nebensache), `KeyButton`, `Slot…` für Felder, `SaveCard` (Feld mit mehr Rand), `Ribbon` (Label als Fähnchen, „Empfohlen“, „Probefassung“), `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
   - Knöpfe außerhalb eines Fensters (Bau-Brett) haben `FOCUS_NONE`, sonst drückt die Leertaste (Springen) sie. In den Fenstern wandert der goldene Rand (`focus` in `theme.tres`) mit den Pfeiltasten, ein gewählter Regler füllt sich golden. Der helle Rand des großen Knopfs gehört zu seinem Brett. Lange Texte rollen dort mit den Pfeiltasten (`MainMenu._unhandled_input`).
   - `ItemSlot`: ein Feld mit Bild und Zahl. `show_ghost(id, items)` zeigt den Gegenstand nur blass, ohne Zahl: So liegt ein angeklicktes Rezept im Raster. `choosable` macht es mit Maus und Pfeiltasten wählbar,
     `count_below` stellt die Zahl unter das Bild. Losgelassen meldet Godot die Maustaste dem Feld, auf dem gedrückt wurde: `InventoryWindow._drop` sucht das Feld darunter selbst.

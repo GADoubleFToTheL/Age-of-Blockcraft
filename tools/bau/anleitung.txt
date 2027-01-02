@@ -2,6 +2,12 @@
 ==================================
 This guide in English: README_EN.txt
 
+@PROBE@DAS IST DIE PROBEFASSUNG
+@PROBE@Steinzeit und Bronzezeit sind ganz dabei: alle Klassen, alle Spielmodi, kein
+@PROBE@Zeitlimit. Vor der Eisenzeit ist hier Schluss. Was diese Anleitung über die
+@PROBE@Eisenzeit und alles danach erzählt, gibt es im vollen Spiel. Es findet deine
+@PROBE@Spielstände auf demselben PC von selbst, und du machst genau dort weiter.
+@PROBE@
 1. STARTEN
 ----------
 1. Entpacke die ZIP-Datei: Rechtsklick, "Alle extrahieren...". Starte das

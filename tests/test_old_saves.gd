@@ -1,12 +1,13 @@
 extends GdUnitTestSuite
 ## Echte Spielstände aus früheren Versionen (tests/saves/) lassen sich laden, und Dörfer und Figur sind wieder da.
 ## Ändert sich am Spielstand etwas, einen frischen dazulegen. Alte nie löschen: so einen hat vielleicht noch ein Spieler.
+## probefassung.sav kommt aus der kostenlosen Probefassung, kurz vor der Eisenzeit: Mit ihm geht es hier im vollen Spiel weiter.
 
 const WORLD: PackedScene = preload("res://scenes/world.tscn")
 const SAVES: String = "res://tests/saves"
 ## Bei diesem Schritt geht die Einführung weiter, sonst beim ersten. Wo 4 steht, hat das Dorf schon ein Lager, wo 2 steht, die Figur Holz.
 const FIRST_STEP: Dictionary = {"leute_warten.sav": 4, "mit_klasse_44min.sav": 4, "mit_pruefzahl.sav": 4, "mit_fackeln.sav": 2, "einfuehrung_fertig.sav": 11,
-	"haus_gedreht_gruppe.sav": 4, "gewonnen_mit_bilanz.sav": 4, "pulverzeit.sav": 4, "welt_ohne_pflanzen.sav": 4, "welt_mit_pflanzen.sav": 4, "falkenleute.sav": 4}
+	"haus_gedreht_gruppe.sav": 4, "gewonnen_mit_bilanz.sav": 4, "pulverzeit.sav": 4, "welt_ohne_pflanzen.sav": 4, "welt_mit_pflanzen.sav": 4, "falkenleute.sav": 4, "probefassung.sav": 10}
 
 
 func before() -> void:
@@ -87,7 +88,7 @@ func test_old_saves_still_load() -> void:
 		assert_float(world._ai._leader_left).is_equal(float(saved["ai"].get("leader_left", 0.0)))  # Wartezeit des Anführers
 		assert_int(world._guide.open + 1).override_failure_message("%s beginnt die Einführung bei Schritt %d" % [file, world._guide.open + 1]) \
 			.is_equal(FIRST_STEP.get(file, 1))
-		assert_bool(world._guide.done).is_equal(file in ["einfuehrung_fertig.sav", "gewonnen_mit_bilanz.sav", "pulverzeit.sav"])  # die Hütte fehlt dort, vorbei bleibt vorbei
+		assert_bool(world._guide.done).is_equal(file in ["einfuehrung_fertig.sav", "gewonnen_mit_bilanz.sav", "pulverzeit.sav", "probefassung.sav"])  # die Hütte fehlt dort, vorbei bleibt vorbei
 		if file == "pulverzeit.sav":  # zwei Denkerhütten von früher: Beide bleiben und arbeiten, eine dritte geht nicht mehr
 			var mine: Village = world._villages[0]
 			assert_str(mine.research.age_name(mine.research.age)).is_equal("Pulverzeit")

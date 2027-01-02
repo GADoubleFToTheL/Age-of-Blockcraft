@@ -1,0 +1,34 @@
+# Probefassung (bauen.sh probe): kurz vor der Eisenzeit „Aufsteigen“ drücken, im Endfenster weiterspielen, noch einmal, zum Startbildschirm
+# STAND=tests/saves/probefassung.sav tools/bedienen.sh probe tools/bau/bedienen_probe.txt
+start
+steht , Probefassung
+steht Startbildschirm
+steht Das Dorf ist nach
+bild 1_start
+klick 276 246
+steht Welt bereit: Platz 1, gespeichert
+steht Ladebild zu
+warte 12
+taste r
+steht Fenster: ResearchTree
+warte 2
+bild 2_forschung
+klick 640 162
+steht Fenster: EndWindow
+warte 2
+bild 3_ende
+taste Escape
+warte 2
+bild 4_geht_weiter
+taste r
+steht Fenster: ResearchTree
+warte 2
+klick 640 162
+steht Fenster: EndWindow
+warte 2
+klick 640 532
+steht Startbildschirm
+warte 2
+bild 5_wieder_start
+klick 388 538
+ende

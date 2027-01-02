@@ -276,6 +276,17 @@ func test_a_later_save_keeps_everything() -> void:
 	assert_dict(after_save["reached"]).contains_keys(before_load["reached"].keys())
 
 
+## Wer nur die Anleitung liest, erfährt es ganz oben. tools/bauen.sh setzt die Zeilen mit @PROBE@ nur in die Probefassung.
+func test_the_guides_say_it_first() -> void:
+	for guide: String in ["anleitung", "anleitung_en"]:
+		var lines: PackedStringArray = FileAccess.get_file_as_string("res://tools/bau/%s.txt" % guide).split("\n")
+		var marked: Array = range(lines.size()).filter(func(i: int) -> bool: return lines[i].begins_with("@PROBE@"))
+		assert_array(marked).override_failure_message(guide + ": nicht unter dem Titel").is_equal(range(4, 4 + marked.size()))
+		assert_int(marked.size()).is_greater(2)
+		for i: int in marked:
+			assert_int(lines[i].trim_prefix("@PROBE@").length()).override_failure_message("%s: zu lang: %s" % [guide, lines[i]]).is_less_equal(80)
+
+
 ## In der kleinsten Bildgröße ist alles Neue ganz zu sehen und liegt auf nichts anderem, in beiden Sprachen.
 func test_everything_new_fits_the_smallest_screen(language: String, _test_parameters := [["de"], ["en"]]) -> void:
 	Pseudo.speak(language)
