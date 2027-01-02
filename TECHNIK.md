@@ -401,6 +401,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - **Anleitung:** In der ZIP liegen `LIESMICH.txt` (`tools/bau/anleitung.txt`) und `README_EN.txt` (`tools/bau/anleitung_en.txt`), gleich gegliedert,
   höchstens 430 Zeilen zu 80 Zeichen. Was neu ist, steht nur in der deutschen, dort nur in Abschnitt 2: Er wird mit jeder Fassung ersetzt, nicht verlängert.
   Preise, Zeiten und Namen sind aus `data/` abgeschrieben. Wer sie dort ändert, ändert beide Anleitungen. Zeilen mit `@PROBE@` davor kommen nur in die Probefassung.
+- Das Zeichen `"\ufeff"` (BOM) am Anfang eines Textes im Code geht beim Bauen verloren, im Editor und in den Tests ist es da: Dafür `char(0xFEFF)` nehmen.
 - Mehr als 300 Fehlermeldungen je Minute nimmt der Bericht nicht auf, nur noch Notizen (`Program.Brake`), sonst schriebe ein Fehler in jedem Bild etliche
   GB in der Stunde.
 - Tritt beim Laden ein Skriptfehler auf (`Program.script_errors`), wird die Partie nie gespeichert: Es fehlt womöglich ein Teil, und das zweite Speichern
