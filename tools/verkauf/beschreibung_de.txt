@@ -3,21 +3,21 @@
 [Bild: karte.gif]
 
 [h2]Eine Taste, und du siehst alles von oben[/h2]
-Drück Tab, und dein Dorf liegt unter dir. Von hier aus stellst du Häuser hin und schickst deine Soldaten los. Unten läuft alles weiter. Noch einmal Tab, und du stehst wieder mit dem Schwert zwischen ihnen.
+Drück Tab, und dein Dorf liegt unter dir. Von hier aus stellst du Häuser hin und schickst deine Soldaten los. Unten läuft alles weiter. Drückst du noch einmal Tab, bist du wieder mittendrin, das Schwert in der Hand.
 
 [h2]Deine Leute wissen, was zu tun ist[/h2]
-Stell eine Hütte hin, und zwei Dorfbewohner kommen und bauen sie. Sie merken, was knapp wird, und holen es. Mit der Zeit treten sie Pfade ins Gras.
+Du suchst den Platz für eine Hütte aus, zwei deiner Leute kommen und bauen sie. Wird etwas knapp, holen sie es von selbst. Mit der Zeit treten sie Pfade ins Gras.
 
 [h2]Die Mauer baust du Block für Block[/h2]
-Oder ein Haus mit Aussicht. Bau dir bessere Spitzhacken, und jede holt ein Erz, an dem die letzte gescheitert ist.
+Oder ein Haus mit Aussicht. Unter der Erde brauchst du für Eisen eine Spitzhacke aus Bronze und für Kristall eine aus Eisen.
 
 [h2]Deine Nachbarn graben sich einfach durch[/h2]
-Nebenan baut noch jemand ein Dorf. Rohstoffe bekommen deine Nachbarn nie geschenkt, auch nicht auf „Schwer“. Irgendwann läutet die Alarmglocke, und du steckst gerade tief im Stollen. Übernimm von oben das Kommando, oder lass alles stehen und renn nach Hause. Sie schlagen das Tor ein oder graben sich mitten durch die Mauer.
+Nebenan baut noch jemand ein Dorf. Rohstoffe bekommen deine Nachbarn nie geschenkt, auch nicht auf „Schwer“. Irgendwann läutet die Alarmglocke, und du steckst gerade tief im Stollen. Die Angreifer schlagen das Tor ein oder graben sich mitten durch die Mauer. Übernimm von oben das Kommando, oder lass alles stehen und renn nach Hause.
 
 [Bild: kampf.gif]
 
 [h2]Fünf Zeitalter, zwei Wege zum Sieg[/h2]
-Dein erster Soldat schwingt eine Keule. Spätere schießen mit Raketen. Dazwischen liegen 32 Forschungen und drei Entscheidungen ohne Zurück.
+Dein erster Soldat schwingt eine Keule. Spätere schießen mit Raketen. Dazwischen liegen 32 Forschungen. Dreimal wählst du eine von zweien, und dabei bleibt es.
 
 Im Modus „Normal“ gewinnst du, wenn das Hauptlager der Nachbarn fällt. Oder du baust das Große Portal, einen Steinring, der Licht in den Himmel schießt, und hältst es fünf Minuten gegen all ihre Soldaten.
 
@@ -25,7 +25,7 @@ Im Modus „Normal“ gewinnst du, wenn das Hauptlager der Nachbarn fällt. Oder
 
 [h2]Das steckt drin[/h2]
 [list]
-[*]Drei verschiedene Nachbarn: Einer kämpft aus der Nähe, einer aus der Ferne, einer hat zuerst Schusswaffen
+[*]In jeder Partie einer von drei Nachbarn: Der eine kämpft von nah, der zweite schießt von weitem, der dritte hat als Erster Schusswaffen
 [*]Fünf Klassen, darunter ein Magier, der Feuerkugeln wirft
 [*]Jedes Mal eine neue Landschaft, und Rauch am Himmel führt zu Kisten
 [*]Partien von einer Viertelstunde oder eine friedliche Welt, wenn du nur bauen willst

@@ -24,7 +24,7 @@ def zahlen_stimmen():
     """Nichts versprechen, was fehlt: Was die Texte zählen, zählt data/ genauso."""
     techs, ai = daten('techs'), daten('ai')
     zahl = {'ages': len(daten('ages')), 'classes': len(daten('classes')['classes']), 'nations': len(ai['nations']), 'techs': len(techs)}
-    for sprache, worte in (('en', ('ages', 'classes', 'different neighbors', 'technologies')), ('de', ('Zeitalter', 'Klassen', 'verschiedene Nachbarn', 'Forschungen'))):
+    for sprache, worte in (('en', ('ages', 'classes', 'neighbors', 'technologies')), ('de', ('Zeitalter', 'Klassen', 'Nachbarn', 'Forschungen'))):
         text = lies(f'beschreibung_{sprache}.txt').lower()
         for (was, n), wort in zip(zahl.items(), worte):
             if not any(f'{z} {wort.lower()}' in text for z in (str(n), *ZAHLWORT[sprache][n:n + 1])): fehler.append(f'beschreibung_{sprache}.txt: in data/ stehen {n} ({was}), der Text sagt etwas anderes')
